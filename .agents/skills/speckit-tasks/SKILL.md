@@ -10,6 +10,7 @@ user-invocable: true
 disable-model-invocation: false
 ---
 
+Project pin: use `.specify/templates/overrides/tasks-template.md`. Phase 2 is failing tests. Do not omit them. When the list is done, stop. Build with `/build-feature`, not `/speckit-implement`.
 
 ## User Input
 
@@ -142,7 +143,7 @@ The tasks.md should be immediately executable - each task must be specific enoug
 
 **CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
 
-**Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature specification or if user requests TDD approach.
+**Tests are required**: This repository's task template puts a failing test before implementation. Keep Phase 2. `/build-feature` writes those tests first.
 
 ### Checklist Format (REQUIRED)
 

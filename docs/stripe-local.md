@@ -25,7 +25,7 @@ the Stripe CLI to forward test-mode events:
 ```bash
 stripe login
 stripe listen --api-key "$STRIPE_SECRET_KEY" \
-  --forward-to http://127.0.0.1:5003/api/v1/registration/stripe-webhook \
+  --forward-to http://host.docker.internal:5003/api/v1/registration/stripe-webhook \
   --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
 ```
 
@@ -33,10 +33,11 @@ The `refund.*` events complete a cancellation's refund ("Refunded" and the
 refund mail) or record it as failed. A deployed endpoint registered in the
 Stripe dashboard needs the same seven events.
 
-Run it on the machine whose `127.0.0.1:5003` is the API (the Mac for the
-local Docker stack). `--api-key` ties the listener to the same account or
-sandbox as the API's key; a CLI logged in elsewhere sees none of the
-payments, and every sign-up stays "Awaiting payment".
+Run this in the dev container. The container installs the Stripe CLI, and
+Compose publishes the API on the Mac's `127.0.0.1:5003`. From inside the
+container that address is `host.docker.internal`. `--api-key` ties the
+listener to the same account or sandbox as the API's key; a CLI logged in
+elsewhere sees none of the payments, and every sign-up stays "Awaiting payment".
 
 ### A payment that was never confirmed
 

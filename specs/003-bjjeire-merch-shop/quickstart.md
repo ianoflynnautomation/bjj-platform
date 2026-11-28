@@ -17,7 +17,7 @@ Manual checks, one per story, against the local stack. The automated proof is th
 
   ```bash
   stripe listen --api-key "$STRIPE_SECRET_KEY" \
-    --forward-to 127.0.0.1:5003/api/v1/order/stripe-webhook \
+    --forward-to http://host.docker.internal:5003/api/v1/order/stripe-webhook \
     --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.expired,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
   ```
 

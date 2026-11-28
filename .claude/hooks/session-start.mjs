@@ -37,7 +37,7 @@ if (!branch) {
   lines.push(`Git: branch ${branch}${behind > 0 ? `, ${behind} commit(s) behind origin/main (update with \`git pull --rebase origin main\`)` : ''}.`);
 }
 lines.push(
-  'Flow (AGENTS.md): no behaviour change without a spec. /spec <feature> -> /clear -> /build-feature <spec path>; Spec Kit (/speckit-specify … /speckit-tasks) for a large change. A bug fix names the requirement issue its failing test protects.',
+  'Flow (AGENTS.md): no behaviour change without a spec. /spec <feature> -> /clear -> /build-feature <spec path>. A large change uses /speckit-specify through /speckit-tasks, then the same build. Do not run /speckit-implement. A bug fix names the requirement issue its failing test protects.',
 );
 
 process.stdout.write(

@@ -8,6 +8,10 @@ Reusable workflows live in [`bjjeire-ci-templates`](https://github.com/ianoflynn
 Preview environments are created by Flux in [`bjjeire-gitops`](https://github.com/ianoflynnautomation/bjjeire-gitops).
 Identities and GitHub OIDC secrets are owned by [`bjjeire-terraform-azurerm-aks`](https://github.com/ianoflynnautomation/bjjeire-terraform-azurerm-aks).
 
+Run `az` and `terraform` in that repo's dev container, and `kubectl` in the
+bjjeire-gitops or bjjeire-deploy dev container. This container has `gh` and
+the Stripe CLI.
+
 ## Which pipeline is this?
 
 | Workflow | File | What it tests | Environment |

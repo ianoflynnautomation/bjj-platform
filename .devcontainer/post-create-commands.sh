@@ -55,6 +55,26 @@ else
   (cd src/bjjeire-app && npm install)
 fi
 
+# Static binary on PATH for every shell. Compose publishes the API on the Mac,
+# so `stripe listen` in this container forwards to host.docker.internal:5003.
+echo "==> Installing Stripe CLI..."
+if ! command -v stripe >/dev/null 2>&1; then
+  stripe_version="1.55.15"
+  case "$(uname -m)" in
+    x86_64 | amd64) stripe_arch="x86_64" ;;
+    aarch64 | arm64) stripe_arch="arm64" ;;
+    *)
+      echo "Unsupported architecture: $(uname -m)" >&2
+      exit 1
+      ;;
+  esac
+  stripe_tmp="$(mktemp -d)"
+  curl -fsSL "https://github.com/stripe/stripe-cli/releases/download/v${stripe_version}/stripe_${stripe_version}_linux_${stripe_arch}.tar.gz" \
+    | tar xz -C "${stripe_tmp}"
+  sudo install -m 0755 "${stripe_tmp}/stripe" /usr/local/bin/stripe
+  rm -rf "${stripe_tmp}"
+fi
+
 echo "==> Toolchain versions:"
 java -version
 ./mvnw -version
@@ -62,6 +82,7 @@ mvn -version
 node --version
 claude --version
 grok --version
+stripe --version
 rg --version
 
 echo "==> Dev container setup complete."

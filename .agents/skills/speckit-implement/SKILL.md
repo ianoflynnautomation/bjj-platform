@@ -1,6 +1,6 @@
 ---
 name: "speckit-implement"
-description: "Execute the implementation plan by processing and executing all tasks defined in tasks.md"
+description: "Disabled in this repository. Do not run. Build a reviewed spec with /build-feature."
 argument-hint: "Optional implementation guidance or task filter"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
@@ -10,6 +10,7 @@ user-invocable: false
 disable-model-invocation: true
 ---
 
+This skill is disabled. Stop. Run `/build-feature <spec path>` instead. It keeps failing tests first, requirement-issue traceability, and `spec-verifier`.
 
 ## User Input
 
