@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.47](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.46...frontend-v0.1.47) (2026-11-28)
+
+
+### Features
+
+* merch shop slice 4 ([#263](https://github.com/ianoflynnautomation/bjjeire/issues/263)) ([19f1eb6](https://github.com/ianoflynnautomation/bjjeire/commit/19f1eb6e5cf13f345de2183775ae6ed005aefeee))
+
 ## [0.1.46](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.45...frontend-v0.1.46) (2026-11-28)
 
 
