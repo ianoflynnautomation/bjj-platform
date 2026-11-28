@@ -27,6 +27,8 @@ src/testing/
 
 ## Test Types
 
+Which of these to write is the Agent entry at the top of `docs/testing-strategy.md`. This file is the harness.
+
 - `*.unit.test.{ts,tsx}` — unit / component (jsdom). Runs via `npm run test`.
 - `*.integration.test.{ts,tsx}` — feature slice w/ MSW. Runs via `npm run test:integration`.
 - `*.browser.test.{ts,tsx}` — Playwright-backed real-DOM. Runs via `npm run test:browser`.

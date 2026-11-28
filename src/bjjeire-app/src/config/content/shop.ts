@@ -28,6 +28,8 @@ export const shop = {
   },
   errors: {
     loadFailed: 'Failed to load stores. Please try again.',
+    /** Shop with only merch on (#6028): there is no directory to blame. */
+    pageFailed: 'Shop could not be loaded. Please try again.',
   },
   noData: {
     title: 'No Stores Found',

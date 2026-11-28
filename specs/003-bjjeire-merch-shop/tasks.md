@@ -441,16 +441,16 @@ description: "Task list for the BJJ Éire Merch Shop"
 
 ### Tests first
 
-- [ ] T061 [P] [US7] Extend `__tests__/app-routes.integration.test.tsx`:
+- [x] T061 [P] [US7] Extend `__tests__/app-routes.integration.test.tsx`:
   - with `Merch` off, `/shop/products/:slug`, `/shop/basket`, `/shop/checkout`, `/shop/orders/:id` and `/admin/shop` redirect with no request (`#6026`);
   - with `Stores` off and `Merch` on, the Shop entry and `/shop` stay, showing the merch section only, with no directory, no directory search and no store request (`#6028`). This deliberately differs from `#3015`;
   - with both off, `/shop` redirects to About as today;
   - the basket badge is hidden when `Merch` is off.
-- [ ] T062 [US7] Confirm `MerchFeatureOffIT` (T011) and the existing directory ITs pass with `Merch` on and off (`#6027`). List `#6026` and `#6028` in `bjjeire-tests/specs/features/shop.md` and note `#6027` as owned by the existing suites.
+- [x] T062 [US7] Confirm `MerchFeatureOffIT` (T011) and the existing directory ITs pass with `Merch` on and off (`#6027`). List `#6026` and `#6028` in `bjjeire-tests/specs/features/shop.md` and note `#6027` as owned by the existing suites.
 
 ### Implementation
 
-- [ ] T063 [US7] `config/features.ts`: register every merch route as a `featureSubRoute` under flag `Merch`, and gate the basket badge on the flag. Make the Shop route and navigation entry available when `Stores` **or** `Merch` is on. `ShopPage` renders the directory only with `Stores` and the merch section only with `Merch`. Makes T061 pass.
+- [x] T063 [US7] `config/features.ts`: register every merch route as a `featureSubRoute` under flag `Merch`, and gate the basket badge on the flag. Make the Shop route and navigation entry available when `Stores` **or** `Merch` is on. `ShopPage` renders the directory only with `Stores` and the merch section only with `Merch`. Makes T061 pass.
 
 ---
 
@@ -462,7 +462,7 @@ description: "Task list for the BJJ Éire Merch Shop"
 
 ### Tests first
 
-- [ ] T064 [P] [US5] Write `order/OrderAdminIT`:
+- [x] T064 [P] [US5] Write `order/OrderAdminIT`:
   - the list shows every order newest first, with exactly the fields in `#6018`, filtered by status and paged;
   - the CSV has the same columns, is safe against spreadsheet formulas (a leading `=+-@` is escaped), and is named `order-<date>.csv`;
   - dispatch with an optional `TrackingReference` "≤ 100" moves `CONFIRMED` to `DISPATCHED` and sends the mail (`#6019`); dispatching a non-confirmed order is 409 `order-not-confirmed`;
@@ -470,13 +470,13 @@ description: "Task list for the BJJ Éire Merch Shop"
   - refund of a dispatched order without `confirmDispatched` is 409 `dispatched-needs-confirmation`, and with it, the stock does not return;
   - refunding twice changes nothing;
   - competitor and anonymous callers are refused (`#6025` route list).
-- [ ] T065 [P] [US5] Write `order/OrderRefundWebhookIT`:
+- [x] T065 [P] [US5] Write `order/OrderRefundWebhookIT`:
   - `refund.updated` succeeded marks `REFUNDED`, sets `refundedAt` and sends one mail;
   - `refund.failed` marks `FAILED`, counts `order.refund.failures` and logs `ALERT`, and the order shows "refund pending" (`#6021`);
   - a refund event naming another refund of the same order is ignored;
   - a refund recorded without `refundId` takes the first one reported and ignores others (stripe-webhook.md).
-- [ ] T066 [P] [US5] Write `order/OrderRetentionIT`: confirmed orders get `retainUntil` = `paidAt` + 6 years, and expired orders `expiredAt` + 30 days; the TTL index exists with `expireAfterSeconds: 0`.
-- [ ] T067 [P] [US5] Write `pages/__tests__/admin-shop-orders.integration.test.tsx`:
+- [x] T066 [P] [US5] Write `order/OrderRetentionIT`: confirmed orders get `retainUntil` = `paidAt` + 6 years, and expired orders `expiredAt` + 30 days; the TTL index exists with `expireAfterSeconds: 0`.
+- [x] T067 [P] [US5] Write `pages/__tests__/admin-shop-orders.integration.test.tsx`:
   - the list with filters and the CSV export with the organiser token;
   - dispatch with tracking;
   - refund with a warning, and an extra warning for dispatched orders;
@@ -484,7 +484,7 @@ description: "Task list for the BJJ Éire Merch Shop"
 
 ### Implementation
 
-- [ ] T068 [US5] Write the `order/` admin side:
+- [x] T068 [US5] Write the `order/` admin side:
   - `OrderAdminController` under `/api/v1/order/admin` (list, CSV, dispatch, refund, settings get and put);
   - `OrderAdminServiceImpl`;
   - `OrderCsv`;
@@ -494,7 +494,17 @@ description: "Task list for the BJJ Éire Merch Shop"
   - refund webhook handling.
 
   Makes T064–T066 pass. Add Zod schemas for `AdminOrderDto` in `bjjeire-tests/src/api/features/shop/`, or open a follow-up issue and link it in the PR (constitution III).
-- [ ] T069 [US5] Write the SPA `features/merch-admin/` orders tab and the delivery-fee setting. Makes T067 pass. List `#6018`–`#6020` in `bjjeire-tests/specs/features/shop.md`.
+
+  As built:
+  - The refund webhook handling already existed from slice 3 (`OrderServiceImpl.onRefundUpdated`). Slice 4 adds the shopper's cancellation mail there, sent only for a refund with `refund.requestedBy`, the organiser, so the automatic late-payment refund keeps its own mail. Whichever of the request or the webhook records the completed refund first sends it; the other is a guarded no-op.
+  - A refund Stripe refused answers 200 with `refund.status FAILED`, not an error: the order is already cancelled and its stock returned. Asking again retries under `order-refund-<id>-<attempt+1>`, as registration does.
+  - Dispatching a dispatched order returns it unchanged rather than 409, so a second click is harmless.
+  - The SPA puts products, orders and settings in tabs on `/admin/shop` (`?tab=orders`, `?tab=settings`).
+  - The Zod schemas are not written; a follow-up issue is still to be opened (constitution III).
+  - Asking again settles a refund already on the order: a `FAILED` one is retried, and one saved but never sent (no `refundId`) is sent under its first key. A late payment whose automatic refund failed (`EXPIRED`, paid) can be retried too; it then moves to `REFUNDED` with the sold-out refund mail.
+  - The request's write to the refund is guarded on the refund as it was read, so a refund webhook that recorded an answer first is never overwritten.
+  - Stock returns when the refund is saved, before Stripe confirms it. A refund that then fails for good is settled by hand.
+- [x] T069 [US5] Write the SPA `features/merch-admin/` orders tab and the delivery-fee setting. Makes T067 pass. List `#6018`–`#6020` in `bjjeire-tests/specs/features/shop.md`.
 
 **Checkpoint**: Quickstart § 5 passes.
 

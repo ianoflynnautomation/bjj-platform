@@ -13,5 +13,5 @@ The shop's settings (FR-017). Built in slice 3 of [specs/003-bjjeire-merch-shop/
 |---|---|---|---|
 | `id` | `_id` | string | always `"shop"` |
 | `deliveryFeeCents` | `deliveryFeeCents` | int | 0–5000, one flat fee per order. Copied onto each order when it is made, so a change applies to new orders only. **Until the document exists, delivery is free (0)** |
-| `version` | `version` | long | optimistic lock for the organiser's write (slice 4) |
+| `version` | `version` | long | optimistic lock for the organiser's write (`PUT /api/v1/order/admin/settings`): 0 until the first save, +1 on each; a stale one is 409 |
 | audit | `updatedAt` / `updatedBy` | | |

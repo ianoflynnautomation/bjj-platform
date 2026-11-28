@@ -27,7 +27,7 @@ BJJ Éire merch guest orders (ADR-0016, ADR-0018). Built in slice 3 of [specs/00
 | `holdExpiresAt` | `holdExpiresAt` | instant? | set only while `AWAITING_PAYMENT`; creation + 30 minutes |
 | `payment` | `payment` | `OrderPayment` | |
 | `refund` | `refund` | `OrderRefund`? | |
-| `dispatch` | `dispatch` | `OrderDispatch`? | slice 4 |
+| `dispatch` | `dispatch` | `OrderDispatch`? | set when the organiser marks it sent (#6019) |
 | `createdOnUtc` | `createdAt` | instant | |
 | `expiredAt` | `expiredAt` | instant? | |
 | `refundedAt` | `refundedAt` | instant? | when Stripe reported the refund completed |
@@ -69,7 +69,14 @@ A snapshot taken when the order is made: a later edit of the product never chang
 
 ### OrderRefund (embedded)
 
-`refundId?`, `amountCents`, `status` (`PENDING`, `REFUNDED`, `FAILED`), `attempts`, `requestedAt`, `completedAt?`, `failureReason?`. In slice 3 only the automatic refund of a late payment with no stock left writes it (FR-013); the organiser's refunds come with slice 4.
+`refundId?`, `amountCents`, `status` (`PENDING`, `REFUNDED`, `FAILED`), `attempts`, `requestedAt`, `completedAt?`, `failureReason?`, `requestedBy?`. Two things write it:
+
+- the automatic refund of a late payment with no stock left (FR-013), with no `requestedBy`. It mails the shopper when it is made;
+- the organiser's cancellation (#6020), with `requestedBy` set to the organiser. The order moves to `REFUNDED` with the refund `PENDING` before Stripe is asked, under `order-refund-<orderId>-<attempt>`. The shopper is mailed once, when the refund completes, from the organiser's request or from Stripe's `refund.*` webhook, whichever records it first. A refund Stripe failed is `FAILED` (shown as "refund pending", alerted, #6021); asking again retries it under the next attempt's key.
+
+### OrderDispatch (embedded)
+
+`dispatchedAt`, `trackingReference?` (≤ 100), `by` (the organiser). Set once, when a `CONFIRMED` order moves to `DISPATCHED`.
 
 ### State transitions
 

@@ -7,7 +7,10 @@ import { uiContent } from '@/config/ui-content'
 import { AdminSignInGate } from '@/features/bjjeire-competition-admin/components/admin-sign-in-gate'
 import { createProduct } from '@/features/merch-admin/api/merch-admin-api'
 import { ADMIN_PRODUCTS_KEY } from '@/features/merch-admin/api/query-keys'
+import { AdminOrderList } from '@/features/merch-admin/components/admin-order-list'
 import { AdminProductList } from '@/features/merch-admin/components/admin-product-list'
+import { DeliveryFeeForm } from '@/features/merch-admin/components/delivery-fee-form'
+import { ShopAdminTabs } from '@/features/merch-admin/components/shop-admin-tabs'
 import { ProductForm } from '@/features/merch-admin/components/product-form'
 import { problemMessage } from '@/features/merch-admin/utils/problem-message'
 import { emptyProductForm } from '@/features/merch-admin/utils/product-form'
@@ -28,11 +31,8 @@ const AdminShop = function AdminShop(): JSX.Element {
     onError: failure => setError(problemMessage(failure)),
   })
 
-  return (
+  const products = (
     <div className="space-y-10">
-      <h1 className="display-expanded text-3xl font-bold text-fg">
-        {copy.listTitle}
-      </h1>
       <AdminProductList />
       <section aria-labelledby="create-product-heading" className="space-y-4">
         <h2 id="create-product-heading" className="text-xl font-bold text-fg">
@@ -53,9 +53,24 @@ const AdminShop = function AdminShop(): JSX.Element {
       </section>
     </div>
   )
+
+  return (
+    <div className="space-y-8">
+      <h1 className="display-expanded text-3xl font-bold text-fg">
+        {copy.listTitle}
+      </h1>
+      <ShopAdminTabs
+        panels={{
+          products,
+          orders: <AdminOrderList />,
+          settings: <DeliveryFeeForm />,
+        }}
+      />
+    </div>
+  )
 }
 
-/** The organiser's shop admin: every product, and a form for a new one (User Story 4). */
+/** The organiser's shop admin: products (User Story 4), orders (User Story 5) and the delivery fee. */
 export default function AdminShopPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (

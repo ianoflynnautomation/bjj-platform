@@ -11,7 +11,10 @@ import Footer from '@/components/layout/footer'
 import { PageSuspenseFallback } from '@/components/layout/page-suspense-fallback'
 import { legacyRedirects, paths } from '@/config/paths'
 import { AboutPage, features, featureSubRoutes } from '@/config/features'
-import { FeatureGate, useFeatureFlagClient } from '@/features/feature-flags'
+import {
+  isRequirementEnabled,
+  useFeatureFlagClient,
+} from '@/features/feature-flags'
 import '@/index.css'
 
 // An old address keeps its query (a bookmarked ?q= search) and fragment on the way to its new home.
@@ -22,12 +25,12 @@ function LegacyRedirect({ to }: { to: string }): ReactElement {
 
 export function AppRoutes(): ReactElement {
   // Flags are resolved before the first render (main.tsx → loadFeatureFlags).
-  // FeatureGate's first paint is the final one, so a disabled route never mounts.
+  // The first paint is the final one, so a disabled route never mounts.
   const client = useFeatureFlagClient()
 
   const defaultPath =
-    features.find(feature => client.isEnabled(feature.flag))?.path ??
-    paths.about.path
+    features.find(feature => isRequirementEnabled(client, feature.flag))
+      ?.path ?? paths.about.path
 
   return (
     <Routes>
@@ -40,12 +43,11 @@ export function AppRoutes(): ReactElement {
           key={path}
           path={path}
           element={
-            <FeatureGate
-              flag={flag}
-              fallback={<Navigate to={defaultPath} replace />}
-            >
+            isRequirementEnabled(client, flag) ? (
               <Component />
-            </FeatureGate>
+            ) : (
+              <Navigate to={defaultPath} replace />
+            )
           }
         />
       ))}

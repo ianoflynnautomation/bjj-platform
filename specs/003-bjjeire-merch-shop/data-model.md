@@ -72,7 +72,7 @@ A product that any order names is never deleted. Only a draft that no order name
 | `address` | DeliveryAddress | See below |
 | `holdExpiresAt` | instant? | Set while `AWAITING_PAYMENT` |
 | `payment` | Payment | `checkoutSessionId`, `checkoutUrl`, `paymentIntentId?`, `status` (`PENDING`, `PAID` or `FAILED`), `paidAt?`, `unconfirmedAlertedAt?` |
-| `refund` | Refund? | `refundId?`, `amountCents`, `status` (`PENDING`, `REFUNDED` or `FAILED`), `attempts`, `requestedAt`, `completedAt?`, `failureReason?` |
+| `refund` | Refund? | `refundId?`, `amountCents`, `status` (`PENDING`, `REFUNDED` or `FAILED`), `attempts`, `requestedAt`, `completedAt?`, `failureReason?`, `requestedBy?` (the organiser who cancelled the order; absent for the automatic refund of a late payment) |
 | `dispatch` | Dispatch? | `dispatchedAt`, `trackingReference?` (at most 100 characters), `by` |
 | `createdOnUtc`, `expiredAt?`, `refundedAt?` | instant | `refundedAt` is when the refund completed |
 | `emailSlot`, `ipSlot` | int? | 0–2 while `AWAITING_PAYMENT`, unique per email and per address (as built in slice 3): makes the R7 limit exact. Removed on any change of state. |

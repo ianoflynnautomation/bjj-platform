@@ -81,6 +81,13 @@ public final class ProblemTypes {
     /** A delivery address outside the Republic of Ireland and Northern Ireland (FR-017). */
     public static final URI DELIVERY_NOT_AVAILABLE = URI.create("urn:bjjeire:delivery-not-available");
 
+    /** Dispatching an order that is not paid and waiting to be sent (#6019). */
+    public static final URI ORDER_NOT_CONFIRMED = URI.create("urn:bjjeire:order-not-confirmed");
+    /** Refunding an order that was never paid (#6020). */
+    public static final URI ORDER_NOT_REFUNDABLE = URI.create("urn:bjjeire:order-not-refundable");
+    /** Refunding a dispatched order without confirming the goods have left (spec edge case). */
+    public static final URI DISPATCHED_NEEDS_CONFIRMATION = URI.create("urn:bjjeire:dispatched-needs-confirmation");
+
     /** A capability that is switched on but not configured here, such as Stripe with placeholder secrets. */
     public static final URI SERVICE_UNAVAILABLE = URI.create("urn:bjjeire:service-unavailable");
 

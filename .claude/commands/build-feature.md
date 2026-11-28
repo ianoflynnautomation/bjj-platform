@@ -15,7 +15,9 @@ in this session. Delegate only review and QA, because those need fresh context.
 3. If the wire or document shape moves, update the contract first (ADR-0002). Fix the SPA
    in the same change.
 4. Work through the requirement issues in order: failing test, then code. API first, then SPA.
-   Update `specs/stc/<feature>/traceability.md` as you go.
+   Before the first test, read the Agent entry at the top of `docs/testing-strategy.md` and stop there.
+   One tier owns the issue. Name it on the **Owns** line and in `specs/stc/<feature>/traceability.md`.
+   Write the file the way `.claude/rules/testing.md` describes. There is no coverage percentage.
 5. Run the verification commands from `AGENTS.md` for what you changed, in the dev
    container (from the Mac, `devcontainer exec --workspace-folder . <command>`). Show the
    commands and their output. Do not report success without them.

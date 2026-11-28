@@ -18,7 +18,7 @@ not touch `AGENTS.md`, `CLAUDE.md`, or `memory/constitution.md`.
 | `memory/constitution.md` | us | Non-negotiable principles (already true of the code) |
 | `rules/` | us | Language digests for agents and gh-aw (long form remains `.claude/rules/`) |
 | `templates/overrides/` | us | Project templates; the resolver uses these before the core ones |
-| `templates/ARCHITECTURE_SPEC.template.md`, `FEATURE_SPEC.template.md`, `stc-check.template.md` | us | Spec2Cloud / Spec-To-Check templates (`specs/stc/<feature>/`) |
+| `templates/stc-check.template.md` | us | Spec-To-Check overlay template (`specs/stc/<feature>/`) |
 | `templates/*-template.md` | CLI | Stock core templates; refreshed by `specify init` |
 | `scripts/`, `workflows/`, `integrations/`, `integration.json`, `init-options.json` | CLI | Generated; do not hand-edit |
 | `../.agents/skills/speckit-*` | CLI | Generated Claude skills; do not hand-edit |
@@ -45,15 +45,25 @@ already has a living file. Each change gets its own `specs/###-slug/` directory:
 /build-feature specs/###-slug/spec.md
 ```
 
-Do not use `/speckit-implement`. `/build-feature` keeps the failing-test-first order,
+Do not use `/speckit-implement`, `/speckit-checklist`, `/speckit-converge`, or
+`/speckit-constitution`. `/build-feature` keeps the failing-test-first order,
 requirement issue traceability and the independent `spec-verifier` review. It then writes the
-result back into the living spec.
+result back into the living spec. Checklist quality is the `/spec` interview. The constitution
+changes through an ADR.
 
-The one hand edit to a generated skill: `speckit-implement/SKILL.md` sets
-`user-invocable: false` and `disable-model-invocation: true`, so neither you nor an
-agent can start it. `specify init` resets both to the stock values. After an upgrade,
-set them again before committing.
+`specify init` restores stock skills and `workflows/`. Re-apply these pins before committing
+an upgrade:
+
+- Delete `.agents/skills/speckit-checklist/`, `speckit-converge/`, and `speckit-constitution/`.
+- In `speckit-implement/SKILL.md`, set `user-invocable: false` and `disable-model-invocation: true`, set the description to say the skill is disabled, and keep the "This skill is disabled" line under the frontmatter.
+- In `speckit-analyze/SKILL.md`, the next action after critical findings is `/clear` then `/build-feature`, not `/speckit-implement`.
+- In `speckit-tasks/SKILL.md`, keep the project pin under the frontmatter and the "Tests are required" line. The stock skill marks tests optional and would drop Phase 2 of `templates/overrides/tasks-template.md`.
+- `.specify/workflows/speckit/workflow.yml` stops after tasks on a handoff gate. The stock file's last step is `speckit.implement`. `workflow-registry.json` describes that stop.
+- Remove the three deleted skills from `.specify/integrations/claude.manifest.json` if init puts them back.
+- Do not restore `.spec-kit/`. The CLI reads `.specify/`.
+- Do not restore the generic skills removed from `.agents/skills/`. `AGENTS.md` names the kept set.
 
 Do not install the Spec2Cloud `verify`/`deploy` extension until it is
 rewritten for Flux + Mongo. The constitution forbids generating `azure.yaml`
-or Cosmos scaffolding.
+or Cosmos scaffolding. `templates/FEATURE_SPEC.template.md` and
+`templates/ARCHITECTURE_SPEC.template.md` were that layout and are not part of this flow.

@@ -13,6 +13,7 @@ const ALL_OFF = {
   GymsMap: false,
   EventsMap: false,
   BjjEireCompetitions: false,
+  Merch: false,
 }
 
 function renderNavItems(
@@ -109,6 +110,23 @@ describe('useNavItems', () => {
       expect(itemMap[id].label).toBe(paths[id].label)
     }
   })
+
+  // #6028: Shop is reachable while either the directory or merch is on.
+  it.each([
+    { Stores: false, Merch: true, expected: ['shop', 'about'] },
+    { Stores: true, Merch: true, expected: ['shop', 'about'] },
+    { Stores: false, Merch: false, expected: ['about'] },
+  ])(
+    'given Stores $Stores and Merch $Merch, when the nav items are built, then they are $expected',
+    ({ expected, ...flags }) => {
+      const items = renderNavItems(flags)
+
+      expect(items.map(i => i.id)).toEqual(expected)
+      if (expected.includes('shop')) {
+        expect(items.find(i => i.id === 'shop')?.to).toBe(paths.shop.getHref())
+      }
+    }
+  )
 
   // #4005
   it('given the Stores flag is on, when the nav items are built, then the entry says Shop, opens /shop and no entry says Stores', () => {

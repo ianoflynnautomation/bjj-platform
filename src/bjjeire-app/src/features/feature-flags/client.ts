@@ -9,6 +9,19 @@ export interface FeatureFlagClient {
   isEnabled(flag: FeatureFlagName): boolean
 }
 
+/** One flag, or several of which any one turns the feature on. */
+export type FeatureFlagRequirement =
+  FeatureFlagName | readonly FeatureFlagName[]
+
+export function isRequirementEnabled(
+  client: FeatureFlagClient,
+  requirement: FeatureFlagRequirement
+): boolean {
+  return typeof requirement === 'string'
+    ? client.isEnabled(requirement)
+    : requirement.some(flag => client.isEnabled(flag))
+}
+
 export function createFeatureFlagClient(
   flags: Readonly<Partial<Record<FeatureFlagName, boolean>>>
 ): FeatureFlagClient {

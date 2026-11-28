@@ -22,7 +22,7 @@ Never commit the Stripe keys. They are not `VITE_APP_*` values.
 
 ```bash
 docker compose up -d                 # API on :5003, SPA on :3000, MongoDB, mail catcher
-stripe listen --forward-to localhost:5003/api/v1/registration/stripe-webhook
+stripe listen --forward-to http://host.docker.internal:5003/api/v1/registration/stripe-webhook
 ```
 
 ## Automated checks

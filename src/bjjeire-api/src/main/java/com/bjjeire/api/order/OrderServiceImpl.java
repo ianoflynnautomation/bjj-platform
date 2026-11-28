@@ -452,6 +452,11 @@ public class OrderServiceImpl implements OrderService {
             if (updated != null) {
                 metrics.refundSucceeded();
                 log.info("Refund {} of order {} completed", refundId, orderId);
+                // Only the organiser's cancellations: an automatic late-payment refund mailed when it was made. The
+                // guard above lets one update through, so the mail goes once (#6020).
+                if (updated.getRefund().getRequestedBy() != null) {
+                    mailSender.send(OrderMails.cancelledRefunded(updated));
+                }
             }
         } else if ("failed".equals(status) || "canceled".equals(status)) {
             MerchOrder updated = mongoTemplate.findAndModify(
@@ -730,17 +735,7 @@ public class OrderServiceImpl implements OrderService {
                 order.getId(),
                 order.getNumber(),
                 order.getStatus(),
-                order.getLines().stream()
-                        .map(line -> new OrderLineDto(
-                                line.getProductId(),
-                                line.getProductName(),
-                                line.getKind(),
-                                line.getSizeId(),
-                                line.getQuantity(),
-                                line.getUnitPriceCents(),
-                                line.lineCents(),
-                                line.getPhoto()))
-                        .toList(),
+                order.getLines().stream().map(OrderServiceImpl::lineDto).toList(),
                 order.getItemsCents(),
                 order.getDeliveryCents(),
                 order.getTotalCents(),
@@ -758,7 +753,20 @@ public class OrderServiceImpl implements OrderService {
                 order.getRefund() == null ? null : order.getRefund().getStatus());
     }
 
-    private static DeliveryAddressDto toDto(DeliveryAddress address) {
+    /** One line as it was bought; shared with the organiser's view. */
+    static OrderLineDto lineDto(OrderLine line) {
+        return new OrderLineDto(
+                line.getProductId(),
+                line.getProductName(),
+                line.getKind(),
+                line.getSizeId(),
+                line.getQuantity(),
+                line.getUnitPriceCents(),
+                line.lineCents(),
+                line.getPhoto());
+    }
+
+    static DeliveryAddressDto toDto(DeliveryAddress address) {
         return new DeliveryAddressDto(
                 address.getName(),
                 address.getLine1(),

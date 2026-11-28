@@ -1,11 +1,11 @@
 # Feature: Shop
 
-**Status**: In progress. Part 1 (the directory, renamed from Stores) is shipped: slice 1 of [specs/003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md). Part 2 (BJJ Éire merch) is designed there. Built so far: its plumbing (slice 0), the catalogue with the organiser's product admin (slice 2), and the basket, guest checkout and order page (slice 3). The organiser's orders screen, refunds and the dashboard are not built.
+**Status**: In progress. Part 1 (the directory, renamed from Stores) is shipped: slice 1 of [specs/003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md). Part 2 (BJJ Éire merch) is designed there. Built so far: its plumbing (slice 0), the catalogue with the organiser's product admin (slice 2), the basket, guest checkout and order page (slice 3), the organiser's orders, refunds and delivery fee (slice 4), and Shop with only merch on (US7, `#6028`). The dashboard is not built.
 **Design record**: [../003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md)
 **Database**: [store.md](../database-contracts/store.md) (directory), [product.md](../database-contracts/product.md), [merch-order.md](../database-contracts/merch-order.md), [shop-settings.md](../database-contracts/shop-settings.md) (merch)
 **API**: `/api/v1/store` (directory, unchanged by the rename), `/api/v1/product` (merch catalogue and product admin), `/api/v1/order` (guest orders, the delivery fee and the shop's Stripe webhook)
 **SPA route**: `/shop`. The old `/stores` address, and anything under it, redirects to `/shop`. Merch: `/shop/products/:slug`, `/shop/basket`, `/shop/checkout`, `/shop/orders/:id`, `/admin/shop`, `/admin/shop/products/:id`.
-**Feature flags**: `Stores` (the directory, fail-closed). The flag keeps its name. `Merch` (BJJ Éire merch, `FEATURE_MERCH`, fail-closed, off by default; ADR-0016).
+**Feature flags**: `Stores` (the directory, fail-closed). The flag keeps its name. `Merch` (BJJ Éire merch, `FEATURE_MERCH`, fail-closed, off by default; ADR-0016). Shop and its navigation entry are there while either is on.
 **Acceptance**: `bjjeire-tests/specs/features/shop.md`, `bjjeire-tests/tests/features/stores/`
 **Requirements**: `bjjeire/requirements` · epic `&4` (`#4001`–`#4007`) · merch epic (`#6001`–`#6028`, provisional)
 
@@ -40,7 +40,7 @@ Same empty / network / server-error pattern as gyms.
 The page heading and tab title say Shop. Directory copy that names the items
 still says stores (the search label, the counts, the "No Stores Found" empty
 state), because those are stores. The redirect goes through the `Stores`
-switch: with it off, `/stores` and `/shop` land on the default page as before.
+switch and the `Merch` switch: with both off, `/stores` and `/shop` land on the default page as before.
 
 ## Requirements
 
@@ -130,11 +130,50 @@ Rules:
 - A waiting order can be returned to Stripe's page until its hold ends; after that the shopper starts again from the basket.
 - If the confirmation mail cannot be sent, the order stays confirmed.
 
+## User Story 8 — Organiser fulfils orders and refunds (P2)
+
+User Story 5 in the design record and the STC overlay.
+
+The organiser opens the Orders tab of `/admin/shop` with the organiser sign-in.
+
+1. `#6018`: Given confirmed orders, when the organiser opens the orders list, then each order shows its date, items and sizes, amount paid, shopper's name, email and delivery details, and status, newest first, and the list can be filtered by status and exported
+2. `#6019`: Given a confirmed order, when the organiser marks it dispatched (optionally with a tracking reference), then its status changes and the shopper is emailed
+3. `#6020`: Given a confirmed order not yet dispatched, when the organiser cancels it with a refund, then the full amount goes back to the original payment method, the stock returns, the order shows as refunded, and the shopper is emailed
+4. `#6021`: Given a refund the payment provider cannot complete, when it fails, then the order shows "refund pending" and the organiser is alerted to resolve it by hand
+
+Rules:
+
+- The list shows every order, newest first, unless filtered by status. An order Stripe has paid but no confirmation reached is marked, for the organiser to check in Stripe.
+- The export is a CSV of every order the filter shows, one row each, named by today's Irish date. A value that a spreadsheet would run as a formula is escaped.
+- A tracking reference is optional and up to 100 characters. Marking an order dispatched twice changes nothing.
+- A refund is always the whole amount, delivery included, and goes back to the original payment method. The organiser confirms a warning first. A dispatched order can be refunded only after a second warning that its goods have left, and its stock does not come back; an order not yet sent gets its stock back.
+- The shopper is emailed once the refund completes. Some refunds take a while at Stripe: until then the order shows the refund with Stripe.
+- A refund Stripe cannot complete shows as "refund pending" and is alerted; the organiser resolves it by hand or retries it. A completed refund is never made twice.
+- An unpaid or expired order cannot be refunded: nothing was taken. The exception is a payment that arrived after its hold ended and whose automatic refund Stripe refused: the list shows it as "Paid late" with "refund pending", and the organiser can retry the refund. Its stock was never taken, so none comes back.
+- A refund saved but never sent to Stripe, after an interruption, is sent when the organiser asks again; it is never made twice.
+- The list is paged.
+- The Settings tab sets the flat delivery fee, between €0 and €50. It applies to orders made from then on; an order keeps the fee it was made with. A change saved from an old copy is refused and the organiser reloads.
+
+## User Story 9 — Merch and the directory switch on and off apart (P1)
+
+1. `#6026`: Given merch is switched off, when a visitor uses the site, then Shop shows only the directory, and no merch section, basket, product page or merch admin screen can be reached
+2. `#6027`: Given merch is switched on, when a visitor who only browses gyms, events, competitions or the store directory uses the site, then nothing they did before needs an account or has changed
+3. `#6028`: Given the store directory is switched off and merch is on, when a visitor opens the site, then the Shop navigation entry and the Shop page are still there, showing only the merch section with no directory and no directory search
+
+With merch off, every merch address (`/shop/products/:slug`, `/shop/basket`,
+`/shop/checkout`, `/shop/orders/:id`, `/admin/shop`, `/admin/shop/products/:id`)
+lands on the default page with no product or order request, and the
+navigation has no basket. With the directory off and merch on, Shop keeps
+its heading and shows the merch section with no store request; an old
+`/stores` link still reaches it, and when every other page is off the home
+address lands there too. This deliberately differs from
+Competitions (`#3015`), where the page goes away with its directory. If no
+product is published then, Shop shows its heading and nothing else, with no
+placeholder, as `#6003` asks.
+
 ## Not built yet
 
-Stories 5 (orders and refunds), 6 (dashboard) and the rest of 7 of the design
-record, `#6018`–`#6025` and `#6028`, are specified in
+Story 6 (dashboard) of the design record, `#6022`–`#6025`
+(the dashboard half), is specified in
 [specs/003-bjjeire-merch-shop/spec.md](../003-bjjeire-merch-shop/spec.md)
-and move here as each slice ships. Until the orders screen ships, the
-organiser fulfils and refunds orders from Stripe's dashboard and sets the
-delivery fee in the `ShopSettings` document.
+and move here as each slice ships.

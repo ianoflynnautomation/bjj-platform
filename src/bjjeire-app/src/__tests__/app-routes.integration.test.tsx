@@ -7,6 +7,18 @@ import { AppRoutes } from '@/App'
 import { API_ROUTES } from '@/config/api-routes'
 import { paths } from '@/config/paths'
 import { BjjEireCompetitionPageTestIds } from '@/constants/bjjEireCompetitionDataTestIds'
+import { MerchFeaturedTestIds } from '@/constants/merchDataTestIds'
+import { StoresPageTestIds } from '@/constants/storeDataTestIds'
+import {
+  createPaginatedProducts,
+  createProductSummary,
+} from '@/testing/factories/product.factory'
+import {
+  createPaginatedStores,
+  createStore,
+} from '@/testing/factories/store.factory'
+import { testApiUrl } from '@/testing/seed-helpers'
+import type { ProductSummaryDto } from '@/types/products'
 import { uiContent } from '@/config/ui-content'
 import {
   loadFeatureFlags,
@@ -352,9 +364,9 @@ describe('AppRoutes: Shop', () => {
     expect(container).toHaveTextContent('hash:#top')
   })
 
-  // #4007: the redirect does not bypass the directory switch.
+  // #4007, #6028: the redirect does not bypass the switches; with Stores and Merch both off there is no Shop.
   it.each([paths.shop.path, '/stores'])(
-    'given the Stores flag is off, when a visitor opens %s, then they land on About as before',
+    'given the Stores and Merch flags are off, when a visitor opens %s, then they land on About as before',
     async route => {
       renderAppRoutes(route, ALL_OFF)
 
@@ -367,4 +379,153 @@ describe('AppRoutes: Shop', () => {
       ).toBeInTheDocument()
     }
   )
+})
+
+const MERCH_ROUTES = [
+  paths.product.getHref('rashguard'),
+  paths.basket.path,
+  paths.checkout.path,
+  paths.order.getHref('0123456789abcdef01234567'),
+  paths.adminShop.path,
+  paths.adminShopProduct.getHref('0123456789abcdef01234567'),
+]
+
+describe('AppRoutes: Merch', () => {
+  // #6026
+  it.each(MERCH_ROUTES)(
+    'given the Merch flag is off, when a visitor opens %s, then they are redirected to About and no product or order request is made',
+    async route => {
+      const requested = vi.fn()
+      server.use(
+        http.get(`*${API_ROUTES.products}*`, () => {
+          requested()
+          return HttpResponse.json(null, { status: 404 })
+        }),
+        http.get(`*${API_ROUTES.orders}*`, () => {
+          requested()
+          return HttpResponse.json(null, { status: 404 })
+        })
+      )
+
+      renderAppRoutes(route, ALL_OFF)
+
+      expect(
+        await screen.findByRole(
+          'heading',
+          { level: 1, name: uiContent.about.title },
+          LAZY_PAGE
+        )
+      ).toBeInTheDocument()
+      expect(requested).not.toHaveBeenCalled()
+    }
+  )
+
+  // #6028: deliberately unlike #3015, Shop stays when only its directory is off.
+  it('given Stores off and Merch on, when a visitor opens /shop, then the Shop page shows the merch section with no directory, no directory search and no store request', async () => {
+    const storesRequested = vi.fn()
+    server.use(
+      http.get(testApiUrl(API_ROUTES.stores), () => {
+        storesRequested()
+        return HttpResponse.json(createPaginatedStores([createStore()], 1, 1))
+      }),
+      http.get(testApiUrl(API_ROUTES.products), () =>
+        HttpResponse.json(
+          createPaginatedProducts([createProductSummary()], 1, 1)
+        )
+      )
+    )
+
+    renderAppRoutes(paths.shop.path, { ...ALL_OFF, Merch: true })
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: uiContent.shop.pageTitle.all },
+        LAZY_PAGE
+      )
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByTestId(MerchFeaturedTestIds.SECTION)
+    ).toBeInTheDocument()
+    expect(screen.getByTestId(LOCATION_TEST_ID)).toHaveTextContent(
+      paths.shop.path
+    )
+    expect(
+      screen.queryByTestId(StoresPageTestIds.SEARCH)
+    ).not.toBeInTheDocument()
+    expect(screen.queryByTestId(StoresPageTestIds.LIST)).not.toBeInTheDocument()
+    expect(storesRequested).not.toHaveBeenCalled()
+  })
+
+  // #6028: an old Stores address still reaches Shop while only merch is on.
+  it('given Stores off and Merch on, when a visitor follows /stores, then they land on the Shop page at /shop', async () => {
+    server.use(
+      http.get(testApiUrl(API_ROUTES.products), () =>
+        HttpResponse.json(createPaginatedProducts([], 1, 1))
+      )
+    )
+
+    renderAppRoutes('/stores', { ...ALL_OFF, Merch: true })
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: uiContent.shop.pageTitle.all },
+        LAZY_PAGE
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByTestId(LOCATION_TEST_ID)).toHaveTextContent(
+      paths.shop.path
+    )
+    // No product is published: the heading only, with no placeholder and no directory empty state (#6003).
+    expect(
+      screen.queryByTestId(MerchFeaturedTestIds.SECTION)
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(uiContent.shop.noData.title)
+    ).not.toBeInTheDocument()
+  })
+
+  // #6028: a merch-only Shop that fails to render blames Shop, not the switched-off directory.
+  it('given Stores off and Merch on, when the Shop page fails to render, then it says Shop could not be loaded', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    // A product entry that is not an object makes the merch section throw while rendering.
+    const broken = [null] as unknown as ProductSummaryDto[]
+    server.use(
+      http.get(testApiUrl(API_ROUTES.products), () =>
+        HttpResponse.json(createPaginatedProducts(broken, 1, 1))
+      )
+    )
+
+    renderAppRoutes(paths.shop.path, { ...ALL_OFF, Merch: true })
+
+    expect(
+      await screen.findByText(uiContent.shop.errors.pageFailed, {}, LAZY_PAGE)
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(uiContent.shop.errors.loadFailed)
+    ).not.toBeInTheDocument()
+  })
+
+  // #6028: with only Merch on, Shop is the first page that is on, so the home address lands there.
+  it('given only Merch is on, when a visitor opens the home address, then they land on Shop', async () => {
+    server.use(
+      http.get(testApiUrl(API_ROUTES.products), () =>
+        HttpResponse.json(createPaginatedProducts([], 1, 1))
+      )
+    )
+
+    renderAppRoutes(paths.home.path, { ...ALL_OFF, Merch: true })
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: uiContent.shop.pageTitle.all },
+        LAZY_PAGE
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByTestId(LOCATION_TEST_ID)).toHaveTextContent(
+      paths.shop.path
+    )
+  })
 })

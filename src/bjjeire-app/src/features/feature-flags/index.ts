@@ -1,9 +1,9 @@
 export { FeatureFlagProvider } from './context/feature-flag-provider'
 export { FeatureFlag } from './components/feature-flag'
 export { FeatureGate } from './components/feature-gate'
-export { createFeatureFlagClient } from './client'
+export { createFeatureFlagClient, isRequirementEnabled } from './client'
 export { useFeatureFlag, useFeatureFlagClient } from './hooks/use-feature-flag'
-export type { FeatureFlagClient } from './client'
+export type { FeatureFlagClient, FeatureFlagRequirement } from './client'
 export {
   loadFeatureFlags,
   readTestOverrides,

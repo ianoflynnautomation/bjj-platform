@@ -16,6 +16,7 @@ public class RecordingShopPaymentGateway implements ShopPaymentGateway {
     private final AtomicBoolean failCheckout = new AtomicBoolean();
     private final AtomicBoolean failStatus = new AtomicBoolean();
     private final AtomicInteger refundFailuresLeft = new AtomicInteger();
+    private final AtomicBoolean refundsPending = new AtomicBoolean();
     private final Map<String, CheckoutStatus> statuses = new ConcurrentHashMap<>();
     private final Map<String, RefundResult> refundsByKey = new ConcurrentHashMap<>();
 
@@ -40,7 +41,7 @@ public class RecordingShopPaymentGateway implements ShopPaymentGateway {
             return earlier;
         }
         refunds.add(request);
-        RefundResult result = new RefundResult("re_test_shop_" + sequence.incrementAndGet(), true);
+        RefundResult result = new RefundResult("re_test_shop_" + sequence.incrementAndGet(), !refundsPending.get());
         refundsByKey.put(request.idempotencyKey(), result);
         return result;
     }
@@ -70,6 +71,11 @@ public class RecordingShopPaymentGateway implements ShopPaymentGateway {
         refundFailuresLeft.set(count);
     }
 
+    /** Answers new refunds as {@code pending}, as Stripe does for some payment methods; a webhook completes them. */
+    public void answerRefundsPending(boolean pending) {
+        refundsPending.set(pending);
+    }
+
     public List<ShopCheckoutRequest> checkouts() {
         return List.copyOf(checkouts);
     }
@@ -84,6 +90,7 @@ public class RecordingShopPaymentGateway implements ShopPaymentGateway {
         failCheckout.set(false);
         failStatus.set(false);
         refundFailuresLeft.set(0);
+        refundsPending.set(false);
         statuses.clear();
         refundsByKey.clear();
     }

@@ -12,15 +12,7 @@ and `.claude/rules/testing.md`. ADRs 0006–0008, 0011.
 
 ## Components
 
-```tsx
-export const MyComponent = function MyComponent({
-  prop1,
-}: MyComponentProps): JSX.Element {
-  // ...
-}
-```
-
-- Named function, not wrapped in `memo`. The React Compiler memoizes
+- Named function, `export const Name = function Name(): JSX.Element`, not wrapped in `memo`. The React Compiler memoizes
   components and render values. New `memo`, `useMemo`, or `useCallback` calls
   are a finding unless the compiler bails out of that function. Existing calls
   can stay.

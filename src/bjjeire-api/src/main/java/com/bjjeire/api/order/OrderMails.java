@@ -56,6 +56,41 @@ final class OrderMails {
         return new MailMessage(order.getEmail(), "Order not confirmed, refund issued: " + order.getNumber(), body);
     }
 
+    /** #6019: the order left, with its tracking reference when the organiser gave one. */
+    static MailMessage dispatched(MerchOrder order) {
+        String tracking = order.getDispatch() == null || order.getDispatch().getTrackingReference() == null
+                ? "We did not get a tracking reference for this parcel."
+                : "Tracking reference: " + order.getDispatch().getTrackingReference();
+        String body = """
+                Your order is on its way.
+
+                Order: %s
+
+                %s
+
+                %s
+
+                Delivering to:
+                %s
+                """.formatted(order.getNumber(), lines(order), tracking, address(order.getAddress()));
+        return new MailMessage(order.getEmail(), "Your order is on its way: " + order.getNumber(), body);
+    }
+
+    /** #6020: the organiser cancelled the order and the full amount went back to the original payment method. */
+    static MailMessage cancelledRefunded(MerchOrder order) {
+        String body = """
+                Your order has been cancelled and refunded in full.
+
+                Order: %s
+
+                %s
+
+                Refunded: %s, to your original payment method. It can take 5 to 10 days to appear.
+                If you did not ask for this, reply to this email.
+                """.formatted(order.getNumber(), lines(order), euro(order.getTotalCents()));
+        return new MailMessage(order.getEmail(), "Order cancelled and refunded: " + order.getNumber(), body);
+    }
+
     private static String lines(MerchOrder order) {
         return order.getLines().stream()
                 .map(line -> "%s, size %s × %d: %s"

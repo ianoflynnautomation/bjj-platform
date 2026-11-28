@@ -10,10 +10,18 @@ paths:
 
 # Testing Conventions
 
-Layer ownership, Spec-To-Check overlays (`specs/stc/`), and agent TDD rules:
-[docs/testing-strategy.md](../../docs/testing-strategy.md).
+Which tier owns the assertion is the Agent entry at the top of [docs/testing-strategy.md](../../docs/testing-strategy.md). One issue, one tier, named on the **Owns** line and in `traceability.md`. This file is how to write that test. There is no coverage percentage.
 
 Write the failing test first, run it, and confirm it fails for the intended reason before writing the implementation.
+
+## Traps
+
+- No `@MockBean` and no `@DirtiesContext`. All `*IT` classes share one Spring context. A mocked repository in an `*IT` is a slow unit test.
+- No WireMock in front of Mongo, and no in-memory Mongo.
+- Register a new `@Document` type on `MongoIntegrationTest.resetPersistentState()`.
+- Do not snapshot the DOM, re-test a child from its parent, or assert `data-testid` plumbing.
+- No Playwright `*.spec.ts` in this repo. Do not assert a seeded row is on page 1 of an unfiltered list.
+- Selectors are `getByRole`, `getByLabelText`, `getByText`, or a test-id constant. No generated CSS or XPath.
 
 ## Frontend (Vitest)
 

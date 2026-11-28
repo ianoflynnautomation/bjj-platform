@@ -41,9 +41,27 @@ Agentic PR checks: `.github/workflows-aw/`.
 
 ## SDLC
 
+Default, for a change to a living feature:
+
 ```
-constitution → specify → plan → tasks → tests → code → images/contracts → Flux
+/spec → review → /clear → /build-feature → spec-verifier → /review
+                                            ↘ qa-subagent, when visitors can see the change
 ```
+
+A large change, a new capability or a large addition to one that already has a living file:
+
+```
+/speckit-specify → /speckit-clarify → /speckit-plan → /speckit-tasks → /speckit-analyze
+→ /clear → /build-feature specs/###-slug/spec.md
+```
+
+`/build-feature` writes the failing test first, then the code, then folds the shipped
+behaviour back into `features/` and `stc/`. The numbered directory stays as the design
+record. Do not run `/speckit-implement`, `/speckit-converge`, `/speckit-checklist`, or
+`/speckit-constitution`. The Spec Kit workflow in `.specify/workflows/speckit/` stops
+after tasks for the same reason.
+
+Shipped work leaves this repo as images and contracts. Flux deploys them.
 
 Existing behaviour is reverse-engineered here (brownfield). New work adds a
 numbered Spec Kit directory (`specs/00N-slug/`) **or** updates the living
