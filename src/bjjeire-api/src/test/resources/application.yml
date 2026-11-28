@@ -12,7 +12,7 @@ management:
 
 spring:
   mongodb:
-    database: BjjEireTest
+    database: bjjeire_test
   # Same as src/main/resources/application.yml (ADR-0017): a completed publication is deleted.
   modulith:
     events:

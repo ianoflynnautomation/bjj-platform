@@ -1,12 +1,12 @@
 import { paths } from '@/config/paths'
-import type { FeatureFlagName } from '@/features/feature-flags/definitions'
+import type { FeatureFlagRequirement } from '@/features/feature-flags/client'
 import {
   lazyWithPreload,
   type PreloadableComponent,
 } from '@/lib/lazy-with-preload'
 
 export interface FeatureConfig {
-  flag: FeatureFlagName
+  flag: FeatureFlagRequirement
   path: string
   Component: PreloadableComponent
 }
@@ -29,7 +29,8 @@ export const features = [
   },
   {
     // The directory keeps its Stores flag; only the visible name and address became Shop.
-    flag: 'Stores',
+    // Shop stays while either the directory or merch is on (#6028), unlike Competitions (#3015).
+    flag: ['Stores', 'Merch'],
     path: paths.shop.path,
     Component: lazyWithPreload(() => import('@/pages/ShopPage')),
   },

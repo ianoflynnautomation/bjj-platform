@@ -7,6 +7,10 @@ import { initialGymFilters } from '@/features/gyms/hooks/useGymsPage'
 import { initialEventFilters } from '@/features/bjjevents/hooks/useEventsPage'
 import { initialCompetitionFilters } from '@/features/competitions/hooks/useCompetitionsPage'
 import { initialStoreFilters } from '@/features/stores/hooks/useStoresPage'
+import {
+  useFeatureFlagClient,
+  type FeatureFlagClient,
+} from '@/features/feature-flags'
 
 const PREFETCH_STALE_TIME = 30_000
 
@@ -20,7 +24,10 @@ const withPage = <T extends { page?: number }>(params: T): T => ({
 // mirrors usePaginatedQuery: `[...queryKeyBase, { ...params, page: currentPage }]`.
 // Keep these query keys in sync with the corresponding feature hook.
 const registry: Partial<
-  Record<string, (queryClient: QueryClient) => Promise<void>>
+  Record<
+    string,
+    (queryClient: QueryClient, flags: FeatureFlagClient) => Promise<void>
+  >
 > = {
   events: queryClient =>
     queryClient
@@ -47,23 +54,31 @@ const registry: Partial<
         staleTime: PREFETCH_STALE_TIME,
       })
       .then(noop, noop),
-  shop: queryClient =>
-    queryClient
-      .query({
-        queryKey: ['stores', withPage(initialStoreFilters)],
-        queryFn: () => getStores(withPage(initialStoreFilters)),
-        staleTime: PREFETCH_STALE_TIME,
-      })
-      .then(noop, noop),
+  // Shop opens with only merch on too (#6028); then there is no directory to warm.
+  shop: (queryClient, flags) =>
+    flags.isEnabled('Stores')
+      ? queryClient
+          .query({
+            queryKey: ['stores', withPage(initialStoreFilters)],
+            queryFn: () => getStores(withPage(initialStoreFilters)),
+            staleTime: PREFETCH_STALE_TIME,
+          })
+          .then(noop, noop)
+      : Promise.resolve(),
 }
 
 /** Warm the first page of a route's data. No-op for routes without a list query (e.g. About). */
-export function prefetchRouteData(queryClient: QueryClient, id: string): void {
-  void registry[id]?.(queryClient)
+export function prefetchRouteData(
+  queryClient: QueryClient,
+  id: string,
+  flags: FeatureFlagClient
+): void {
+  void registry[id]?.(queryClient, flags)
 }
 
 /** Returns a handler that prefetches a nav route's data on hover/focus. */
 export function useRoutePrefetch(): (id: string) => void {
   const queryClient = useQueryClient()
-  return (id: string) => prefetchRouteData(queryClient, id)
+  const flags = useFeatureFlagClient()
+  return (id: string) => prefetchRouteData(queryClient, id, flags)
 }

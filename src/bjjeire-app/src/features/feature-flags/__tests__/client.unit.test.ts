@@ -29,20 +29,14 @@ describe('feature flag catalogue', () => {
   it('given the route table, when it is compared with the catalogue, then both list the same flags apart from those that switch a view inside a page or guard only sub-pages', () => {
     // BjjEireCompetitions has no landing page of its own (#3015): it guards
     // the /competitions/:slug pages, the account pages and the featured section.
-    // Merch has no landing page either: it guards the featured section on Shop,
-    // the product pages and the shop admin (specs/003-bjjeire-merch-shop).
-    const flagsWithoutARoute = [
-      'GymsMap',
-      'EventsMap',
-      'BjjEireCompetitions',
-      'Merch',
-    ]
+    // Merch shares Shop with Stores (#6028): the route opens while either is on.
+    const flagsWithoutARoute = ['GymsMap', 'EventsMap', 'BjjEireCompetitions']
     expect(featureSubRoutes.map(route => route.flag)).toContain(
       'BjjEireCompetitions'
     )
     expect(featureSubRoutes.map(route => route.flag)).toContain('Merch')
 
-    expect(features.map(feature => feature.flag).sort()).toEqual(
+    expect(features.flatMap(feature => feature.flag).sort()).toEqual(
       FEATURE_FLAG_NAMES.filter(
         name => !flagsWithoutARoute.includes(name)
       ).sort()

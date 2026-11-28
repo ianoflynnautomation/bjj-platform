@@ -119,7 +119,46 @@ openapi:
       path: /api/v1/order/stripe-webhook
       auth: stripe (Stripe-Signature against STRIPE_SHOP_WEBHOOK_SECRET; placeholder -> 503)
       notes: hidden from OpenAPI; handles only objects with metadata.bjjeireKind = order; ledger OrderStripeEvent (specs/003-bjjeire-merch-shop/contracts/stripe-webhook.md)
-      covers: ["#6007", "#6008", "#6009"]
+      covers: ["#6007", "#6008", "#6009", "#6020", "#6021"]
+    # ---- Merch orders: organiser (slice 4). Writer scope. ----
+    - method: GET
+      path: /api/v1/order/admin
+      auth: admin
+      query: status? (OrderStatus), page, pageSize
+      response: PagedResponse<AdminOrderDto> # newest first; lines, amounts, email, address, paymentStatus, paymentUnconfirmed, refund{status, amountCents, attempts, requestedAt, completedAt, failureReason}, dispatch
+      notes: never accessKey, accessKeyHash or clientIp; an unknown status is 400
+      covers: ["#6018", "#6025"]
+    - method: GET
+      path: /api/v1/order/admin?format=csv
+      auth: admin
+      query: status?
+      response: text/csv, attachment order-<Irish date>.csv; columns in order.OrderCsv.COLUMNS; a leading = + - @ tab or CR is escaped with an apostrophe
+      covers: ["#6018"]
+    - method: POST
+      path: /api/v1/order/admin/{id}/dispatch
+      auth: admin
+      request: DispatchCommand # trackingReference? (≤ 100), body optional
+      response: AdminOrderDto (status DISPATCHED); mails the shopper; a dispatched order is returned unchanged
+      conflicts: [order-not-confirmed]
+      covers: ["#6019"]
+    - method: POST
+      path: /api/v1/order/admin/{id}/refund
+      auth: admin
+      request: RefundCommand # confirmDispatched (boolean)
+      response: AdminOrderDto (status REFUNDED; refund.status REFUNDED, PENDING, or FAILED when Stripe could not complete it)
+      notes: full amount, key order-refund-<id>-<attempt>; stock returns unless dispatched; asking again retries a FAILED refund and returns a completed or pending one unchanged
+      conflicts: [order-not-refundable, dispatched-needs-confirmation, conflict (changed meanwhile)]
+      covers: ["#6020", "#6021"]
+    - method: GET
+      path: /api/v1/order/admin/settings
+      auth: admin
+      response: ShopSettingsDto # deliveryFeeCents, version (0 before the first save)
+    - method: PUT
+      path: /api/v1/order/admin/settings
+      auth: admin
+      request: ShopSettingsCommand # deliveryFeeCents 0-5000, version
+      response: ShopSettingsDto
+      conflicts: [conflict (stale version)]
 spa:
   routes:
     - path: /shop

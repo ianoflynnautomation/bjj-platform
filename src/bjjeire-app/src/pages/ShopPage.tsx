@@ -1,54 +1,33 @@
 import type { JSX } from 'react'
+import PageErrorBoundary from '@/components/error/page-error-boundary'
+import PageLayout from '@/components/layout/page-layout'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { StoresList } from '@/features/stores/components/store-list'
-import { StoresPageHeader } from '@/features/stores/components/stores-page-header'
-import { ListSearchInput } from '@/components/ui/search/list-search-input'
-import { ListPageShell } from '@/components/layout/list-page-shell'
 import { uiContent } from '@/config/ui-content'
-import { useStoresPage } from '@/features/stores/hooks/useStoresPage'
-import { StoresPageTestIds } from '@/constants/storeDataTestIds'
+import { useFeatureFlag } from '@/features/feature-flags'
+import { StoreDirectory } from '@/features/stores/components/store-directory'
+import { StoresPageHeader } from '@/features/stores/components/stores-page-header'
 import { FeaturedMerch } from '@/features/merch/components/featured-merch'
 
-const { search, errors, noData } = uiContent.shop
-
+/**
+ * Shop: the merch section above the store directory. The route is open while
+ * Stores or Merch is on. With Stores off the page shows the merch section only,
+ * with no directory, search or store request (#6028). With Merch off
+ * FeaturedMerch renders nothing and requests nothing (#6026).
+ */
 export default function ShopPage(): JSX.Element {
   useDocumentTitle(uiContent.shop.documentTitle)
-  const page = useStoresPage()
-  const {
-    filteredItems: filteredStores,
-    paginationInfo,
-    isLoading,
-    search: storeSearch,
-  } = page
+  const directoryOn = useFeatureFlag('Stores')
+
+  if (directoryOn) {
+    return <StoreDirectory featured={<FeaturedMerch />} />
+  }
 
   return (
-    <ListPageShell
-      content={{ errorMessage: errors.loadFailed, search, noData }}
-      page={page}
-      renderList={data => <StoresList stores={data} />}
-      header={
-        <StoresPageHeader
-          totalStores={
-            storeSearch.isSearchActive
-              ? filteredStores.length
-              : paginationInfo?.totalItems
-          }
-        />
-      }
-      featured={<FeaturedMerch />}
-      filterBar={
-        <div className="w-full sm:max-w-160">
-          <ListSearchInput
-            inputId="store-search"
-            content={search}
-            value={storeSearch.searchTerm}
-            onChange={storeSearch.setSearchTerm}
-            onClear={storeSearch.clearSearch}
-            disabled={isLoading}
-            dataTestId={StoresPageTestIds.SEARCH}
-          />
-        </div>
-      }
-    />
+    <PageErrorBoundary errorMessage={uiContent.shop.errors.pageFailed}>
+      <PageLayout>
+        <StoresPageHeader />
+        <FeaturedMerch />
+      </PageLayout>
+    </PageErrorBoundary>
   )
 }

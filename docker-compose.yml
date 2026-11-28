@@ -28,8 +28,8 @@ services:
     environment:
       - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-production}
       - SERVER_PORT=${SERVER_PORT:-8080}
-      - MONGODB_URI=mongodb://${MONGODB_USER:-admin}:${MONGODB_PASSWORD:-password}@${MONGODB_HOST:-mongodb}:${MONGODB_PORT:-27017}/${MONGODB_DB:-Mongodb}?authSource=admin&authMechanism=SCRAM-SHA-256
-      - MONGODB_DATABASE=${MONGODB_DB:-Mongodb}
+      - MONGODB_URI=mongodb://${MONGODB_USER:-admin}:${MONGODB_PASSWORD:-password}@${MONGODB_HOST:-mongodb}:${MONGODB_PORT:-27017}/${MONGODB_DB:-bjjeire_dev}?authSource=admin&authMechanism=SCRAM-SHA-256
+      - MONGODB_DATABASE=${MONGODB_DB:-bjjeire_dev}
       - CORS_ALLOWED_ORIGIN=${CORS_ALLOWED_ORIGIN}
       - READ_ONLY_MODE_ENABLED=${READ_ONLY_MODE_ENABLED:-true}
       - RATE_LIMIT_ENABLED=${RATE_LIMIT_ENABLED:-true}

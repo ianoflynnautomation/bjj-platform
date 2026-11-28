@@ -55,6 +55,12 @@ else
   (cd src/bjjeire-app && npm install)
 fi
 
+# Chromium and its system libraries, for `npx playwright cli` (the qa-subagent's
+# browser) and the Vitest browser project. Without --with-deps the binary is
+# downloaded but cannot start (missing libnspr4 and friends).
+echo "==> Installing Playwright Chromium with system dependencies..."
+(cd src/bjjeire-app && npx playwright install --with-deps chromium)
+
 # Static binary on PATH for every shell. Compose publishes the API on the Mac,
 # so `stripe listen` in this container forwards to host.docker.internal:5003.
 echo "==> Installing Stripe CLI..."

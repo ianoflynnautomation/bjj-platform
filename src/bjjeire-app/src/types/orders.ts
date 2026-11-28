@@ -83,6 +83,66 @@ export interface OrderDto {
   refundStatus?: OrderRefundStatus | null
 }
 
+export type OrderPaymentStatus = 'PENDING' | 'PAID' | 'FAILED'
+
+/** The organiser's view of a refund (#6020, #6021). FAILED means Stripe could not complete it. */
+export interface AdminOrderRefundDto {
+  status: OrderRefundStatus
+  amountCents: number
+  attempts: number
+  requestedAt?: string | null
+  completedAt?: string | null
+  failureReason?: string | null
+}
+
+/** An order as the organiser fulfils it (#6018). Never the guest's access key. */
+export interface AdminOrderDto {
+  id: string
+  number: string
+  status: OrderStatus
+  createdAt: string
+  paidAt?: string | null
+  lines: OrderLineDto[]
+  itemsCents: number
+  deliveryCents: number
+  totalCents: number
+  currency: string
+  email: string
+  address: DeliveryAddressDto
+  paymentStatus?: OrderPaymentStatus | null
+  /** Stripe has the payment but no webhook confirmed it: resolve it by hand. */
+  paymentUnconfirmed: boolean
+  refund?: AdminOrderRefundDto | null
+  dispatch?: OrderDispatchDto | null
+}
+
+export interface DispatchCommand {
+  trackingReference?: string | null
+}
+
+export interface RefundCommand {
+  /** Required to refund an order whose goods already left. */
+  confirmDispatched: boolean
+}
+
+export interface ShopSettingsDto {
+  deliveryFeeCents: number
+  version: number
+}
+
+export interface ShopSettingsCommand {
+  deliveryFeeCents: number
+  version: number
+}
+
+export const ORDER_STATUSES: readonly OrderStatus[] = [
+  'AWAITING_PAYMENT',
+  'CONFIRMED',
+  'DISPATCHED',
+  'REFUNDED',
+  'EXPIRED',
+]
+
 export interface ShopDeliveryDto {
   deliveryFeeCents: number
   currency: string

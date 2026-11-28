@@ -8,8 +8,59 @@ import type {
   StockCommand,
   UpdateProductCommand,
 } from '@/types/products'
+import type {
+  AdminOrderDto,
+  DispatchCommand,
+  OrderStatus,
+  RefundCommand,
+  ShopSettingsCommand,
+  ShopSettingsDto,
+} from '@/types/orders'
 
-const { productsAdmin } = API_RESOURCE_ROUTES
+const { productsAdmin, ordersAdmin } = API_RESOURCE_ROUTES
+
+const orderPath = (id: string): string =>
+  `${ordersAdmin}/${encodeURIComponent(id)}`
+
+/** One page of orders, newest first; every status unless one is given (#6018). */
+export const getAdminOrders = (
+  status: OrderStatus | null,
+  page: number
+): Promise<PaginatedResponse<AdminOrderDto>> =>
+  api.get(ordersAdmin, {
+    params: { page, pageSize: ORDERS_PAGE_SIZE, ...(status ? { status } : {}) },
+  })
+
+/** Every matching order as CSV text, for a download built in the browser (the request needs the token). */
+export const exportAdminOrders = (
+  status: OrderStatus | null
+): Promise<string> =>
+  api.get(ordersAdmin, {
+    params: { format: 'csv', ...(status ? { status } : {}) },
+    responseType: 'text',
+  })
+
+/** Marks a paid order sent and mails the shopper (#6019). */
+export const dispatchOrder = (
+  id: string,
+  command: DispatchCommand
+): Promise<AdminOrderDto> => api.post(`${orderPath(id)}/dispatch`, command)
+
+/** Cancels an order with a full refund (#6020); asking again retries a failed refund (#6021). */
+export const refundOrder = (
+  id: string,
+  command: RefundCommand
+): Promise<AdminOrderDto> => api.post(`${orderPath(id)}/refund`, command)
+
+export const getShopSettings = (): Promise<ShopSettingsDto> =>
+  api.get(`${ordersAdmin}/settings`)
+
+export const updateShopSettings = (
+  command: ShopSettingsCommand
+): Promise<ShopSettingsDto> => api.put(`${ordersAdmin}/settings`, command)
+
+/** Orders per page in the organiser's list. */
+const ORDERS_PAGE_SIZE = 20
 
 /** The API's largest page: the organiser sees every product at once. */
 const ADMIN_PAGE_SIZE = 100

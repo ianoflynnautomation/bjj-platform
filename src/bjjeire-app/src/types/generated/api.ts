@@ -69,6 +69,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/order/admin/settings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get the shop's settings: the flat delivery fee */
+    get: operations['getSettings']
+    /**
+     * Set the flat delivery fee
+     * @description 0 to 5000 cents. Applies to orders made from now on. Send the version from the last read; a stale one is 409.
+     */
+    put: operations['updateSettings']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/gym/{id}': {
     parameters: {
       query?: never
@@ -386,6 +407,46 @@ export interface paths {
      * @description The order's open Stripe Checkout page again, while its hold lasts. orderKey is not returned. 409 hold-expired once the hold ended, and 409 payment-received when Stripe already has the money.
      */
     post: operations['resumeCheckout_1']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/order/admin/{id}/refund': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Cancel an order with a full refund
+     * @description Refunds the full amount to the original payment method and mails the shopper once it completes. An order not yet sent gets its stock back. A dispatched order needs confirmDispatched: true (409 dispatched-needs-confirmation otherwise) and keeps its stock out. An unpaid order is 409 order-not-refundable. A refund Stripe could not complete shows as refund.status FAILED; asking again retries it. A completed or pending refund is returned unchanged.
+     */
+    post: operations['refundOrder']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/order/admin/{id}/dispatch': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Mark a paid order dispatched
+     * @description Mails the shopper, with the tracking reference if one is given (at most 100 characters). An order that is not paid and waiting is 409 order-not-confirmed. Dispatching a dispatched order returns it unchanged.
+     */
+    post: operations['dispatchOrder']
     delete?: never
     options?: never
     head?: never
@@ -715,6 +776,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/order/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export orders as CSV
+     * @description Every matching order, newest first, named order-<Irish date>.csv. A value a spreadsheet would run as a formula starts with an apostrophe.
+     */
+    get: operations['listOrders']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/featureflag': {
     parameters: {
       query?: never
@@ -1034,6 +1115,18 @@ export interface components {
       sizes: components['schemas']['SizeStockDto'][]
       /** Format: int64 */
       version: number
+    }
+    ShopSettingsCommand: {
+      /** Format: int32 */
+      deliveryFeeCents: number
+      /** Format: int64 */
+      version: number
+    }
+    ShopSettingsDto: {
+      /** Format: int32 */
+      deliveryFeeCents?: number
+      /** Format: int64 */
+      version?: number
     }
     Affiliation: {
       name?: string
@@ -1489,6 +1582,71 @@ export interface components {
       /** Format: int32 */
       totalCents?: number
     }
+    RefundCommand: {
+      confirmDispatched?: boolean
+    }
+    AdminOrderDto: {
+      id?: string
+      number?: string
+      /** @enum {string} */
+      status?:
+        'AWAITING_PAYMENT' | 'CONFIRMED' | 'DISPATCHED' | 'EXPIRED' | 'REFUNDED'
+      /** Format: date-time */
+      createdAt?: string
+      /** Format: date-time */
+      paidAt?: string
+      lines?: components['schemas']['OrderLineDto'][]
+      /** Format: int32 */
+      itemsCents?: number
+      /** Format: int32 */
+      deliveryCents?: number
+      /** Format: int32 */
+      totalCents?: number
+      currency?: string
+      email?: string
+      address?: components['schemas']['DeliveryAddressDto']
+      /** @enum {string} */
+      paymentStatus?: 'PENDING' | 'PAID' | 'FAILED'
+      paymentUnconfirmed?: boolean
+      refund?: components['schemas']['AdminOrderRefundDto']
+      dispatch?: components['schemas']['OrderDispatchDto']
+    }
+    AdminOrderRefundDto: {
+      /** @enum {string} */
+      status?: 'PENDING' | 'REFUNDED' | 'FAILED'
+      /** Format: int32 */
+      amountCents?: number
+      /** Format: int32 */
+      attempts?: number
+      /** Format: date-time */
+      requestedAt?: string
+      /** Format: date-time */
+      completedAt?: string
+      failureReason?: string
+    }
+    OrderDispatchDto: {
+      /** Format: date-time */
+      dispatchedAt?: string
+      trackingReference?: string
+    }
+    OrderLineDto: {
+      productId?: string
+      productName?: string
+      /** @enum {string} */
+      kind?: 'RASHGUARD' | 'SHORTS' | 'T_SHIRT'
+      /** @enum {string} */
+      sizeId?: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'
+      /** Format: int32 */
+      quantity?: number
+      /** Format: int32 */
+      unitPriceCents?: number
+      /** Format: int32 */
+      lineCents?: number
+      photo?: string
+    }
+    DispatchCommand: {
+      trackingReference?: string
+    }
     CreateGymCommand: {
       data: components['schemas']['GymDto']
     }
@@ -1621,11 +1779,6 @@ export interface components {
       data?: components['schemas']['AdminProductDto'][]
       pagination?: components['schemas']['PaginationMetadata']
     }
-    OrderDispatchDto: {
-      /** Format: date-time */
-      dispatchedAt?: string
-      trackingReference?: string
-    }
     OrderDto: {
       id?: string
       number?: string
@@ -1652,26 +1805,15 @@ export interface components {
       /** @enum {string} */
       refundStatus?: 'PENDING' | 'REFUNDED' | 'FAILED'
     }
-    OrderLineDto: {
-      productId?: string
-      productName?: string
-      /** @enum {string} */
-      kind?: 'RASHGUARD' | 'SHORTS' | 'T_SHIRT'
-      /** @enum {string} */
-      sizeId?: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'
-      /** Format: int32 */
-      quantity?: number
-      /** Format: int32 */
-      unitPriceCents?: number
-      /** Format: int32 */
-      lineCents?: number
-      photo?: string
-    }
     ShopDeliveryDto: {
       /** Format: int32 */
       deliveryFeeCents?: number
       currency?: string
       countries?: string[]
+    }
+    PagedResponseAdminOrderDto: {
+      data?: components['schemas']['AdminOrderDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
     }
     PagedResponseGymDto: {
       data?: components['schemas']['GymDto'][]
@@ -1962,6 +2104,50 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['AdminProductDto']
+        }
+      }
+    }
+  }
+  getSettings: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ShopSettingsDto']
+        }
+      }
+    }
+  }
+  updateSettings: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ShopSettingsCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ShopSettingsDto']
         }
       }
     }
@@ -2682,6 +2868,58 @@ export interface operations {
       }
     }
   }
+  refundOrder: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RefundCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AdminOrderDto']
+        }
+      }
+    }
+  }
+  dispatchOrder: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['DispatchCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AdminOrderDto']
+        }
+      }
+    }
+  }
   getAll: {
     parameters: {
       query?: {
@@ -3249,6 +3487,36 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['ShopDeliveryDto']
+        }
+      }
+    }
+  }
+  listOrders: {
+    parameters: {
+      query?: {
+        status?:
+          | 'AWAITING_PAYMENT'
+          | 'CONFIRMED'
+          | 'DISPATCHED'
+          | 'EXPIRED'
+          | 'REFUNDED'
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseAdminOrderDto']
+          'text/csv': string
         }
       }
     }

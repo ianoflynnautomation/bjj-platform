@@ -18,7 +18,7 @@ spring:
       completion-mode: delete
   mongodb:
     uri: ${MONGODB_URI:mongodb://localhost:27017}
-    database: ${MONGODB_DATABASE:BjjEire}
+    database: ${MONGODB_DATABASE:bjjeire_dev}
   jackson:
     property-naming-strategy: LOWER_CAMEL_CASE
     default-property-inclusion: non_null

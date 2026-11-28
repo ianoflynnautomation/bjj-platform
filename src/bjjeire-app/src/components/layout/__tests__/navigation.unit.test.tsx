@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import Navigation from '../navigation'
 import { NavigationTestIds } from '@/constants/commonDataTestIds'
 import { CompetitorNavTestIds } from '@/constants/competitorDataTestIds'
+import { BasketTestIds } from '@/constants/merchDataTestIds'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { renderWithProviders } from '@/testing/render-utils'
@@ -36,6 +37,31 @@ describe('Navigation', () => {
       const link = screen.getByTestId(CompetitorNavTestIds.ACCOUNT_LINK)
       expect(link).toHaveAttribute('href', paths.accountProfile.getHref())
       expect(link).toHaveAccessibleName(uiContent.competitor.accountLink)
+    })
+  })
+
+  describe('Basket', () => {
+    // #6026: no basket while merch is off.
+    it('given the Merch flag is off, when the nav renders and the menu opens, then there is no basket link', async () => {
+      const { user } = renderWithProviders(<Navigation />, { featureFlags })
+
+      await user.click(screen.getByTestId(NavigationTestIds.MOBILE_TOGGLE))
+
+      expect(screen.queryByTestId(BasketTestIds.BADGE)).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId(BasketTestIds.MENU_LINK)
+      ).not.toBeInTheDocument()
+    })
+
+    it('given the Merch flag is on, when the nav renders, then the basket leads to the basket page', () => {
+      renderWithProviders(<Navigation />, {
+        featureFlags: { ...featureFlags, Merch: true },
+      })
+
+      expect(screen.getByTestId(BasketTestIds.BADGE)).toHaveAttribute(
+        'href',
+        paths.basket.getHref()
+      )
     })
   })
 

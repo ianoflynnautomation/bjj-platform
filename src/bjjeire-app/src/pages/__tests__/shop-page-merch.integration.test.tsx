@@ -108,6 +108,67 @@ describe('ShopPage: BJJ Éire merch section', () => {
     expect(await screen.findByText('Grappling Store')).toBeInTheDocument()
   })
 
+  // #6001: each card shows its own product's kind, price and stock mark, not a neighbour's.
+  it('given one product of each kind with different prices and stock, when a visitor opens Shop, then every card shows its own kind, euro price to the cent and Out of stock mark', async () => {
+    seedProducts([
+      createProductSummary({
+        name: 'Harp Rashguard',
+        kind: 'RASHGUARD',
+        priceCents: 4550,
+        soldOut: true,
+      }),
+      createProductSummary({
+        name: 'Competition Shorts',
+        kind: 'SHORTS',
+        priceCents: 3505,
+        soldOut: false,
+      }),
+      createProductSummary({
+        name: 'Logo T-Shirt',
+        kind: 'T_SHIRT',
+        priceCents: 1999,
+        soldOut: true,
+      }),
+    ])
+    seedStores([])
+    renderShopPage(ON)
+
+    const section = await findSection()
+    const cards = within(section)
+      .getAllByTestId(MerchFeaturedTestIds.CARD)
+      .map(card => {
+        const shown = within(card)
+        return {
+          name: shown.getByTestId(MerchCardTestIds.NAME).textContent,
+          kind: shown.getByTestId(MerchCardTestIds.KIND).textContent,
+          price: shown.getByTestId(MerchCardTestIds.PRICE).textContent,
+          outOfStock:
+            shown.queryByTestId(MerchCardTestIds.OUT_OF_STOCK)?.textContent ??
+            null,
+        }
+      })
+    expect(cards).toEqual([
+      {
+        name: 'Harp Rashguard',
+        kind: merch.kinds.RASHGUARD,
+        price: '€45.50',
+        outOfStock: merch.card.outOfStock,
+      },
+      {
+        name: 'Competition Shorts',
+        kind: merch.kinds.SHORTS,
+        price: '€35.05',
+        outOfStock: null,
+      },
+      {
+        name: 'Logo T-Shirt',
+        kind: merch.kinds.T_SHIRT,
+        price: '€19.99',
+        outOfStock: merch.card.outOfStock,
+      },
+    ])
+  })
+
   // #6001: a product saved without a photo yet still has a card.
   it('given a product with no photo, when its card renders, then it shows no broken image', async () => {
     seedProducts([createProductSummary({ name: 'Logo Tee', photo: null })])

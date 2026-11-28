@@ -1,4 +1,5 @@
 import type {
+  AdminOrderDto,
   OrderCheckoutDto,
   OrderDto,
   ShopDeliveryDto,
@@ -35,6 +36,32 @@ export function createOrderCheckout(
     checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_shop_1',
     holdExpiresAt: '2026-11-23T10:30:00Z',
     totalCents: 9650,
+    ...overrides,
+  }
+}
+
+/** An order as the organiser's list shows it: paid and waiting to be sent, unless overridden. */
+export function createAdminOrder(
+  overrides: Partial<AdminOrderDto> = {}
+): AdminOrderDto {
+  const order = createOrder()
+  return {
+    id: order.id,
+    number: `BJE-20261123-${order.id.slice(-6).toUpperCase()}`,
+    status: 'CONFIRMED',
+    createdAt: order.createdAt,
+    paidAt: order.paidAt,
+    lines: order.lines,
+    itemsCents: order.itemsCents,
+    deliveryCents: order.deliveryCents,
+    totalCents: order.totalCents,
+    currency: order.currency,
+    email: order.email,
+    address: order.address,
+    paymentStatus: 'PAID',
+    paymentUnconfirmed: false,
+    refund: null,
+    dispatch: null,
     ...overrides,
   }
 }

@@ -165,7 +165,8 @@ With merch off, every merch address (`/shop/products/:slug`, `/shop/basket`,
 lands on the default page with no product or order request, and the
 navigation has no basket. With the directory off and merch on, Shop keeps
 its heading and shows the merch section with no store request; an old
-`/stores` link still reaches it. This deliberately differs from
+`/stores` link still reaches it, and when every other page is off the home
+address lands there too. This deliberately differs from
 Competitions (`#3015`), where the page goes away with its directory. If no
 product is published then, Shop shows its heading and nothing else, with no
 placeholder, as `#6003` asks.

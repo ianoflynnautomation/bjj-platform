@@ -10,7 +10,7 @@ status: living
 
 # STC: Shop
 
-**Requirements**: `bjjeire/requirements` · epic `&4` (directory) · merch epic (`#6001`–`#6028`, provisional; added as their slices ship: `#6026`, `#6027` with slice 0; `#6001`–`#6004`, `#6013`–`#6017` with slice 2; `#6005`–`#6012` with slice 3)
+**Requirements**: `bjjeire/requirements` · epic `&4` (directory) · merch epic (`#6001`–`#6028`, provisional; added as their slices ship: `#6026`, `#6027` with slice 0; `#6001`–`#6004`, `#6013`–`#6017` with slice 2; `#6005`–`#6012` with slice 3; `#6018`–`#6021` and the orders half of `#6025` with slice 4; the SPA half of `#6026` and `#6028` with US7)
 
 ## User intent
 
@@ -83,9 +83,10 @@ Given a link or bookmark to `/stores` or anything under it,
 When a visitor follows it,
 Then they land on `/shop` (history replaced),
 And the site map lists `/shop` and not `/stores`.
-Given the `Stores` switch is off,
+Given the `Stores` and `Merch` switches are both off,
 When a visitor opens `/stores` or `/shop`,
 Then they land on the default page as before.
+(With `Merch` on they reach Shop: `#6028`.)
 
 **Owns**: T4 `app-routes.integration.test.tsx`; T3 `sitemap.unit.test.ts`. **T6**: `bjjeire-tests`.
 
@@ -95,11 +96,12 @@ Given the `Merch` switch is off (the default, `FEATURE_MERCH=false`),
 When anyone calls a product or order route (`/api/v1/product/**`, `/api/v1/order/**`, including the shop's webhook),
 Then the API answers 404 `urn:bjjeire:not-found` with a `traceId`, before authentication, whatever the token,
 And `GET /api/v1/featureflag` reports `"Merch": false`,
-And the SPA treats an unreachable flag service as merch off.
+And the SPA treats an unreachable flag service as merch off,
+And `/shop/products/:slug`, `/shop/basket`, `/shop/checkout`, `/shop/orders/:id`, `/admin/shop` and `/admin/shop/products/:id` land on the default page with no product or order request,
+And the navigation shows no basket, on a wide screen or in the phone menu,
+And Shop shows the directory with no merch section and no product request.
 
-_Slice 0 owns the API side. The SPA side (no merch section, basket, product page or merch admin screen) lands with those screens in slices 2–4._
-
-**Owns**: T1 `MerchFeatureGateFilterTest`, `FeatureFlagDefaultsTest`, `FeatureFlagServiceTest`, `CrossCuttingFilterTest`; T2 `MerchFeatureOffIT`; T3 `feature-flag-resolve.integration.test.ts`. **T6**: `bjjeire-tests` once the screens exist.
+**Owns**: API side: T1 `MerchFeatureGateFilterTest`, `FeatureFlagDefaultsTest`, `FeatureFlagServiceTest`, `CrossCuttingFilterTest`; T2 `MerchFeatureOffIT`. SPA side: T4 `app-routes.integration.test.tsx` (merch addresses), `shop-page-merch.integration.test.tsx` (no product request); T3 `feature-flag-resolve.integration.test.ts`, `navigation.unit.test.tsx` (no basket). **T6**: `bjjeire-tests`.
 
 ### `#6027` — Merch switched on changes nothing a browsing visitor did (P1)
 
@@ -110,6 +112,21 @@ And read-only mode still answers 405 for directory writes,
 And registration's Stripe webhook still handles every sign-up event, while acknowledging and ignoring objects marked `bjjeireKind = order`.
 
 **Owns**: T1 `MerchFeatureGateFilterTest`, `StripePaymentGatewayTest`; T2 `MerchFeatureOffIT`, `StripeWebhookIT`, the existing directory and registration suites.
+
+### `#6028` — Directory switched off with merch on keeps Shop (P1)
+
+Given the `Stores` switch is off and the `Merch` switch is on,
+When a visitor opens the site,
+Then the navigation has a Shop entry that opens `/shop`,
+And `/shop` shows the Shop heading and the merch section,
+And there is no directory, no directory search and no `GET /api/v1/store` request, not even when the Shop entry is hovered or focused,
+And an old `/stores` link still lands on `/shop`,
+And, when every other page is off too, the home address lands on `/shop`,
+And a page failure says Shop could not be loaded, not that the stores failed.
+This deliberately differs from Competitions (`#3015`), where the page goes away with its directory.
+With no product published, Shop shows its heading only, with no placeholder (`#6003`).
+
+**Owns**: T4 `app-routes.integration.test.tsx`; T3 `use-nav-items.unit.test.tsx` (the Shop entry), `route-prefetch.unit.test.ts` (hovering or focusing the Shop entry requests no stores). **T6**: `bjjeire-tests`.
 
 ### `#6001` — The merch section on Shop (P1)
 
@@ -270,6 +287,56 @@ Then they check out with a name and email, and are never asked to sign in: the o
 At most 3 unpaid orders at once per email and per client address (409 `too-many-unpaid`); exact under any concurrency, because each unpaid order holds one of three slots per email and per address (unique indexes), freed when it is confirmed, expires or is refunded.
 
 **Owns**: T2 `OrderIT`, `MerchRouteAuthorizationIT`; T4 `basket-checkout.integration.test.tsx`, `api-client.integration.test.ts`. **T6**: `bjjeire-tests`.
+
+### `#6018` — The organiser's orders list and export (P2)
+
+Given orders,
+When the organiser opens the Orders tab of `/admin/shop` (`GET /api/v1/order/admin`),
+Then each order shows its number, date, items and sizes, amount paid, the shopper's name, email and delivery address, and its status, newest first,
+And the list can be filtered by status, and paged,
+And `?format=csv` exports every matching order as `order-<Irish date>.csv`, with a value a spreadsheet would run as a formula escaped,
+And an order Stripe has paid but no webhook confirmed is marked for the organiser to check.
+
+**Owns**: T2 `OrderAdminIT`; T4 `admin-shop-orders.integration.test.tsx`. **T6**: `bjjeire-tests`.
+
+### `#6019` — Mark an order dispatched (P2)
+
+Given a confirmed order,
+When the organiser marks it dispatched, with an optional tracking reference of up to 100 characters,
+Then it is `DISPATCHED` and the shopper is mailed, with the tracking reference when given,
+And an order that is not paid and waiting is 409 `order-not-confirmed`, and a second dispatch changes nothing.
+
+**Owns**: T2 `OrderAdminIT`; T4 `admin-shop-orders.integration.test.tsx`. **T6**: `bjjeire-tests`.
+
+### `#6020` — Cancel with a full refund (P2)
+
+Given a confirmed order not yet dispatched,
+When the organiser cancels it after a warning,
+Then the full amount is refunded to the original payment method under `order-refund-<id>-<attempt>`, the stock returns, the order is `REFUNDED`, and the shopper is mailed once the refund completes, from the request or from Stripe's `refund.*` webhook,
+And a dispatched order is refunded only after a second warning that the goods have left (409 `dispatched-needs-confirmation` without it), and keeps its stock out,
+And an unpaid order is 409 `order-not-refundable`, and a second refund changes nothing,
+And a refund saved but never sent to Stripe is sent under its first key when the organiser asks again.
+
+**Owns**: T2 `OrderAdminIT`, `OrderRefundWebhookIT`; T4 `admin-shop-orders.integration.test.tsx`. **T6**: `bjjeire-tests`.
+
+### `#6021` — A refund Stripe cannot complete (P2)
+
+Given a refund Stripe refuses, or later reports `failed` or `canceled`,
+When it fails,
+Then the order shows "refund pending" (refund status `FAILED`, with Stripe's reason), `order.refund.failures` counts it and an `ALERT` is logged for the organiser to resolve by hand,
+And asking again retries it under the next attempt's key,
+And this holds for a late payment's automatic refund too: the order shows "Paid late" with the refund pending, and a retry closes it as `REFUNDED` with the sold-out refund mail, no stock returned, and Stripe's later webhook retry of the payment changes nothing.
+
+**Owns**: T2 `OrderAdminIT`, `OrderRefundWebhookIT`; T4 `admin-shop-orders.integration.test.tsx`.
+
+### `#6025` — Only the organiser (orders half) (P2)
+
+Given anyone who is not the organiser (anonymous, competitor, scope-less competitor, workforce reader),
+When they call any `/api/v1/order/admin/**` route (list, export, dispatch, refund, settings),
+Then they get 401 (anonymous) or 403, and nothing changes.
+*The dashboard half lands with slice 5.*
+
+**Owns**: T2 `OrderAdminIT`, `MerchRouteAuthorizationIT`; T4 `admin-shop-orders.integration.test.tsx` (signed out, nothing requested).
 
 ## Executable contract
 

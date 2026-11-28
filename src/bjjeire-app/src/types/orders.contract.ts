@@ -1,7 +1,13 @@
 import type { components } from '@/types/generated/api'
 import type {
+  AdminOrderDto,
+  AdminOrderRefundDto,
   CreateOrderCommand,
   DeliveryAddressDto,
+  DispatchCommand,
+  RefundCommand,
+  ShopSettingsCommand,
+  ShopSettingsDto,
   OrderCheckoutDto,
   OrderDispatchDto,
   OrderDto,
@@ -53,7 +59,53 @@ type RefundValues =
     ? true
     : never
 
+// The organiser's side (User Story 5).
+type AdminOrderKeys = KeysArePublished<AdminOrderDto, Schemas['AdminOrderDto']>
+type AdminRefundKeys = KeysArePublished<
+  AdminOrderRefundDto,
+  Schemas['AdminOrderRefundDto']
+>
+type DispatchCommandKeys = KeysArePublished<
+  DispatchCommand,
+  Schemas['DispatchCommand']
+>
+type RefundCommandKeys = KeysArePublished<
+  RefundCommand,
+  Schemas['RefundCommand']
+>
+type SettingsKeys = KeysArePublished<
+  ShopSettingsDto,
+  Schemas['ShopSettingsDto']
+>
+type SettingsCommandKeys = KeysArePublished<
+  ShopSettingsCommand,
+  Schemas['ShopSettingsCommand']
+>
+type AdminStatusValues =
+  AdminOrderDto['status'] extends NonNullable<
+    Schemas['AdminOrderDto']['status']
+  >
+    ? true
+    : never
+type AdminRefundValues =
+  AdminOrderRefundDto['status'] extends NonNullable<
+    Schemas['AdminOrderRefundDto']['status']
+  >
+    ? true
+    : never
+
 // Separate checks. An intersection of `true` is redundant, and the lint fixer deletes it.
+export const ordersAdminContractOk = [
+  true satisfies AdminOrderKeys,
+  true satisfies AdminRefundKeys,
+  true satisfies DispatchCommandKeys,
+  true satisfies RefundCommandKeys,
+  true satisfies SettingsKeys,
+  true satisfies SettingsCommandKeys,
+  true satisfies AdminStatusValues,
+  true satisfies AdminRefundValues,
+]
+
 export const ordersContractOk = [
   true satisfies CreateKeys,
   true satisfies LineCommandKeys,

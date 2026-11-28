@@ -307,11 +307,88 @@ export const merchAdmin = {
     published: 'Visitors can now see and buy this product.',
     hidden: 'Visitors can no longer see or buy this product.',
   },
+  tabs: {
+    ariaLabel: 'Shop admin',
+    products: 'Products',
+    orders: 'Orders',
+    settings: 'Settings',
+  },
+  orders: {
+    heading: 'Orders',
+    intro:
+      'Every order, newest first. Mark an order dispatched once it is sent, or cancel it with a full refund.',
+    filterLabel: 'Show',
+    allStatuses: 'All orders',
+    statuses: {
+      AWAITING_PAYMENT: 'Waiting for payment',
+      CONFIRMED: 'Paid, to send',
+      DISPATCHED: 'Dispatched',
+      EXPIRED: 'Not paid',
+      REFUNDED: 'Refunded',
+    },
+    paidLate: 'Paid late',
+    export: 'Export CSV',
+    exporting: 'Exporting…',
+    exportFailed: 'The export could not be downloaded.',
+    exportFilePrefix: 'order-',
+    exportFileSuffix: '.csv',
+    empty: 'No orders to show.',
+    loadFailed: 'The orders could not be loaded.',
+    ariaLabel: 'Orders',
+    orderColumn: 'Order',
+    itemsColumn: 'Items',
+    totalColumn: 'Paid',
+    shopperColumn: 'Shopper and delivery',
+    statusColumn: 'Status',
+    actionsColumn: 'Actions',
+    item: (name: string, size: string, quantity: number): string =>
+      `${name}, ${size} × ${quantity}`,
+    delivery: (cents: string): string => `incl. ${cents} delivery`,
+    paymentUnconfirmed:
+      'Paid at Stripe, but no confirmation arrived. Check the Stripe dashboard.',
+    tracking: (reference: string): string => `Tracking: ${reference}`,
+    refundStatuses: {
+      PENDING: 'Refund with Stripe',
+      REFUNDED: 'Refund completed',
+      FAILED:
+        'Refund pending: Stripe could not complete it. Resolve it by hand or retry.',
+    },
+    trackingLabel: (number: string): string =>
+      `Tracking reference for ${number}`,
+    trackingHint: 'Optional, up to 100 characters.',
+    dispatch: 'Mark dispatched',
+    dispatching: 'Marking…',
+    dispatched: (number: string): string =>
+      `${number} is marked dispatched and the shopper was emailed.`,
+    refund: 'Cancel and refund',
+    refunding: 'Refunding…',
+    retryRefund: 'Retry refund',
+    refundConfirm: (number: string, amount: string): string =>
+      `Cancel ${number} and refund ${amount} in full to the shopper's original payment method? Its stock goes back on sale.`,
+    refundDispatchedConfirm: (number: string, amount: string): string =>
+      `${number} was already dispatched: the goods have left. Refund ${amount} in full anyway? Its stock will not come back on sale.`,
+    refunded: (number: string): string =>
+      `${number} is cancelled. The shopper is emailed once Stripe completes the refund.`,
+  },
+  settings: {
+    heading: 'Delivery fee',
+    intro:
+      'One flat fee per order, for delivery in Ireland and Northern Ireland. A change applies to orders made from now on.',
+    fee: 'Delivery fee (€)',
+    feeHint: 'Between €0 and €50.',
+    feeInvalid: 'Enter a fee between €0.00 and €50.00.',
+    save: 'Save delivery fee',
+    saving: 'Saving…',
+    saved: 'Delivery fee saved.',
+    loadFailed: 'The shop settings could not be loaded.',
+  },
   errors: {
     generic: 'Something went wrong. Please try again.',
     signedOut: 'Your sign-in has ended. Sign in again and retry.',
     stale:
       'Someone else changed this product while you were editing. Reload it to see their change, then try again.',
+    staleSettings:
+      'Someone else changed the shop settings. Reload the page to see their change, then try again.',
     loadFailed: 'This product could not be loaded.',
     notFound: 'There is no product with this id.',
   },

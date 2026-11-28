@@ -44,6 +44,23 @@ export const MerchAdminTestIds = {
   ACTION_ERROR: 'merch-admin-action-error',
 } as const
 
+export const MerchAdminOrderTestIds = {
+  TABS: 'merch-admin-tabs',
+  LIST: 'merch-admin-orders',
+  FILTER: 'merch-admin-orders-filter',
+  EXPORT: 'merch-admin-orders-export',
+  EMPTY: 'merch-admin-orders-empty',
+  ROW: 'merch-admin-order-row',
+  ROW_NUMBER: 'merch-admin-order-number',
+  ROW_STATUS: 'merch-admin-order-status',
+  ROW_REFUND: 'merch-admin-order-refund',
+  ROW_SHOPPER: 'merch-admin-order-shopper',
+  NOTICE: 'merch-admin-orders-notice',
+  ERROR: 'merch-admin-orders-error',
+  SETTINGS: 'merch-admin-settings',
+  SETTINGS_ERROR: 'merch-admin-settings-error',
+} as const
+
 export const BasketTestIds = {
   BADGE: 'basket-badge',
   BADGE_COUNT: 'basket-badge-count',

@@ -12,6 +12,13 @@ import type {
   StockCommand,
   UpdateProductCommand,
 } from '@/types/products'
+import type {
+  AdminOrderDto,
+  DispatchCommand,
+  RefundCommand,
+  ShopSettingsCommand,
+  ShopSettingsDto,
+} from '@/types/orders'
 import AdminShopPage from '@/pages/AdminShopPage'
 import AdminShopProductPage from '@/pages/AdminShopProductPage'
 
@@ -158,7 +165,9 @@ export function seedProductProblem(
 
 const FLAGS = { Merch: true }
 
-export function renderAdminShopPage(): ReturnType<typeof renderWithProviders> {
+export function renderAdminShopPage(
+  initialRoute: string = paths.adminShop.path
+): ReturnType<typeof renderWithProviders> {
   return renderWithProviders(
     <Routes>
       <Route path={paths.adminShop.path} element={<AdminShopPage />} />
@@ -167,8 +176,138 @@ export function renderAdminShopPage(): ReturnType<typeof renderWithProviders> {
         element={<p data-testid={ADMIN_PRODUCT_PROBE} />}
       />
     </Routes>,
-    { initialRoutes: [paths.adminShop.path], featureFlags: FLAGS }
+    { initialRoutes: [initialRoute], featureFlags: FLAGS }
   )
+}
+
+// ---- Orders and settings (User Story 5) ---------------------------------------------------------------------------
+
+export const ORDERS_ADMIN_API = testApiUrl(API_ROUTES.ordersAdmin)
+
+/** Answers the orders list, filtered by its status parameter, and records each request. */
+export function seedAdminOrders(orders: AdminOrderDto[]): {
+  requests: URLSearchParams[]
+  authorization: (string | null)[]
+} {
+  const requests: URLSearchParams[] = []
+  const authorization: (string | null)[] = []
+  server.use(
+    http.get(ORDERS_ADMIN_API, ({ request }) => {
+      const params = new URL(request.url).searchParams
+      if (params.get('format') === 'csv') {
+        return undefined
+      }
+      requests.push(params)
+      authorization.push(request.headers.get('Authorization'))
+      const status = params.get('status')
+      const shown = status
+        ? orders.filter(order => order.status === status)
+        : orders
+      return HttpResponse.json(createPaginatedProducts(shown, 1, 1))
+    })
+  )
+  return { requests, authorization }
+}
+
+/** Answers the orders list one page at a time; records the page each request asked for. */
+export function seedAdminOrderPages(pages: AdminOrderDto[][]): {
+  pagesAsked: number[]
+} {
+  const pagesAsked: number[] = []
+  server.use(
+    http.get(ORDERS_ADMIN_API, ({ request }) => {
+      const params = new URL(request.url).searchParams
+      if (params.get('format') === 'csv') {
+        return undefined
+      }
+      const page = Number(params.get('page') ?? '1')
+      pagesAsked.push(page)
+      return HttpResponse.json(
+        createPaginatedProducts(pages[page - 1] ?? [], page, pages.length)
+      )
+    })
+  )
+  return { pagesAsked }
+}
+
+export function seedOrdersCsv(csv: string): Captured<URLSearchParams> {
+  const captured = capture<URLSearchParams>()
+  server.use(
+    http.get(ORDERS_ADMIN_API, ({ request }) => {
+      const params = new URL(request.url).searchParams
+      if (params.get('format') !== 'csv') {
+        return undefined
+      }
+      captured.calls.push(params)
+      captured.authorization.push(request.headers.get('Authorization'))
+      return new HttpResponse(csv, { headers: { 'Content-Type': 'text/csv' } })
+    })
+  )
+  return captured
+}
+
+export function seedDispatch(
+  id: string,
+  respond: (command: DispatchCommand) => AdminOrderDto
+): Captured<DispatchCommand> {
+  const captured = capture<DispatchCommand>()
+  server.use(
+    http.post(`${ORDERS_ADMIN_API}/${id}/dispatch`, async ({ request }) => {
+      const command = (await request.json()) as DispatchCommand
+      captured.calls.push(command)
+      captured.authorization.push(request.headers.get('Authorization'))
+      return HttpResponse.json(respond(command))
+    })
+  )
+  return captured
+}
+
+export function seedRefund(
+  id: string,
+  respond: (command: RefundCommand) => AdminOrderDto
+): Captured<RefundCommand> {
+  const captured = capture<RefundCommand>()
+  server.use(
+    http.post(`${ORDERS_ADMIN_API}/${id}/refund`, async ({ request }) => {
+      const command = (await request.json()) as RefundCommand
+      captured.calls.push(command)
+      captured.authorization.push(request.headers.get('Authorization'))
+      return HttpResponse.json(respond(command))
+    })
+  )
+  return captured
+}
+
+export function seedShopSettings(settings: ShopSettingsDto): void {
+  server.use(
+    http.get(`${ORDERS_ADMIN_API}/settings`, () => HttpResponse.json(settings))
+  )
+}
+
+export function seedUpdateShopSettings(
+  respond: (command: ShopSettingsCommand) => ShopSettingsDto | null
+): Captured<ShopSettingsCommand> {
+  const captured = capture<ShopSettingsCommand>()
+  server.use(
+    http.put(`${ORDERS_ADMIN_API}/settings`, async ({ request }) => {
+      const command = (await request.json()) as ShopSettingsCommand
+      captured.calls.push(command)
+      captured.authorization.push(request.headers.get('Authorization'))
+      const answer = respond(command)
+      return answer === null
+        ? HttpResponse.json(
+            {
+              type: 'urn:bjjeire:conflict',
+              status: 409,
+              detail:
+                'The shop settings were changed by another save. Reload them and retry.',
+            },
+            { status: 409 }
+          )
+        : HttpResponse.json(answer)
+    })
+  )
+  return captured
 }
 
 export function renderAdminShopProductPage(

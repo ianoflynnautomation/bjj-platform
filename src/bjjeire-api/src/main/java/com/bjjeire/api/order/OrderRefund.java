@@ -21,4 +21,10 @@ public class OrderRefund {
     private Instant requestedAt;
     private Instant completedAt;
     private String failureReason;
+
+    /**
+     * The organiser who asked for it; null for an automatic refund of a late payment (FR-013), which sends its own
+     * mail. A refund with a name gets the cancellation mail once it completes (#6020).
+     */
+    private String requestedBy;
 }

@@ -261,6 +261,71 @@ abstract class OrderIntegrationTest extends MongoIntegrationTest {
         }
     }
 
+    /** A signed refund event as Stripe sends it, for a refund made with the order's metadata. */
+    static String refundEvent(String eventId, String type, String refundId, String orderId, String status) {
+        return """
+            {
+              "id": "%s",
+              "object": "event",
+              "type": "%s",
+              "data": {
+                "object": {
+                  "id": "%s",
+                  "object": "refund",
+                  "status": "%s",
+                  "failure_reason": %s,
+                  "metadata": { "orderId": "%s", "bjjeireKind": "order" }
+                }
+              }
+            }""".formatted(
+                        eventId,
+                        type,
+                        refundId,
+                        status,
+                        "failed".equals(status) ? "\"expired_or_canceled_card\"" : "null",
+                        orderId);
+    }
+
+    // ---- Organiser ------------------------------------------------------------------------------------------------
+
+    static final String ADMIN = ApiRoutes.ORDER + "/admin";
+    static final String ORGANISER_TOKEN = "integration-test-token";
+
+    /** Places a one-line order and pays it; returns the confirmed order. */
+    protected MerchOrder confirmedOrder(String email, Product product, SizeId sizeId, int quantity) {
+        String id = placed(orderJson(email, 0, line(product, sizeId, quantity)))
+                .at("/orderId")
+                .asString();
+        return pay(id);
+    }
+
+    protected ResponseEntity<String> admin(HttpMethod method, String path, String body, String token) {
+        HttpHeaders headers = new HttpHeaders();
+        if (token != null) {
+            headers.setBearerAuth(token);
+        }
+        if (body != null) {
+            headers.setContentType(MediaType.APPLICATION_JSON);
+        }
+        return restTemplate.exchange(ADMIN + path, method, new HttpEntity<>(body, headers), String.class);
+    }
+
+    protected ResponseEntity<String> adminGet(String path) {
+        return admin(HttpMethod.GET, path, null, ORGANISER_TOKEN);
+    }
+
+    protected ResponseEntity<String> dispatch(String id, String body) {
+        return admin(HttpMethod.POST, "/" + id + "/dispatch", body, ORGANISER_TOKEN);
+    }
+
+    protected ResponseEntity<String> refund(String id, boolean confirmDispatched) {
+        return admin(
+                HttpMethod.POST,
+                "/" + id + "/refund",
+                "{\"confirmDispatched\":" + confirmDispatched + "}",
+                ORGANISER_TOKEN);
+    }
+
     protected double counter(String name, String... tags) {
         Counter counter = meterRegistry.find(name).tags(tags).counter();
         return counter == null ? 0 : counter.count();
