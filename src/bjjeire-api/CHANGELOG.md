@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.36](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.35...api-v0.1.36) (2026-11-28)
+
+
+### Features
+
+* merch shop slice 4 ([#263](https://github.com/ianoflynnautomation/bjjeire/issues/263)) ([19f1eb6](https://github.com/ianoflynnautomation/bjjeire/commit/19f1eb6e5cf13f345de2183775ae6ed005aefeee))
+
 ## [0.1.35](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.34...api-v0.1.35) (2026-11-28)
 
 
