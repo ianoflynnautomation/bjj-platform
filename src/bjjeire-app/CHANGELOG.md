@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.48](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.47...frontend-v0.1.48) (2026-11-29)
+
+
+### Features
+
+* accounts order history ([#265](https://github.com/ianoflynnautomation/bjjeire/issues/265)) ([d01f080](https://github.com/ianoflynnautomation/bjjeire/commit/d01f08054f76634a4482dd6fc8b26c3782f6d312))
+
 ## [0.1.47](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.46...frontend-v0.1.47) (2026-11-28)
 
 
