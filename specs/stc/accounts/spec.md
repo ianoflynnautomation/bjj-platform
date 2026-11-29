@@ -1,0 +1,202 @@
+---
+feature: accounts
+ssot: specs/features/accounts.md
+database: specs/database-contracts/account.md, specs/database-contracts/merch-order.md
+api_package: com.bjjeire.api.account, com.bjjeire.api.order, com.bjjeire.api.registration
+spa: src/bjjeire-app/src/features/account, src/bjjeire-app/src/features/merch, src/bjjeire-app/src/features/account-admin
+acceptance: bjjeire-tests/tests/features/accounts/
+status: living (US1); draft (US2–US7, not built)
+---
+
+# STC: Accounts and order history
+
+**Requirements**: `bjjeire/requirements` · accounts epic (`#7001`–`#7034`, provisional; the epic and issues do not exist yet). Design record: [specs/004-accounts-order-history/](../../004-accounts-order-history/spec.md). Withdrawn: `#7005`, `#7019`, `#7020` (2026-11-29, the site is not live).
+
+## User intent
+
+A member of the public has one BJJ Éire account, for BJJ Éire competitions and
+merch. It is reachable while `BjjEireCompetitions` **or** `Merch` is on, and
+absent while both are off. The account needs only a name; competitor details
+are asked for at the first competition sign-up. Account tokens come from the
+account issuer (`ROLE_ACCOUNT`, ADR-0012, ADR-0019) and never carry organiser
+authority.
+
+Narrative SSOT: [specs/features/accounts.md](../../features/accounts.md).
+
+## Acceptance criteria
+
+### User Story 1 — One account (built)
+
+### `#7001` — One account entry point while either feature is on (P1)
+
+Given `BjjEireCompetitions` or `Merch` is on,
+When a visitor looks at the navigation,
+Then they see one account entry point,
+And with both off there is no entry point, no account page, and every `/api/v1/account/**` route answers 404 before authentication.
+
+**Owns**: T2 `BjjEireCompetitionFeatureOffIT` (routes absent with both off, before authentication), with T1 `AccountFeatureGateFilterTest` (every flag combination) and `AccountTokenRoutingTest` (account tokens reach the account tenant with either on); T3 `navigation.unit.test.tsx` and T4 `app-routes.integration.test.tsx` for the entry point and pages.
+**Does not own**: T6 repeats one journey only.
+
+### `#7002` — The account shows Details, Sign-ups and Orders by flag (P1)
+
+Given a signed-in account holder,
+When they open their account,
+Then they see their details, a sign-ups section only while `BjjEireCompetitions` is on, and an orders section only while `Merch` is on,
+And no visible text calls it a competitor account.
+
+**Owns**: T4 `account-page.integration.test.tsx`.
+
+### `#7003` — Creating an account asks only for basic details (P1)
+
+Given a visitor creating an account,
+When they save `PUT /api/v1/account/me` with a first and last name only,
+Then the account exists with `competitorDetails: null` and `profileComplete: false`.
+
+**Owns**: T2 `AccountIT`; T4 `profile-page.integration.test.tsx` for the form asking for names only.
+
+### `#7004` — Competitor details are asked for at the first sign-up (P1)
+
+Given an account with no competitor details,
+When its holder starts a competition sign-up,
+Then they are asked for the competitor details before choosing a division, and return to the sign-up once those are saved,
+And `profileComplete` and the eligibility rules are unchanged.
+
+**Owns**: T4 `sign-up-page.integration.test.tsx` (the step); T2 `AccountIT` (`profileComplete` reads competitor details).
+
+### `#7005` — _Withdrawn 2026-11-29_
+
+Protected competitor accounts created before this feature; none exist.
+
+### User Story 2 — Orders placed while signed in (not built)
+
+### `#7006` — Checkout is prefilled for a signed-in holder (P1)
+
+**Owns**: T4 `checkout-page.integration.test.tsx`. Planned.
+
+### `#7007` — A signed-in order belongs to the account from creation (P1)
+
+**Owns**: T2 order IT. Planned.
+
+### `#7008` — The orders section lists linked orders, newest first (P1)
+
+**Owns**: T2 order IT. Planned.
+
+### `#7009` — A linked order opens with its full details (P1)
+
+**Owns**: T2 order IT. Planned.
+
+### `#7010` — Another person's order answers as if it did not exist (P1)
+
+**Owns**: T2 order IT. Planned.
+
+### `#7011` — Guest checkout is unchanged; the return page shows number and state only (P1)
+
+**Owns**: T2 `checkout-status` IT; T4 `checkout-complete-page.integration.test.tsx`. Planned.
+
+### User Story 3 — Guest orders by verified email (not built)
+
+### `#7012` — Guest orders appear under the verified email (P1)
+
+**Owns**: T2 order IT. Planned.
+
+### `#7013` — No verified email, no guest orders (P1)
+
+**Owns**: T2 order IT. Planned.
+
+### `#7014` — Email matching ignores case and surrounding spaces only (P1)
+
+**Owns**: T2 order IT. Planned.
+
+### `#7015` — Guest orders follow the verified email (P1)
+
+**Owns**: T2 order IT. Planned.
+
+### User Story 4 — Sign-in by email code (not built)
+
+### `#7016` — Sign in with an email and a code (P1)
+
+**Owns**: T4 account sign-in tests. Planned.
+
+### `#7017` — Wrong, expired or reused codes are refused (P1)
+
+**Owns**: the sign-in service's configuration; checked in preview. Planned.
+
+### `#7018` — Every order mail leads back to the order (P1)
+
+**Owns**: T2 order mail IT; T4 `account-order-page.integration.test.tsx`. Planned.
+
+### `#7019` — _Withdrawn 2026-11-29_
+
+Kept password sign-in for existing accounts; none exist.
+
+### `#7020` — _Withdrawn 2026-11-29_
+
+Kept secret links in mails sent before this feature; none were sent.
+
+### User Story 5 — Deletion and inactivity (not built)
+
+### `#7021` — The holder is told what deletion erases and keeps (P1)
+
+**Owns**: T4 delete dialog test. Planned.
+
+### `#7022` — Deletion erases the account and refuses earlier sessions (P1)
+
+**Owns**: T2 `AccountDeletionIT`. Planned (today's behaviour is covered under `#5012`).
+
+### `#7023` — Deletion releases every linked order (P1)
+
+**Owns**: T2. Planned.
+
+### `#7024` — A released order never appears in an account again (P1)
+
+**Owns**: T2. Planned.
+
+### `#7025` — A released order is still fulfilled by the organiser (P1)
+
+**Owns**: T2. Planned.
+
+### `#7026` — A released order keeps its retention (P1)
+
+**Owns**: T2. Planned.
+
+### `#7027` — An open sign-up blocks deletion; an open order does not (P1)
+
+**Owns**: T2. Planned.
+
+### `#7033` — Inactive accounts are warned after 3 years (P1)
+
+**Owns**: T2 `AccountInactivitySweepIT` with the fixed clock. Planned.
+
+### `#7034` — Warned accounts are deleted 30 days later (P1)
+
+**Owns**: T2 `AccountInactivitySweepIT`. Planned.
+
+### User Story 6 — Data export (not built)
+
+### `#7028` — Download my data (P3)
+
+**Owns**: T2 export IT. Planned.
+
+### `#7029` — The export holds nobody else's data (P3)
+
+**Owns**: T2 export IT. Planned.
+
+### User Story 7 — Organiser account tools (not built)
+
+### `#7030` — The organiser finds an account by exact email (P2)
+
+**Owns**: T2 `AccountAdminIT`. Planned.
+
+### `#7031` — The organiser deletes an account with the self-service rules (P2)
+
+**Owns**: T2 `AccountAdminIT`. Planned.
+
+### `#7032` — Only the organiser reaches the account tools (P2)
+
+**Owns**: T2 `AccountAdminIT`. Planned.
+
+## Executable contract
+
+Served routes: [contract.yaml](contract.yaml). Planned routes stay in
+[specs/004-accounts-order-history/contracts/contract.yaml](../../004-accounts-order-history/contracts/contract.yaml).
+Test map: [traceability.md](traceability.md).

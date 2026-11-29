@@ -103,9 +103,15 @@ export const featureSubRoutes = [
     ),
   },
   {
-    flag: 'BjjEireCompetitions',
+    // One account for competitions and merch: it stays while either is on (#7001, ADR-0019).
+    flag: ['BjjEireCompetitions', 'Merch'],
     path: paths.accountProfile.path,
     Component: lazyWithPreload(() => import('@/pages/ProfilePage')),
+  },
+  {
+    flag: 'Merch',
+    path: paths.accountOrders.path,
+    Component: lazyWithPreload(() => import('@/pages/AccountOrdersPage')),
   },
   {
     flag: 'BjjEireCompetitions',

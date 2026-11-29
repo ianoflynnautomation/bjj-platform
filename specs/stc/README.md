@@ -23,7 +23,7 @@ stored-data rules (coordinate order, `isAvailable`, TTL) are in
 `specs/database-contracts/<entity>.md`, which `pointers.database` links to. The
 database contract links back for routes and write rules.
 
-Requirement ids are GitLab issues in `bjjeire/requirements`. The numbers in these files are placeholders until the issues exist. Gyms are epic `&1` (`#1001`–`#1016`). Events are `&2` (`#2001`–`#2017`). Competitions are `&3` (`#3001`–`#3005`). Shop (the store directory, formerly Stores) is `&4` (`#4001`–`#4007`). BJJ Éire merch is a new epic (`#6001`–`#6028`, provisional). BJJ Éire competitions are `&11` (`#5001`–`#5042`). CI stays on GitHub. The epic stays in the header. A row cites the issue.
+Requirement ids are GitLab issues in `bjjeire/requirements`. The numbers in these files are placeholders until the issues exist. Gyms are epic `&1` (`#1001`–`#1016`). Events are `&2` (`#2001`–`#2017`). Competitions are `&3` (`#3001`–`#3005`). Shop (the store directory, formerly Stores) is `&4` (`#4001`–`#4007`). BJJ Éire merch is a new epic (`#6001`–`#6028`, provisional). BJJ Éire competitions are `&11` (`#5001`–`#5042`). Accounts and order history is a new epic (`#7001`–`#7034`, provisional; `specs/004-accounts-order-history/`). CI stays on GitHub. The epic stays in the header. A row cites the issue.
 
 If `spec.md` disagrees with `specs/features/<feature>.md`, the feature spec
 wins and this overlay is updated in the same PR.
@@ -34,3 +34,4 @@ wins and this overlay is updated in the same PR.
 | Events | [events/](events/) |
 | Competitions (directory and BJJ Éire competitions) | [competitions/](competitions/) |
 | Shop (store directory; BJJ Éire merch to come) | [shop/](shop/) |
+| Accounts and order history | [accounts/](accounts/) |

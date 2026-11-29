@@ -15,53 +15,53 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 /**
  * Maps a validated token to authorities according to the tenant that issued it (ADR-0012).
  *
- * <p>A token from the competitor issuer is granted {@link #COMPETITOR_AUTHORITY} when it carries the competitor scope,
- * and nothing else. Its scopes and roles are never turned into authorities, so a member of the public cannot obtain the
+ * <p>A token from the account issuer is granted {@link #ACCOUNT_AUTHORITY} when it carries the account scope, and
+ * nothing else. Its scopes and roles are never turned into authorities, so a member of the public cannot obtain the
  * directory's writer authority by naming a scope in their own tenant. Every other token keeps the workforce mapping.
  */
 public final class IssuerAwareAuthoritiesConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
     /** Role name, for {@code hasRole}. */
-    public static final String COMPETITOR_ROLE = "COMPETITOR";
+    public static final String ACCOUNT_ROLE = "ACCOUNT";
 
     /** Authority granted to a signed-in competitor. */
-    public static final String COMPETITOR_AUTHORITY = "ROLE_" + COMPETITOR_ROLE;
+    public static final String ACCOUNT_AUTHORITY = "ROLE_" + ACCOUNT_ROLE;
 
     private final JwtGrantedAuthoritiesConverter scopes = new JwtGrantedAuthoritiesConverter();
-    private final Set<String> competitorIssuers;
-    private final String competitorScopeAuthority;
+    private final Set<String> accountIssuers;
+    private final String accountScopeAuthority;
 
-    public IssuerAwareAuthoritiesConverter(String competitorIssuer, String competitorScope) {
-        this(competitorIssuer == null ? Set.of() : Set.of(competitorIssuer), competitorScope);
+    public IssuerAwareAuthoritiesConverter(String accountIssuer, String accountScope) {
+        this(accountIssuer == null ? Set.of() : Set.of(accountIssuer), accountScope);
     }
 
     /**
-     * @param competitorIssuers every issuer whose tokens are competitors: the competitor tenant, and where local
-     *     sign-in is on, {@link LocalSignInTokens#COMPETITOR_ISSUER} (ADR-0014)
-     * @param competitorScope scope a competitor token must carry
+     * @param accountIssuers every issuer whose tokens are competitors: the account tenant, and where local sign-in is
+     *     on, {@link LocalSignInTokens#ACCOUNT_ISSUER} (ADR-0014)
+     * @param accountScope scope an account token must carry
      */
-    public IssuerAwareAuthoritiesConverter(Set<String> competitorIssuers, String competitorScope) {
-        this.competitorIssuers = competitorIssuers.stream()
+    public IssuerAwareAuthoritiesConverter(Set<String> accountIssuers, String accountScope) {
+        this.accountIssuers = accountIssuers.stream()
                 .map(String::trim)
                 .filter(issuer -> !issuer.isEmpty())
                 .collect(java.util.stream.Collectors.toUnmodifiableSet());
-        this.competitorScopeAuthority = "SCOPE_" + competitorScope;
+        this.accountScopeAuthority = "SCOPE_" + accountScope;
     }
 
     @Override
     public Collection<GrantedAuthority> convert(Jwt jwt) {
-        if (isCompetitorToken(jwt)) {
-            boolean hasCompetitorScope = scopes.convert(jwt).stream()
+        if (isAccountToken(jwt)) {
+            boolean hasAccountScope = scopes.convert(jwt).stream()
                     .map(GrantedAuthority::getAuthority)
-                    .anyMatch(competitorScopeAuthority::equals);
-            return hasCompetitorScope ? List.of(new SimpleGrantedAuthority(COMPETITOR_AUTHORITY)) : List.of();
+                    .anyMatch(accountScopeAuthority::equals);
+            return hasAccountScope ? List.of(new SimpleGrantedAuthority(ACCOUNT_AUTHORITY)) : List.of();
         }
         return Stream.concat(scopes.convert(jwt).stream(), roleAuthorities(jwt).stream())
                 .toList();
     }
 
-    private boolean isCompetitorToken(Jwt jwt) {
+    private boolean isAccountToken(Jwt jwt) {
         String issuer = jwt.getClaimAsString(JwtClaimNames.ISS);
-        return issuer != null && competitorIssuers.contains(issuer);
+        return issuer != null && accountIssuers.contains(issuer);
     }
 
     @SuppressWarnings("unchecked")

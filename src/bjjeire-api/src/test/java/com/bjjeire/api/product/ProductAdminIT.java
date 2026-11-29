@@ -314,8 +314,8 @@ class ProductAdminIT extends ProductIntegrationTest {
         record Call(HttpMethod method, String path, String body) {}
         for (Caller caller : List.of(
                 new Caller(null, HttpStatus.UNAUTHORIZED),
-                new Caller(COMPETITOR_TOKEN, HttpStatus.FORBIDDEN),
-                new Caller(COMPETITOR_TOKEN_WITHOUT_SCOPE, HttpStatus.FORBIDDEN),
+                new Caller(ACCOUNT_TOKEN, HttpStatus.FORBIDDEN),
+                new Caller(ACCOUNT_TOKEN_WITHOUT_SCOPE, HttpStatus.FORBIDDEN),
                 new Caller(READER_TOKEN, HttpStatus.FORBIDDEN))) {
             for (Call call : List.of(
                     new Call(HttpMethod.GET, ADMIN, null),

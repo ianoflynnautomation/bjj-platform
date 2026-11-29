@@ -83,8 +83,13 @@ export const paths = {
   },
   accountProfile: {
     path: '/account/profile',
-    label: 'My profile',
+    label: 'My account',
     getHref: () => '/account/profile',
+  },
+  accountOrders: {
+    path: '/account/orders',
+    label: 'My orders',
+    getHref: () => '/account/orders',
   },
   accountSignUps: {
     path: '/account/signups',

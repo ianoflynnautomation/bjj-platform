@@ -35,24 +35,24 @@ class LocalSignInTokensTest {
     @Test
     void shouldIssueACompetitorTokenThatTheLocalDecoderAccepts() {
         LocalSignInTokens.Issued issued =
-                LocalSignInTokens.issueCompetitor(SECRET, "access_as_competitor", " Aoife@Example.test ", CLOCK);
+                LocalSignInTokens.issueAccount(SECRET, "access_as_account", " Aoife@Example.test ", CLOCK);
 
         Jwt jwt = LocalSignInTokens.decoder(SECRET, CLOCK).decode(issued.accessToken());
 
-        assertThat(jwt.getIssuer()).hasToString(LocalSignInTokens.COMPETITOR_ISSUER);
+        assertThat(jwt.getIssuer()).hasToString(LocalSignInTokens.ACCOUNT_ISSUER);
         // A hash of the email, so the deleted-account record and the audit log hold no email address.
-        assertThat(jwt.getSubject()).matches("^local-competitor:[0-9a-f]{64}$").doesNotContain("aoife");
+        assertThat(jwt.getSubject()).matches("^local-account:[0-9a-f]{64}$").doesNotContain("aoife");
         assertThat(jwt.getClaimAsString("email")).isEqualTo("aoife@example.test");
         assertThat(jwt.getClaimAsString("oid")).isEqualTo(jwt.getSubject());
-        assertThat(jwt.getClaimAsString("scope")).isEqualTo("access_as_competitor");
+        assertThat(jwt.getClaimAsString("scope")).isEqualTo("access_as_account");
         assertThat(issued.expiresAt()).isEqualTo(NOW.plus(LocalSignInTokens.LIFETIME));
     }
 
     @Test
     void shouldGiveTheSameEmailTheSameLocalCompetitor() {
-        String first = LocalSignInTokens.issueCompetitor(SECRET, "access_as_competitor", "a@example.test", CLOCK)
+        String first = LocalSignInTokens.issueAccount(SECRET, "access_as_account", "a@example.test", CLOCK)
                 .accessToken();
-        String second = LocalSignInTokens.issueCompetitor(SECRET, "access_as_competitor", "A@EXAMPLE.TEST", CLOCK)
+        String second = LocalSignInTokens.issueAccount(SECRET, "access_as_account", "A@EXAMPLE.TEST", CLOCK)
                 .accessToken();
 
         assertThat(LocalSignInTokens.decoder(SECRET, CLOCK).decode(first).getSubject())

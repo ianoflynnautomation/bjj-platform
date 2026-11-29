@@ -6,6 +6,8 @@ import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
 import au.com.dius.pact.provider.junitsupport.loader.PactFolder;
 import au.com.dius.pact.provider.spring.junit5.PactVerificationSpringProvider;
+import com.bjjeire.api.account.Academy;
+import com.bjjeire.api.account.Account;
 import com.bjjeire.api.bjjeirecompetition.AgeCategory;
 import com.bjjeire.api.bjjeirecompetition.Belt;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
@@ -19,8 +21,6 @@ import com.bjjeire.api.common.Location;
 import com.bjjeire.api.common.SocialMedia;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.competition.CompetitionRepository;
-import com.bjjeire.api.competitor.Academy;
-import com.bjjeire.api.competitor.Competitor;
 import com.bjjeire.api.event.BjjEvent;
 import com.bjjeire.api.event.BjjEventRepository;
 import com.bjjeire.api.event.BjjEventSchedule;
@@ -256,18 +256,22 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
 
     @State("a competitor with a profile is signed in")
     void aCompetitorWithAProfileIsSignedIn() {
-        mongoTemplate.insert(Competitor.builder()
-                .issuer(COMPETITOR_ISSUER)
-                .subject(COMPETITOR_SUBJECT)
+        mongoTemplate.insert(Account.builder()
+                .issuer(ACCOUNT_ISSUER)
+                .subject(ACCOUNT_SUBJECT)
                 .email("pact@example.test")
                 .firstName("Aoife")
                 .lastName("Byrne")
-                .nationality("IE")
-                .dateOfBirth(LocalDate.parse("1990-04-12"))
-                .gender(Gender.FEMALE)
-                .belt(Belt.BLUE)
-                .academy(new Academy(null, "Team X"))
-                .affiliation("Alliance")
+                .competitorDetails(new com.bjjeire.api.account.CompetitorDetails(
+                        null,
+                        "IE",
+                        LocalDate.parse("1990-04-12"),
+                        Gender.FEMALE,
+                        Belt.BLUE,
+                        new Academy(null, "Team X"),
+                        "Alliance",
+                        null,
+                        null))
                 .build());
     }
 
@@ -281,8 +285,8 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
     void aCompetitorWithAnUnpaidSignUp() {
         aCompetitorWithAProfileIsSignedIn();
         insertSignUpBjjEireCompetition();
-        Competitor competitor =
-                mongoTemplate.findOne(new org.springframework.data.mongodb.core.query.Query(), Competitor.class);
+        Account competitor =
+                mongoTemplate.findOne(new org.springframework.data.mongodb.core.query.Query(), Account.class);
         insertRegistration(competitor.getId(), RegistrationStatus.AWAITING_PAYMENT);
     }
 
@@ -306,8 +310,8 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                                         .weightClass("-70 kg")
                                         .build()),
                 BjjEireCompetition.class);
-        Competitor competitor =
-                mongoTemplate.findOne(new org.springframework.data.mongodb.core.query.Query(), Competitor.class);
+        Account competitor =
+                mongoTemplate.findOne(new org.springframework.data.mongodb.core.query.Query(), Account.class);
         insertRegistration(competitor.getId(), RegistrationStatus.CONFIRMED);
     }
 
@@ -366,7 +370,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                 .competitionId(competitionId)
                 .divisionId(divisionId)
                 // One active sign-up per competitor and division: each medallist is a different competitor.
-                .competitorId("competitor-" + registrationId)
+                .accountId("competitor-" + registrationId)
                 .status(RegistrationStatus.CONFIRMED)
                 .active(Boolean.TRUE)
                 .displayName(name)
@@ -401,12 +405,12 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                 .build());
     }
 
-    private void insertRegistration(String competitorId, RegistrationStatus status) {
+    private void insertRegistration(String accountId, RegistrationStatus status) {
         mongoTemplate.insert(BjjEireCompetitionRegistration.builder()
                 .id(SIGN_UP_REGISTRATION_ID)
                 .competitionId(SIGN_UP_COMPETITION_ID)
                 .divisionId(SIGN_UP_DIVISION_ID)
-                .competitorId(competitorId)
+                .accountId(accountId)
                 .status(status)
                 .active(Boolean.TRUE)
                 .holdExpiresAt(status == RegistrationStatus.AWAITING_PAYMENT ? FIXED_NOW.plusSeconds(1800) : null)

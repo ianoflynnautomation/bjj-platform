@@ -54,7 +54,7 @@ class CrossCuttingFilterTest {
         for (String path : new String[] {
             "/api/v1/bjjeire-competition",
             "/api/v1/bjjeire-competition/abc/publish",
-            "/api/v1/competitor/me",
+            "/api/v1/account/me",
             "/api/v1/registration"
         }) {
             mockMvc.perform(post(path)).andExpect(status().isOk());
@@ -62,9 +62,9 @@ class CrossCuttingFilterTest {
         // The router matches the decoded path, so the exemption does too.
         mockMvc.perform(post(java.net.URI.create("/api/v1/%62jjeire-competition")))
                 .andExpect(status().isOk());
-        for (String path : new String[] {
-            "/api/v1/gym", "/api/v1/competition", "/api/v1/competitors", "/api/v1/bjjeire-competitions"
-        }) {
+        for (String path :
+                new String[] {"/api/v1/gym", "/api/v1/competition", "/api/v1/accounts", "/api/v1/bjjeire-competitions"
+                }) {
             mockMvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
         }
     }
@@ -230,11 +230,11 @@ class CrossCuttingFilterTest {
             "/test",
             "/api/v1/bjjeire-competition",
             "/api/v1/bjjeire-competition/abc/publish",
-            "/api/v1/competitor/me",
+            "/api/v1/account/me",
             "/api/v1/registration",
             "/api/v1/gym",
             "/api/v1/competition",
-            "/api/v1/competitors",
+            "/api/v1/accounts",
             "/api/v1/bjjeire-competitions",
             "/api/v1/product/admin",
             "/api/v1/product/admin/abc/publish",

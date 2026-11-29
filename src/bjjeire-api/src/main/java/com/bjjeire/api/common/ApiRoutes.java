@@ -13,8 +13,8 @@ public final class ApiRoutes {
 
     /** In-house competitions: set-up, public pages, results. */
     public static final String BJJEIRE_COMPETITION = "/api/v1/bjjeire-competition";
-    /** The signed-in competitor's own profile. */
-    public static final String COMPETITOR = "/api/v1/competitor";
+    /** The signed-in holder's own BJJ Éire account, for competitions and merch (ADR-0019). */
+    public static final String ACCOUNT = "/api/v1/account";
     /** A competitor's sign-ups, and the payment webhook. */
     public static final String REGISTRATION = "/api/v1/registration";
     /** BJJ Éire merch: the catalogue, its photos and the organiser's product admin (ADR-0016). */
@@ -23,8 +23,8 @@ public final class ApiRoutes {
     public static final String ORDER = "/api/v1/order";
     /** Local development only: issues an organiser token (ADR-0014). Absent everywhere else. */
     public static final String LOCAL_SIGN_IN = "/api/v1/local-sign-in";
-    /** Local development only: issues a competitor token for a typed email (ADR-0014). Absent everywhere else. */
-    public static final String LOCAL_COMPETITOR_SIGN_IN = LOCAL_SIGN_IN + "/competitor";
+    /** Local development only: issues an account token for a typed email (ADR-0014). Absent everywhere else. */
+    public static final String LOCAL_ACCOUNT_SIGN_IN = LOCAL_SIGN_IN + "/account";
 
     /** The one write with no bearer token; authenticated by Stripe's signature (ADR-0013). */
     public static final String STRIPE_WEBHOOK = REGISTRATION + "/stripe-webhook";
@@ -32,8 +32,9 @@ public final class ApiRoutes {
     /** The shop's own signed webhook, the second write with no bearer token (ADR-0016). */
     public static final String ORDER_STRIPE_WEBHOOK = ORDER + "/stripe-webhook";
 
-    private static final String[] BJJEIRE_COMPETITION_FEATURE_PREFIXES = {BJJEIRE_COMPETITION, COMPETITOR, REGISTRATION
-    };
+    private static final String[] BJJEIRE_COMPETITION_FEATURE_PREFIXES = {BJJEIRE_COMPETITION, REGISTRATION};
+
+    private static final String[] ACCOUNT_FEATURE_PREFIXES = {ACCOUNT};
 
     private static final String[] MERCH_FEATURE_PREFIXES = {PRODUCT, ORDER};
 
@@ -68,6 +69,19 @@ public final class ApiRoutes {
      */
     public static boolean isMerchFeaturePath(String requestUri) {
         return startsWithAny(requestUri, MERCH_FEATURE_PREFIXES);
+    }
+
+    /**
+     * Tells whether a request path belongs to the account, which serves BJJ Éire competitions and merch (ADR-0019).
+     *
+     * <p>These paths exist while {@code BjjEireCompetitions} or {@code Merch} is on and are exempt from read-only mode,
+     * under the same rule as {@link #isBjjEireCompetitionFeaturePath}: the path is percent-decoded first.
+     *
+     * @param requestUri the raw request URI, as {@code HttpServletRequest.getRequestURI()} returns it
+     * @return true for an account route
+     */
+    public static boolean isAccountFeaturePath(String requestUri) {
+        return startsWithAny(requestUri, ACCOUNT_FEATURE_PREFIXES);
     }
 
     private static boolean startsWithAny(String requestUri, String[] prefixes) {

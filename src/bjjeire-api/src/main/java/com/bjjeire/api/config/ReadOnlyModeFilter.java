@@ -34,7 +34,8 @@ public class ReadOnlyModeFilter extends OncePerRequestFilter {
         if (!properties.readOnlyMode().enabled()
                 || ALLOWED_METHODS.contains(request.getMethod())
                 || ApiRoutes.isBjjEireCompetitionFeaturePath(request.getRequestURI())
-                || ApiRoutes.isMerchFeaturePath(request.getRequestURI())) {
+                || ApiRoutes.isMerchFeaturePath(request.getRequestURI())
+                || ApiRoutes.isAccountFeaturePath(request.getRequestURI())) {
             filterChain.doFilter(request, response);
             return;
         }

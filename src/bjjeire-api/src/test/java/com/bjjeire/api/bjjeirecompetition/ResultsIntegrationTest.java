@@ -1,7 +1,7 @@
 package com.bjjeire.api.bjjeirecompetition;
 
+import com.bjjeire.api.account.Academy;
 import com.bjjeire.api.common.ApiRoutes;
-import com.bjjeire.api.competitor.Academy;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
 import com.bjjeire.api.registration.Payment;
 import com.bjjeire.api.registration.PaymentStatus;
@@ -49,7 +49,7 @@ abstract class ResultsIntegrationTest extends MongoIntegrationTest {
                 .id(new ObjectId().toHexString())
                 .competitionId(competition.getId())
                 .divisionId(division.getId())
-                .competitorId(new ObjectId().toHexString())
+                .accountId(new ObjectId().toHexString())
                 .status(status)
                 .active(active ? Boolean.TRUE : null)
                 .displayName(name)

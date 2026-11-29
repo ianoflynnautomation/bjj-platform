@@ -29,11 +29,11 @@ class RegistrationConcurrencyIT extends RegistrationIntegrationTest {
         Division division = maleWhiteAdult("-76 kg");
         BjjEireCompetition competition = publishedBjjEireCompetition("last-place", 1, division);
         for (int i = 0; i < RACERS; i++) {
-            saveProfile(competitorToken("racer" + i), "Racer" + i, Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
+            saveProfile(accountToken("racer" + i), "Racer" + i, Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         }
 
         List<HttpStatusCode> statuses =
-                race(i -> () -> signUp(competitorToken("racer" + i), competition.getId(), division.getId()));
+                race(i -> () -> signUp(accountToken("racer" + i), competition.getId(), division.getId()));
 
         assertThat(statuses).filteredOn(HttpStatus.CREATED::equals).hasSize(1);
         assertThat(statuses).filteredOn(HttpStatus.CONFLICT::equals).hasSize(RACERS - 1);
@@ -48,7 +48,7 @@ class RegistrationConcurrencyIT extends RegistrationIntegrationTest {
     void shouldCreateOneSignUpWhenTheSameCompetitorSubmitsTheSameDivisionManyTimesAtOnce() {
         Division division = maleWhiteAdult("-76 kg");
         BjjEireCompetition competition = publishedBjjEireCompetition("double-click", null, division);
-        String token = competitorToken("clicker");
+        String token = accountToken("clicker");
         saveProfile(token, "Clicker", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         List<HttpStatusCode> statuses = race(i -> () -> signUp(token, competition.getId(), division.getId()));
@@ -69,7 +69,7 @@ class RegistrationConcurrencyIT extends RegistrationIntegrationTest {
             divisions[i] = maleWhiteAdult("-" + (60 + i) + " kg");
         }
         BjjEireCompetition competition = publishedBjjEireCompetition("unpaid-race", null, divisions);
-        String token = competitorToken("hoarder");
+        String token = accountToken("hoarder");
         saveProfile(token, "Hoarder", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         List<HttpStatusCode> statuses = race(i -> () -> signUp(token, competition.getId(), divisions[i].getId()));

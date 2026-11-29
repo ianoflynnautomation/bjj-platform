@@ -106,17 +106,19 @@ abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
             {
               "firstName": "%s",
               "lastName": "Byrne",
-              "nationality": "IE",
-              "dateOfBirth": "%s",
-              "gender": "%s",
-              "belt": "%s",
-              "academy": %s,
-              "affiliation": %s,
-              "phone": "+353 87 123 4567"
+              "competitorDetails": {
+                "nationality": "IE",
+                "dateOfBirth": "%s",
+                "gender": "%s",
+                "belt": "%s",
+                "academy": %s,
+                "affiliation": %s,
+                "phone": "+353 87 123 4567"
+              }
             }
             """.formatted(firstName, dateOfBirth, gender, belt, academyJson, affiliationJson);
-        ResponseEntity<String> saved = restTemplate.exchange(
-                ApiRoutes.COMPETITOR + "/me", HttpMethod.PUT, jsonEntity(body, token), String.class);
+        ResponseEntity<String> saved =
+                restTemplate.exchange(ApiRoutes.ACCOUNT + "/me", HttpMethod.PUT, jsonEntity(body, token), String.class);
         if (!saved.getStatusCode().is2xxSuccessful()) {
             throw new IllegalStateException("Profile save failed: " + saved.getBody());
         }

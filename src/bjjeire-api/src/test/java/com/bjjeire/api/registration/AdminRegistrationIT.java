@@ -26,8 +26,8 @@ import tools.jackson.databind.ObjectMapper;
 /** The organiser's sign-up tools (FR-006, FR-007). */
 class AdminRegistrationIT extends RegistrationIntegrationTest {
     private static final String ADMIN = "integration-test-token";
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
 
     private static final Set<String> ROW_FIELDS = Set.of(
             "registrationId",
@@ -74,7 +74,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
             assertThat(ROW_FIELDS).containsAll(fieldNames(row));
         }
         JsonNode aoife = rowFor(rows, "Aoife Byrne");
-        assertThat(aoife.at("/email").asString()).isEqualTo(competitorEmail("aoife"));
+        assertThat(aoife.at("/email").asString()).isEqualTo(accountEmail("aoife"));
         assertThat(aoife.at("/phone").asString()).isEqualTo("+353 87 123 4567");
         assertThat(aoife.at("/dateOfBirth").asString()).isEqualTo(ADULT_BIRTH_DATE);
         assertThat(aoife.at("/gender").asString()).isEqualTo("MALE");

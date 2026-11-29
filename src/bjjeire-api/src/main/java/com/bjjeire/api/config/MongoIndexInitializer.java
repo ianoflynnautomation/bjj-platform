@@ -1,10 +1,10 @@
 package com.bjjeire.api.config;
 
+import com.bjjeire.api.account.Account;
+import com.bjjeire.api.account.DeletedAccount;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.common.OpenEndedInstant;
 import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.competitor.Competitor;
-import com.bjjeire.api.competitor.DeletedCompetitor;
 import com.bjjeire.api.event.BjjEvent;
 import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.order.MerchOrder;
@@ -37,10 +37,16 @@ public class MongoIndexInitializer implements ApplicationRunner {
     private static final Duration EXPIRE_AT_STORED_DATE = Duration.ZERO;
 
     /**
-     * Collections from before ADR-0015, dropped at startup (research R4). Remove one release after
-     * specs/002-merge-tournaments-competitions, together with {@link #dropLegacyCollections()}.
+     * Collections from before ADR-0015 (research R4) and ADR-0019 (specs/004-accounts-order-history research R1),
+     * dropped at startup. Nothing was live, so none is migrated. Remove one release after each rename, together with
+     * {@link #dropLegacyCollections()}.
      */
-    static final List<String> LEGACY_COLLECTIONS = List.of("Tournament", "TournamentRegistration");
+    /** Sign-up indexes on {@code competitorId}, from before ADR-0019. Dropped at startup, before the renamed ones. */
+    static final List<String> RETIRED_COMPETITOR_REGISTRATION_INDEXES = List.of(
+            "ux_registration_active_competitor_division", "ux_registration_unpaid_slot", "ix_registration_competitor");
+
+    static final List<String> LEGACY_COLLECTIONS =
+            List.of("Tournament", "TournamentRegistration", "Competitor", "DeletedCompetitor");
 
     private final MongoTemplate mongoTemplate;
 
@@ -152,19 +158,26 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureBjjEireCompetitionIndexes();
         ensureProductIndexes();
         ensureOrderIndexes();
-        ensureCompetitorIndexes();
+        ensureAccountIndexes();
         ensureRegistrationIndexes();
     }
 
     private void ensureRegistrationIndexes() {
+        // ADR-0019: sign-ups were keyed on competitorId before the rename. Retire those indexes first: the old unique
+        // ones would see every renamed sign-up as having no competitor and refuse a second account in a division, and
+        // one shares a name the renamed index used to take. Remove one release after specs/004-accounts-order-history.
+        for (String retired : RETIRED_COMPETITOR_REGISTRATION_INDEXES) {
+            dropObsolete(BjjEireCompetitionRegistration.ENTITY_NAME, retired);
+        }
+
         // FR-020: one active sign-up per competitor and division. Partial, so ended sign-ups do not count.
         ensure(
                 BjjEireCompetitionRegistration.ENTITY_NAME,
                 new Index()
-                        .on("competitorId", Sort.Direction.ASC)
+                        .on("accountId", Sort.Direction.ASC)
                         .on("competitionId", Sort.Direction.ASC)
                         .on("divisionId", Sort.Direction.ASC)
-                        .named("ux_registration_active_competitor_division")
+                        .named("ux_registration_active_account_division")
                         .unique()
                         .partial(PartialIndexFilter.of(Criteria.where("active").is(true))));
 
@@ -172,10 +185,10 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensure(
                 BjjEireCompetitionRegistration.ENTITY_NAME,
                 new Index()
-                        .on("competitorId", Sort.Direction.ASC)
+                        .on("accountId", Sort.Direction.ASC)
                         .on("competitionId", Sort.Direction.ASC)
                         .on("unpaidSlot", Sort.Direction.ASC)
-                        .named("ux_registration_unpaid_slot")
+                        .named("ux_registration_account_unpaid_slot")
                         .unique()
                         .partial(PartialIndexFilter.of(
                                 Criteria.where("unpaidSlot").exists(true))));
@@ -191,9 +204,9 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensure(
                 BjjEireCompetitionRegistration.ENTITY_NAME,
                 new Index()
-                        .on("competitorId", Sort.Direction.ASC)
+                        .on("accountId", Sort.Direction.ASC)
                         .on("createdAt", Sort.Direction.ASC)
-                        .named("ix_registration_competitor"));
+                        .named("ix_registration_account"));
 
         ensure(
                 BjjEireCompetitionRegistration.ENTITY_NAME,
@@ -223,21 +236,21 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .expire(EXPIRE_AT_STORED_DATE));
     }
 
-    private void ensureCompetitorIndexes() {
+    private void ensureAccountIndexes() {
         ensure(
-                Competitor.ENTITY_NAME,
+                Account.ENTITY_NAME,
                 new Index()
                         .on("issuer", Sort.Direction.ASC)
                         .on("subject", Sort.Direction.ASC)
-                        .named("ix_competitor_issuer_subject_unique")
+                        .named("ux_account_identity")
                         .unique());
 
         ensure(
-                DeletedCompetitor.ENTITY_NAME,
+                DeletedAccount.ENTITY_NAME,
                 new Index()
                         .on("issuer", Sort.Direction.ASC)
                         .on("subject", Sort.Direction.ASC)
-                        .named("ix_deletedCompetitor_issuer_subject_unique")
+                        .named("ix_deletedAccount_issuer_subject_unique")
                         .unique());
     }
 

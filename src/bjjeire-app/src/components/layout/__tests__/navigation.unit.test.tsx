@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import Navigation from '../navigation'
 import { NavigationTestIds } from '@/constants/commonDataTestIds'
-import { CompetitorNavTestIds } from '@/constants/competitorDataTestIds'
+import { AccountNavTestIds } from '@/constants/accountDataTestIds'
 import { BasketTestIds } from '@/constants/merchDataTestIds'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
@@ -19,25 +19,33 @@ vi.stubGlobal('localStorage', {
 const featureFlags = { BjjEvents: true, Gyms: true }
 
 describe('Navigation', () => {
-  describe('Competitor account entry point', () => {
-    // #5038: no account entry point while the feature is off.
-    it('given the BjjEireCompetitions flag is off, when the nav renders, then there is no account link', () => {
+  describe('Account entry point', () => {
+    // #7001 (was #5038): one entry point while either feature that uses accounts is on, none while both are off.
+    it('given BjjEireCompetitions and Merch are both off, when the nav renders, then there is no account link', () => {
       renderWithProviders(<Navigation />, { featureFlags })
 
       expect(
-        screen.queryByTestId(CompetitorNavTestIds.ACCOUNT_LINK)
+        screen.queryByTestId(AccountNavTestIds.ACCOUNT_LINK)
       ).not.toBeInTheDocument()
     })
 
-    it('given the BjjEireCompetitions flag is on, when the nav renders, then the account link leads to the profile page', () => {
-      renderWithProviders(<Navigation />, {
-        featureFlags: { ...featureFlags, BjjEireCompetitions: true },
-      })
+    it.each([
+      { BjjEireCompetitions: true },
+      { Merch: true },
+      { BjjEireCompetitions: true, Merch: true },
+    ])(
+      'given %o, when the nav renders, then one account link leads to the account',
+      flags => {
+        renderWithProviders(<Navigation />, {
+          featureFlags: { ...featureFlags, ...flags },
+        })
 
-      const link = screen.getByTestId(CompetitorNavTestIds.ACCOUNT_LINK)
-      expect(link).toHaveAttribute('href', paths.accountProfile.getHref())
-      expect(link).toHaveAccessibleName(uiContent.competitor.accountLink)
-    })
+        const links = screen.getAllByTestId(AccountNavTestIds.ACCOUNT_LINK)
+        expect(links).toHaveLength(1)
+        expect(links[0]).toHaveAttribute('href', paths.accountProfile.getHref())
+        expect(links[0]).toHaveAccessibleName(uiContent.account.accountLink)
+      }
+    )
   })
 
   describe('Basket', () => {

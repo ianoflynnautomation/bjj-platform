@@ -1,13 +1,13 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.account.AccountSaved;
+import com.bjjeire.api.account.AccountService;
+import com.bjjeire.api.account.SignUpProfile;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
 import com.bjjeire.api.bjjeirecompetition.DivisionDto;
 import com.bjjeire.api.common.ApiCache;
-import com.bjjeire.api.competitor.CompetitorProfileSaved;
-import com.bjjeire.api.competitor.CompetitorService;
-import com.bjjeire.api.competitor.SignUpProfile;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,18 +35,18 @@ class RegistrationProfileListener {
     private final MongoTemplate mongoTemplate;
     private final BjjEireCompetitionService bjjEireCompetitionService;
     private final ApiCache cache;
-    private final CompetitorService competitorService;
+    private final AccountService accountService;
 
     @ApplicationModuleListener
-    void onProfileSaved(CompetitorProfileSaved event) {
+    void onProfileSaved(AccountSaved event) {
         // Gone: the account was deleted after the save, and RegistrationAnonymiser has dealt with its sign-ups.
-        competitorService.findSignUpProfileById(event.competitorId()).ifPresent(this::propagate);
+        accountService.findSignUpProfileById(event.accountId()).ifPresent(this::propagate);
     }
 
     private void propagate(SignUpProfile profile) {
         List<BjjEireCompetitionRegistration> active = mongoTemplate.find(
-                Query.query(Criteria.where("competitorId")
-                        .is(profile.competitorId())
+                Query.query(Criteria.where("accountId")
+                        .is(profile.accountId())
                         .and("active")
                         .is(true)),
                 BjjEireCompetitionRegistration.class);

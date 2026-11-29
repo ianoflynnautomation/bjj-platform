@@ -1,11 +1,12 @@
 import { Suspense, type ReactElement } from 'react'
 import { useLocation } from 'react-router'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { AppRoutes } from '@/App'
 import { API_ROUTES } from '@/config/api-routes'
 import { paths } from '@/config/paths'
+import { AccountTabsTestIds } from '@/constants/accountDataTestIds'
 import { BjjEireCompetitionPageTestIds } from '@/constants/bjjEireCompetitionDataTestIds'
 import { MerchFeaturedTestIds } from '@/constants/merchDataTestIds'
 import { StoresPageTestIds } from '@/constants/storeDataTestIds'
@@ -75,6 +76,83 @@ const BJJEIRE_COMPETITION_ROUTES = [
   paths.accountSignUps.path,
 ]
 
+describe('AppRoutes: the account', () => {
+  // #7001: the account pages exist while either feature that uses accounts is on.
+  it.each([paths.accountProfile.path, paths.accountOrders.path])(
+    'given BjjEireCompetitions and Merch both off, when a visitor opens %s, then they are redirected to About and no account request is made',
+    async route => {
+      const requested = vi.fn()
+      server.use(
+        http.get(`*${API_ROUTES.account}*`, () => {
+          requested()
+          return HttpResponse.json(null, { status: 404 })
+        })
+      )
+
+      renderAppRoutes(route, ALL_OFF)
+
+      expect(
+        await screen.findByRole(
+          'heading',
+          { level: 1, name: uiContent.about.title },
+          LAZY_PAGE
+        )
+      ).toBeInTheDocument()
+      expect(requested).not.toHaveBeenCalled()
+    }
+  )
+
+  // #7001, #7002: a shop-only site keeps the account and its orders, without sign-ups.
+  it.each([paths.accountProfile.path, paths.accountOrders.path])(
+    'given only Merch on, when a visitor opens %s, then they are not sent to About',
+    async route => {
+      renderAppRoutes(route, { ...ALL_OFF, Merch: true })
+
+      expect(
+        await screen.findByTestId(AccountTabsTestIds.ROOT, {}, LAZY_PAGE)
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { level: 1, name: uiContent.about.title })
+      ).not.toBeInTheDocument()
+    }
+  )
+
+  // #7002: sign-ups follow BjjEireCompetitions only. With merch on, the shop is the default page.
+  it('given only Merch on, when a visitor opens My sign-ups, then they land on the default page instead', async () => {
+    renderAppRoutes(paths.accountSignUps.path, { ...ALL_OFF, Merch: true })
+
+    await waitFor(
+      () =>
+        expect(screen.getByTestId(LOCATION_TEST_ID)).toHaveTextContent(
+          paths.shop.path
+        ),
+      LAZY_PAGE
+    )
+    expect(
+      screen.queryByRole('heading', {
+        level: 1,
+        name: uiContent.registrations.mine.heading,
+      })
+    ).not.toBeInTheDocument()
+  })
+
+  // #7002: orders follow Merch only.
+  it('given only BjjEireCompetitions on, when a visitor opens My orders, then they are redirected to About', async () => {
+    renderAppRoutes(paths.accountOrders.path, {
+      ...ALL_OFF,
+      BjjEireCompetitions: true,
+    })
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: uiContent.about.title },
+        LAZY_PAGE
+      )
+    ).toBeInTheDocument()
+  })
+})
+
 describe('AppRoutes: BJJ Éire competitions', () => {
   // #5038, #3014
   it.each(BJJEIRE_COMPETITION_ROUTES)(
@@ -86,7 +164,7 @@ describe('AppRoutes: BJJ Éire competitions', () => {
           requested()
           return HttpResponse.json(null, { status: 404 })
         }),
-        http.get(`*${API_ROUTES.competitor}*`, () => {
+        http.get(`*${API_ROUTES.account}*`, () => {
           requested()
           return HttpResponse.json(null, { status: 404 })
         })

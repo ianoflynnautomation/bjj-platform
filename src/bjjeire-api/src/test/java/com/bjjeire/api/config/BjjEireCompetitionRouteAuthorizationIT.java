@@ -36,7 +36,7 @@ class BjjEireCompetitionRouteAuthorizationIT extends MongoIntegrationTest {
             ApiRoutes.BJJEIRE_COMPETITION + "/admin", ApiRoutes.BJJEIRE_COMPETITION + ID + "/registration"
         }) {
             assertThat(status(HttpMethod.GET, path, null)).isEqualTo(HttpStatus.UNAUTHORIZED);
-            assertThat(status(HttpMethod.GET, path, COMPETITOR_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(status(HttpMethod.GET, path, ACCOUNT_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
             assertThat(status(HttpMethod.GET, path, READER_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
             assertAllowed(status(HttpMethod.GET, path, "integration-test-token"));
         }
@@ -52,7 +52,7 @@ class BjjEireCompetitionRouteAuthorizationIT extends MongoIntegrationTest {
                 ApiRoutes.BJJEIRE_COMPETITION + ID + "/registration" + ID + "/cancel"
             }) {
                 assertThat(status(method, path, null)).isEqualTo(HttpStatus.UNAUTHORIZED);
-                assertThat(status(method, path, COMPETITOR_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
+                assertThat(status(method, path, ACCOUNT_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
                 assertAllowed(status(method, path, "integration-test-token"));
             }
         }
@@ -62,10 +62,10 @@ class BjjEireCompetitionRouteAuthorizationIT extends MongoIntegrationTest {
     void shouldReserveCompetitorRoutesForSignedInCompetitors() {
         record Call(HttpMethod method, String path) {}
         for (Call call : new Call[] {
-            new Call(HttpMethod.GET, ApiRoutes.COMPETITOR + "/me"),
-            new Call(HttpMethod.PUT, ApiRoutes.COMPETITOR + "/me"),
-            new Call(HttpMethod.DELETE, ApiRoutes.COMPETITOR + "/me"),
-            new Call(HttpMethod.GET, ApiRoutes.COMPETITOR + "/me/history"),
+            new Call(HttpMethod.GET, ApiRoutes.ACCOUNT + "/me"),
+            new Call(HttpMethod.PUT, ApiRoutes.ACCOUNT + "/me"),
+            new Call(HttpMethod.DELETE, ApiRoutes.ACCOUNT + "/me"),
+            new Call(HttpMethod.GET, ApiRoutes.ACCOUNT + "/me/competitions"),
             new Call(HttpMethod.GET, ApiRoutes.REGISTRATION + "/me"),
             new Call(HttpMethod.POST, ApiRoutes.REGISTRATION),
             new Call(HttpMethod.POST, ApiRoutes.REGISTRATION + ID + "/cancel"),
@@ -79,26 +79,26 @@ class BjjEireCompetitionRouteAuthorizationIT extends MongoIntegrationTest {
             assertThat(status(call.method(), call.path(), "integration-test-token"))
                     .as("admin %s %s", call.method(), call.path())
                     .isEqualTo(HttpStatus.FORBIDDEN);
-            assertThat(status(call.method(), call.path(), COMPETITOR_TOKEN_WITHOUT_SCOPE))
-                    .as("competitor tenant without scope %s %s", call.method(), call.path())
+            assertThat(status(call.method(), call.path(), ACCOUNT_TOKEN_WITHOUT_SCOPE))
+                    .as("account tenant without scope %s %s", call.method(), call.path())
                     .isEqualTo(HttpStatus.FORBIDDEN);
             // A fresh competitor per call: DELETE /competitor/me really deletes the account it is sent with.
-            assertAllowed(status(call.method(), call.path(), competitorToken("route-" + call.method() + call.path())));
+            assertAllowed(status(call.method(), call.path(), accountToken("route-" + call.method() + call.path())));
         }
     }
 
     /**
-     * ADR-0012: a competitor is a principal from the competitor tenant. A workforce account that happens to carry an
-     * app role named COMPETITOR is not one.
+     * ADR-0012: a competitor is a principal from the account tenant. A workforce account that happens to carry an app
+     * role named ACCOUNT is not one.
      */
     @Test
     void shouldNotTreatAWorkforceRoleNamedCompetitorAsACompetitor() {
         for (String path : new String[] {
-            ApiRoutes.COMPETITOR + "/me",
+            ApiRoutes.ACCOUNT + "/me",
             ApiRoutes.REGISTRATION + "/me",
             ApiRoutes.BJJEIRE_COMPETITION + ID + "/eligible-division"
         }) {
-            assertThat(status(HttpMethod.GET, path, WORKFORCE_TOKEN_WITH_COMPETITOR_APP_ROLE))
+            assertThat(status(HttpMethod.GET, path, WORKFORCE_TOKEN_WITH_ACCOUNT_APP_ROLE))
                     .as(path)
                     .isEqualTo(HttpStatus.FORBIDDEN);
         }
@@ -111,8 +111,8 @@ class BjjEireCompetitionRouteAuthorizationIT extends MongoIntegrationTest {
             ApiRoutes.BJJEIRE_COMPETITION + "/admin", ApiRoutes.BJJEIRE_COMPETITION + ID + "/registration"
         }) {
             assertThat(status(HttpMethod.HEAD, path, null)).isEqualTo(HttpStatus.UNAUTHORIZED);
-            assertThat(status(HttpMethod.HEAD, path, COMPETITOR_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
-            assertThat(status(HttpMethod.HEAD, path, COMPETITOR_TOKEN_WITHOUT_SCOPE))
+            assertThat(status(HttpMethod.HEAD, path, ACCOUNT_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(status(HttpMethod.HEAD, path, ACCOUNT_TOKEN_WITHOUT_SCOPE))
                     .isEqualTo(HttpStatus.FORBIDDEN);
             assertThat(status(HttpMethod.HEAD, path, READER_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
             assertAllowed(status(HttpMethod.HEAD, path, "integration-test-token"));
@@ -130,8 +130,8 @@ class BjjEireCompetitionRouteAuthorizationIT extends MongoIntegrationTest {
     void shouldNotLetCompetitorTokensSatisfyTheAuthenticatedFallback() {
         for (String path : new String[] {"/actuator/metrics", "/actuator/prometheus"}) {
             assertThat(status(HttpMethod.GET, path, null)).isEqualTo(HttpStatus.UNAUTHORIZED);
-            assertThat(status(HttpMethod.GET, path, COMPETITOR_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
-            assertThat(status(HttpMethod.GET, path, COMPETITOR_TOKEN_WITHOUT_SCOPE))
+            assertThat(status(HttpMethod.GET, path, ACCOUNT_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(status(HttpMethod.GET, path, ACCOUNT_TOKEN_WITHOUT_SCOPE))
                     .isEqualTo(HttpStatus.FORBIDDEN);
             assertAllowed(status(HttpMethod.GET, path, READER_TOKEN));
         }
@@ -146,7 +146,7 @@ class BjjEireCompetitionRouteAuthorizationIT extends MongoIntegrationTest {
     /** ADR-0014: outside local development there is no local sign-in, so nobody can obtain a token from the API. */
     @Test
     void shouldOfferNoLocalSignInOutsideLocalDevelopment() {
-        for (String path : new String[] {ApiRoutes.LOCAL_SIGN_IN, ApiRoutes.LOCAL_SIGN_IN + "/competitor"}) {
+        for (String path : new String[] {ApiRoutes.LOCAL_SIGN_IN, ApiRoutes.LOCAL_ACCOUNT_SIGN_IN}) {
             var response = restTemplate.exchange(
                     path, HttpMethod.POST, jsonEntity("{ \"email\": \"a@example.test\" }", null), String.class);
 

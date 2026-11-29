@@ -171,33 +171,8 @@ bjjeire_competitions:
       response: TeamMergeDto   # updated: number of sign-ups rewritten
       notes: rewrites the snapshot and key on every registration of this competition whose key is in fromKeys; other competitions are untouched
 
-    # ---- Competitor profile --------------------------------------------------
-    - method: GET
-      path: /api/v1/competitor/me
-      auth: competitor
-      response: CompetitorDto   # always 200; before the first save saved=false, email from the token, other fields null
-      covers: ["#5007", "#5009"]
-    - method: PUT
-      path: /api/v1/competitor/me
-      auth: competitor
-      request: SaveCompetitorCommand
-      response: CompetitorDto   # includes profileComplete and email (from the token); no id, issuer or subject
-      errors: [400 UNKNOWN_GYM when academy.gymId is not in Gym]
-      notes: upsert keyed by (iss, sub); safe to retry; email is never read from the body
-      covers: ["#5007", "#5008", "#5010"]
-    - method: GET
-      path: /api/v1/competitor/me/history
-      auth: competitor
-      response: CompetitorHistoryDto   # gold, silver, bronze totals; competitions[] with medals, latest day first
-      notes: entered = the caller's CONFIRMED sign-ups; medals from recorded results, including divisions that award no team points
-      covers: ["#5039"]
-    - method: DELETE
-      path: /api/v1/competitor/me
-      auth: competitor
-      response: 204
-      conflicts: [has-active-registration]
-      notes: has-active-registration counts only sign-ups in a competition that is not FINISHED or CANCELLED, so a medallist can leave once it finished; removes the profile and deletes the tenant user by the oid claim; tokens of that (iss, sub) issued before the deletion are 401 (DeletedCompetitor.deletedAt), a later sign-in starts a new empty account
-      covers: ["#5012"]
+    # ---- Account (moved): GET|PUT|DELETE /api/v1/account/me and /me/competitions are in
+    # specs/stc/accounts/contract.yaml (ADR-0019). They still cover #5007-#5012 and #5039.
 
     # ---- Registration (sign-up) ---------------------------------------------
     - method: GET
@@ -248,7 +223,7 @@ bjjeire_competitions:
   invariants:
     - existing_directory: no change to /api/v1/{gym,bjjevent,competition,store}; competitor tokens are refused on their writes ("#5036", "#5037")
     - read_only_mode: ReadOnlyModeFilter still blocks directory writes; competition, competitor and registration routes skip it and obey the BjjEireCompetitions flag ("#5038")
-    - privacy: no public response carries email, dateOfBirth, phone, address, nationality or competitorId
+    - privacy: no public response carries email, dateOfBirth, phone, address, nationality or accountId
     - ownership: a competitor route addressed by id returns 403 unless the registration belongs to the caller
     - money: integer cents, EUR; amounts are never taken from the client
     - confirmation: only the verified webhook moves a registration to CONFIRMED

@@ -39,7 +39,7 @@ class OperationalEndpointIT extends MongoIntegrationTest {
                 .contains("registration_refund_failures_total")
                 .contains("registration_webhook_rejected_total{reason=\"signature\"}")
                 .contains("registration_mail_failures_total")
-                .contains("competitor_identity_deletion_failures_total")
+                .contains("account_identity_deletion_failures_total")
                 .contains("jvm_memory_used_bytes");
     }
 

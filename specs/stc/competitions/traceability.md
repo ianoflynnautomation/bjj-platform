@@ -43,7 +43,7 @@ Paths are relative to `src/bjjeire-api/src/test/java/com/bjjeire/api/` (API) or 
 | `#3010` | T6 | `bjjeire-tests` (Stripe test mode) | running images |
 | `#3011` | T2 IT | `registration/RegistrationIT.java` (line item; every 409 body), `StripeWebhookIT.java`, `CancellationIT.java`, `BjjEireCompetitionCancellationIT.java`, `RefundWebhookIT.java` (mail), `AdminRegistrationIT.java` (`competition-<id>-signups.csv`); one retired-name constant in `testsupport/RetiredNames.java` (SPA: `testing/retired-name.ts`) | `RegistrationMails`, `StripePaymentGateway`, `BjjEireCompetitionRegistrationAdminController` |
 | `#3011` | T3 SPA | `config/__tests__/ui-content-retired-name.unit.test.ts` | `config/content/*.ts`, `config/paths.ts` |
-| `#3011` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` ("Competitions entered"), `admin-bjjeire-competition-sign-ups.integration.test.tsx` (CSV file name) | `features/competitor/components/medal-history.tsx`, `features/bjjeire-competition-admin/components/admin-sign-ups.tsx` |
+| `#3011` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` ("Competitions entered"), `admin-bjjeire-competition-sign-ups.integration.test.tsx` (CSV file name) | `features/account/components/medal-history.tsx`, `features/bjjeire-competition-admin/components/admin-sign-ups.tsx` |
 | `#3011` | T6 | `bjjeire-tests` (pages and mail along the journey) | running images |
 | `#3012` | T2 IT | `registration/RegistrationIT.java` (`shouldTellTheCompetitorTheBjjEireCompetitionIsFullAndNotCharge`) | `ProblemTypes.COMPETITION_FULL` |
 | `#3012` | T3 SPA | `features/registrations/utils/__tests__/registration-problem.unit.test.ts` | `config/content/registrations.ts` |
@@ -144,7 +144,7 @@ ServiceMonitor and pod annotation at it.
 | `#5034` | T4 SPA | `pages/__tests__/bjjeire-competition-leaderboard.integration.test.tsx` (empty-state message) | `bjjeire-competition-leaderboard.tsx` |
 | `#5034` | T6 | `bjjeire-tests` (planned) | running images |
 | `#5035` | T2 IT | `bjjeirecompetition/DivisionResultIT.java` (`shouldRefuseCompetitorsAndAnonymousCallers`: record, clear, finish and the admin result list for competitor, reader and anonymous callers) | `config/SecurityConfig` (writer catch-all; `/admin/**`) |
-| `#5039` | T2 IT | `competitor/CompetitorHistoryIT.java` (`shouldTotalTheCallersMedalsAndListEachCompetitionEnteredLatestFirst`, `shouldBeEmptyForACompetitorWithNoProfileOrNoSignUp`) | `CompetitorServiceImpl.getOwnHistory`, `ResultService.medalsFor` |
+| `#5039` | T2 IT | `account/AccountCompetitionsIT.java` (`shouldTotalTheCallersMedalsAndListEachCompetitionEnteredLatestFirst`, `shouldBeEmptyForACompetitorWithNoProfileOrNoSignUp`) | `AccountServiceImpl.getOwnHistory`, `ResultService.medalsFor` |
 | `#5039` | T6 | `bjjeire-tests` (planned; needs seeded medallists, T079) | running images |
 | `#5040` | T1 unit | `bjjeirecompetition/LeaderboardsTest.java` (`shouldAwardNinePerGoldThreePerSilverAndOnePerBronzePerAcademyAndAffiliation`) | `Leaderboards.award` (affiliation key) |
 | `#5040` | T2 IT | `bjjeirecompetition/LeaderboardIT.java` (`shouldShowPodiumsAndBothRankingsToAVisitor`) | `ResultServiceImpl.getLeaderboard` |
@@ -156,9 +156,9 @@ ServiceMonitor and pod annotation at it.
 | `#5041` | T4 SPA | `pages/__tests__/admin-bjjeire-competition-results.integration.test.tsx` (finish after warning; keep; corrections after finishing); `pages/__tests__/bjjeire-competition-leaderboard.integration.test.tsx` (winners, joint winners, none before finishing) | `features/bjjeire-competition-admin/components/bjjeire-competition-finish-action.tsx`, `bjjeire-competition-leaderboard.tsx` |
 | `#5041` | T6 | `bjjeire-tests` (planned) | running images |
 
-`#5012` (slice 2) gained `competitor/CompetitorDeletionIT.java` (`shouldDeleteAMedallistOnceTheirCompetitionHasFinishedAndKeepTheMedal`, `shouldStillRefuseWhileTheCompetitionOfAConfirmedSignUpIsPublished`) → `CompetitorServiceImpl.hasActiveRegistration`: a medallist could otherwise never delete their account, since FR-026 stops them cancelling.
+`#5012` (slice 2) gained `account/AccountDeletionIT.java` (`shouldDeleteAMedallistOnceTheirCompetitionHasFinishedAndKeepTheMedal`, `shouldStillRefuseWhileTheCompetitionOfAConfirmedSignUpIsPublished`) → `AccountServiceImpl.hasActiveRegistration`: a medallist could otherwise never delete their account, since FR-026 stops them cancelling.
 
-`#5012` also gained `CompetitorDeletionIT.shouldDeleteTwoMedallistsOfTheSameFinishedDivision` → `registration/RegistrationAnonymiser` (unsets `active` with the link, so two anonymised sign-ups in one division do not collide on `ux_registration_active_competitor_division`).
+`#5012` also gained `AccountDeletionIT.shouldDeleteTwoMedallistsOfTheSameFinishedDivision` → `registration/RegistrationAnonymiser` (unsets `active` with the link, so two anonymised sign-ups in one division do not collide on `ux_registration_active_account_division`).
 
 Test seed (T079): `seeder/SeederIT.java` (`shouldSeedAFinishedCompetitionWithMedallistsAndAProfileFromTheTestDataset`, `shouldServeTheSeededFinishedCompetitionsLeaderboardAndWinners`, `shouldKeepSignUpsAndProfilesCreatedThroughTheApiWhenPruningTheTestDataset`, `shouldValidateTestRegistrationAndCompetitorFilesStrictlyAgainstTheJavaDomain`) → `seeder/SeederCollection` (`prunable`), `SeederRunner`, `SeederJson`, `seeder/data-test/{bjjeire-competitions/acceptance-finished.json,bjjeire-competition-registrations/,competitors/}`. It gives the T6 scenarios for `#5028`, `#5029`, `#5039`, `#5040` and `#5041` their data.
 
@@ -212,7 +212,7 @@ with private details and flags, empty, CSV export with the token, move, cancel w
 `lib/__tests__/api-client.integration.test.ts` (organiser token on `/competition/{id}/registration`, none on
 `/competition/{id}/competitor`). Implementation: `BjjEireCompetitionRegistrationAdminController`,
 `RegistrationAdminServiceImpl`, `RegistrationCsv`, `RegistrationAnonymiser`, `FinancialRecordsSweep`,
-`competitor.CompetitorAccountDeleting`, `CompetitorServiceImpl.findContacts`,
+`account.AccountDeleting`, `AccountServiceImpl.findContacts`,
 `features/bjjeire-competition-admin/components/{admin-sign-ups,sign-up-row-actions,team-merge-form}.tsx`.
 
 ### Known limits (slice 4)
@@ -231,11 +231,11 @@ with private details and flags, empty, CSV export with the token, move, cancel w
 
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
-| `#5013` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (signed out: sign-in over the page, divisions load after; incomplete profile → link to `/account/profile`) | `pages/SignUpPage`, `features/competitor/components/competitor-sign-in-gate.tsx` |
+| `#5013` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (signed out: sign-in over the page, divisions load after; incomplete profile → link to `/account/profile`) | `pages/SignUpPage`, `features/account/components/account-sign-in-gate.tsx` |
 | `#5013` | T4 SPA | `pages/__tests__/bjjeire-competition-page.integration.test.tsx` (open: sign-up link; full: none) | `features/bjjeire-competitions/components/bjjeire-competition-details.tsx` |
 | `#5013` | T6 | `bjjeire-tests` (planned) | running images |
-| `#5014` | T1 unit | `competitor/EligibilityTest.java` (gender and belt; 40-year-old gets Adult, Master 1, Master 2; minimum-age birthday) | `competitor/Eligibility` |
-| `#5014` | T2 IT | `registration/RegistrationIT.java` (`shouldOfferOnlyTheDivisionsTheCompetitorMayEnter`, `shouldRefuseADivisionForAnotherBeltOrGender`, `shouldRefuseAnOlderAgeCategoryThanTheCompetitorReaches`) | `competitor/EligibleDivisionController`, `CompetitorServiceImpl.getEligibleDivisions`, `registration/RegistrationServiceImpl.create` |
+| `#5014` | T1 unit | `registration/EligibilityTest.java` (gender and belt; 40-year-old gets Adult, Master 1, Master 2; minimum-age birthday) | `registration/Eligibility` |
+| `#5014` | T2 IT | `registration/RegistrationIT.java` (`shouldOfferOnlyTheDivisionsTheCompetitorMayEnter`, `shouldRefuseADivisionForAnotherBeltOrGender`, `shouldRefuseAnOlderAgeCategoryThanTheCompetitorReaches`) | `registration/EligibleDivisionController`, `RegistrationServiceImpl.getEligibleDivisions`, `registration/RegistrationServiceImpl.create` |
 | `#5014` | T0 Pact | `contracts/pact/registration.pact.test.ts`; provider state in `web/PactProviderVerificationIT.java` | `features/registrations/api/registration-api.ts` |
 | `#5014` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (only eligible divisions, fee) | `features/registrations/components/sign-up-form.tsx` |
 | `#5014` | T6 | `bjjeire-tests` (planned) | running images |
@@ -251,11 +251,11 @@ with private details and flags, empty, CSV export with the token, move, cancel w
 | `#5016` | T2 IT | `registration/HoldSweepIT.java` (lapsed hold expired and place released once, also on parallel sweeps; confirmed and live holds untouched; waits for the Checkout margin; kept when Stripe cannot be asked, alerted once and left out a day later; a paid session is kept and alerted once; a session Stripe no longer knows is expired and the competitor can sign up again), `StripePaymentGatewayTest`, `RegistrationOwnershipIT` (`shouldTellACompetitorWhoHasAlreadyPaidThatThePaymentIsBeingConfirmedNotSendThemBack`, `shouldStillReturnTheOpenCheckoutWhenStripeCannotSayWhetherItWasPaid`), `CheckoutStatusTest` | `HoldSweep`, `RegistrationServiceImpl.expireLapsedHolds` |
 | `#5016` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (back from Checkout: nothing charged, return to the same payment; hold ended), `sign-up-complete-page.integration.test.tsx` (failed → try again), `my-sign-ups-page.integration.test.tsx` (pay now; already paid → payment received) | `features/registrations/components/abandoned-checkout.tsx`, `hooks/useCheckoutRedirect.ts` |
 | `#5016` | T6 | `bjjeire-tests` (planned; Stripe test mode) | running images |
-| `#5017` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseASecondSignUpForTheSameDivisionWithoutCharging`, `shouldAllowANewSignUpOnceTheEarlierOneHasEnded`), `RegistrationConcurrencyIT.shouldCreateOneSignUpWhenTheSameCompetitorSubmitsTheSameDivisionManyTimesAtOnce` | `ux_registration_active_competitor_division`, `RegistrationServiceImpl.create` |
+| `#5017` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseASecondSignUpForTheSameDivisionWithoutCharging`, `shouldAllowANewSignUpOnceTheEarlierOneHasEnded`), `RegistrationConcurrencyIT.shouldCreateOneSignUpWhenTheSameCompetitorSubmitsTheSameDivisionManyTimesAtOnce` | `ux_registration_active_account_division`, `RegistrationServiceImpl.create` |
 | `#5017` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (`already-registered` message) | `utils/registration-problem.ts` |
 | `#5018` | T2 IT | `registration/RegistrationIT.java` (`shouldMakeGiAndNoGiTwoSignUpsWithTwoPayments`) | `RegistrationServiceImpl.create` |
-| `#5019` | T1 unit | `competitor/EligibilityTest.java` (day before the 18th birthday; on the birthday; every division) | `Eligibility.isAdultOn` |
-| `#5019` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseSomeoneWhoIsUnderEighteenOnTheBjjEireCompetitionDay`, `shouldExplainWhyNoDivisionIsOfferedToAnUnderEighteenOrAnIncompleteProfile`) | `CompetitorServiceImpl.underEighteen`, `RegistrationServiceImpl.create` |
+| `#5019` | T1 unit | `registration/EligibilityTest.java` (day before the 18th birthday; on the birthday; every division) | `Eligibility.isAdultOn` |
+| `#5019` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseSomeoneWhoIsUnderEighteenOnTheBjjEireCompetitionDay`, `shouldExplainWhyNoDivisionIsOfferedToAnUnderEighteenOrAnIncompleteProfile`) | `Eligibility.underEighteen`, `RegistrationServiceImpl.create` |
 | `#5019` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (under 18 explained, no division) | `pages/SignUpPage` |
 | `#5019` | T6 | `bjjeire-tests` (planned) | running images |
 | `#5020` | T2 IT | `registration/RegistrationIT.java` (`shouldTellTheCompetitorTheBjjEireCompetitionIsFullAndNotCharge`), `RegistrationConcurrencyIT.shouldGiveTheLastPlaceToExactlyOneOfManySimultaneousCompetitors`, `StripeWebhookIT.shouldRefundALatePaymentInFullWhenNoPlaceIsLeft`, `shouldStayOnTheRefundOnceARefundWasTriedEvenIfAPlaceComesFree` | `BjjEireCompetitionServiceImpl.takePlace`, `releasePlace`, `RegistrationServiceImpl.refundLatePayment` |
@@ -264,7 +264,7 @@ with private details and flags, empty, CSV export with the token, move, cancel w
 | `#5021` | T0 Pact | `contracts/pact/registration.pact.test.ts` (`/registration/me`, `/{id}/checkout`) | `features/registrations/api/registration-api.ts` |
 | `#5021` | T4 SPA | `pages/__tests__/my-sign-ups-page.integration.test.tsx` | `pages/MySignUpsPage`, `features/registrations/components/my-registrations-table.tsx` |
 | `#5021` | T6 | `bjjeire-tests` (planned) | running images |
-| `#5042` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseAThirdUnpaidSignUpInTheSameBjjEireCompetition`, `shouldAllowAThirdSignUpOnceOneOfTheFirstTwoIsPaid`), `RegistrationConcurrencyIT.shouldHoldAtMostTwoUnpaidSignUpsWhenOneCompetitorStartsSeveralDivisionsAtOnce` | `RegistrationServiceImpl.create`, `insertHoldingASlot`, `ux_registration_unpaid_slot` |
+| `#5042` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseAThirdUnpaidSignUpInTheSameBjjEireCompetition`, `shouldAllowAThirdSignUpOnceOneOfTheFirstTwoIsPaid`), `RegistrationConcurrencyIT.shouldHoldAtMostTwoUnpaidSignUpsWhenOneCompetitorStartsSeveralDivisionsAtOnce` | `RegistrationServiceImpl.create`, `insertHoldingASlot`, `ux_registration_account_unpaid_slot` |
 | `#5042` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (`too-many-unpaid` message) | `utils/registration-problem.ts` |
 | `#5038` | T4 SPA | `__tests__/app-routes.integration.test.tsx` (`/competitions/:slug/signup`, `/signup/complete`, `/account/signups` redirect when off) | `config/features.ts` |
 
@@ -282,40 +282,40 @@ Supporting tests with no requirement issue: `registration/RegistrationStatusTest
 
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
-| `#5006` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (signed out: sign-in offered, no profile request; sign-in through the competitor popup loads the profile on the same page) | `features/competitor/components/competitor-sign-in-gate.tsx`, `lib/competitor-auth.ts` |
-| `#5006` | T4 SPA | `lib/__tests__/api-client-competitor.integration.test.ts` (`competitor auth with the competitor tenant`) | `lib/competitor-auth.ts`, `lib/competitor-msal-config.ts` |
+| `#5006` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (signed out: sign-in offered, no profile request; sign-in through the competitor popup loads the profile on the same page) | `features/account/components/account-sign-in-gate.tsx`, `lib/account-auth.ts` |
+| `#5006` | T4 SPA | `lib/__tests__/api-client-account.integration.test.ts` (`competitor auth with the competitor tenant`) | `lib/account-auth.ts`, `lib/account-msal-config.ts` |
 | `#5006` | T6 | `bjjeire-tests` (planned; hosted pages, needs the competitor tenant, T001) | competitor tenant |
-| `#5007` | T1 unit | `competitor/SaveCompetitorCommandTest.java` (`shouldAcceptAFullProfile`, `shouldRequireFirstNameLastNameAndDateOfBirth`, `shouldLimitNamesToSixtyCharactersAndTeamsToEighty`, `shouldRequireAnIsoAlpha2Nationality`, `shouldRequireADateOfBirthInThePast`, `shouldCallAProfileCompleteOnlyWithNamesNationalityDateOfBirthGenderAndBelt`) | `SaveCompetitorCommand`, `IsoCountry`, `Competitor.isProfileComplete` |
-| `#5007` | T2 IT | `competitor/CompetitorIT.java` (`shouldShowAnEmptyUnsavedProfileBeforeTheFirstSave`, `shouldShowASavedProfileBackToTheCompetitor`, `shouldKeepTheProfileKeyedByIssuerAndSubjectAndAuditEachSave`, `shouldReportAnIncompleteProfileThatCannotSignUpYet`) | `CompetitorController`, `CompetitorServiceImpl.saveOwn`, `getOwn` |
-| `#5007` | T2 IT | `web/OpenApiContractIT.java` (`shouldPublishTheCompetitorProfileRoutesWithTheirRealResponses`) | `CompetitorController` (`@ApiResponse`) |
-| `#5007` | T0 Pact | `contracts/pact/competitor.pact.test.ts`; provider states in `web/PactProviderVerificationIT.java` | `features/competitor/api/competitor-api.ts` |
-| `#5007` | T3 SPA | `features/competitor/utils/__tests__/problem-message.unit.test.ts` (validation messages named by field) | `features/competitor/utils/problem-message.ts` |
-| `#5007` | T3 SPA | `features/competitor/utils/__tests__/profile-form.unit.test.ts` | `features/competitor/utils/profile-form.ts` |
-| `#5007` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (create and save; empty form errors; incomplete-profile notice) | `pages/ProfilePage`, `features/competitor/components/profile-form.tsx` |
-| `#5008` | T1 unit | `competitor/SaveCompetitorCommandTest.java` (`shouldAcceptNoAcademyAndNoAffiliation`, `shouldNeedAnAcademyNameOrADirectoryGym`) | `SaveCompetitorCommand.AcademyChoice`, `NameOrGym` |
-| `#5008` | T2 IT | `competitor/CompetitorIT.java` (`shouldTakeTheAcademyNameFromTheDirectoryGym`, `shouldRefuseAGymThatIsNotInTheDirectory`, `shouldAcceptATypedAcademyNameOrNoAcademyAndAnOptionalAffiliation`, `shouldRefuseAGymThatIsNotPublicInTheDirectory`, `shouldKeepAChosenGymThatHasSinceLeftTheDirectory`) | `CompetitorServiceImpl.resolveAcademy` (active gyms only; a kept gym stays) |
-| `#5008` | T3 SPA | `features/competitor/utils/__tests__/profile-form.unit.test.ts` (academy modes) | `features/competitor/utils/profile-form.ts` |
-| `#5008` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (search and pick a directory gym; no academy and empty affiliation) | `features/competitor/components/academy-picker.tsx` |
-| `#5009` | T2 IT | `competitor/CompetitorPrivacyIT.java` (`shouldNeverShowOneCompetitorAnotherCompetitorsProfile`, `shouldNeverLetOneCompetitorChangeOrDeleteAnotherCompetitorsProfile`, `shouldRefuseVisitorsAndTheOrganiser`, `shouldOfferNoRouteThatNamesACompetitor`) | `CompetitorController` (caller from the token only), `config/SecurityConfig` |
+| `#5007` | T1 unit | `account/SaveAccountCommandTest.java` (`shouldAcceptAFullProfile`, `shouldRequireBothNamesAndADateOfBirthInCompetitorDetails`, `shouldLimitNamesToSixtyCharactersAndTeamsToEighty`, `shouldRequireAnIsoAlpha2Nationality`, `shouldRequireADateOfBirthInThePast`, `shouldCallAnAccountCompleteOnlyWithNamesAndCompetitorDetailsHoldingNationalityDateOfBirthGenderAndBelt`) | `SaveAccountCommand`, `IsoCountry`, `Account.isProfileComplete` |
+| `#5007` | T2 IT | `account/AccountIT.java` (`shouldShowAnEmptyUnsavedProfileBeforeTheFirstSave`, `shouldShowASavedProfileBackToTheCompetitor`, `shouldKeepTheProfileKeyedByIssuerAndSubjectAndAuditEachSave`, `shouldReportAnIncompleteProfileThatCannotSignUpYet`) | `AccountController`, `AccountServiceImpl.saveOwn`, `getOwn` |
+| `#5007` | T2 IT | `web/OpenApiContractIT.java` (`shouldPublishTheCompetitorProfileRoutesWithTheirRealResponses`) | `AccountController` (`@ApiResponse`) |
+| `#5007` | T0 Pact | `contracts/pact/account.pact.test.ts`; provider states in `web/PactProviderVerificationIT.java` | `features/account/api/account-api.ts` |
+| `#5007` | T3 SPA | `features/account/utils/__tests__/problem-message.unit.test.ts` (validation messages named by field) | `features/account/utils/problem-message.ts` |
+| `#5007` | T3 SPA | `features/account/utils/__tests__/profile-form.unit.test.ts` | `features/account/utils/profile-form.ts` |
+| `#5007` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (create and save; empty form errors; incomplete-profile notice) | `pages/ProfilePage`, `features/account/components/profile-form.tsx` |
+| `#5008` | T1 unit | `account/SaveAccountCommandTest.java` (`shouldAcceptNoAcademyAndNoAffiliation`, `shouldNeedAnAcademyNameOrADirectoryGym`) | `SaveAccountCommand.AcademyChoice`, `NameOrGym` |
+| `#5008` | T2 IT | `account/AccountIT.java` (`shouldTakeTheAcademyNameFromTheDirectoryGym`, `shouldRefuseAGymThatIsNotInTheDirectory`, `shouldAcceptATypedAcademyNameOrNoAcademyAndAnOptionalAffiliation`, `shouldRefuseAGymThatIsNotPublicInTheDirectory`, `shouldKeepAChosenGymThatHasSinceLeftTheDirectory`) | `AccountServiceImpl.resolveAcademy` (active gyms only; a kept gym stays) |
+| `#5008` | T3 SPA | `features/account/utils/__tests__/profile-form.unit.test.ts` (academy modes) | `features/account/utils/profile-form.ts` |
+| `#5008` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (search and pick a directory gym; no academy and empty affiliation) | `features/account/components/academy-picker.tsx` |
+| `#5009` | T2 IT | `account/AccountPrivacyIT.java` (`shouldNeverShowOneCompetitorAnotherCompetitorsProfile`, `shouldNeverLetOneCompetitorChangeOrDeleteAnotherCompetitorsProfile`, `shouldRefuseVisitorsAndTheOrganiser`, `shouldOfferNoRouteThatNamesACompetitor`) | `AccountController` (caller from the token only), `config/SecurityConfig` |
 | `#5009` | T2 IT | `config/BjjEireCompetitionRouteAuthorizationIT.java` (`shouldReserveCompetitorRoutesForSignedInCompetitors`) | `config/SecurityConfig` |
-| `#5010` | T2 IT | `competitor/CompetitorIT.java` (`shouldNeverCreateTwoProfilesForOneIdentity`) | `ix_competitor_issuer_subject_unique`, `CompetitorServiceImpl.saveOwn` (upsert, one retry) |
+| `#5010` | T2 IT | `account/AccountIT.java` (`shouldNeverCreateTwoProfilesForOneIdentity`) | `ux_account_identity`, `AccountServiceImpl.saveOwn` (upsert, one retry) |
 | `#5010` | T6 | `bjjeire-tests` (planned; hosted pages, needs T001) | competitor tenant |
 | `#5011` | T6 | `bjjeire-tests` (planned; hosted pages, needs T001) | competitor tenant |
-| `#5012` | T2 IT | `competitor/CompetitorDeletionIT.java` (`shouldRemoveThePersonalDetailsAndTheSignInIdentity`, `shouldRefuseTheDeletedIdentityFromThenOn`, `shouldStillDeleteTheAccountWhenTheDirectoryCannotBeReached`, `shouldDeleteTheIdentityOfSomeoneWhoNeverSavedAProfile`, `shouldRefuseWhileTheCompetitorHasAnActiveSignUp`, `shouldRefuseWhenTheActiveSignUpStoresTheCompetitorAsAnObjectId`, `shouldAllowDeletionWhenEverySignUpHasEnded`, `shouldLetThePersonSignUpAgainWithTheSameEmailAfterDeleting`, `shouldDeleteTheNewAccountTooWhenThePersonDeletesAgain`) | `CompetitorServiceImpl.deleteOwn`, `DeletedCompetitor`, `MongoRevokedCompetitors` |
-| `#5012` | T1 unit | `competitor/CompetitorServiceTest.java` (`shouldRemoveAProfileSavedWhileTheAccountWasBeingDeleted`, `shouldRefuseRatherThanFailWhenTheProfileVanishedAfterTheSave`, `shouldRemoveByIdentityAfterRevokingSoARacingFirstSaveIsNotLeftBehind`) | `CompetitorServiceImpl.saveOwn` (revoked check after the upsert), `deleteOwn` (remove by identity after revoking) |
-| `#5012` | T1 unit | `config/RevocationCheckingJwtDecoderTest.java` (incl. `shouldAcceptATokenIssuedAfterTheDeletion`), `competitor/GraphIdentityDirectoryTest.java` | `config/RevocationCheckingJwtDecoder`, `GraphIdentityDirectory` |
-| `#5012` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (confirm then delete and sign out; active sign-up message) | `features/competitor/components/account-actions.tsx` |
-| `#5039` | T2 IT | `competitor/CompetitorDeletionIT.java` (`shouldShowEmptyMedalHistoryUntilResultsAreRecorded`) | `CompetitorServiceImpl.getOwnHistory` (see slice 5 for medals) |
-| `#5039` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (totals and rows; empty state) | `features/competitor/components/medal-history.tsx` |
+| `#5012` | T2 IT | `account/AccountDeletionIT.java` (`shouldRemoveThePersonalDetailsAndTheSignInIdentity`, `shouldRefuseTheDeletedIdentityFromThenOn`, `shouldStillDeleteTheAccountWhenTheDirectoryCannotBeReached`, `shouldDeleteTheIdentityOfSomeoneWhoNeverSavedAProfile`, `shouldRefuseWhileTheCompetitorHasAnActiveSignUp`, `shouldRefuseWhenTheActiveSignUpStoresTheCompetitorAsAnObjectId`, `shouldAllowDeletionWhenEverySignUpHasEnded`, `shouldLetThePersonSignUpAgainWithTheSameEmailAfterDeleting`, `shouldDeleteTheNewAccountTooWhenThePersonDeletesAgain`) | `AccountServiceImpl.deleteOwn`, `DeletedAccount`, `MongoRevokedAccounts` |
+| `#5012` | T1 unit | `account/AccountServiceTest.java` (`shouldRemoveAProfileSavedWhileTheAccountWasBeingDeleted`, `shouldRefuseRatherThanFailWhenTheProfileVanishedAfterTheSave`, `shouldRemoveByIdentityAfterRevokingSoARacingFirstSaveIsNotLeftBehind`) | `AccountServiceImpl.saveOwn` (revoked check after the upsert), `deleteOwn` (remove by identity after revoking) |
+| `#5012` | T1 unit | `config/RevocationCheckingJwtDecoderTest.java` (incl. `shouldAcceptATokenIssuedAfterTheDeletion`), `account/GraphIdentityDirectoryTest.java` | `config/RevocationCheckingJwtDecoder`, `GraphIdentityDirectory` |
+| `#5012` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (confirm then delete and sign out; active sign-up message) | `features/account/components/account-actions.tsx` |
+| `#5039` | T2 IT | `account/AccountDeletionIT.java` (`shouldShowEmptyMedalHistoryUntilResultsAreRecorded`) | `AccountServiceImpl.getOwnHistory` (see slice 5 for medals) |
+| `#5039` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (totals and rows; empty state) | `features/account/components/medal-history.tsx` |
 
-Supporting tests with no requirement issue: `config/LocalSignInTokensTest` (`shouldIssueACompetitorTokenThatTheLocalDecoderAccepts`, `shouldGiveTheSameEmailTheSameLocalCompetitor`), `config/RoutingJwtDecoderTest` (`shouldSendLocalCompetitorTokensToTheLocalDecoderOnlyWhenLocalSignInIsConfigured`), `config/IssuerAwareAuthoritiesConverterTest` (`shouldTreatEveryConfiguredCompetitorIssuerTheSameWay`), `config/LocalSignInIT` (`shouldLetALocalCompetitorKeepAProfile`, `shouldNeverTreatALocalCompetitorAsAnOrganiser`, `shouldRefuseALocalCompetitorSignInWithoutAValidEmail`, `shouldLetALocalCompetitorSignUpAgainWithTheSameEmailAfterDeleting`), `config/BjjEireCompetitionRouteAuthorizationIT.shouldOfferNoLocalSignInOutsideLocalDevelopment` (both local routes) — ADR-0014 amendment; `lib/__tests__/competitor-auth-local.integration.test.ts`; `lib/__tests__/api-client-competitor.integration.test.ts` (competitor token only on competitor routes, organiser token never there); `components/layout/__tests__/navigation.unit.test.tsx` (account link only with the flag, `#5038`); `__tests__/app-routes.integration.test.tsx` (`/account/profile` redirects when off, `#5038`); `utils/__tests__/dublin-time.unit.test.ts` (`dublinToday`).
+Supporting tests with no requirement issue: `config/LocalSignInTokensTest` (`shouldIssueACompetitorTokenThatTheLocalDecoderAccepts`, `shouldGiveTheSameEmailTheSameLocalCompetitor`), `config/RoutingJwtDecoderTest` (`shouldSendLocalCompetitorTokensToTheLocalDecoderOnlyWhenLocalSignInIsConfigured`), `config/IssuerAwareAuthoritiesConverterTest` (`shouldTreatEveryConfiguredCompetitorIssuerTheSameWay`), `config/LocalSignInIT` (`shouldLetALocalCompetitorKeepAProfile`, `shouldNeverTreatALocalCompetitorAsAnOrganiser`, `shouldRefuseALocalCompetitorSignInWithoutAValidEmail`, `shouldLetALocalCompetitorSignUpAgainWithTheSameEmailAfterDeleting`), `config/BjjEireCompetitionRouteAuthorizationIT.shouldOfferNoLocalSignInOutsideLocalDevelopment` (both local routes) — ADR-0014 amendment; `lib/__tests__/account-auth-local.integration.test.ts`; `lib/__tests__/api-client-account.integration.test.ts` (competitor token only on competitor routes, organiser token never there); `components/layout/__tests__/navigation.unit.test.tsx` (account link only with the flag, `#5038`); `__tests__/app-routes.integration.test.tsx` (`/account/profile` redirects when off, `#5038`); `utils/__tests__/dublin-time.unit.test.ts` (`dublinToday`).
 
 ### Known limits (slice 2)
 
 - `#5006`, `#5010` (no second account) and `#5011` happen on the competitor tenant's hosted pages. No automated test here can reach them; they wait for the tenant (T001) and `bjjeire-tests`.
 - The Graph deletion is proven against a mock server only. The least Graph permission for deleting an external-tenant user (T009) and the claims an External ID access token carries (`email`, `oid`) are not verified against a real tenant. Without `oid`, or without Graph credentials, the identity stays in the tenant and only the API refuses it; the failure is logged and counted.
 - Account deletion does not yet anonymise earlier sign-ups or stamp `financialRecordsExpireAt`: no sign-ups exist before slice 3, and those steps are slice 4 (T091, T092). Active sign-ups already block the delete.
-- `GET /me/history` is always empty until results exist (slice 5, T102).
+- `GET /me/competitions` is always empty until results exist (slice 5, T102).
 
 ## Slice 1 — User Story 1, organiser publishes a competition
 
@@ -376,7 +376,7 @@ dataset only, never pruned in production), `BjjEireCompetitionControllerTest` (u
 
 Supporting tests with no requirement issue (ADR-0012, ADR-0013):
 `config/RoutingJwtDecoderTest.java`, `config/BackoffJwtDecoderTest.java`,
-`config/CompetitorTokenValidatorTest.java`, `config/BjjEireCompetitionRouteAuthorizationIT.java`,
+`config/AccountTokenValidatorTest.java`, `config/BjjEireCompetitionRouteAuthorizationIT.java`,
 `config/CrossCuttingFilterTest.java` (read-only exemption).
 
 ## Known limits

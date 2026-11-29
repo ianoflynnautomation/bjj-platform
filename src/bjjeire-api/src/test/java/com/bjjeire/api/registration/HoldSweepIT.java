@@ -17,9 +17,9 @@ import org.springframework.data.mongodb.core.query.Update;
 
 /** The fallback that ends unpaid holds when Stripe's expiry event never arrives (FR-019, research R4). */
 class HoldSweepIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
-    private static final String NIAMH = competitorToken("niamh");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
+    private static final String NIAMH = accountToken("niamh");
 
     @Autowired
     private HoldSweep holdSweep;

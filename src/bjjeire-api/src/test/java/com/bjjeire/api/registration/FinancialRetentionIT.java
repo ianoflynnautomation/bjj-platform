@@ -21,8 +21,8 @@ import org.springframework.http.ResponseEntity;
 
 /** Account deletion anonymises sign-ups and keeps payment records for six years (FR-013, research R11). */
 class FinancialRetentionIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
 
     @Autowired
     private FinancialRecordsSweep sweep;
@@ -33,11 +33,11 @@ class FinancialRetentionIT extends RegistrationIntegrationTest {
         BjjEireCompetitionRegistration cancelled = cancelledSignUp(AOIFE, "Aoife", "retention-delete");
 
         ResponseEntity<String> deleted = restTemplate.exchange(
-                ApiRoutes.COMPETITOR + "/me", HttpMethod.DELETE, jsonEntity("", AOIFE), String.class);
+                ApiRoutes.ACCOUNT + "/me", HttpMethod.DELETE, jsonEntity("", AOIFE), String.class);
 
         assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         BjjEireCompetitionRegistration anonymised = reload(cancelled);
-        assertThat(anonymised.getCompetitorId()).isNull();
+        assertThat(anonymised.getAccountId()).isNull();
         assertThat(anonymised.getDisplayName()).isEqualTo(BjjEireCompetitionRegistration.DELETED_DISPLAY_NAME);
         assertThat(anonymised.getFinancialRecordsExpireAt())
                 .isEqualTo(FIXED_NOW.atOffset(ZoneOffset.UTC).plusYears(6).toInstant());
@@ -55,7 +55,7 @@ class FinancialRetentionIT extends RegistrationIntegrationTest {
                 Query.query(Criteria.where("_id").is(expired.getId())),
                 new Update()
                         .set("financialRecordsExpireAt", FIXED_NOW.minus(Duration.ofSeconds(1)))
-                        .unset("competitorId")
+                        .unset("accountId")
                         .set("displayName", BjjEireCompetitionRegistration.DELETED_DISPLAY_NAME),
                 BjjEireCompetitionRegistration.class);
         mongoTemplate.updateFirst(

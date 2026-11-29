@@ -35,10 +35,10 @@ public final class LocalSignInTokens {
     public static final String ISSUER = "https://local-sign-in.bjjeire.invalid";
 
     /**
-     * Issuer of local competitor tokens (ADR-0014, slice 2). Mapped like the competitor tenant: the competitor role and
-     * nothing else.
+     * Issuer of local account tokens (ADR-0014, slice 2). Mapped like the account tenant: the account role and nothing
+     * else.
      */
-    public static final String COMPETITOR_ISSUER = "https://local-competitor-sign-in.bjjeire.invalid";
+    public static final String ACCOUNT_ISSUER = "https://local-account-sign-in.bjjeire.invalid";
 
     public static final String SUBJECT = "local-organiser";
 
@@ -46,7 +46,7 @@ public final class LocalSignInTokens {
      * Prefix of a local competitor's subject. The rest is the SHA-256 of their lower-cased email: the same email is the
      * same person, and no email is stored in the deleted-account record or the audit log.
      */
-    public static final String COMPETITOR_SUBJECT_PREFIX = "local-competitor:";
+    public static final String ACCOUNT_SUBJECT_PREFIX = "local-account:";
 
     public static final Duration LIFETIME = Duration.ofHours(8);
     public static final String REQUIRED_PROFILE = "local";
@@ -130,25 +130,25 @@ public final class LocalSignInTokens {
     }
 
     /**
-     * Issues a competitor token for the person who typed {@code email}.
+     * Issues an account token for the person who typed {@code email}.
      *
      * @param secret the shared signing secret
-     * @param competitorScope the scope the competitor mapping requires
+     * @param accountScope the scope the competitor mapping requires
      * @param email identifies the local competitor; compared without case or outer spaces
      * @param clock source of the issue time
      * @return the signed token
      */
-    public static Issued issueCompetitor(String secret, String competitorScope, String email, Clock clock) {
+    public static Issued issueAccount(String secret, String accountScope, String email, Clock clock) {
         Instant now = clock.instant();
         Instant expiresAt = now.plus(LIFETIME);
         String normalised = email.trim().toLowerCase(java.util.Locale.ROOT);
-        String subject = COMPETITOR_SUBJECT_PREFIX + sha256Hex(normalised);
+        String subject = ACCOUNT_SUBJECT_PREFIX + sha256Hex(normalised);
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(COMPETITOR_ISSUER)
+                .issuer(ACCOUNT_ISSUER)
                 .subject(subject)
                 .issuedAt(now)
                 .expiresAt(expiresAt)
-                .claim("scope", competitorScope)
+                .claim("scope", accountScope)
                 .claim("email", normalised)
                 .claim("oid", subject)
                 .build();
@@ -173,7 +173,7 @@ public final class LocalSignInTokens {
                 new JwtClaimValidator<Object>(
                         JwtClaimNames.ISS,
                         issuer -> issuer != null
-                                && (ISSUER.equals(issuer.toString()) || COMPETITOR_ISSUER.equals(issuer.toString())))));
+                                && (ISSUER.equals(issuer.toString()) || ACCOUNT_ISSUER.equals(issuer.toString())))));
         return decoder;
     }
 

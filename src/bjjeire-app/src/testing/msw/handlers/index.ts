@@ -4,7 +4,7 @@ import { gymsHandlers } from './gyms'
 import { bjjEventsHandlers } from './bjj-events'
 import { competitionsHandlers } from './competitions'
 import { bjjEireCompetitionsHandlers } from './bjjeire-competitions'
-import { competitorHandlers } from './competitor'
+import { accountHandlers } from './account'
 import { registrationsHandlers } from './registrations'
 
 export { optionsPassthrough, sharedHandlers } from './shared'
@@ -13,7 +13,7 @@ export { gymsHandlers } from './gyms'
 export { bjjEventsHandlers } from './bjj-events'
 export { competitionsHandlers } from './competitions'
 export { bjjEireCompetitionsHandlers } from './bjjeire-competitions'
-export { competitorHandlers } from './competitor'
+export { accountHandlers } from './account'
 export { registrationsHandlers } from './registrations'
 
 export const handlers = [
@@ -23,6 +23,6 @@ export const handlers = [
   ...bjjEventsHandlers,
   ...competitionsHandlers,
   ...bjjEireCompetitionsHandlers,
-  ...competitorHandlers,
+  ...accountHandlers,
   ...registrationsHandlers,
 ]

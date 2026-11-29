@@ -45,7 +45,7 @@ proves the API port refuses `/metrics`.
 | `registration_payment_unconfirmed_total` | holds Stripe reports as paid (or could not report on for a day) with no confirming webhook | `RegistrationServiceImpl.alertUnconfirmedPayment` |
 | `registration_webhook_rejected_total{reason}` | webhook deliveries refused before any change: `unconfigured` (503), `signature` (400), `malformed` (400) | `StripeWebhookServiceImpl` |
 | `registration_mail_failures_total` | mails still unsent after three attempts | `RegistrationMailSender` |
-| `competitor_identity_deletion_failures_total` | account deletions the identity directory (Graph) did not complete | `CompetitorServiceImpl` |
+| `account_identity_deletion_failures_total` | account deletions the identity directory (Graph) did not complete | `AccountServiceImpl` |
 
 Two kinds of counter:
 
@@ -129,7 +129,7 @@ spec:
             summary: Sign-up mail is not being delivered
             description: Check the SMTP relay and its ServiceEntry. Sign-ups are unaffected; competitors miss mail.
         - alert: BjjEireIdentityDeletionFailed
-          expr: increase(competitor_identity_deletion_failures_total[1h]) > 0
+          expr: increase(account_identity_deletion_failures_total[1h]) > 0
           labels:
             severity: warning
           annotations:

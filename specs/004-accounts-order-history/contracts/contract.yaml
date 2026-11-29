@@ -1,0 +1,135 @@
+# Design-time contract for specs/004-accounts-order-history.
+# Same shape as specs/stc/<feature>/contract.yaml. On implementation the account routes move to
+# specs/stc/accounts/contract.yaml, the order changes to specs/stc/shop/contract.yaml, and the served
+# OpenAPI document becomes the artifact of record (ADR-0002).
+# The renames and removals are deliberate breaks, listed in contracts/openapi-accepted-breaks.txt
+# (nothing is live, research R1 and R5).
+feature: accounts
+feature_flags:
+  BjjEireCompetitions: sign-ups section, competitor details, registration routes (unchanged)
+  Merch: orders section and /api/v1/account/orders/** (unchanged flag)
+  account routes: reachable while BjjEireCompetitions OR Merch is on; 404 before auth when both are off ("#7001")
+openapi:
+  served: /v3/api-docs
+  artifact: ghcr.io/<owner>/bjjeire-openapi-contract
+
+auth:
+  public: no token
+  account: token from the account issuer (External ID, email one-time passcode only; local issuer in local) -> ROLE_ACCOUNT and nothing else
+  guest-or-account: no token, or a valid account token; a present but invalid token answers 401, never falls back to guest
+  admin: workforce-tenant token with scope access_as_writer (unchanged); rules sit above every account and public pattern
+  stripe: unchanged
+
+errors: ProblemDetail (urn:bjjeire), via web.ApiExceptionHandler
+  # 404 also for another account's order, an unknown order, a released order, and a flag that is off: indistinguishable ("#7010")
+  # 409 account-deletion-blocked (open competition sign-up, "#7027")
+
+renames:   # research R1; same behaviour unless noted
+  - from: GET|PUT|DELETE /api/v1/competitor/me
+    to:   GET|PUT|DELETE /api/v1/account/me
+    note: PUT body splits into basic details and an optional competitorDetails object ("#7003", R11)
+  - from: GET /api/v1/competitor/me/history
+    to:   GET /api/v1/account/me/competitions
+  - from: POST /api/v1/local-sign-in/competitor
+    to:   POST /api/v1/local-sign-in/account   # local profile only (ADR-0014)
+  - from: GET /api/v1/bjjeire-competition/{id}/eligible-division
+    to:   unchanged path; owner package moves to registration
+
+removed:   # research R5, ADR-0018 superseded
+  - GET /api/v1/order/{id}                 # read with X-Order-Key
+  - POST /api/v1/order/{id}/checkout       # guest resume with X-Order-Key
+  - header X-Order-Key
+
+routes:
+  # ---- Account: self ------------------------------------------------------------------
+  - method: GET
+    path: /api/v1/account/me
+    auth: account
+    response: AccountDto   # email (read-only), emailVerified, firstName, lastName, competitorDetails|null, profileComplete, saved
+    covers: ["#7002", "#7003"]
+  - method: PUT
+    path: /api/v1/account/me
+    auth: account
+    request: SaveAccountCommand   # firstName, lastName (required); competitorDetails optional
+    response: AccountDto
+    covers: ["#7003", "#7004"]
+  - method: DELETE
+    path: /api/v1/account/me
+    auth: account
+    response: 204
+    errors: [409 account-deletion-blocked]
+    notes: releases linked orders (R6), anonymises sign-ups, removes the tenant identity, revokes sessions
+    covers: ["#7022", "#7023", "#7027"]
+  - method: GET
+    path: /api/v1/account/me/export
+    auth: account
+    response: application/json attachment bjjeire-account-data.json   # account, competitorDetails, sign-ups, linked orders
+    notes: rate-limited per account; audited
+    covers: ["#7028", "#7029"]
+
+  # ---- Account: orders (Merch) -------------------------------------------------------
+  - method: GET
+    path: /api/v1/account/orders
+    auth: account
+    query: page, pageSize (1-100)
+    response: PagedResponse<AccountOrderSummaryDto>   # id, number, createdAt, items summary, totalCents, currency, status, canResumePayment
+    notes: linked orders only (data-model "Linked orders"), newest first
+    covers: ["#7008", "#7012", "#7013", "#7014", "#7015", "#7024"]
+  - method: GET
+    path: /api/v1/account/orders/{id}
+    auth: account
+    response: AccountOrderDto   # lines, delivery address, amounts, status, tracking reference, refund
+    errors: [404 not linked, released, or unknown]
+    covers: ["#7009", "#7010"]
+  - method: POST
+    path: /api/v1/account/orders/{id}/checkout
+    auth: account
+    response: OrderCheckoutDto   # same Stripe page while the hold lasts
+    errors: [404, 409 hold-expired]
+    covers: ["#7008"]
+
+  # ---- Orders: checkout (changed) ------------------------------------------------------
+  - method: POST
+    path: /api/v1/order
+    auth: guest-or-account
+    request: CreateOrderCommand   # with an account token the email field is ignored and the account's email used
+    response: OrderCheckoutDto    # orderNumber, checkoutUrl, checkoutExpiresAt (no access key)
+    notes: Stripe success_url is /shop/checkout/complete?session_id={CHECKOUT_SESSION_ID}
+    covers: ["#7006", "#7007", "#7011"]
+  - method: GET
+    path: /api/v1/order/checkout-status
+    auth: public
+    query: session (Stripe Checkout session id)
+    response: CheckoutStatusDto   # orderNumber, paymentState: AWAITING_PAYMENT | CONFIRMED | NOT_PAID; no personal data
+    errors: [404 unknown session or created more than 24 h ago]
+    covers: ["#7011"]
+
+  # ---- Account: organiser ------------------------------------------------------------
+  - method: GET
+    path: /api/v1/account/admin
+    auth: admin
+    query: email (exact; normalised)
+    response: AdminAccountDto   # basic details, competitorDetails, sign-ups summary, linked orders summary
+    errors: [404 no account with that verified email]
+    covers: ["#7030", "#7032"]
+  - method: DELETE
+    path: /api/v1/account/admin/{id}
+    auth: admin
+    response: 204
+    errors: [409 account-deletion-blocked]
+    notes: same path as self-service deletion; audited with actor ORGANISER
+    covers: ["#7031", "#7032"]
+
+mails:   # research R5, R6, R9
+  order-confirmed, order-dispatched, order-cancelled, order-refunded: link /account/orders/{id}; no link when the order is released ("#7018", "#7025")
+  account-inactivity-warning: sign-in link; sent 30 days before automatic deletion ("#7033")
+
+spa_routes:
+  /account: redirects to /account/profile
+  /account/profile: details, competitor details, delete account, download my data
+  /account/signups: BjjEireCompetitions (unchanged page)
+  /account/orders: Merch
+  /account/orders/:id: Merch
+  /shop/checkout/complete: return page from Stripe (order number and payment state only)
+  /admin/accounts: organiser
+  removed: /shop/orders/:id

@@ -12,28 +12,28 @@ import org.springframework.security.oauth2.jwt.JwtException;
  *
  * <p>The issuer is read before the signature is checked, and is used for nothing but this choice: the chosen decoder
  * validates signature, issuer and audience for its own tenant. A token that cannot be parsed, or that names any issuer
- * other than the competitor tenant, goes to the workforce decoder, which rejects what it does not recognise.
+ * other than the account tenant, goes to the workforce decoder, which rejects what it does not recognise.
  */
 public final class RoutingJwtDecoder implements JwtDecoder {
     private final JwtDecoder workforce;
-    private final JwtDecoder competitor;
-    private final String competitorIssuer;
+    private final JwtDecoder account;
+    private final String accountIssuer;
     private final JwtDecoder local;
 
-    public RoutingJwtDecoder(JwtDecoder workforce, JwtDecoder competitor, String competitorIssuer) {
-        this(workforce, competitor, competitorIssuer, null);
+    public RoutingJwtDecoder(JwtDecoder workforce, JwtDecoder account, String accountIssuer) {
+        this(workforce, account, accountIssuer, null);
     }
 
     /**
      * Adds the local sign-in issuer (ADR-0014).
      *
-     * @param local decoder for {@link LocalSignInTokens#ISSUER} and {@link LocalSignInTokens#COMPETITOR_ISSUER}, or
-     *     null where local sign-in is off; then that issuer goes to the workforce decoder like any other unknown issuer
+     * @param local decoder for {@link LocalSignInTokens#ISSUER} and {@link LocalSignInTokens#ACCOUNT_ISSUER}, or null
+     *     where local sign-in is off; then that issuer goes to the workforce decoder like any other unknown issuer
      */
-    public RoutingJwtDecoder(JwtDecoder workforce, JwtDecoder competitor, String competitorIssuer, JwtDecoder local) {
+    public RoutingJwtDecoder(JwtDecoder workforce, JwtDecoder account, String accountIssuer, JwtDecoder local) {
         this.workforce = workforce;
-        this.competitor = competitor;
-        this.competitorIssuer = competitorIssuer == null ? "" : competitorIssuer.trim();
+        this.account = account;
+        this.accountIssuer = accountIssuer == null ? "" : accountIssuer.trim();
         this.local = local;
     }
 
@@ -41,21 +41,21 @@ public final class RoutingJwtDecoder implements JwtDecoder {
     public Jwt decode(String token) throws JwtException {
         String issuer = unverifiedIssuer(token);
         if (local != null
-                && (LocalSignInTokens.ISSUER.equals(issuer) || LocalSignInTokens.COMPETITOR_ISSUER.equals(issuer))) {
+                && (LocalSignInTokens.ISSUER.equals(issuer) || LocalSignInTokens.ACCOUNT_ISSUER.equals(issuer))) {
             return local.decode(token);
         }
-        if (competitorIssuer.isEmpty() || !competitorIssuer.equals(issuer)) {
+        if (accountIssuer.isEmpty() || !accountIssuer.equals(issuer)) {
             return workforce.decode(token);
         }
         try {
-            return competitor.decode(token);
+            return account.decode(token);
         } catch (BadJwtException invalid) {
             throw invalid;
         } catch (RuntimeException unavailable) {
-            // Discovery or a keys fetch against the competitor tenant failed. Spring Security turns any
+            // Discovery or a keys fetch against the account tenant failed. Spring Security turns any
             // JwtException that is not a BadJwtException into a 500. The caller presented a token this API
             // cannot validate: that is a 401, and must never be a server error an anonymous caller can provoke.
-            throw new BadJwtException("The competitor token could not be validated.", unavailable);
+            throw new BadJwtException("The account token could not be validated.", unavailable);
         }
     }
 

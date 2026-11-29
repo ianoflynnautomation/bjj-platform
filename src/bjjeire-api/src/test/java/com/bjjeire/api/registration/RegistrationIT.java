@@ -29,8 +29,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /** Starting a sign-up: every refusal, and what a successful start stores and sends to Stripe (User Story 3). */
 class RegistrationIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -90,7 +90,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
         assertThat(sent.registrationId()).isEqualTo(stored.getId());
         assertThat(sent.competitionId()).isEqualTo(competition.getId());
         assertThat(sent.divisionId()).isEqualTo(division.getId());
-        assertThat(sent.customerEmail()).isEqualTo(competitorEmail("aoife"));
+        assertThat(sent.customerEmail()).isEqualTo(accountEmail("aoife"));
         // Stripe refuses an expiry under 30 minutes after it creates the session; the margin keeps the request valid.
         assertThat(sent.expiresAt()).isEqualTo(stored.getHoldExpiresAt().plus(Duration.ofMinutes(2)));
         assertThat(sent.idempotencyKey()).isEqualTo("checkout-" + stored.getId() + "-1");
@@ -304,7 +304,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
         Division division = maleWhiteAdult("-76 kg");
         BjjEireCompetition competition = publishedBjjEireCompetition("incomplete", null, division);
         restTemplate.exchange(
-                ApiRoutes.COMPETITOR + "/me",
+                ApiRoutes.ACCOUNT + "/me",
                 HttpMethod.PUT,
                 jsonEntity(
                         "{ \"firstName\": \"Aoife\", \"lastName\": \"Byrne\", \"dateOfBirth\": \"1990-04-12\" }",

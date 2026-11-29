@@ -7,9 +7,6 @@ export const registrations = {
     backLink: 'Back to the competition',
     loadFailed: 'Failed to load the divisions you can enter. Please try again.',
     notOpen: 'Registration for this competition is not open.',
-    profileIncomplete:
-      'Your competitor profile is missing details a sign-up needs. Complete it, then come back to this page.',
-    profileLink: 'Complete my profile',
     underEighteen:
       'You must be 18 or over on the competition day to compete in this competition.',
     noDivisions:
@@ -47,7 +44,7 @@ export const registrations = {
     'urn:bjjeire:competition-full':
       'This competition is full. You have not been charged.',
     'urn:bjjeire:profile-incomplete':
-      'Your competitor profile is missing details a sign-up needs. Complete it first.',
+      'Your competitor details are missing something a sign-up needs. Complete them first.',
     'urn:bjjeire:too-many-unpaid':
       'You already have two unpaid sign-ups in this competition. Pay for one first, or wait for its hold to end.',
     'urn:bjjeire:hold-expired':

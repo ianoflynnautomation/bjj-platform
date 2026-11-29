@@ -2,8 +2,8 @@ package com.bjjeire.api.bjjeirecompetition;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bjjeire.api.account.AccountDeleting;
 import com.bjjeire.api.common.ApiRoutes;
-import com.bjjeire.api.competitor.CompetitorAccountDeleting;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
 import java.time.LocalDate;
 import java.util.List;
@@ -260,7 +260,7 @@ class LeaderboardIT extends ResultsIntegrationTest {
                 "phone",
                 "address",
                 "nationality",
-                "competitorId",
+                "accountId",
                 "payment",
                 "registrationId",
                 aoife,
@@ -278,10 +278,10 @@ class LeaderboardIT extends ResultsIntegrationTest {
         recordResult(ADMIN_TOKEN, competition.getId(), division.getId(), aoife, ciaran);
         leaderboard(competition.getId());
 
-        String competitorId = mongoTemplate
+        String accountId = mongoTemplate
                 .findById(aoife, BjjEireCompetitionRegistration.class)
-                .getCompetitorId();
-        events.publishEvent(new CompetitorAccountDeleting(competitorId));
+                .getAccountId();
+        events.publishEvent(new AccountDeleting(accountId));
 
         JsonNode body = objectMapper.readTree(leaderboard(competition.getId()).getBody());
         assertThat(body.at("/podiums/0/gold/displayName").asString())

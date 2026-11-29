@@ -22,8 +22,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /** A competitor cancels their own confirmed sign-up (User Story 4, FR-026, FR-027). */
 class CancellationIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -142,7 +142,7 @@ class CancellationIT extends RegistrationIntegrationTest {
         assertThat(first).hasSize(1);
         assertThat(both).hasSize(2);
         MailMessage refundMail = both.get(0);
-        assertThat(refundMail.to()).isEqualTo(competitorEmail("aoife"));
+        assertThat(refundMail.to()).isEqualTo(accountEmail("aoife"));
         assertThat(refundMail.subject()).contains("cancelled");
         assertThat(refundMail.body()).contains("BjjEire mail-refund").contains("refund of €25.00");
         MailMessage noRefundMail = both.get(1);

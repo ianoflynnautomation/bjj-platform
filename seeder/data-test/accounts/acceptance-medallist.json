@@ -1,0 +1,28 @@
+[
+  {
+    "id": "acce66000000000000000001",
+    "issuer": "https://local-account-sign-in.bjjeire.invalid",
+    "subject": "local-account:dd0596520fb0ee15e4dc12bffb6e345abfaf29680cbf191f47ce09b0986785d0",
+    "email": "medallist@acceptance.bjjeire.test",
+    "firstName": "Aoife",
+    "lastName": "Ní Bhriain",
+    "competitorDetails": {
+      "middleName": null,
+      "nationality": "IE",
+      "dateOfBirth": "1994-08-21",
+      "gender": "FEMALE",
+      "belt": "BLUE",
+      "academy": {
+        "gymId": null,
+        "name": "Liffey BJJ"
+      },
+      "affiliation": "Atlantic Alliance",
+      "phone": null,
+      "address": null
+    },
+    "createdBy": "acceptance-seed",
+    "createdAt": "2026-01-20T00:00:00Z",
+    "updatedBy": null,
+    "updatedAt": null
+  }
+]

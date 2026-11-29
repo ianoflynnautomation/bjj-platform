@@ -19,8 +19,8 @@ does not use.
 ### II. Package-by-feature (NON-NEGOTIABLE)
 
 The Java API is one flat package per feature (`event`, `gym`, `competition`,
-`store`, for BJJ Éire competitions `bjjeirecompetition`, `competitor`,
-`registration`, and for BJJ Éire merch `product`, `order`) holding controller, service, DTOs, domain, mapper, validator, and
+`store`, for BJJ Éire competitions `bjjeirecompetition`, `registration`,
+for BJJ Éire merch `product`, `order`, and the public's `account` for both) holding controller, service, DTOs, domain, mapper, validator, and
 repository together. Shared code lives only in `common`, `audit`,
 `deactivation`, `web`, `config`, and `seeder`. New backend types go in their
 feature package. See ADR-0001.
@@ -52,26 +52,35 @@ create/update/delete require the admin's Entra JWT
 (`Authorization: Bearer`, scope `access_as_writer`). That rule is the
 catch-all: any write not named below needs the admin authority.
 
-Two additions serve BJJ Éire competitions and nothing else:
+Members of the public have one kind of account (ADR-0012, ADR-0019):
 
-- **Competitor routes** (`/api/v1/competitor`, `/api/v1/registration`)
-  require a token from the competitor issuer. A competitor may read and
-  change only their own profile and sign-ups, and has no authority over the
-  directory or over BJJ Éire competitions. See ADR-0012.
+- **Account routes** (`/api/v1/account`, `/api/v1/registration`)
+  require a token from the account issuer (`ROLE_ACCOUNT`). An account
+  holder may read and change only their own account, sign-ups and orders,
+  and has no authority over the directory, the shop or BJJ Éire
+  competitions. Account routes are governed by `BjjEireCompetitions` OR
+  `Merch`; registration routes by `BjjEireCompetitions`. Organiser account
+  routes (`/api/v1/account/admin`) need the admin authority and come before
+  every account pattern.
+
+Two more kinds of write serve BJJ Éire competitions and merch:
+
 - **The Stripe webhooks** are the writes with no bearer token besides guest
   orders. Each is authenticated by Stripe's signature against its own
   secret: registration's (ADR-0013) and the shop's,
   `/api/v1/order/stripe-webhook` (ADR-0016).
+- **Order routes** (`POST /api/v1/order`) take no token (a guest) or a
+  valid account token; a present but invalid token answers 401. An order is
+  read only by the account it is linked to (`/api/v1/account/orders`) or by
+  the admin. `GET /api/v1/order/checkout-status` is public by Stripe
+  Checkout session id and returns no personal data (ADR-0019). Until that
+  slice ships, the guest order key of ADR-0018 still serves
+  `GET /api/v1/order/{id}`. Product and order admin routes need the admin
+  authority.
 
-BJJ Éire merch adds one more kind, for guests (ADR-0016):
-
-- **Guest order routes** (`POST /api/v1/order`,
-  `POST /api/v1/order/{id}/checkout`) need no token. An order is read
-  (`GET /api/v1/order/{id}`) only with its access key, sent as
-  `X-Order-Key`. Product and order admin routes need the admin authority.
-
-BJJ Éire competition, competitor and registration routes are governed by the
-`BjjEireCompetitions` flag, and product and order routes by the `Merch` flag,
+BJJ Éire competition and registration routes are governed by the
+`BjjEireCompetitions` flag, product and order routes by the `Merch` flag, and
+account routes by either,
 not by read-only mode. Read-only mode keeps protecting the directory.
 
 Feature flags fail closed: a failed flag fetch redirects feature routes to
@@ -156,4 +165,17 @@ follow the `Merch` flag instead of read-only mode. Migration for in-flight
 specs: none needed. A spec that adds a write must now say which of four
 kinds it is (admin, competitor, guest order, signed webhook).
 
-**Version**: 1.3.0 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-11-18
+### Amendment 1.4.0 (2026-11-29)
+
+One BJJ Éire account for competitions and merch (ADR-0019). Principle V's
+competitor routes became account routes (`ROLE_ACCOUNT`, gated by
+`BjjEireCompetitions` OR `Merch`), checkout may carry an account token, and
+orders are read through the account instead of an order key (ADR-0018
+superseded); `checkout-status` is public by Stripe session id; organiser
+account routes need the admin authority. Principle II names the `account`
+package instead of `competitor`. Migration: nothing is live, so no
+data moves. In-flight specs read "competitor account" as "account"; a spec
+that adds a write says which of four kinds it is (admin, account, guest
+order, signed webhook).
+
+**Version**: 1.4.0 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-11-29

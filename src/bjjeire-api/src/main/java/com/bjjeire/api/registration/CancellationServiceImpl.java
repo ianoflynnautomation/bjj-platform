@@ -1,9 +1,9 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.account.AccountIdentity;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
-import com.bjjeire.api.competitor.CompetitorIdentity;
 import com.bjjeire.api.registration.PaymentGateway.PaymentGatewayException;
 import com.bjjeire.api.registration.PaymentGateway.RefundRequest;
 import com.bjjeire.api.registration.PaymentGateway.RefundResult;
@@ -59,7 +59,7 @@ public class CancellationServiceImpl implements CancellationService {
     }
 
     @Override
-    public CancellationDto cancelOwn(CompetitorIdentity caller, String registrationId) {
+    public CancellationDto cancelOwn(AccountIdentity caller, String registrationId) {
         BjjEireCompetitionRegistration registration = support.owned(caller, registrationId);
         BjjEireCompetitionDto competition = bjjEireCompetitionService
                 .getForAdmin(registration.getCompetitionId())

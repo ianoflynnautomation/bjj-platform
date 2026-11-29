@@ -32,12 +32,12 @@ bjjeire:
   rate-limit:
     enabled: false
   # This file replaces src/main/resources/application.yml on the test classpath, so the competitor
-  # tenant has to be named here too. MongoIntegrationTest.COMPETITOR_ISSUER must match.
-  competitor-auth:
-    issuer-uri: https://00000000-0000-0000-0000-000000000000.ciamlogin.com/00000000-0000-0000-0000-000000000000/v2.0
+  # tenant has to be named here too. MongoIntegrationTest.ACCOUNT_ISSUER must match.
+  account-auth:
+    issuer-uri: https://11111111-1111-1111-1111-111111111111.ciamlogin.com/11111111-1111-1111-1111-111111111111/v2.0
     audiences:
       - api://00000000-0000-0000-0000-000000000000
-    scope: access_as_competitor
+    scope: access_as_account
   # On so the competition routes exist for every IT. The off state is covered by
   # BjjEireCompetitionFeatureOffIT (its own context) and BjjEireCompetitionFeatureGateFilterTest.
   feature-flags:

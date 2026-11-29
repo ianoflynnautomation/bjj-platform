@@ -13,8 +13,11 @@ import { BitcoinIcon } from '@/components/ui/icons/bitcoin-icon'
 import { GitHubIcon } from '@/components/ui/icons/github-icon'
 import { paths } from '@/config/paths'
 import { NavigationTestIds } from '@/constants/commonDataTestIds'
-import { CompetitorNavTestIds } from '@/constants/competitorDataTestIds'
-import { useFeatureFlagClient } from '@/features/feature-flags'
+import { AccountNavTestIds } from '@/constants/accountDataTestIds'
+import {
+  isRequirementEnabled,
+  useFeatureFlagClient,
+} from '@/features/feature-flags'
 import { BasketBadge } from '@/features/merch/components/basket-badge'
 import { uiContent } from '@/config/ui-content'
 import { Button } from '@/components/ui/button/button'
@@ -36,9 +39,12 @@ const Navigation = function Navigation(): JSX.Element {
     closeMobileMenu,
   } = useNavigationState()
   const { theme, cycleTheme } = useTheme()
-  // #5038: no account entry point while BJJ Éire competitions are switched off.
+  // #7001: one account entry point while BJJ Éire competitions or merch is on, none while both are off.
   const flags = useFeatureFlagClient()
-  const showAccount = flags.isEnabled('BjjEireCompetitions')
+  const showAccount = isRequirementEnabled(flags, [
+    'BjjEireCompetitions',
+    'Merch',
+  ])
   // #6026: no basket while merch is switched off.
   const showBasket = flags.isEnabled('Merch')
 
@@ -103,8 +109,8 @@ const Navigation = function Navigation(): JSX.Element {
                 <Link
                   to={paths.accountProfile.getHref()}
                   className={navIconButtonClass}
-                  aria-label={uiContent.competitor.accountLink}
-                  data-testid={CompetitorNavTestIds.ACCOUNT_LINK}
+                  aria-label={uiContent.account.accountLink}
+                  data-testid={AccountNavTestIds.ACCOUNT_LINK}
                 >
                   <UserCircleIcon className="h-5 w-5" aria-hidden="true" />
                 </Link>

@@ -57,7 +57,7 @@ class WriteAuthorizationIT extends MongoIntegrationTest {
     @ValueSource(strings = {ApiRoutes.GYM, ApiRoutes.BJJ_EVENT, ApiRoutes.COMPETITION, ApiRoutes.STORE})
     void shouldForbidEveryDirectoryWriteForCompetitorTokens(String route) {
         String id = "/0123456789abcdef01234567";
-        for (String token : List.of(COMPETITOR_TOKEN, COMPETITOR_TOKEN_WITHOUT_SCOPE)) {
+        for (String token : List.of(ACCOUNT_TOKEN, ACCOUNT_TOKEN_WITHOUT_SCOPE)) {
             HttpEntity<String> request = jsonEntity("{}", token);
 
             assertForbidden(restTemplate.exchange(route, HttpMethod.POST, request, String.class));

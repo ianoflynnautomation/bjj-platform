@@ -14,6 +14,7 @@ specs/
 ├── 001-tournament-registration/  # design record: BJJ Éire competitions (living spec: features/competitions.md)
 ├── 002-merge-tournaments-competitions/  # design record: the merge (ADR-0015)
 ├── 003-bjjeire-merch-shop/       # design record: Shop and BJJ Éire merch (living spec: features/shop.md)
+├── 004-accounts-order-history/   # design record: one account, order history (living spec: features/accounts.md)
 ├── database-contracts/           # Mongo document contracts
 │   ├── shared.md
 │   ├── gym.md
@@ -22,12 +23,13 @@ specs/
 │   ├── store.md
 │   ├── bjjeire-competition.md    # BJJ Éire competition (ADR-0015)
 │   ├── bjjeire-competition-registration.md
-│   └── competitor.md
+│   └── account.md                # the BJJ Éire account (was competitor.md, ADR-0019)
 ├── features/                     # visitor-facing feature specs
 │   ├── gyms.md
 │   ├── events.md
 │   ├── competitions.md           # directory + BJJ Éire competitions (ADR-0015)
-│   └── shop.md                   # store directory (was Stores) + BJJ Éire merch
+│   ├── shop.md                   # store directory (was Stores) + BJJ Éire merch
+│   └── accounts.md               # one account for competitions and merch (ADR-0019)
 └── stc/                          # Spec-To-Check overlay (GitLab issue ids, contracts, traceability)
     ├── README.md
     ├── gyms/

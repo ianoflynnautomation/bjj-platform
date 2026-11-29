@@ -1,0 +1,15 @@
+[
+  {
+    "id": "acce66000000000000000002",
+    "issuer": "https://local-account-sign-in.bjjeire.invalid",
+    "subject": "local-account:3656552db3ccbfa63dddb076ee5b452260d2764827d0a40742329277a747b32f",
+    "email": "shopper@acceptance.bjjeire.test",
+    "firstName": "Seán",
+    "lastName": "Ó Briain",
+    "competitorDetails": null,
+    "createdBy": "acceptance-seed",
+    "createdAt": "2026-01-20T00:00:00Z",
+    "updatedBy": null,
+    "updatedAt": null
+  }
+]

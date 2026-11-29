@@ -21,8 +21,8 @@ import org.springframework.http.ResponseEntity;
 
 /** The signed Stripe webhook: the only thing that confirms a sign-up (ADR-0013, contracts/stripe-webhook.md). */
 class StripeWebhookIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
 
     @Test
     void shouldRefuseAMissingOrBadSignatureAndChangeNothing() {
@@ -61,7 +61,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
         assertThat(confirmed.getPayment().getPaymentIntentId()).isEqualTo("pi_test_" + registration.getId());
         List<MailMessage> sent = mailer.awaitSent(1);
         assertThat(sent).hasSize(1);
-        assertThat(sent.getFirst().to()).isEqualTo(competitorEmail("aoife"));
+        assertThat(sent.getFirst().to()).isEqualTo(accountEmail("aoife"));
         assertThat(sent.getFirst().subject()).contains("confirmed").doesNotContainIgnoringCase(OLD_NAME);
         assertThat(sent.getFirst().body()).doesNotContainIgnoringCase(OLD_NAME);
         assertThat(sent.getFirst().body())
@@ -331,8 +331,8 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("divisionId")
                         .is(registration.getDivisionId())
-                        .and("competitorId")
-                        .ne(registration.getCompetitorId())),
+                        .and("accountId")
+                        .ne(registration.getAccountId())),
                 new Update()
                         .set("status", RegistrationStatus.EXPIRED)
                         .unset("active")

@@ -1,5 +1,8 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.account.Academy;
+import com.bjjeire.api.account.AccountService;
+import com.bjjeire.api.account.CompetitorContact;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditRecorder;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
@@ -9,9 +12,6 @@ import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
-import com.bjjeire.api.competitor.Academy;
-import com.bjjeire.api.competitor.CompetitorContact;
-import com.bjjeire.api.competitor.CompetitorService;
 import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
@@ -38,7 +38,7 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
 
     private final MongoTemplate mongoTemplate;
     private final BjjEireCompetitionService bjjEireCompetitionService;
-    private final CompetitorService competitorService;
+    private final AccountService accountService;
     private final RegistrationSupport support;
     private final AuditRecorder auditRecorder;
     private final ApiCache cache;
@@ -77,11 +77,11 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
             throw ApiProblems.conflict(ProblemTypes.CONFLICT, "Only a confirmed sign-up can be moved.");
         }
         support.refuseIfMedallist(registration);
-        CompetitorContact contact = registration.getCompetitorId() == null
+        CompetitorContact contact = registration.getAccountId() == null
                 ? null
-                : competitorService
-                        .findContacts(List.of(registration.getCompetitorId()))
-                        .get(registration.getCompetitorId());
+                : accountService
+                        .findContacts(List.of(registration.getAccountId()))
+                        .get(registration.getAccountId());
         boolean mismatch = contact != null && (contact.gender() != target.gender() || contact.belt() != target.belt());
         BjjEireCompetitionRegistration moved = target.id().equals(registration.getDivisionId())
                 ? registration
@@ -139,12 +139,12 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
 
     private List<AdminRegistrationDto> rows(
             BjjEireCompetitionDto competition, List<BjjEireCompetitionRegistration> registrations) {
-        Map<String, CompetitorContact> contacts = competitorService.findContacts(registrations.stream()
-                .map(BjjEireCompetitionRegistration::getCompetitorId)
+        Map<String, CompetitorContact> contacts = accountService.findContacts(registrations.stream()
+                .map(BjjEireCompetitionRegistration::getAccountId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
         return registrations.stream()
-                .map(registration -> row(competition, registration, contacts.get(registration.getCompetitorId())))
+                .map(registration -> row(competition, registration, contacts.get(registration.getAccountId())))
                 .toList();
     }
 

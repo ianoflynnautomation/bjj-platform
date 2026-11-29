@@ -6,7 +6,8 @@ import LoadingState from '@/components/ui/state/loading-state'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { SignUpPageTestIds } from '@/constants/registrationDataTestIds'
-import { CompetitorSignInGate } from '@/features/competitor/components/competitor-sign-in-gate'
+import { AccountSignInGate } from '@/features/account/components/account-sign-in-gate'
+import { CompetitorDetailsStep } from '@/features/account/components/competitor-details-step'
 import { createRegistration } from '@/features/registrations/api/registration-api'
 import { AbandonedCheckout } from '@/features/registrations/components/abandoned-checkout'
 import { SignUpForm } from '@/features/registrations/components/sign-up-form'
@@ -48,21 +49,8 @@ const ChooseDivision = function ChooseDivision({
   if (eligible.isError) {
     const type = registrationProblemType(eligible.error)
     if (type === 'urn:bjjeire:profile-incomplete') {
-      return (
-        <div
-          className={noticeClass}
-          data-testid={SignUpPageTestIds.PROFILE_INCOMPLETE}
-        >
-          <p>{signUp.profileIncomplete}</p>
-          <Link
-            to={paths.accountProfile.getHref()}
-            className="mt-3 inline-block font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
-            data-testid={SignUpPageTestIds.PROFILE_LINK}
-          >
-            {signUp.profileLink}
-          </Link>
-        </div>
-      )
+      // #7004: ask for the competitor details here, then offer the divisions.
+      return <CompetitorDetailsStep onSaved={() => void eligible.refetch()} />
     }
     if (type === 'urn:bjjeire:under-18') {
       return (
@@ -136,14 +124,14 @@ export default function SignUpPage(): JSX.Element {
         >
           {`${signUp.headingPrefix} ${bjjEireCompetition.name}`}
         </h1>
-        <CompetitorSignInGate>
+        <AccountSignInGate>
           <div className="space-y-6">
             {returnedRegistration && (
               <AbandonedCheckout registrationId={returnedRegistration} />
             )}
             <ChooseDivision bjjEireCompetition={bjjEireCompetition} />
           </div>
-        </CompetitorSignInGate>
+        </AccountSignInGate>
       </div>
     )
   } else if (isLoading) {

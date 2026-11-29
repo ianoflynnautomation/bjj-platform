@@ -1,7 +1,7 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.account.AccountDeleting;
 import com.bjjeire.api.common.ApiCache;
-import com.bjjeire.api.competitor.CompetitorAccountDeleting;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.Period;
@@ -36,24 +36,23 @@ class RegistrationAnonymiser {
     private final Clock clock;
 
     @EventListener
-    void onAccountDeleting(CompetitorAccountDeleting event) {
-        String competitorId = event.competitorId();
+    void onAccountDeleting(AccountDeleting event) {
+        String accountId = event.accountId();
         // Stored as a string; an ObjectId is matched too, as the deletion guard does.
-        List<Object> ids = ObjectId.isValid(competitorId)
-                ? List.of(competitorId, new ObjectId(competitorId))
-                : List.of(competitorId);
+        List<Object> ids =
+                ObjectId.isValid(accountId) ? List.of(accountId, new ObjectId(accountId)) : List.of(accountId);
         Instant expireAt = clock.instant()
                 .atOffset(ZoneOffset.UTC)
                 .plus(FINANCIAL_RETENTION)
                 .toInstant();
         long anonymised = mongoTemplate
                 .updateMulti(
-                        Query.query(Criteria.where("competitorId").in(ids)),
+                        Query.query(Criteria.where("accountId").in(ids)),
                         // Ends `active` too: an account goes only once its active sign-ups are in finished or
                         // cancelled competitions, where they hold no place. Left set, two anonymised sign-ups in
-                        // one division would collide on ux_registration_active_competitor_division (null link).
+                        // one division would collide on ux_registration_active_account_division (null link).
                         new Update()
-                                .unset("competitorId")
+                                .unset("accountId")
                                 .unset("active")
                                 .set("displayName", BjjEireCompetitionRegistration.DELETED_DISPLAY_NAME)
                                 .set("financialRecordsExpireAt", expireAt),

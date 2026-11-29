@@ -9,7 +9,7 @@ Named by [ADR-0015](../../docs/adr/0015-bjjeire-competitions-inside-competitions
 **Design record**: [../001-tournament-registration/data-model.md](../001-tournament-registration/data-model.md) § BjjEireCompetitionRegistration, research R4, R5, R8
 
 One competitor's entry in one division. Public competitor lists, podiums and
-rankings are built from the snapshot fields here, never from `Competitor`
+rankings are built from the snapshot fields here, never from `Account`
 (FR-011). No card data is stored (FR-023).
 
 ## BjjEireCompetitionRegistration
@@ -19,7 +19,7 @@ rankings are built from the snapshot fields here, never from `Competitor`
 | `id` | `_id` | ObjectId string | also the Stripe `client_reference_id` and `metadata.registrationId` |
 | `competitionId` | `competitionId` | ObjectId string, stored as a string | |
 | `divisionId` | `divisionId` | ObjectId string, stored as a string | a `BjjEireCompetition.divisions[].id` |
-| `competitorId` | `competitorId` | ObjectId string, stored as a string \| null | `Competitor._id`; unset when the account is deleted |
+| `accountId` | `accountId` | ObjectId string, stored as a string \| null | `Account._id`; unset when the account is deleted |
 | `status` | `status` | enum | `AWAITING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `EXPIRED` |
 | `active` | `active` | `true` \| absent | `true` while `AWAITING_PAYMENT` or `CONFIRMED`; unset otherwise, so the partial unique index ignores ended sign-ups. Exception: a `CONFIRMED` sign-up with no account behind it (anonymised on account deletion, or a snapshot-only test seed) has no `active`, since it holds no place in a finished or cancelled competition |
 | `holdExpiresAt` | `holdExpiresAt` | Instant \| absent | now + 30 minutes on creation (`bjjeire.registration.hold`); unset when the sign-up leaves `AWAITING_PAYMENT`. The Checkout Session expires 2 minutes later |
@@ -86,7 +86,7 @@ a failed refund `refund-<id>-<attempts>`).
 - The organiser's team merge rewrites `academy` and `academyKey`, or
   `affiliation` and `affiliationKey`, on every sign-up of one competition
   whose key is in the merged list.
-- Account deletion first unsets `competitorId` and `active`, sets `displayName` to
+- Account deletion first unsets `accountId` and `active`, sets `displayName` to
   `Former competitor` and `financialRecordsExpireAt` to now + 6 years on all
   the competitor's sign-ups. Deletion is allowed only once every active sign-up
   is in a finished or cancelled competition, so no place is released. A daily sweep unsets `payment` and `refund` on
@@ -100,26 +100,28 @@ a failed refund `refund-<id>-<attempts>`).
 
 ### Test seed
 
-`seeder/data-test/bjjeire-competition-registrations/` (test dataset only; `_template.json` documents the shape) holds the sign-ups of the finished `acceptance-finished` competition: confirmed medallists and others, and one cancelled sign-up. Most are snapshot-only, with no `competitorId` and no `active`, as after an account deletion; the two of `seeder/data-test/competitors/acceptance-medallist.json` keep their link. The seeder upserts these by id and `--prune` never deletes from this collection, because acceptance runs create sign-ups through the API.
+`seeder/data-test/bjjeire-competition-registrations/` (test dataset only; `_template.json` documents the shape) holds the sign-ups of the finished `acceptance-finished` competition: confirmed medallists and others, and one cancelled sign-up. Most are snapshot-only, with no `accountId` and no `active`, as after an account deletion; the two of `seeder/data-test/accounts/acceptance-medallist.json` keep their link. The seeder upserts these by id and `--prune` never deletes from this collection, because acceptance runs create sign-ups through the API.
 
 ### Read by other packages
 
-`bjjeirecompetition` and `competitor` read this collection by name, so they do not depend on `registration`, which depends on them. Keep these fields and their meaning:
+`bjjeirecompetition` and `account` read this collection by name, so they do not depend on `registration`, which depends on them. Keep these fields and their meaning:
 
 - `bjjeirecompetition.MongoDivisionSignUps`: `competitionId`, `divisionId`, `active` (division removal, `#5005`); `_id`, `status`, `displayName`, `academy.name`, `affiliation`, `academyKey`, `affiliationKey` (results and leaderboard).
-- `competitor.CompetitorServiceImpl`: `competitorId` (string or ObjectId), `active` (account deletion guard); `_id`, `competitionId`, `status` (medal history, `#5039`: only `CONFIRMED` sign-ups count as entered).
+- `account.AccountServiceImpl`: `accountId` (string or ObjectId), `active` (account deletion guard); `_id`, `competitionId`, `status` (medal history, `#5039`: only `CONFIRMED` sign-ups count as entered).
 
 ### Indexes (`config/MongoIndexInitializer`)
 
 | Name | Keys | Options |
 |---|---|---|
-| `ux_registration_active_competitor_division` | `competitorId`, `competitionId`, `divisionId` | unique, partial on `active: true` (FR-020) |
-| `ux_registration_unpaid_slot` | `competitorId`, `competitionId`, `unpaidSlot` | unique, partial on `unpaidSlot` existing (FR-041) |
+| `ux_registration_active_account_division` | `accountId`, `competitionId`, `divisionId` | unique, partial on `active: true` (FR-020) |
+| `ux_registration_account_unpaid_slot` | `accountId`, `competitionId`, `unpaidSlot` | unique, partial on `unpaidSlot` existing (FR-041) |
 | `ix_registration_competition_division_status` | `competitionId`, `divisionId`, `status` | competitor lists, division removal check |
-| `ix_registration_competitor` | `competitorId`, `createdAt` | my sign-ups, unpaid count |
+| `ix_registration_account` | `accountId`, `createdAt` | my sign-ups, unpaid count |
 | `ix_registration_status_holdExpiresAt` | `status`, `holdExpiresAt` | hold sweep |
 | `ix_registration_financialRecordsExpireAt` | `financialRecordsExpireAt` | sparse, retention sweep |
 | `ix_registration_checkoutSessionId` | `payment.checkoutSessionId` | webhook lookup |
+
+Retired at startup (ADR-0019): `ux_registration_active_competitor_division`, `ux_registration_unpaid_slot` and `ix_registration_competitor`, the same indexes keyed on the old `competitorId`. `LegacyCollectionDropIT` covers it.
 
 ## StripeEvent
 

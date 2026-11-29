@@ -18,8 +18,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /** A competitor moves their confirmed sign-up to another division (FR-028). */
 class ChangeDivisionIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
 
     @Autowired
     private ObjectMapper objectMapper;

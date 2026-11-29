@@ -1,6 +1,6 @@
 package com.bjjeire.api.testsupport;
 
-import com.bjjeire.api.competitor.IdentityDirectory;
+import com.bjjeire.api.account.IdentityDirectory;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 

@@ -48,7 +48,7 @@ Package-by-feature under `com.bjjeire.api.{gym,event,competition,store}`.
 | Events | `/api/v1/bjjevent` | `BjjEvent` |
 | Competitions | `/api/v1/competition` | `Competition` |
 | Stores | `/api/v1/store` | `Store` |
-| BJJ Éire competitions (flag `BjjEireCompetitions`, default off; set-up, public pages, profiles and paid sign-up live) | `/api/v1/bjjeire-competition`, `/api/v1/competitor`, `/api/v1/registration` | `BjjEireCompetition`, `Competitor`, `DeletedCompetitor`, `BjjEireCompetitionRegistration`, `StripeEvent` |
+| BJJ Éire competitions (flag `BjjEireCompetitions`, default off; set-up, public pages, profiles and paid sign-up live) | `/api/v1/bjjeire-competition`, `/api/v1/account`, `/api/v1/registration` | `BjjEireCompetition`, `Account`, `DeletedAccount`, `BjjEireCompetitionRegistration`, `StripeEvent` |
 | Feature flags | `/api/v1/featureflag` | (config) |
 | Donate | `/api/v1/donate` | (static) |
 

@@ -1,6 +1,6 @@
 # ADR-0018: Keep an order's access key until the order is confirmed
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0019](0019-one-account-orders-read-through-it.md)
 - **Date:** 2026-11-23
 - **Applies to:** `order.MerchOrder.accessKey`, `order.OrderAccessKeys`, `order.OrderServiceImpl` (`confirmation`, `refundLatePayment`), `order.OrderMails.confirmed`; [specs/database-contracts/merch-order.md](../../specs/database-contracts/merch-order.md). Extends [ADR-0016](0016-bjjeire-merch-guest-checkout.md).
 

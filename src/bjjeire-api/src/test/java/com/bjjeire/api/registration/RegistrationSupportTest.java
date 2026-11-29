@@ -7,12 +7,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
+import com.bjjeire.api.account.AccountService;
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
 import com.bjjeire.api.bjjeirecompetition.ResultService;
 import com.bjjeire.api.common.ApiCache;
-import com.bjjeire.api.competitor.CompetitorService;
 import com.bjjeire.api.web.ProblemTypes;
 import java.time.Instant;
 import org.bson.Document;
@@ -45,7 +45,7 @@ class RegistrationSupportTest {
     private BjjEireCompetitionService bjjEireCompetitionService;
 
     @Mock
-    private CompetitorService competitorService;
+    private AccountService accountService;
 
     @Mock
     private RegistrationMailSender mailSender;
@@ -69,7 +69,7 @@ class RegistrationSupportTest {
         support = new RegistrationSupport(
                 mongoTemplate,
                 bjjEireCompetitionService,
-                competitorService,
+                accountService,
                 mailSender,
                 auditInfoProvider,
                 auditRecorder,

@@ -1,8 +1,8 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.account.AccountIdentity;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.common.ValidObjectId;
-import com.bjjeire.api.competitor.CompetitorIdentity;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The signed-in competitor's sign-ups (User Story 3). Every route needs a competitor-tenant token. */
+/** The signed-in competitor's sign-ups (User Story 3). Every route needs an account tenant token. */
 @Tag(name = "BJJ Éire competition sign-up")
 @SecurityRequirement(name = "BearerAuth")
 @RestController
@@ -65,7 +65,7 @@ public class RegistrationController {
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt,
             @RequestBody @Valid CreateRegistrationCommand command) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(registrationService.create(CompetitorIdentity.from(jwt), command));
+                .body(registrationService.create(AccountIdentity.from(jwt), command));
     }
 
     @PostMapping("/{id}/checkout")
@@ -85,7 +85,7 @@ public class RegistrationController {
             content = @Content(mediaType = PROBLEM))
     public ResponseEntity<RegistrationCheckoutDto> resumeCheckout(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt, @PathVariable @ValidObjectId String id) {
-        return ResponseEntity.ok(registrationService.resumeCheckout(CompetitorIdentity.from(jwt), id));
+        return ResponseEntity.ok(registrationService.resumeCheckout(AccountIdentity.from(jwt), id));
     }
 
     @GetMapping("/me")
@@ -95,7 +95,7 @@ public class RegistrationController {
     @ApiResponse(responseCode = "200", description = "Your sign-ups, possibly none")
     public ResponseEntity<List<RegistrationDto>> getOwnRegistrations(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(registrationService.getOwn(CompetitorIdentity.from(jwt)));
+        return ResponseEntity.ok(registrationService.getOwn(AccountIdentity.from(jwt)));
     }
 
     @PostMapping("/{id}/cancel")
@@ -117,7 +117,7 @@ public class RegistrationController {
             content = @Content(mediaType = PROBLEM))
     public ResponseEntity<CancellationDto> cancelRegistration(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt, @PathVariable @ValidObjectId String id) {
-        return ResponseEntity.ok(cancellationService.cancelOwn(CompetitorIdentity.from(jwt), id));
+        return ResponseEntity.ok(cancellationService.cancelOwn(AccountIdentity.from(jwt), id));
     }
 
     @PutMapping("/{id}/division")
@@ -144,6 +144,6 @@ public class RegistrationController {
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt,
             @PathVariable @ValidObjectId String id,
             @RequestBody @Valid ChangeDivisionCommand command) {
-        return ResponseEntity.ok(registrationService.changeOwnDivision(CompetitorIdentity.from(jwt), id, command));
+        return ResponseEntity.ok(registrationService.changeOwnDivision(AccountIdentity.from(jwt), id, command));
     }
 }

@@ -57,14 +57,17 @@ export function seedEligibleDivisions(
   return seen
 }
 
+/** @param once answer the problem to the first request only, then fall through to the next handler */
 export function seedEligibleDivisionsProblem(
   competitionId: string,
-  type: string
+  type: string,
+  once = false
 ): void {
   server.use(
     http.get(
       `${BJJEIRE_COMPETITIONS_API}/${competitionId}/eligible-division`,
-      () => problem(type)
+      () => problem(type),
+      { once }
     )
   )
 }

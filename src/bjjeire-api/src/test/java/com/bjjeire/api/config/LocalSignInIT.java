@@ -43,17 +43,17 @@ class LocalSignInIT extends MongoIntegrationTest {
     @Test
     void shouldNeverTreatALocalOrganiserAsACompetitor() throws Exception {
         ResponseEntity<String> response = restTemplate.exchange(
-                ApiRoutes.COMPETITOR + "/me", HttpMethod.GET, jsonEntity(null, signIn()), String.class);
+                ApiRoutes.ACCOUNT + "/me", HttpMethod.GET, jsonEntity(null, signIn()), String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     @Test
     void shouldLetALocalCompetitorKeepAProfile() throws Exception {
-        String token = signInCompetitor("aoife@example.test");
+        String token = signInAccount("aoife@example.test");
 
         ResponseEntity<String> saved = restTemplate.exchange(
-                ApiRoutes.COMPETITOR + "/me",
+                ApiRoutes.ACCOUNT + "/me",
                 HttpMethod.PUT,
                 jsonEntity(
                         "{ \"firstName\": \"Aoife\", \"lastName\": \"Byrne\", \"dateOfBirth\": \"1990-04-12\" }",
@@ -68,20 +68,20 @@ class LocalSignInIT extends MongoIntegrationTest {
     /** The owner's defect report: after deleting the account, signing up again with the same email works. */
     @Test
     void shouldLetALocalCompetitorSignUpAgainWithTheSameEmailAfterDeleting() throws Exception {
-        String first = signInCompetitor("again@example.test");
+        String first = signInAccount("again@example.test");
         restTemplate.exchange(
-                ApiRoutes.COMPETITOR + "/me",
+                ApiRoutes.ACCOUNT + "/me",
                 HttpMethod.PUT,
                 jsonEntity(
                         "{ \"firstName\": \"Aoife\", \"lastName\": \"Byrne\", \"dateOfBirth\": \"1990-04-12\" }",
                         first),
                 String.class);
-        restTemplate.exchange(ApiRoutes.COMPETITOR + "/me", HttpMethod.DELETE, jsonEntity(null, first), String.class);
+        restTemplate.exchange(ApiRoutes.ACCOUNT + "/me", HttpMethod.DELETE, jsonEntity(null, first), String.class);
 
-        String again = signInCompetitor("again@example.test");
+        String again = signInAccount("again@example.test");
 
         assertThat(restTemplate
-                        .exchange(ApiRoutes.COMPETITOR + "/me", HttpMethod.GET, jsonEntity(null, again), String.class)
+                        .exchange(ApiRoutes.ACCOUNT + "/me", HttpMethod.GET, jsonEntity(null, again), String.class)
                         .getBody())
                 .contains("\"saved\":false")
                 .doesNotContain("Aoife");
@@ -90,7 +90,7 @@ class LocalSignInIT extends MongoIntegrationTest {
     /** A local competitor is a competitor and nothing more: no competition set-up, no directory write. */
     @Test
     void shouldNeverTreatALocalCompetitorAsAnOrganiser() throws Exception {
-        String token = signInCompetitor("aoife@example.test");
+        String token = signInAccount("aoife@example.test");
 
         assertThat(restTemplate
                         .postForEntity(
@@ -116,9 +116,7 @@ class LocalSignInIT extends MongoIntegrationTest {
     @Test
     void shouldRefuseALocalCompetitorSignInWithoutAValidEmail() {
         ResponseEntity<String> response = restTemplate.postForEntity(
-                ApiRoutes.LOCAL_SIGN_IN + "/competitor",
-                jsonEntity("{ \"email\": \"not an email\" }", null),
-                String.class);
+                ApiRoutes.LOCAL_ACCOUNT_SIGN_IN, jsonEntity("{ \"email\": \"not an email\" }", null), String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
@@ -144,11 +142,10 @@ class LocalSignInIT extends MongoIntegrationTest {
         return body.at("/accessToken").asString();
     }
 
-    private String signInCompetitor(String email) throws Exception {
+    private String signInAccount(String email) throws Exception {
+        // The literal path the SPA posts to (lib/account-auth.ts), so the two cannot drift apart (ADR-0019).
         ResponseEntity<String> response = restTemplate.postForEntity(
-                ApiRoutes.LOCAL_SIGN_IN + "/competitor",
-                jsonEntity("{ \"email\": \"" + email + "\" }", null),
-                String.class);
+                "/api/v1/local-sign-in/account", jsonEntity("{ \"email\": \"" + email + "\" }", null), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         return objectMapper.readTree(response.getBody()).at("/accessToken").asString();
     }

@@ -1,8 +1,8 @@
 package com.bjjeire.api.seeder;
 
+import com.bjjeire.api.account.Account;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.competitor.Competitor;
 import com.bjjeire.api.event.BjjEvent;
 import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.product.Product;
@@ -62,10 +62,10 @@ public record SeederCollection(
                     true),
             // A finished competition's medallists and one profile that owns medals (test dataset only, never pruned).
             new SeederCollection(
-                    Competitor.ENTITY_NAME,
-                    "competitors",
-                    Competitor.class,
-                    entity -> ((Competitor) entity).getId(),
+                    Account.ENTITY_NAME,
+                    "accounts",
+                    Account.class,
+                    entity -> ((Account) entity).getId(),
                     entity -> {},
                     true,
                     false),

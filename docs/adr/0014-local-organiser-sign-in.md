@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Note (2026-11-16):** renamed by [ADR-0015](0015-bjjeire-competitions-inside-competitions.md). The decision stands; the feature, package, routes, flag and collections it names now use the BJJ Éire competition names.
+- **Note (2026-11-29):** renamed by [ADR-0019](0019-one-account-orders-read-through-it.md). The local competitor sign-in is now the local account sign-in: `POST /api/v1/local-sign-in/account`, `LocalSignInTokens.ACCOUNT_ISSUER`, `lib/account-auth.ts`. The decision stands.
 - **Date:** 2026-11-14
 - **Amended:** 2026-11-15 — local competitor sign-in (slice 2, owner's decision)
 - **Applies to:** `config/LocalSignInTokens.java`, `config/RoutingJwtDecoder.java`, `config/SecurityConfig.java`, `web/LocalSignInController.java`, `bjjeire.local-sign-in.*`, `config/IssuerAwareAuthoritiesConverter.java`, `src/bjjeire-app/src/lib/admin-auth.ts`, `src/bjjeire-app/src/lib/competitor-auth.ts`, `VITE_APP_LOCAL_SIGN_IN`, `docker-compose.override.java-local.yml`, `src/bjjeire-app/Dockerfile`

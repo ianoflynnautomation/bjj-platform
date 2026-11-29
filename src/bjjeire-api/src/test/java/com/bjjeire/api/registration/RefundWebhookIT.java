@@ -21,7 +21,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** Stripe reports what became of a refund (contracts/stripe-webhook.md § Refund succeeded / failed). */
 class RefundWebhookIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
+    private static final String AOIFE = accountToken("aoife");
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -45,7 +45,7 @@ class RefundWebhookIT extends RegistrationIntegrationTest {
         assertThat(refunded.getRefund().getCompletedAt()).isEqualTo(FIXED_NOW);
         List<MailMessage> sent = mailer.awaitSent(1);
         assertThat(sent).hasSize(1);
-        assertThat(sent.getFirst().to()).isEqualTo(competitorEmail("aoife"));
+        assertThat(sent.getFirst().to()).isEqualTo(accountEmail("aoife"));
         assertThat(sent.getFirst().subject()).contains("Refund");
         assertThat(sent.getFirst().body()).contains("€25.00");
         assertThat(sent.getFirst().subject() + sent.getFirst().body()).doesNotContainIgnoringCase(OLD_NAME);
