@@ -1,5 +1,11 @@
 package com.bjjeire.api.order;
 
+import com.bjjeire.api.account.AccountIdentity;
+import com.bjjeire.api.account.AccountService;
+import com.bjjeire.api.common.PagedResponse;
+import com.bjjeire.api.common.PagedResponses;
+import com.bjjeire.api.common.PaginationRequest;
+import com.bjjeire.api.common.UriService;
 import com.bjjeire.api.config.BjjEireProperties;
 import com.bjjeire.api.order.ShopPaymentGateway.CheckoutSession;
 import com.bjjeire.api.order.ShopPaymentGateway.CheckoutStatus;
@@ -29,6 +35,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -51,6 +59,10 @@ public class OrderServiceImpl implements OrderService {
     private static final String EMAIL_SLOT_INDEX = "ux_order_unpaid_email_slot";
     private static final String IP_SLOT_INDEX = "ux_order_unpaid_ip_slot";
     private static final Duration UNKNOWN_STATE_ALERT_AFTER = Duration.ofHours(24);
+    /** The return page may ask about a checkout for this long after the order was made (#7011, research R5). */
+    static final Duration CHECKOUT_STATUS_WINDOW = Duration.ofHours(24);
+
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt");
 
     private final MongoTemplate mongoTemplate;
     private final ProductService productService;
@@ -61,6 +73,8 @@ public class OrderServiceImpl implements OrderService {
     private final Clock clock;
     private final BjjEireProperties.Order limits;
     private final String siteUrl;
+    private final AccountService accountService;
+    private final UriService uriService;
     private final SecureRandom random = new SecureRandom();
 
     public OrderServiceImpl(
@@ -71,7 +85,9 @@ public class OrderServiceImpl implements OrderService {
             OrderMailSender mailSender,
             OrderMetrics metrics,
             Clock clock,
-            BjjEireProperties properties) {
+            BjjEireProperties properties,
+            AccountService accountService,
+            UriService uriService) {
         this.mongoTemplate = mongoTemplate;
         this.productService = productService;
         this.ledger = ledger;
@@ -81,6 +97,8 @@ public class OrderServiceImpl implements OrderService {
         this.clock = clock;
         this.limits = properties.order();
         this.siteUrl = properties.stripe().successUrlBase();
+        this.accountService = accountService;
+        this.uriService = uriService;
     }
 
     // ---- Checkout -------------------------------------------------------------------------------------------------
@@ -91,7 +109,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrderCheckoutDto create(CreateOrderCommand command, String clientIp) {
+    public OrderCheckoutDto create(CreateOrderCommand command, String clientIp, AccountIdentity account) {
         OrderRules.requireWithinLimits(command.lines(), limits.maxUnitsPerLine(), limits.maxUnitsPerOrder());
         OrderRules.requireDeliverable(command.address());
         Map<String, ProductOffer> offers =
@@ -105,7 +123,15 @@ public class OrderServiceImpl implements OrderService {
         int deliveryCents = deliveryFeeCents();
         requireUnchanged(command, offers, deliveryCents);
 
-        String email = command.email().trim().toLowerCase(Locale.ROOT);
+        // FR-011: signed in, the order is the account's from creation and goes to its verified email, whatever the body
+        // says. An account not saved yet has no id: its order is placed with the verified email and links by it later.
+        // A token with no email claim (research R3) still owns the order by id; only the receipt goes to the typed
+        // email,
+        // and no guest order ever links by an address that was typed.
+        String accountId =
+                account == null ? null : accountService.findId(account).orElse(null);
+        String verified = account == null || account.email() == null ? null : account.email();
+        String email = (verified != null ? verified : command.email()).trim().toLowerCase(Locale.ROOT);
         requireFewUnpaid(email, clientIp);
 
         List<OrderLine> lines = command.lines().stream()
@@ -122,10 +148,11 @@ public class OrderServiceImpl implements OrderService {
                             + " just sold out. Nothing was charged; remove it from your basket to carry on.");
         }
 
-        String key = OrderAccessKeys.newKey();
         MerchOrder order;
         try {
-            order = insertHoldingSlots(newOrder(lines, deliveryCents, email, command.address(), clientIp, key));
+            MerchOrder made = newOrder(lines, deliveryCents, email, command.address(), clientIp);
+            made.setAccountId(accountId);
+            order = insertHoldingSlots(made);
         } catch (RuntimeException failed) {
             ledger.releaseAll(stock);
             throw failed;
@@ -154,7 +181,8 @@ public class OrderServiceImpl implements OrderService {
                 order.getNumber(),
                 lines.size(),
                 order.getTotalCents());
-        return new OrderCheckoutDto(order.getId(), key, session.url(), order.getHoldExpiresAt(), order.getTotalCents());
+        return new OrderCheckoutDto(
+                order.getId(), order.getNumber(), session.url(), order.getHoldExpiresAt(), order.getTotalCents());
     }
 
     /** Refuses a basket whose lines or delivery fee are no longer what the shopper saw (#6010, research R8). */
@@ -254,14 +282,35 @@ public class OrderServiceImpl implements OrderService {
         }
     }
 
+    // ---- Account ------------------------------------------------------------------------------------------------
+
     @Override
-    public Optional<OrderDto> getWithKey(String id, String key) {
-        return withKey(id, key).map(OrderServiceImpl::toDto);
+    public PagedResponse<AccountOrderSummaryDto> listForAccount(
+            AccountIdentity caller, PaginationRequest paginationRequest, String basePath) {
+        Optional<String> accountId = accountService.findId(caller);
+        if (accountId.isEmpty()) {
+            return PagedResponses.withNavigationLinks(
+                    PagedResponses.of(List.of(), paginationRequest, 0), uriService, basePath);
+        }
+        Query query = Query.query(linkedTo(accountId.get()));
+        long totalItems = mongoTemplate.count(query, MerchOrder.class);
+        query.with(PageRequest.of(paginationRequest.page() - 1, paginationRequest.pageSize(), NEWEST_FIRST));
+        Instant now = clock.instant();
+        List<AccountOrderSummaryDto> orders = mongoTemplate.find(query, MerchOrder.class).stream()
+                .map(order -> toSummary(order, now))
+                .toList();
+        return PagedResponses.withNavigationLinks(
+                PagedResponses.of(orders, paginationRequest, totalItems), uriService, basePath);
     }
 
     @Override
-    public OrderCheckoutDto resumeCheckout(String id, String key) {
-        MerchOrder order = withKey(id, key).orElseThrow(ApiProblems::notFound);
+    public Optional<AccountOrderDto> getForAccount(String id, AccountIdentity caller) {
+        return linked(id, caller).map(order -> toDto(order, clock.instant()));
+    }
+
+    @Override
+    public OrderCheckoutDto resumeForAccount(String id, AccountIdentity caller) {
+        MerchOrder order = linked(id, caller).orElseThrow(ApiProblems::notFound);
         boolean awaiting = order.getStatus() == OrderStatus.AWAITING_PAYMENT
                 && order.getPayment() != null
                 && order.getPayment().getCheckoutSessionId() != null;
@@ -271,10 +320,7 @@ public class OrderServiceImpl implements OrderService {
                     ProblemTypes.PAYMENT_RECEIVED,
                     "Your payment was received. Your order is being confirmed and will show as confirmed shortly.");
         }
-        if (!awaiting
-                || order.getHoldExpiresAt() == null
-                || !clock.instant().isBefore(order.getHoldExpiresAt())
-                || order.getPayment().getCheckoutUrl() == null) {
+        if (!canResumePayment(order, clock.instant())) {
             throw ApiProblems.conflict(
                     ProblemTypes.HOLD_EXPIRED,
                     "This order is no longer waiting for payment. Its items went back on sale; start a new order"
@@ -283,15 +329,49 @@ public class OrderServiceImpl implements OrderService {
         // The open session, not a new one: one order never has two payable checkouts (FR-012).
         return new OrderCheckoutDto(
                 order.getId(),
-                null,
+                order.getNumber(),
                 order.getPayment().getCheckoutUrl(),
                 order.getHoldExpiresAt(),
                 order.getTotalCents());
     }
 
-    private Optional<MerchOrder> withKey(String id, String key) {
-        return Optional.ofNullable(mongoTemplate.findById(id, MerchOrder.class))
-                .filter(order -> OrderAccessKeys.matches(key, order.getAccessKeyHash()));
+    @Override
+    public Optional<CheckoutStatusDto> checkoutStatus(String checkoutSessionId) {
+        if (checkoutSessionId == null || checkoutSessionId.isBlank()) {
+            return Optional.empty();
+        }
+        Instant since = clock.instant().minus(CHECKOUT_STATUS_WINDOW);
+        Query query = Query.query(Criteria.where("payment.checkoutSessionId")
+                .is(checkoutSessionId)
+                .and("createdAt")
+                .gte(since));
+        query.fields().include("number", "status");
+        return Optional.ofNullable(mongoTemplate.findOne(query, MerchOrder.class))
+                .map(order -> new CheckoutStatusDto(order.getNumber(), CheckoutPaymentState.of(order.getStatus())));
+    }
+
+    /** The order, when it is linked to the caller's account; empty otherwise, as for an unknown id (#7010). */
+    private Optional<MerchOrder> linked(String id, AccountIdentity caller) {
+        return accountService
+                .findId(caller)
+                .flatMap(accountId -> Optional.ofNullable(mongoTemplate.findOne(
+                        Query.query(
+                                new Criteria().andOperator(Criteria.where("_id").is(id), linkedTo(accountId))),
+                        MerchOrder.class)));
+    }
+
+    /** The orders an account sees: those it placed signed in (#7007). Released orders never (#7024). */
+    private static Criteria linkedTo(String accountId) {
+        return Criteria.where("accountId").is(accountId).and("releasedAt").exists(false);
+    }
+
+    private static boolean canResumePayment(MerchOrder order, Instant now) {
+        return order.getStatus() == OrderStatus.AWAITING_PAYMENT
+                && order.getPayment() != null
+                && order.getPayment().getCheckoutSessionId() != null
+                && order.getPayment().getCheckoutUrl() != null
+                && order.getHoldExpiresAt() != null
+                && now.isBefore(order.getHoldExpiresAt());
     }
 
     // ---- Stripe ---------------------------------------------------------------------------------------------------
@@ -359,7 +439,6 @@ public class OrderServiceImpl implements OrderService {
         Instant now = clock.instant();
         Update update = paid(new Update(), paymentIntentId, now)
                 .set("status", OrderStatus.REFUNDED)
-                .unset("accessKey")
                 .set(
                         "refund",
                         OrderRefund.builder()
@@ -386,7 +465,7 @@ public class OrderServiceImpl implements OrderService {
             metrics.refundSucceeded();
         }
         log.warn("Late payment for order {} refunded in full: its stock had sold out", refunded.getId());
-        mailSender.send(OrderMails.refundedSoldOut(refunded));
+        mailSender.send(OrderMails.refundedSoldOut(refunded, orderLink(refunded)));
     }
 
     /** Keeps a record that the money was taken and the refund failed, so the organiser sees it (#6021). */
@@ -396,8 +475,7 @@ public class OrderServiceImpl implements OrderService {
                 Query.query(
                         Criteria.where("_id").is(order.getId()).and("status").is(OrderStatus.EXPIRED)),
                 paid(new Update(), paymentIntentId, now)
-                        // A refund was tried, so the order is never confirmed and needs no key (ADR-0018).
-                        .unset("accessKey")
+                        // A refund was tried, so the order is never confirmed.
                         .set(
                                 "refund",
                                 OrderRefund.builder()
@@ -455,7 +533,7 @@ public class OrderServiceImpl implements OrderService {
                 // Only the organiser's cancellations: an automatic late-payment refund mailed when it was made. The
                 // guard above lets one update through, so the mail goes once (#6020).
                 if (updated.getRefund().getRequestedBy() != null) {
-                    mailSender.send(OrderMails.cancelledRefunded(updated));
+                    mailSender.send(OrderMails.cancelledRefunded(updated, orderLink(updated)));
                 }
             }
         } else if ("failed".equals(status) || "canceled".equals(status)) {
@@ -578,7 +656,7 @@ public class OrderServiceImpl implements OrderService {
     /**
      * Moves an order out of {@code from}.
      *
-     * @return the order as it was before the update, with its access key; null when it was no longer in {@code from}
+     * @return the order as it was before the update; null when it was no longer in {@code from}
      */
     private MerchOrder move(String orderId, OrderStatus from, Update update) {
         return mongoTemplate.findAndModify(
@@ -589,9 +667,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private Update confirmation(String paymentIntentId) {
-        return paid(new Update(), paymentIntentId, clock.instant())
-                .set("status", OrderStatus.CONFIRMED)
-                .unset("accessKey");
+        return paid(new Update(), paymentIntentId, clock.instant()).set("status", OrderStatus.CONFIRMED);
     }
 
     /** The payment fields of a paid order, and its six-year retention (FR-022). */
@@ -616,10 +692,9 @@ public class OrderServiceImpl implements OrderService {
         mailSender.send(OrderMails.confirmed(before, orderLink(before)));
     }
 
-    /** The order page; with its key in the fragment, which browsers never send to a server (research R6). */
+    /** The order in the account, after sign-in (FR-015); null for a released order, which has no account (#7025). */
     private String orderLink(MerchOrder order) {
-        String page = siteUrl + "/shop/orders/" + order.getId();
-        return order.getAccessKey() == null ? page : page + "#key=" + order.getAccessKey();
+        return OrderMails.accountLink(siteUrl, order);
     }
 
     /** The order a Stripe event names, or null when it is unknown or the event is for another session. */
@@ -657,17 +732,10 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private MerchOrder newOrder(
-            List<OrderLine> lines,
-            int deliveryCents,
-            String email,
-            DeliveryAddressDto address,
-            String clientIp,
-            String key) {
+            List<OrderLine> lines, int deliveryCents, String email, DeliveryAddressDto address, String clientIp) {
         Instant now = clock.instant();
         int items = OrderRules.itemsCents(lines);
         return MerchOrder.builder()
-                .accessKeyHash(OrderAccessKeys.hash(key))
-                .accessKey(key)
                 .status(OrderStatus.AWAITING_PAYMENT)
                 .lines(new ArrayList<>(lines))
                 .itemsCents(items)
@@ -698,7 +766,6 @@ public class OrderServiceImpl implements OrderService {
 
     private ShopCheckoutRequest checkoutRequest(MerchOrder order) {
         String id = order.getId();
-        String page = siteUrl + "/shop/orders/" + id;
         return new ShopCheckoutRequest(
                 id,
                 order.getNumber(),
@@ -711,8 +778,9 @@ public class OrderServiceImpl implements OrderService {
                 order.getEmail(),
                 toDto(order.getAddress()),
                 order.getHoldExpiresAt().plus(OrderRules.CHECKOUT_EXPIRY_MARGIN),
-                page + "?checkout=complete",
-                page + "?checkout=cancelled",
+                // Stripe puts the session id in: the return page asks by it, never by order id (research R5).
+                siteUrl + "/shop/checkout/complete?session_id={CHECKOUT_SESSION_ID}",
+                siteUrl + "/shop/basket?checkout=cancelled",
                 "order-checkout-" + id + "-1");
     }
 
@@ -730,8 +798,21 @@ public class OrderServiceImpl implements OrderService {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
-    static OrderDto toDto(MerchOrder order) {
-        return new OrderDto(
+    static AccountOrderSummaryDto toSummary(MerchOrder order, Instant now) {
+        return new AccountOrderSummaryDto(
+                order.getId(),
+                order.getNumber(),
+                order.getCreatedOnUtc(),
+                order.getStatus(),
+                order.getLines().stream().map(OrderServiceImpl::lineDto).toList(),
+                order.getLines().stream().mapToInt(OrderLine::getQuantity).sum(),
+                order.getTotalCents(),
+                order.getCurrency(),
+                canResumePayment(order, now));
+    }
+
+    static AccountOrderDto toDto(MerchOrder order, Instant now) {
+        return new AccountOrderDto(
                 order.getId(),
                 order.getNumber(),
                 order.getStatus(),
@@ -750,7 +831,8 @@ public class OrderServiceImpl implements OrderService {
                         : new OrderDispatchDto(
                                 order.getDispatch().getDispatchedAt(),
                                 order.getDispatch().getTrackingReference()),
-                order.getRefund() == null ? null : order.getRefund().getStatus());
+                order.getRefund() == null ? null : order.getRefund().getStatus(),
+                canResumePayment(order, now));
     }
 
     /** One line as it was bought; shared with the organiser's view. */

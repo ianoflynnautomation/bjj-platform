@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
 import { createPact } from './pact-setup'
 
-const { like, eachLike, integer, string, regex } = MatchersV3
+const { like, eachLike, integer, string, regex, boolean } = MatchersV3
 
 // Ids and the key are fixed by the provider states in PactProviderVerificationIT.
 const PRODUCT_ID = '0123456789abcdef0123dddd'
 const ORDER_ID = '0123456789abcdef0123ffff'
-const ORDER_KEY = 'pact-order-key'
+// The provider verification's stub decoder turns this bearer value into the signed-in account holder.
+const ACCOUNT_AUTHORIZATION = regex('^Bearer .+$', 'Bearer competitor-token')
+const ACCOUNT_ORDERS = `${API_ROUTES.account}/orders`
 
 const SIZE = regex('^(XS|S|M|L|XL|XXL)$', 'M')
 const KIND = regex('^(RASHGUARD|SHORTS|T_SHIRT)$', 'RASHGUARD')
@@ -48,7 +50,7 @@ describe('Pact - Order consumer contract', () => {
   })
 
   // #6005 #6006 #6012: a guest checkout, with no token.
-  it('POST /api/v1/order holds the basket and returns the Stripe Checkout page and the order key', async () => {
+  it('POST /api/v1/order holds the basket and returns the Stripe Checkout page, with no key', async () => {
     const pact = createPact()
     const command = {
       lines: [
@@ -86,7 +88,7 @@ describe('Pact - Order consumer contract', () => {
         builder.headers({ 'content-type': 'application/json' })
         builder.jsonBody({
           orderId: string(ORDER_ID),
-          orderKey: string(ORDER_KEY),
+          orderNumber: regex('^BJE-\\d{8}-[A-Z2-7]{6}$', 'BJE-20260531-ABCDEF'),
           checkoutUrl: string('https://checkout.stripe.com/c/pay/cs_test_1'),
           holdExpiresAt: INSTANT,
           totalCents: integer(4500),
@@ -102,16 +104,16 @@ describe('Pact - Order consumer contract', () => {
       })
   })
 
-  // #6011: read with the key from the emailed link.
-  it('GET /api/v1/order/{id} with X-Order-Key returns the order', async () => {
+  // #7009: read through the account it is linked to; no key exists any more (ADR-0019).
+  it('GET /api/v1/account/orders/{id} returns an order linked to the signed-in account', async () => {
     const pact = createPact()
 
     await pact
       .addInteraction()
-      .given('a confirmed order exists')
-      .uponReceiving('a request for an order with its key')
-      .withRequest('GET', `${API_ROUTES.orders}/${ORDER_ID}`, builder => {
-        builder.headers({ 'X-Order-Key': ORDER_KEY })
+      .given('an account holder with a confirmed order is signed in')
+      .uponReceiving('a request for one of the account holder orders')
+      .withRequest('GET', `${ACCOUNT_ORDERS}/${ORDER_ID}`, builder => {
+        builder.headers({ Authorization: ACCOUNT_AUTHORIZATION })
       })
       .willRespondWith(200, builder => {
         builder.headers({ 'content-type': 'application/json' })
@@ -142,14 +144,72 @@ describe('Pact - Order consumer contract', () => {
           }),
           createdAt: INSTANT,
           paidAt: INSTANT,
+          canResumePayment: boolean(false),
         })
       })
       .executeTest(async mockServer => {
         const response = await fetch(
-          `${mockServer.url}${API_ROUTES.orders}/${ORDER_ID}`,
-          { headers: { 'X-Order-Key': ORDER_KEY } }
+          `${mockServer.url}${ACCOUNT_ORDERS}/${ORDER_ID}`,
+          { headers: { Authorization: 'Bearer competitor-token' } }
         )
         expect(response.ok).toBe(true)
+      })
+  })
+
+  // #7008
+  it('GET /api/v1/account/orders lists the signed-in account holder orders', async () => {
+    const pact = createPact()
+
+    await pact
+      .addInteraction()
+      .given('an account holder with a confirmed order is signed in')
+      .uponReceiving('a request for the account holder orders')
+      .withRequest('GET', ACCOUNT_ORDERS, builder => {
+        builder.headers({ Authorization: ACCOUNT_AUTHORIZATION })
+        builder.query({ page: '1', pageSize: '100' })
+      })
+      .willRespondWith(200, builder => {
+        builder.headers({ 'content-type': 'application/json' })
+        builder.jsonBody({
+          data: eachLike({
+            id: string(ORDER_ID),
+            number: regex('^BJE-\\d{8}-[A-Z2-7]{6}$', 'BJE-20260531-ABCDEF'),
+            createdAt: INSTANT,
+            status: STATUS,
+            itemCount: integer(1),
+            totalCents: integer(5150),
+            currency: string('EUR'),
+            canResumePayment: boolean(false),
+          }),
+          pagination: like({ totalItems: integer(1), currentPage: integer(1) }),
+        })
+      })
+      .executeTest(async mockServer => {
+        const response = await fetch(
+          `${mockServer.url}${ACCOUNT_ORDERS}?page=1&pageSize=100`,
+          { headers: { Authorization: 'Bearer competitor-token' } }
+        )
+        expect(response.ok).toBe(true)
+      })
+  })
+
+  // #7011: the return page asks by session id; an unknown one is the same 404 as any missing resource.
+  it('GET /api/v1/order/checkout-status answers 404 for an unknown session', async () => {
+    const pact = createPact()
+
+    await pact
+      .addInteraction()
+      .uponReceiving('a checkout status request for an unknown session')
+      .withRequest('GET', `${API_ROUTES.orders}/checkout-status`, builder => {
+        builder.query({ session: 'cs_test_unknown' })
+      })
+      // The status only: the problem document's shape is owned by the API's own tests.
+      .willRespondWith(404)
+      .executeTest(async mockServer => {
+        const response = await fetch(
+          `${mockServer.url}${API_ROUTES.orders}/checkout-status?session=cs_test_unknown`
+        )
+        expect(response.status).toBe(404)
       })
   })
 })

@@ -36,6 +36,9 @@ class MerchFeatureGateFilterTest {
                 "/api/v1/order/0123456789abcdef01234567",
                 "/api/v1/order/delivery",
                 "/api/v1/order/admin/dashboard",
+                // #7002: the account's orders follow Merch too, while the account itself follows either flag.
+                "/api/v1/account/orders",
+                "/api/v1/account/orders/0123456789abcdef01234567",
                 // Security and MVC match the decoded path, so the gate must too.
                 "/api/v1/%70roduct",
                 "/api/v1/%6frder/delivery"

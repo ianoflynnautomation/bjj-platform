@@ -146,22 +146,46 @@ abstract class OrderIntegrationTest extends MongoIntegrationTest {
         return restTemplate.exchange(ApiRoutes.ORDER, HttpMethod.POST, jsonEntity(body, null), String.class);
     }
 
-    protected ResponseEntity<String> getOrder(String id, String key) {
-        return restTemplate.exchange(ApiRoutes.ORDER + "/" + id, HttpMethod.GET, keyed(null, key), String.class);
+    /** Places an order with a bearer token: an account holder's, the organiser's or a broken one. */
+    protected ResponseEntity<String> postOrder(String body, String token) {
+        return restTemplate.exchange(ApiRoutes.ORDER, HttpMethod.POST, jsonEntity(body, token), String.class);
     }
 
-    protected ResponseEntity<String> resumeCheckout(String id, String key) {
-        return restTemplate.exchange(
-                ApiRoutes.ORDER + "/" + id + "/checkout", HttpMethod.POST, keyed(null, key), String.class);
-    }
-
-    private static HttpEntity<String> keyed(String body, String key) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        if (key != null) {
-            headers.set(OrderController.ORDER_KEY_HEADER, key);
+    /** Saves the account behind {@code token} with basic details only, so orders can belong to it. */
+    protected void saveAccount(String token) {
+        ResponseEntity<String> saved = restTemplate.exchange(
+                ApiRoutes.ACCOUNT + "/me",
+                HttpMethod.PUT,
+                jsonEntity("{ \"firstName\": \"Aoife\", \"lastName\": \"Byrne\" }", token),
+                String.class);
+        if (!saved.getStatusCode().is2xxSuccessful()) {
+            throw new IllegalStateException("Account save failed: " + saved.getBody());
         }
-        return new HttpEntity<>(body, headers);
+    }
+
+    protected ResponseEntity<String> accountOrders(String token) {
+        return restTemplate.exchange(ApiRoutes.ACCOUNT_ORDERS, HttpMethod.GET, jsonEntity(null, token), String.class);
+    }
+
+    protected ResponseEntity<String> accountOrder(String id, String token) {
+        return restTemplate.exchange(
+                ApiRoutes.ACCOUNT_ORDERS + "/" + id, HttpMethod.GET, jsonEntity(null, token), String.class);
+    }
+
+    protected ResponseEntity<String> resumeAccountCheckout(String id, String token) {
+        return restTemplate.exchange(
+                ApiRoutes.ACCOUNT_ORDERS + "/" + id + "/checkout",
+                HttpMethod.POST,
+                jsonEntity(null, token),
+                String.class);
+    }
+
+    protected ResponseEntity<String> checkoutStatus(String session) {
+        return restTemplate.exchange(
+                ApiRoutes.ORDER_CHECKOUT_STATUS + "?session=" + session,
+                HttpMethod.GET,
+                jsonEntity(null, null),
+                String.class);
     }
 
     protected JsonNode json(ResponseEntity<String> response) {

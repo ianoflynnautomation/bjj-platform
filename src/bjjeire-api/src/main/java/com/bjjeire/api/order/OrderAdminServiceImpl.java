@@ -55,6 +55,12 @@ public class OrderAdminServiceImpl implements OrderAdminService {
     private final AuditInfoProvider auditInfoProvider;
     private final AuditRecorder auditRecorder;
     private final UriService uriService;
+    private final com.bjjeire.api.config.BjjEireProperties properties;
+
+    /** The order in the account (FR-015); null for a released order (#7025). */
+    private String link(MerchOrder order) {
+        return OrderMails.accountLink(properties.stripe().successUrlBase(), order);
+    }
 
     // ---- Orders list ----------------------------------------------------------------------------------------------
 
@@ -121,7 +127,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
         }
         auditRecorder.record(AuditAction.Update, MerchOrder.ENTITY_NAME, id, 1);
         log.info("Order {} dispatched", id);
-        mailSender.send(OrderMails.dispatched(dispatched));
+        mailSender.send(OrderMails.dispatched(dispatched, link(dispatched)));
         return Optional.of(toDto(dispatched));
     }
 
@@ -257,8 +263,8 @@ public class OrderAdminServiceImpl implements OrderAdminService {
             // The organiser's cancellation, or a late payment's refund retried by hand, which mailed nothing yet.
             mailSender.send(
                     recorded.getRefund().getRequestedBy() != null
-                            ? OrderMails.cancelledRefunded(recorded)
-                            : OrderMails.refundedSoldOut(recorded));
+                            ? OrderMails.cancelledRefunded(recorded, link(recorded))
+                            : OrderMails.refundedSoldOut(recorded, link(recorded)));
         }
         return mongoTemplate.findById(id, MerchOrder.class);
     }

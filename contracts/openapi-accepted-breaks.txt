@@ -8,3 +8,8 @@ GET /api/v1/competitor/me api path removed without deprecation
 PUT /api/v1/competitor/me api path removed without deprecation
 DELETE /api/v1/competitor/me api path removed without deprecation
 GET /api/v1/competitor/me/history api path removed without deprecation
+# ADR-0019, specs/004-accounts-order-history research R5: orders are read only through the account; the order key and
+# its routes are gone. Nothing is live. Delete these lines once :latest no longer lists /api/v1/order/{id}.
+GET /api/v1/order/{id} api path removed without deprecation
+POST /api/v1/order/{id}/checkout api path removed without deprecation
+POST /api/v1/order removed the optional property 'orderKey' from the response with the '201' status

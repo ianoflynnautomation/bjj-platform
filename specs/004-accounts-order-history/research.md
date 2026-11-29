@@ -49,6 +49,7 @@ Each entry records a decision the plan rests on. Codebase facts were checked on 
 - **Decision.** `Account.email` is set only from the validated token's `email` claim, lower-cased and trimmed, and refreshed on every authenticated save and sign-in touch (R9). If the claim is absent, `email` is null. Such an account sees only orders it placed while signed in (`#7013`), and its orders section tells the holder their email could not be confirmed.
   - The local sign-in (ADR-0014) issues the claim directly, so it counts as verified there.
   - Matching is case-insensitive and trims only; dots and `+` tags are significant (`#7014`).
+- **Exception to FR-011 (built in slice 2).** An account token with no `email` claim still owns the order by id; only its receipt goes to the email typed at checkout. No guest order ever links by a typed address.
 - **Rationale.** With email-code sign-in every real token carries a verified email. The null path covers a misconfigured tenant safely rather than trusting a typed address.
 
 ## R4. Linking orders to an account

@@ -130,7 +130,9 @@ class OrderAdminIT extends OrderIntegrationTest {
         MailMessage mail = mailer.awaitSent(mailsBefore + 1).get(mailsBefore);
         assertThat(mail.to()).isEqualTo("aoife@example.test");
         assertThat(mail.subject()).contains("on its way", order.getNumber());
-        assertThat(mail.body()).contains("AN123456789IE", harp.getName());
+        assertThat(mail.body())
+                .contains("AN123456789IE", harp.getName())
+                .contains(SITE + "/account/orders/" + order.getId());
 
         // A second click changes nothing and sends nothing.
         assertThat(dispatch(order.getId(), "{}").getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -199,7 +201,7 @@ class OrderAdminIT extends OrderIntegrationTest {
         MailMessage mail = mailer.awaitSent(mailsBefore + 1).get(mailsBefore);
         assertThat(mail.to()).isEqualTo("aoife@example.test");
         assertThat(mail.subject()).contains("cancelled", order.getNumber());
-        assertThat(mail.body()).contains("€96.50");
+        assertThat(mail.body()).contains("€96.50").contains(SITE + "/account/orders/" + id);
     }
 
     @Test
@@ -470,7 +472,9 @@ class OrderAdminIT extends OrderIntegrationTest {
                 .singleElement()
                 .satisfies(asked -> assertThat(asked.idempotencyKey()).isEqualTo("order-refund-" + lateId + "-2"));
         // The shopper hears the money is coming back; the sold-out wording, as for any late payment.
-        assertThat(mailer.awaitSent(mailsBefore + 1).get(mailsBefore).subject()).contains("refund issued");
+        MailMessage refundMail = mailer.awaitSent(mailsBefore + 1).get(mailsBefore);
+        assertThat(refundMail.subject()).contains("refund issued");
+        assertThat(refundMail.body()).contains(SITE + "/account/orders/" + lateId);
         // The stock was never theirs: nothing goes back on the shelf.
         assertThat(stockOf(harp.getId(), SizeId.M)).isZero();
 

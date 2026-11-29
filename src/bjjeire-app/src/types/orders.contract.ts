@@ -10,7 +10,9 @@ import type {
   ShopSettingsDto,
   OrderCheckoutDto,
   OrderDispatchDto,
-  OrderDto,
+  AccountOrderDto,
+  AccountOrderSummaryDto,
+  CheckoutStatusDto,
   OrderLineCommand,
   OrderLineDto,
   ShopDeliveryDto,
@@ -38,7 +40,21 @@ type CheckoutKeys = KeysArePublished<
   OrderCheckoutDto,
   Schemas['OrderCheckoutDto']
 >
-type OrderKeys = KeysArePublished<OrderDto, Schemas['OrderDto']>
+type OrderKeys = KeysArePublished<AccountOrderDto, Schemas['AccountOrderDto']>
+type SummaryKeys = KeysArePublished<
+  AccountOrderSummaryDto,
+  Schemas['AccountOrderSummaryDto']
+>
+type CheckoutStatusKeys = KeysArePublished<
+  CheckoutStatusDto,
+  Schemas['CheckoutStatusDto']
+>
+type PaymentStateValues =
+  CheckoutStatusDto['paymentState'] extends NonNullable<
+    Schemas['CheckoutStatusDto']['paymentState']
+  >
+    ? true
+    : never
 type LineKeys = KeysArePublished<OrderLineDto, Schemas['OrderLineDto']>
 type DispatchKeys = KeysArePublished<
   OrderDispatchDto,
@@ -49,12 +65,14 @@ type DeliveryKeys = KeysArePublished<
   Schemas['ShopDeliveryDto']
 >
 type StatusValues =
-  OrderDto['status'] extends NonNullable<Schemas['OrderDto']['status']>
+  AccountOrderDto['status'] extends NonNullable<
+    Schemas['AccountOrderDto']['status']
+  >
     ? true
     : never
 type RefundValues =
-  NonNullable<OrderDto['refundStatus']> extends NonNullable<
-    Schemas['OrderDto']['refundStatus']
+  NonNullable<AccountOrderDto['refundStatus']> extends NonNullable<
+    Schemas['AccountOrderDto']['refundStatus']
   >
     ? true
     : never
@@ -112,6 +130,9 @@ export const ordersContractOk = [
   true satisfies AddressKeys,
   true satisfies CheckoutKeys,
   true satisfies OrderKeys,
+  true satisfies SummaryKeys,
+  true satisfies CheckoutStatusKeys,
+  true satisfies PaymentStateValues,
   true satisfies LineKeys,
   true satisfies DispatchKeys,
   true satisfies DeliveryKeys,

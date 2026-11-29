@@ -4,14 +4,33 @@ import com.bjjeire.api.common.MailMessage;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-/** The text of order mails. Plain text; the site is English only. */
+/**
+ * The text of order mails. Plain text; the site is English only. Every mail links to the order in the account, which
+ * opens after sign-in with the order's email (FR-015, ADR-0019); none carries a key. A released order's mails carry no
+ * link: it belongs to no account (#7025).
+ */
 final class OrderMails {
     private OrderMails() {}
 
     /**
-     * #6007: what was bought, what was paid, where it goes, and the link to the order (#6011).
+     * The order's page in the account.
      *
-     * @param orderLink the order page with its key in the fragment
+     * @param siteUrl the site's origin
+     * @return null when the order was released by an account deletion
+     */
+    static String accountLink(String siteUrl, MerchOrder order) {
+        return order.getReleasedAt() != null ? null : siteUrl + "/account/orders/" + order.getId();
+    }
+
+    /** The closing lines that lead back to the order, or nothing for a released order. */
+    private static String viewYourOrder(String link) {
+        return link == null ? "" : "\nView your order: " + link + "\nSign in with this email address to see it.\n";
+    }
+
+    /**
+     * #6007: what was bought, what was paid, where it goes, and the link to the order (#7018).
+     *
+     * @param orderLink the order in the account, or null for a released order
      */
     static MailMessage confirmed(MerchOrder order, String orderLink) {
         String body = """
@@ -26,24 +45,21 @@ final class OrderMails {
                 Delivering to:
                 %s
 
-                See your order at any time:
-                %s
-
-                Keep this link to yourself: anyone who has it can see your order.
                 We will email you again when your order is on its way.
-                """.formatted(
+                %s""".formatted(
                         order.getNumber(),
                         lines(order),
                         euro(order.getDeliveryCents()),
                         euro(order.getTotalCents()),
                         address(order.getAddress()),
-                        orderLink);
+                        viewYourOrder(orderLink));
         return new MailMessage(order.getEmail(), "Order confirmed: " + order.getNumber(), body);
     }
 
     /** FR-013: the payment arrived after the hold ended and the stock was gone, so it was returned in full. */
-    static MailMessage refundedSoldOut(MerchOrder order) {
-        String body = """
+    static MailMessage refundedSoldOut(MerchOrder order, String orderLink) {
+        String body =
+                """
                 Your payment arrived after the items were released from your basket, and they have since sold out.
 
                 Order: %s
@@ -52,12 +68,12 @@ final class OrderMails {
 
                 We have issued a full refund of %s to your original payment method. It can take 5 to 10 days to
                 appear. Nothing else is needed from you.
-                """.formatted(order.getNumber(), lines(order), euro(order.getTotalCents()));
+                %s""".formatted(order.getNumber(), lines(order), euro(order.getTotalCents()), viewYourOrder(orderLink));
         return new MailMessage(order.getEmail(), "Order not confirmed, refund issued: " + order.getNumber(), body);
     }
 
     /** #6019: the order left, with its tracking reference when the organiser gave one. */
-    static MailMessage dispatched(MerchOrder order) {
+    static MailMessage dispatched(MerchOrder order, String orderLink) {
         String tracking = order.getDispatch() == null || order.getDispatch().getTrackingReference() == null
                 ? "We did not get a tracking reference for this parcel."
                 : "Tracking reference: " + order.getDispatch().getTrackingReference();
@@ -72,13 +88,15 @@ final class OrderMails {
 
                 Delivering to:
                 %s
-                """.formatted(order.getNumber(), lines(order), tracking, address(order.getAddress()));
+                %s""".formatted(
+                order.getNumber(), lines(order), tracking, address(order.getAddress()), viewYourOrder(orderLink));
         return new MailMessage(order.getEmail(), "Your order is on its way: " + order.getNumber(), body);
     }
 
     /** #6020: the organiser cancelled the order and the full amount went back to the original payment method. */
-    static MailMessage cancelledRefunded(MerchOrder order) {
-        String body = """
+    static MailMessage cancelledRefunded(MerchOrder order, String orderLink) {
+        String body =
+                """
                 Your order has been cancelled and refunded in full.
 
                 Order: %s
@@ -87,7 +105,7 @@ final class OrderMails {
 
                 Refunded: %s, to your original payment method. It can take 5 to 10 days to appear.
                 If you did not ask for this, reply to this email.
-                """.formatted(order.getNumber(), lines(order), euro(order.getTotalCents()));
+                %s""".formatted(order.getNumber(), lines(order), euro(order.getTotalCents()), viewYourOrder(orderLink));
         return new MailMessage(order.getEmail(), "Order cancelled and refunded: " + order.getNumber(), body);
     }
 

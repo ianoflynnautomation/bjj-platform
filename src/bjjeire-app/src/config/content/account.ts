@@ -115,7 +115,13 @@ export const account = {
   orders: {
     documentTitle: 'My orders | BJJ Éire',
     heading: 'My orders',
-    empty: 'Your merch orders will appear here.',
+    empty:
+      'You have no merch orders yet. Orders you place while signed in appear here.',
+    loadFailed: 'Your orders could not be loaded.',
+    placedOn: (date: string): string => `Placed ${date}`,
+    itemCount: (count: number): string =>
+      count === 1 ? '1 item' : `${count} items`,
+    view: (number: string): string => `View order ${number}`,
   },
   competitorStep: {
     heading: 'Your competitor details',

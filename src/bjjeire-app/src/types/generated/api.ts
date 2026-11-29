@@ -115,34 +115,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/competitor/me': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Get your profile
-     * @description Before your first save the profile is returned with saved false, your sign-in email and every other field null.
-     */
-    get: operations['getOwnProfile']
-    /**
-     * Create or replace your profile
-     * @description Safe to retry: one profile per account. The email is taken from your sign-in, not the body. An academy is a directory gym by gymId (400 UNKNOWN_GYM when it is not listed) or a typed name; null means no academy.
-     */
-    put: operations['saveOwnProfile']
-    post?: never
-    /**
-     * Delete your account
-     * @description Removes your profile and your sign-in. Returns 409 has-active-registration while a sign-up is awaiting payment or confirmed. Afterwards this account's sign-in is refused.
-     */
-    delete: operations['deleteOwnAccount']
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/api/v1/bjjevent/{id}': {
     parameters: {
       query?: never
@@ -227,6 +199,34 @@ export interface paths {
      * @description Answers 204 also when no result was recorded. Allowed while the competition is published or finished; otherwise 409.
      */
     delete: operations['clearDivisionResult']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/account/me': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get your profile
+     * @description Before your first save the profile is returned with saved false, your sign-in email and every other field null.
+     */
+    get: operations['getOwnProfile']
+    /**
+     * Create or replace your profile
+     * @description Safe to retry: one profile per account. The email is taken from your sign-in, not the body. An academy is a directory gym by gymId (400 UNKNOWN_GYM when it is not listed) or a typed name; null means no academy.
+     */
+    put: operations['saveOwnProfile']
+    post?: never
+    /**
+     * Delete your account
+     * @description Removes your profile and your sign-in. Returns 409 has-active-registration while a sign-up is awaiting payment or confirmed. Afterwards this account's sign-in is refused.
+     */
+    delete: operations['deleteOwnAccount']
     options?: never
     head?: never
     patch?: never
@@ -383,30 +383,10 @@ export interface paths {
     get?: never
     put?: never
     /**
-     * Start a guest checkout
-     * @description Holds the stock of every line for 30 minutes and returns a Stripe Checkout page for the items plus delivery, at the shop's own prices. No account is needed. orderKey is returned this once: keep it to read the order. Each line names the price the shopper saw and the body names the delivery fee they saw; if either changed, nothing is held and 409 basket-changed lists what changed. Not idempotent: each call makes a new order.
+     * Start a checkout
+     * @description Holds the stock of every line for 30 minutes and returns a Stripe Checkout page for the items plus delivery, at the shop's own prices. No account is needed. With an account token the order belongs to that account from now on and goes to its verified email; the body's email is then ignored. A token that is present but not valid answers 401, and the organiser's 403: it is never treated as a guest. Each line names the price the shopper saw and the body names the delivery fee they saw; if either changed, nothing is held and 409 basket-changed lists what changed. Not idempotent: each call makes a new order.
      */
     post: operations['createOrder']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/order/{id}/checkout': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Return to payment
-     * @description The order's open Stripe Checkout page again, while its hold lasts. orderKey is not returned. 409 hold-expired once the hold ended, and 409 payment-received when Stripe already has the money.
-     */
-    post: operations['resumeCheckout_1']
     delete?: never
     options?: never
     head?: never
@@ -624,6 +604,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/account/orders/{id}/checkout': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Return to payment
+     * @description The order's open Stripe Checkout page again, while its hold lasts. 409 hold-expired once the hold ended, and 409 payment-received when Stripe already has the money.
+     */
+    post: operations['resumeOwnCheckout']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/health': {
     parameters: {
       query?: never
@@ -736,26 +736,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/order/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Get an order with its key
-     * @description The order's items, amounts, delivery details and status, for the holder of the key in its link. A wrong or missing X-Order-Key answers 404, as an unknown id does.
-     */
-    get: operations['getOrder']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/api/v1/order/delivery': {
     parameters: {
       query?: never
@@ -768,6 +748,26 @@ export interface paths {
      * @description One flat fee per order, in euro cents, and where BJJ Éire delivers: IE and GB-NIR (Northern Ireland).
      */
     get: operations['getDelivery']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/order/checkout-status': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get a checkout's payment state
+     * @description For the page Stripe returns to: the order number and AWAITING_PAYMENT, CONFIRMED or NOT_PAID, by the Stripe Checkout session id in the return address. No personal data. 404 for an unknown session, or one whose order was made more than 24 hours ago.
+     */
+    get: operations['getCheckoutStatus']
     put?: never
     post?: never
     delete?: never
@@ -820,23 +820,6 @@ export interface paths {
       cookie?: never
     }
     get: operations['getBitcoinQrCode']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/competitor/me/history': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Get your medal totals and the competitions you entered */
-    get: operations['getOwnHistory']
     put?: never
     post?: never
     delete?: never
@@ -1008,6 +991,63 @@ export interface paths {
      * @description For the organiser's results tab: the recorded podium by sign-up id, and the confirmed competitors who may be chosen.
      */
     get: operations['getBjjEireCompetitionResultsForAdmin']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/account/orders': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List your orders
+     * @description Every order linked to your account, newest first, with canResumePayment while an unpaid order's hold lasts.
+     */
+    get: operations['listOwnOrders']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/account/orders/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get one of your orders
+     * @description Its items, amounts, delivery details, status, tracking reference and any refund.
+     */
+    get: operations['getOwnOrder']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/account/me/competitions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get your medal totals and the competitions you entered */
+    get: operations['getOwnHistory']
     put?: never
     post?: never
     delete?: never
@@ -1246,56 +1286,6 @@ export interface components {
     UpdateGymResponse: {
       data?: components['schemas']['GymDto']
     }
-    AcademyChoice: {
-      gymId?: string
-      name?: string
-    }
-    PostalAddress: {
-      street?: string
-      postcode?: string
-      city?: string
-      region?: string
-      country?: string
-    }
-    SaveCompetitorCommand: {
-      firstName: string
-      middleName?: string
-      lastName: string
-      nationality?: string
-      /** Format: date */
-      dateOfBirth: string
-      /** @enum {string} */
-      gender?: 'MALE' | 'FEMALE'
-      /** @enum {string} */
-      belt?: 'WHITE' | 'BLUE' | 'PURPLE' | 'BROWN' | 'BLACK'
-      academy?: components['schemas']['AcademyChoice']
-      affiliation?: string
-      phone?: string
-      address?: components['schemas']['PostalAddress']
-    }
-    Academy: {
-      gymId?: string
-      name?: string
-    }
-    CompetitorDto: {
-      email?: string
-      firstName?: string
-      middleName?: string
-      lastName?: string
-      nationality?: string
-      /** Format: date */
-      dateOfBirth?: string
-      /** @enum {string} */
-      gender?: 'MALE' | 'FEMALE'
-      /** @enum {string} */
-      belt?: 'WHITE' | 'BLUE' | 'PURPLE' | 'BROWN' | 'BLACK'
-      academy?: components['schemas']['Academy']
-      affiliation?: string
-      phone?: string
-      address?: components['schemas']['PostalAddress']
-      profileComplete?: boolean
-      saved?: boolean
-    }
     BjjEventDto: {
       id?: string
       name?: string
@@ -1513,6 +1503,62 @@ export interface components {
       academy?: string
       affiliation?: string
     }
+    AcademyChoice: {
+      gymId?: string
+      name?: string
+    }
+    PostalAddress: {
+      street?: string
+      postcode?: string
+      city?: string
+      region?: string
+      country?: string
+    }
+    SaveAccountCommand: {
+      firstName: string
+      lastName: string
+      competitorDetails?: components['schemas']['SaveCompetitorDetailsCommand']
+    }
+    SaveCompetitorDetailsCommand: {
+      middleName?: string
+      nationality?: string
+      /** Format: date */
+      dateOfBirth: string
+      /** @enum {string} */
+      gender?: 'MALE' | 'FEMALE'
+      /** @enum {string} */
+      belt?: 'WHITE' | 'BLUE' | 'PURPLE' | 'BROWN' | 'BLACK'
+      academy?: components['schemas']['AcademyChoice']
+      affiliation?: string
+      phone?: string
+      address?: components['schemas']['PostalAddress']
+    }
+    Academy: {
+      gymId?: string
+      name?: string
+    }
+    AccountDto: {
+      email?: string
+      firstName?: string
+      lastName?: string
+      competitorDetails?: components['schemas']['CompetitorDetailsDto']
+      profileComplete?: boolean
+      saved?: boolean
+    }
+    CompetitorDetailsDto: {
+      middleName?: string
+      nationality?: string
+      /** Format: date */
+      dateOfBirth?: string
+      /** @enum {string} */
+      gender?: 'MALE' | 'FEMALE'
+      /** @enum {string} */
+      belt?: 'WHITE' | 'BLUE' | 'PURPLE' | 'BROWN' | 'BLACK'
+      academy?: components['schemas']['Academy']
+      affiliation?: string
+      phone?: string
+      address?: components['schemas']['PostalAddress']
+    }
     CreateRegistrationCommand: {
       competitionId: string
       divisionId: string
@@ -1575,7 +1621,7 @@ export interface components {
     }
     OrderCheckoutDto: {
       orderId?: string
-      orderKey?: string
+      orderNumber?: string
       checkoutUrl?: string
       /** Format: date-time */
       holdExpiresAt?: string
@@ -1779,37 +1825,16 @@ export interface components {
       data?: components['schemas']['AdminProductDto'][]
       pagination?: components['schemas']['PaginationMetadata']
     }
-    OrderDto: {
-      id?: string
-      number?: string
-      /** @enum {string} */
-      status?:
-        'AWAITING_PAYMENT' | 'CONFIRMED' | 'DISPATCHED' | 'EXPIRED' | 'REFUNDED'
-      lines?: components['schemas']['OrderLineDto'][]
-      /** Format: int32 */
-      itemsCents?: number
-      /** Format: int32 */
-      deliveryCents?: number
-      /** Format: int32 */
-      totalCents?: number
-      currency?: string
-      email?: string
-      address?: components['schemas']['DeliveryAddressDto']
-      /** Format: date-time */
-      createdAt?: string
-      /** Format: date-time */
-      holdExpiresAt?: string
-      /** Format: date-time */
-      paidAt?: string
-      dispatch?: components['schemas']['OrderDispatchDto']
-      /** @enum {string} */
-      refundStatus?: 'PENDING' | 'REFUNDED' | 'FAILED'
-    }
     ShopDeliveryDto: {
       /** Format: int32 */
       deliveryFeeCents?: number
       currency?: string
       countries?: string[]
+    }
+    CheckoutStatusDto: {
+      orderNumber?: string
+      /** @enum {string} */
+      paymentState?: 'AWAITING_PAYMENT' | 'CONFIRMED' | 'NOT_PAID'
     }
     PagedResponseAdminOrderDto: {
       data?: components['schemas']['AdminOrderDto'][]
@@ -1818,28 +1843,6 @@ export interface components {
     PagedResponseGymDto: {
       data?: components['schemas']['GymDto'][]
       pagination?: components['schemas']['PaginationMetadata']
-    }
-    CompetitionMedalsDto: {
-      competitionId?: string
-      slug?: string
-      name?: string
-      /** Format: date */
-      date?: string
-      /** Format: int32 */
-      gold?: number
-      /** Format: int32 */
-      silver?: number
-      /** Format: int32 */
-      bronze?: number
-    }
-    CompetitorHistoryDto: {
-      /** Format: int32 */
-      gold?: number
-      /** Format: int32 */
-      silver?: number
-      /** Format: int32 */
-      bronze?: number
-      competitions?: components['schemas']['CompetitionMedalsDto'][]
     }
     CompetitionDto: {
       id?: string
@@ -1942,6 +1945,75 @@ export interface components {
       displayName?: string
       academy?: string
       affiliation?: string
+    }
+    AccountOrderSummaryDto: {
+      id?: string
+      number?: string
+      /** Format: date-time */
+      createdAt?: string
+      /** @enum {string} */
+      status?:
+        'AWAITING_PAYMENT' | 'CONFIRMED' | 'DISPATCHED' | 'EXPIRED' | 'REFUNDED'
+      lines?: components['schemas']['OrderLineDto'][]
+      /** Format: int32 */
+      itemCount?: number
+      /** Format: int32 */
+      totalCents?: number
+      currency?: string
+      canResumePayment?: boolean
+    }
+    PagedResponseAccountOrderSummaryDto: {
+      data?: components['schemas']['AccountOrderSummaryDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    AccountOrderDto: {
+      id?: string
+      number?: string
+      /** @enum {string} */
+      status?:
+        'AWAITING_PAYMENT' | 'CONFIRMED' | 'DISPATCHED' | 'EXPIRED' | 'REFUNDED'
+      lines?: components['schemas']['OrderLineDto'][]
+      /** Format: int32 */
+      itemsCents?: number
+      /** Format: int32 */
+      deliveryCents?: number
+      /** Format: int32 */
+      totalCents?: number
+      currency?: string
+      email?: string
+      address?: components['schemas']['DeliveryAddressDto']
+      /** Format: date-time */
+      createdAt?: string
+      /** Format: date-time */
+      holdExpiresAt?: string
+      /** Format: date-time */
+      paidAt?: string
+      dispatch?: components['schemas']['OrderDispatchDto']
+      /** @enum {string} */
+      refundStatus?: 'PENDING' | 'REFUNDED' | 'FAILED'
+      canResumePayment?: boolean
+    }
+    CompetitionMedalsDto: {
+      competitionId?: string
+      slug?: string
+      name?: string
+      /** Format: date */
+      date?: string
+      /** Format: int32 */
+      gold?: number
+      /** Format: int32 */
+      silver?: number
+      /** Format: int32 */
+      bronze?: number
+    }
+    CompetitorHistoryDto: {
+      /** Format: int32 */
+      gold?: number
+      /** Format: int32 */
+      silver?: number
+      /** Format: int32 */
+      bronze?: number
+      competitions?: components['schemas']['CompetitionMedalsDto'][]
     }
   }
   responses: never
@@ -2220,95 +2292,6 @@ export interface operations {
       }
     }
   }
-  getOwnProfile: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Your profile, saved or not yet */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['CompetitorDto']
-        }
-      }
-    }
-  }
-  saveOwnProfile: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SaveCompetitorCommand']
-      }
-    }
-    responses: {
-      /** @description The saved profile */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['CompetitorDto']
-        }
-      }
-      /** @description Validation failed, or UNKNOWN_GYM */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': unknown
-        }
-      }
-      /** @description Not signed in, or the account was deleted while this save was in flight */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': unknown
-        }
-      }
-    }
-  }
-  deleteOwnAccount: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The account is deleted */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description has-active-registration: cancel your sign-ups first */
-      409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': unknown
-        }
-      }
-    }
-  }
   getById_1: {
     parameters: {
       query?: never
@@ -2493,6 +2476,95 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+    }
+  }
+  getOwnProfile: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Your profile, saved or not yet */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AccountDto']
+        }
+      }
+    }
+  }
+  saveOwnProfile: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveAccountCommand']
+      }
+    }
+    responses: {
+      /** @description The saved profile */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AccountDto']
+        }
+      }
+      /** @description Validation failed, or UNKNOWN_GYM */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+      /** @description Not signed in, or the account was deleted while this save was in flight */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  deleteOwnAccount: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The account is deleted */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description has-active-registration: cancel your sign-ups first */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
       }
     }
   }
@@ -2805,6 +2877,15 @@ export interface operations {
           'application/problem+json': unknown
         }
       }
+      /** @description A bearer token was sent and is not valid */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
       /** @description basket-changed (with lines[] and nowDeliveryCents), size-sold-out, basket-too-large, too-many-unpaid or delivery-not-available. Nothing was charged */
       409: {
         headers: {
@@ -2816,49 +2897,6 @@ export interface operations {
       }
       /** @description payment-unavailable: Stripe could not be reached; the stock was released */
       502: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': unknown
-        }
-      }
-    }
-  }
-  resumeCheckout_1: {
-    parameters: {
-      query?: never
-      header?: {
-        /** @description The access key from the order's link */
-        'X-Order-Key'?: string
-      }
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The open Checkout page */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['OrderCheckoutDto']
-        }
-      }
-      /** @description No such order, or the key is wrong or missing */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': unknown
-        }
-      }
-      /** @description hold-expired or payment-received */
-      409: {
         headers: {
           [name: string]: unknown
         }
@@ -3304,6 +3342,46 @@ export interface operations {
       }
     }
   }
+  resumeOwnCheckout: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The open Checkout page */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['OrderCheckoutDto']
+        }
+      }
+      /** @description No order with this id is linked to your account */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+      /** @description hold-expired or payment-received */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
   health: {
     parameters: {
       query?: never
@@ -3437,40 +3515,6 @@ export interface operations {
       }
     }
   }
-  getOrder: {
-    parameters: {
-      query?: never
-      header?: {
-        /** @description The access key from the order's link */
-        'X-Order-Key'?: string
-      }
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The order */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['OrderDto']
-        }
-      }
-      /** @description No such order, or the key is wrong or missing */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': unknown
-        }
-      }
-    }
-  }
   getDelivery: {
     parameters: {
       query?: never
@@ -3487,6 +3531,38 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['ShopDeliveryDto']
+        }
+      }
+    }
+  }
+  getCheckoutStatus: {
+    parameters: {
+      query: {
+        /** @description The Stripe Checkout session id */
+        session: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The order number and payment state */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['CheckoutStatusDto']
+        }
+      }
+      /** @description Unknown session, or older than 24 hours */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
         }
       }
     }
@@ -3559,26 +3635,6 @@ export interface operations {
         }
         content: {
           'image/svg+xml': string
-        }
-      }
-    }
-  }
-  getOwnHistory: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['CompetitorHistoryDto']
         }
       }
     }
@@ -3819,6 +3875,80 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['AdminDivisionResultDto'][]
+        }
+      }
+    }
+  }
+  listOwnOrders: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseAccountOrderSummaryDto']
+        }
+      }
+    }
+  }
+  getOwnOrder: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The order */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AccountOrderDto']
+        }
+      }
+      /** @description No order with this id is linked to your account */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  getOwnHistory: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['CompetitorHistoryDto']
         }
       }
     }

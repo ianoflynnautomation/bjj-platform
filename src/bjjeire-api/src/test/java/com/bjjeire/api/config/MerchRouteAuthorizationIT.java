@@ -31,15 +31,15 @@ class MerchRouteAuthorizationIT extends MongoIntegrationTest {
         }
     }
 
-    /** #6012: a guest checks out and reads their order with no account; an account token changes nothing. */
+    /** #6012, #7011: guests check out with no token, and an account holder with theirs (ADR-0019). */
     @Test
     @Tag("#6012")
-    void shouldLetGuestsStartReadAndResumeAnOrderWithoutAToken() {
+    @Tag("#7011")
+    void shouldLetGuestsAndAccountHoldersCheckOutAndReadTheReturnPageState() {
         record Call(HttpMethod method, String path) {}
         for (Call call : new Call[] {
             new Call(HttpMethod.POST, ApiRoutes.ORDER),
-            new Call(HttpMethod.GET, ApiRoutes.ORDER + ID),
-            new Call(HttpMethod.POST, ApiRoutes.ORDER + ID + "/checkout"),
+            new Call(HttpMethod.GET, ApiRoutes.ORDER_CHECKOUT_STATUS + "?session=cs_test_x"),
             new Call(HttpMethod.GET, ApiRoutes.ORDER + "/delivery")
         }) {
             for (String token : new String[] {null, ACCOUNT_TOKEN}) {

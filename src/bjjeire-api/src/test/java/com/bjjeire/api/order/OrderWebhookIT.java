@@ -51,7 +51,6 @@ class OrderWebhookIT extends OrderIntegrationTest {
         JsonNode checkout =
                 placed(orderJson("aoife@example.test", 650, line(harp, SizeId.M, 2), line(harp, SizeId.L, 1)));
         String orderId = checkout.at("/orderId").asString();
-        String key = checkout.at("/orderKey").asString();
 
         ResponseEntity<String> response = postSignedWebhook(paidEvent("evt_paid", order(orderId)));
 
@@ -63,7 +62,6 @@ class OrderWebhookIT extends OrderIntegrationTest {
         assertThat(confirmed.getPayment().getPaymentIntentId()).isEqualTo("pi_test_" + orderId);
         assertThat(confirmed.getHoldExpiresAt()).isNull();
         assertThat(confirmed.getClientIp()).isNull();
-        assertThat(confirmed.getAccessKey()).isNull();
         assertThat(confirmed.getRetainUntil())
                 .isEqualTo(
                         FIXED_NOW.atZone(java.time.ZoneOffset.UTC).plusYears(6).toInstant());
@@ -85,7 +83,8 @@ class OrderWebhookIT extends OrderIntegrationTest {
                 .contains("Aoife Byrne")
                 .contains("1 Shop Street")
                 .contains("H91 E2K3")
-                .contains(SITE + "/shop/orders/" + orderId + "#key=" + key);
+                .contains(SITE + "/account/orders/" + orderId)
+                .doesNotContain("#key=");
         assertThat(mongoTemplate.count(new Query(), StripeEvent.class)).isZero();
         assertThat(mongoTemplate.findById("evt_paid", OrderStripeEvent.class).isHandled())
                 .isTrue();
@@ -225,7 +224,6 @@ class OrderWebhookIT extends OrderIntegrationTest {
         assertThat(refunded.getRefund().getStatus()).isEqualTo(OrderRefundStatus.REFUNDED);
         assertThat(refunded.getRefund().getAmountCents()).isEqualTo(4500);
         assertThat(refunded.getRefundedAt()).isEqualTo(FIXED_NOW);
-        assertThat(refunded.getAccessKey()).isNull();
         assertThat(shopPaymentGateway.refunds()).singleElement().satisfies(refund -> {
             assertThat(refund.paymentIntentId()).isEqualTo("pi_test_" + lateId);
             assertThat(refund.amountCents()).isEqualTo(4500);
@@ -257,8 +255,7 @@ class OrderWebhookIT extends OrderIntegrationTest {
         assertThat(mongoTemplate.findById("evt_late", OrderStripeEvent.class).isHandled())
                 .isFalse();
         assertThat(order(lateId).getRefund().getStatus()).isEqualTo(OrderRefundStatus.FAILED);
-        // ADR-0018: a refund was tried, so the order is never confirmed and needs no key.
-        assertThat(order(lateId).getAccessKey()).isNull();
+        // A refund was tried, so the order is never confirmed.
 
         ResponseEntity<String> retry = postSignedWebhook(payload);
 

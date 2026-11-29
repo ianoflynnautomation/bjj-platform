@@ -44,6 +44,10 @@ export const AccountTabsTestIds = {
 export const AccountOrdersTestIds = {
   ROOT: 'account-orders-page',
   EMPTY: 'account-orders-empty',
+  ROW: 'account-orders-row',
+  ROW_LINK: 'account-orders-row-link',
+  ROW_STATUS: 'account-orders-row-status',
+  ROW_RESUME: 'account-orders-row-resume',
 }
 
 /** The competitor-details step of a first competition sign-up (#7004). */

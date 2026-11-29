@@ -180,6 +180,13 @@ class SeederIT extends MongoIntegrationTest {
         assertThat(shopper.getSubject())
                 .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("shopper@acceptance.bjjeire.test"));
         assertThat(shopper.getCompetitorDetails()).isNull();
+        // #7008, #7009: the shopper owns one confirmed order, seeded paid so acceptance needs no Stripe payment.
+        com.bjjeire.api.order.MerchOrder owned =
+                mongoTemplate.findById("acce77000000000000000001", com.bjjeire.api.order.MerchOrder.class);
+        assertThat(owned.getAccountId()).isEqualTo(shopper.getId());
+        assertThat(owned.getStatus()).isEqualTo(com.bjjeire.api.order.OrderStatus.CONFIRMED);
+        assertThat(owned.getEmail()).isEqualTo("shopper@acceptance.bjjeire.test");
+        assertThat(owned.getCreatedOnUtc()).isEqualTo(java.time.Instant.parse("2026-01-21T09:55:00Z"));
         assertThat(signUps)
                 .filteredOn(signUp -> SEEDED_ACCOUNT_ID.equals(signUp.getAccountId()))
                 .hasSize(2);

@@ -83,7 +83,7 @@ openapi:
       auth: admin
       response: 204
       conflicts: [product-not-draft]
-    # ---- Merch orders: guests (slice 3; ADR-0016, ADR-0018). No token. ----
+    # ---- Merch orders: checkout (slice 3; ADR-0016, ADR-0019). No token, or an account token. ----
     - method: GET
       path: /api/v1/order/delivery
       auth: public
@@ -91,9 +91,10 @@ openapi:
       covers: ["#6006"]
     - method: POST
       path: /api/v1/order
-      auth: guest
+      auth: guest or account (no token, or an account token; an invalid token 401, the organiser's 403)
       request: CreateOrderCommand # lines[{productId, sizeId, quantity, unitPriceCents}], email, address, deliveryCents, acceptTerms
-      response: 201 OrderCheckoutDto (orderId, orderKey once, checkoutUrl, holdExpiresAt, totalCents), Location /api/v1/order/{id}
+      response: 201 OrderCheckoutDto (orderId, orderNumber, checkoutUrl, holdExpiresAt, totalCents), Location /api/v1/account/orders/{id}; no key
+      notes_account: with an account token the order stores accountId and the account's verified email, ignoring the body's (#7006, #7007); Stripe success_url /shop/checkout/complete?session_id={CHECKOUT_SESSION_ID}, cancel_url /shop/basket?checkout=cancelled
       notes: unitPriceCents and deliveryCents are what the shopper was shown; a mismatch is basket-changed, never a charge
       conflicts:
         - basket-changed # body lines[{productId, sizeId, reason SOLD_OUT|PRICE_CHANGED|UNAVAILABLE, nowAvailable?, nowPriceCents?}], nowDeliveryCents?
@@ -104,17 +105,14 @@ openapi:
       errors: [400 validation (Lines[0].Quantity, Email, Address.Postcode …), 502 payment-unavailable]
       covers: ["#6005", "#6006", "#6009", "#6010", "#6012"]
     - method: GET
-      path: /api/v1/order/{id}
-      auth: guest (header X-Order-Key)
-      response: OrderDto # never accessKey, accessKeyHash or clientIp
-      notes: wrong, missing or another order's key -> 404, the same as an unknown id
-      covers: ["#6007", "#6008", "#6011"]
-    - method: POST
-      path: /api/v1/order/{id}/checkout
-      auth: guest (header X-Order-Key)
-      response: OrderCheckoutDto without orderKey # the open session again
-      conflicts: [hold-expired, payment-received]
-      covers: ["#6008"]
+      path: /api/v1/order/checkout-status
+      auth: public
+      query: session (Stripe Checkout session id)
+      response: CheckoutStatusDto # orderNumber, paymentState AWAITING_PAYMENT | CONFIRMED | NOT_PAID; nothing personal
+      notes: unknown session, or an order made more than 24 h ago -> 404; EXPIRED and REFUNDED read as NOT_PAID
+      covers: ["#7011"]
+    # Removed by ADR-0019: GET /api/v1/order/{id} and POST /api/v1/order/{id}/checkout with X-Order-Key. The account's
+    # orders are /api/v1/account/orders (specs/stc/accounts/contract.yaml). A GET on another /order/* path answers 404.
     - method: POST
       path: /api/v1/order/stripe-webhook
       auth: stripe (Stripe-Signature against STRIPE_SHOP_WEBHOOK_SECRET; placeholder -> 503)
@@ -177,10 +175,10 @@ spa:
       page: BasketPage # localStorage bjjeire-basket: {productId, sizeId, quantity} only
     - path: /shop/checkout
       flag: Merch
-      page: CheckoutPage # guest; leaves only for https://checkout.stripe.com
-    - path: /shop/orders/:id
+      page: CheckoutPage # guest, or signed in with name and account email prefilled (#7006); leaves only for https://checkout.stripe.com
+    - path: /shop/checkout/complete
       flag: Merch
-      page: OrderPage # key from #key= or this tab's sessionStorage; polls every 2 s, up to 30 times, after ?checkout=complete
+      page: CheckoutCompletePage # ?session_id=; order number and payment state only; polls every 2 s, up to 30 times (#7011)
     - path: navigation basket badge
       flag: Merch
       component: BasketBadge

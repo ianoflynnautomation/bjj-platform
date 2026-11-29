@@ -1,26 +1,42 @@
 package com.bjjeire.api.order;
 
+import com.bjjeire.api.account.AccountIdentity;
+import com.bjjeire.api.common.PagedResponse;
+import com.bjjeire.api.common.PaginationRequest;
 import java.util.Optional;
 
-/** Guest orders and what Stripe reports about them (User Story 3). */
+/** Orders, by guests and account holders, and what Stripe reports about them (shop US3, accounts US2). */
 public interface OrderService {
 
     /** The flat delivery fee and where BJJ Éire delivers (#6006). */
     ShopDeliveryDto getDelivery();
 
     /**
-     * Holds the basket's stock and opens a Stripe Checkout for a guest (#6005, #6006, #6012).
+     * Holds the basket's stock and opens a Stripe Checkout (#6005, #6006, #6012).
      *
      * @param clientIp the caller's address, for the unpaid-orders limit (research R7)
-     * @return the order's id, its access key (this once) and the Checkout page
+     * @param account the signed-in account holder, or null for a guest. The order then belongs to the account from
+     *     creation, with the account's verified email in place of the body's (#7006, #7007, FR-011)
+     * @return the order's id and number and the Checkout page
      */
-    OrderCheckoutDto create(CreateOrderCommand command, String clientIp);
+    OrderCheckoutDto create(CreateOrderCommand command, String clientIp, AccountIdentity account);
 
-    /** The order, when {@code key} is its access key; empty otherwise, as for an unknown id (#6011, FR-015). */
-    Optional<OrderDto> getWithKey(String id, String key);
+    /** The orders linked to the caller's account, newest first (#7008). Empty before the account's first save. */
+    PagedResponse<AccountOrderSummaryDto> listForAccount(
+            AccountIdentity caller, PaginationRequest paginationRequest, String basePath);
 
-    /** The order's open Checkout page again, while its hold lasts (#6008). */
-    OrderCheckoutDto resumeCheckout(String id, String key);
+    /** One order linked to the caller's account; empty for any other order, as for an unknown id (#7009, #7010). */
+    Optional<AccountOrderDto> getForAccount(String id, AccountIdentity caller);
+
+    /** A linked order's open Checkout page again, while its hold lasts (#7008, #6008). */
+    OrderCheckoutDto resumeForAccount(String id, AccountIdentity caller);
+
+    /**
+     * The order number and payment state for the page Stripe returns to (#7011, FR-014a).
+     *
+     * @return empty for an unknown session, or one whose order was made more than 24 hours ago
+     */
+    Optional<CheckoutStatusDto> checkoutStatus(String checkoutSessionId);
 
     /** A signed, paid Checkout Session: confirms the order, or refunds a late one with no stock left (#6007, #6009). */
     void onCheckoutPaid(String orderId, String checkoutSessionId, String paymentIntentId);

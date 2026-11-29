@@ -1,11 +1,11 @@
 # Database contract: MerchOrder
 
-BJJ Éire merch guest orders (ADR-0016, ADR-0018). Built in slice 3 of [specs/003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md).
+BJJ Éire merch orders, by guests and account holders (ADR-0016, ADR-0019). Built in slice 3 of [specs/003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md); linked to accounts by [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md).
 
 **Collections**: `MerchOrder`, `OrderStripeEvent`
 **Java**: `com.bjjeire.api.order.MerchOrder` (embedded `OrderLine`, `DeliveryAddress`, `OrderPayment`, `OrderRefund`, `OrderDispatch`), `com.bjjeire.api.order.OrderStripeEvent`
-**Seeder**: none. Orders are written only by guests through the API and by Stripe's webhook.
-**API contract**: [../stc/shop/contract.yaml](../stc/shop/contract.yaml)
+**Seeder**: test dataset only, `seeder/data-test/orders/` (`_template.json` documents the shape): one confirmed order owned by `shopper@acceptance.bjjeire.test`, seeded paid so acceptance needs no Stripe payment. `--prune` never touches it. Real orders are written only through the API and by Stripe's webhook.
+**API contract**: [../stc/shop/contract.yaml](../stc/shop/contract.yaml) (checkout, admin) and [../stc/accounts/contract.yaml](../stc/accounts/contract.yaml) (the account's orders)
 **Design record**: [../003-bjjeire-merch-shop/data-model.md](../003-bjjeire-merch-shop/data-model.md)
 
 ## Document
@@ -14,8 +14,8 @@ BJJ Éire merch guest orders (ADR-0016, ADR-0018). Built in slice 3 of [specs/00
 |---|---|---|---|
 | `id` | `_id` | ObjectId string | |
 | `number` | `number` | string | **unique** (`ux_order_number`); `BJE-<yyyymmdd>-<6 base32>`, the Irish calendar day it was made |
-| `accessKeyHash` | `accessKeyHash` | string | SHA-256 hex of the order's 32-byte access key (research R6). Never returned by any route |
-| `accessKey` | `accessKey` | string? | The key itself, kept only until the confirmation mail is built from it (ADR-0018). Removed when the order is confirmed or refunded; an expired order keeps it until the TTL removes the order. Never returned by any route |
+| `accountId` | `accountId` | ObjectId string? | The account that placed the order while signed in (`#7007`, ADR-0019); absent for a guest order. Set at creation only, from the validated account token. Never returned by any route. Removed when the account is deleted |
+| `releasedAt` | `releasedAt` | instant? | Set when the account the order belonged to was deleted (accounts User Story 5, not built yet). A released order never links to an account again, and its mails carry no account link |
 | `status` | `status` | enum | `AWAITING_PAYMENT`, `CONFIRMED`, `DISPATCHED`, `EXPIRED`, `REFUNDED` |
 | `lines` | `lines` | `OrderLine[]` | 1–20 lines, at most 10 units each and 20 in all (research R7) |
 | `itemsCents` | `itemsCents` | int | sum of the lines |
@@ -92,7 +92,7 @@ Each is one `findAndModify` guarded on the status it leaves, so a redelivered ev
 
 ### Indexes
 
-`ux_order_number` (unique), `ix_order_status_created`, `ix_order_paidAt` (sparse), `ix_order_refundedAt` (sparse), `ix_order_hold` (`status`, `holdExpiresAt`), `ux_order_unpaid_email_slot` and `ux_order_unpaid_ip_slot` (unique, partial on the slot existing), `ttl_order_retainUntil` (`expireAfterSeconds: 0`). Declared in `config/MongoIndexInitializer`.
+`ux_order_number` (unique), `ix_order_status_created`, `ix_order_account_created` (`accountId`, `createdAt` desc; partial on `accountId` existing: the account's orders, `#7008`), `ix_order_checkoutSessionId` (`payment.checkoutSessionId`: the return page's `checkout-status`, `#7011`), `ix_order_paidAt` (sparse), `ix_order_refundedAt` (sparse), `ix_order_hold` (`status`, `holdExpiresAt`), `ux_order_unpaid_email_slot` and `ux_order_unpaid_ip_slot` (unique, partial on the slot existing), `ttl_order_retainUntil` (`expireAfterSeconds: 0`). Declared in `config/MongoIndexInitializer`.
 
 ## OrderStripeEvent
 
@@ -107,3 +107,11 @@ The shop webhook's idempotency ledger, separate from registration's `StripeEvent
 | `expiresAt` | `expiresAt` | instant | `receivedAt` + 30 days; TTL `ttl_orderStripeEvent_expiresAt` |
 
 Only events whose object has `metadata.bjjeireKind = order` are recorded.
+
+## Removed (ADR-0019)
+
+`accessKeyHash` and `accessKey` (ADR-0018, superseded): an order is read only by the account it is linked to, or by the organiser. Nothing was live, so no document is migrated; an old document's leftover key fields are ignored.
+
+## Linked orders (read rule)
+
+An account sees the orders with `accountId` equal to its id and no `releasedAt` (`#7007`, `#7008`). Guest orders under the account's verified email join that rule with accounts User Story 3 (not built yet).

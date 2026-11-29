@@ -1,12 +1,12 @@
 # Feature: Accounts and order history
 
-**Status**: In progress. User Story 1 (one account for competitions and the shop) is shipped. User Stories 2–7 (orders in the account, guest orders by verified email, email-code sign-in, deletion and inactivity, organiser tools, data export) are designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
+**Status**: In progress. User Stories 1 (one account for competitions and the shop) and 2 (orders placed while signed in) are shipped. User Stories 3–7 (guest orders by verified email, email-code sign-in, deletion and inactivity, organiser tools, data export) are designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
 **Design record**: [../004-accounts-order-history/](../004-accounts-order-history/spec.md)
 **Decision**: [ADR-0019](../../docs/adr/0019-one-account-orders-read-through-it.md) (amends ADR-0012 and ADR-0016, supersedes ADR-0018)
-**Database**: [account.md](../database-contracts/account.md)
+**Database**: [account.md](../database-contracts/account.md), [merch-order.md](../database-contracts/merch-order.md)
 **API package**: `com.bjjeire.api.account` (eligibility moved to `com.bjjeire.api.registration`)
-**API**: `/api/v1/account/me` (`GET`, `PUT`, `DELETE`), `/api/v1/account/me/competitions`; local development only, `POST /api/v1/local-sign-in/account` (ADR-0014)
-**SPA**: `src/bjjeire-app/src/features/account`; routes `/account/profile`, `/account/signups`, `/account/orders`
+**API**: `/api/v1/account/me` (`GET`, `PUT`, `DELETE`), `/api/v1/account/me/competitions`, `/api/v1/account/orders` (`GET`, `/{id}`, `POST /{id}/checkout`); checkout `POST /api/v1/order` takes an account token; `GET /api/v1/order/checkout-status`; local development only, `POST /api/v1/local-sign-in/account` (ADR-0014)
+**SPA**: `src/bjjeire-app/src/features/account`, `src/bjjeire-app/src/features/merch`; routes `/account/profile`, `/account/signups`, `/account/orders`, `/account/orders/:id`, `/shop/checkout/complete`
 **Feature flags**: none of its own. The account exists while `BjjEireCompetitions` **or** `Merch` is on, both fail-closed. Its Sign-ups section follows `BjjEireCompetitions`, its Orders section `Merch`.
 **Acceptance**: `bjjeire-tests/specs/features/accounts.md` (planned), `bjjeire-tests/tests/features/accounts/` (not written yet)
 **Requirements**: `bjjeire/requirements` · accounts epic (`#7001`–`#7034`, provisional). Overlay: [specs/stc/accounts/](../stc/accounts/spec.md)
@@ -46,17 +46,48 @@ How it behaves:
 - **Start-up check.** Outside the `local` profile the API refuses to start while `BjjEireCompetitions` or `Merch` is on and `ACCOUNT_ISSUER_URI` is blank or the all-zero placeholder, so a deployed account can never refuse every sign-in silently.
 - **Names.** The `competitor` package, routes, collections, authority and configuration became `account` (`/api/v1/account/me`, `/me/competitions` for what was `/me/history`, `Account` and `DeletedAccount`, `ROLE_ACCOUNT`, `bjjeire.account-auth`, `ACCOUNT_*` and `VITE_APP_ACCOUNT_*` variables). The old collections are dropped at start-up; nothing was live.
 
-## User Stories 2–7
+## User Story 2 — Orders placed while signed in are kept in the account (P1)
+
+A signed-in account holder buys merch. Checkout already knows their name and
+email, and the order appears in their account straight away. A visitor who is
+not signed in buys exactly as before.
+
+**Independent Test**: sign in, buy a product and pay in Stripe's test mode.
+The order is in Orders, opens with its full details, and no other account can
+read it. A second purchase from a signed-out browser asks for no sign-in.
+
+**Acceptance Scenarios**:
+
+1. Given a signed-in account holder at checkout, when the checkout form opens, then their name and verified email are filled in; and they can change the name but not the email, which is the account's (`#7006`)
+2. Given a signed-in account holder, when they place an order, then the order belongs to their account from the moment it is created, whether or not it is ever paid (`#7007`)
+3. Given an account with orders, when the account holder opens the orders section, then they see every linked order, newest first, with its number, date, items, total and status; an order still awaiting payment offers a way back to the same payment page while its hold lasts (`#7008`)
+4. Given a linked order, when the account holder opens it, then they see its items, sizes, amount paid, delivery details, status, tracking reference and any refund (`#7009`)
+5. Given an order linked to another account, or a guest order, when an account holder asks for it by any means, then it is refused exactly as an order that does not exist would be (`#7010`)
+6. Given a visitor who is not signed in, when they buy merch, then checkout works as before, with no sign-in step and no account needed; and after paying, the page they return to shows the order number and whether payment is confirmed, with no personal details, and offers "View your order" (`#7011`)
+
+How it behaves:
+
+- **Checkout.** Signed in, the checkout form starts with the account's name and its email, which is read-only ("The email of your account. Sign out to use another one."), and says the order will be kept in the account. The order request carries the account token, so the API records the account and uses the token's verified email whatever the form sends. A token that is present but no longer valid is refused (401), and the organiser's token is refused (403): neither is ever treated as a guest. A sign-in that cannot produce a token checks out as a guest with the email shown. An account not saved yet has nothing to keep the order in: checkout still uses the sign-in email, read-only, but says the account is not finished and the order is not kept in it yet; the order has no account link and will link by that email with User Story 3. A token with no `email` claim (a misconfigured tenant, research R3) still makes the order the account's by id; its receipt then goes to the email typed at checkout. `/account/orders` loads every page of the account's orders, 100 at a time.
+- **Orders.** `/account/orders` lists the account's orders, newest first: number, date placed, items, item count, total and status, each linking to `/account/orders/{id}`. An unpaid order within its hold shows "Return to payment", which opens the same Stripe page (`POST /api/v1/account/orders/{id}/checkout`; `hold-expired` and `payment-received` are explained). The order page shows the status message, items, amounts, delivery address, tracking and refund. Any order not linked to the account reads "This order is not in this account", the same as an unknown one.
+- **No order key.** `GET /api/v1/order/{id}`, the guest `POST /api/v1/order/{id}/checkout`, `X-Order-Key` and `/shop/orders/:id` are gone (ADR-0019, `#6011` withdrawn). Stripe returns the shopper to `/shop/checkout/complete?session_id=…`; that page asks `GET /api/v1/order/checkout-status` every 2 seconds for up to a minute and shows only the order number and "being confirmed", "confirmed" or "not paid". An unknown session, or one more than 24 hours old, reads as "We could not find this checkout". Confirmed, it empties the basket. "View your order" leads to the account's orders.
+- **Returning to payment as a guest.** The tab that started a checkout keeps its Stripe page, order number and hold time in session storage; the basket offers "Return to payment" until the hold ends, and Stripe's cancel address brings the shopper back to the basket.
+- **Mails.** Every order mail (confirmation, dispatch, cancellation, refund) ends with "View your order: <site>/account/orders/{id}" and "Sign in with this email address to see it." No mail carries a key.
+- **Test data.** `shopper@acceptance.bjjeire.test` owns one confirmed order, `BJE-20260121-ACCNT1`, seeded paid in `seeder/data-test/orders/`.
+
+## User Stories 3–7
 
 Not built. See [specs/004-accounts-order-history/spec.md](../004-accounts-order-history/spec.md).
-Until User Story 2 ships, guest orders are read with the order key of
-[shop.md](shop.md) (ADR-0018, superseded by ADR-0019).
+Until User Story 3 ships, a guest order appears in no account.
 
 ## Requirements
 
 - **FR-001**: One kind of account for members of the public, reachable while either BJJ Éire competitions or merch is on, unreachable while both are off. Built.
 - **FR-002**: An account needs only basic details; competitor details are asked for at the first competition sign-up. Built.
-- **FR-003**: The account shows details, sign-ups while competitions are on, and orders while merch is on. Built (the orders list is User Story 2).
+- **FR-003**: The account shows details, sign-ups while competitions are on, and orders while merch is on. Built.
+- **FR-011**: An order placed signed in belongs to the account from creation, with the account's verified email. Built.
+- **FR-013**: The holder sees any linked order without a link or key, and learns nothing about any other order. Built for orders placed signed in.
+- **FR-014**, **FR-014a**: No route or mail opens an order without sign-in; the return page shows the number and payment state only. Built.
+- **FR-015**: Every order mail links to the order in the account. Built (the released-order case comes with User Story 5).
 - **FR-005**: Competition sign-up rules are unchanged. Built.
 - **FR-006**: An account grants nothing the organiser's sign-in grants. Unchanged from ADR-0012.
 - The rest of the design record's requirements are not built.

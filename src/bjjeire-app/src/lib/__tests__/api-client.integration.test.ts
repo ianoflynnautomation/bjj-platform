@@ -276,8 +276,9 @@ describe('request interceptor — auth', () => {
     expect(authHeader).toBeNull()
   })
 
-  it.each(['order', '/order/0123456789abcdef01234567/checkout'])(
-    'given a guest checkout write to %s (ADR-0016, #6012), when it is sent, then no token is asked for or attached',
+  // The guest resume route went with the order key (ADR-0019); a checkout is the one shop write without the organiser.
+  it.each(['order'])(
+    'given a guest checkout write to %s (ADR-0016, #6012, #7011), when it is sent, then no organiser token is asked for or attached',
     async route => {
       mockMsalInstance.getAllAccounts.mockReturnValue([
         { username: 'user@test.com' },

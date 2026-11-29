@@ -40,13 +40,40 @@ export interface CreateOrderCommand {
   acceptTerms: boolean
 }
 
+/** Where to send the shopper to pay. No key: an order is read only through its account (ADR-0019). */
 export interface OrderCheckoutDto {
   orderId: string
-  /** Returned once, when the order is made. */
-  orderKey?: string | null
+  orderNumber: string
   checkoutUrl: string
   holdExpiresAt: string
   totalCents: number
+}
+
+/** What the page Stripe returns to may say (#7011). */
+export const CHECKOUT_PAYMENT_STATES = [
+  'AWAITING_PAYMENT',
+  'CONFIRMED',
+  'NOT_PAID',
+] as const
+export type CheckoutPaymentState = (typeof CHECKOUT_PAYMENT_STATES)[number]
+
+/** `GET /order/checkout-status`: the order number and payment state, nothing personal (FR-014a). */
+export interface CheckoutStatusDto {
+  orderNumber: string
+  paymentState: CheckoutPaymentState
+}
+
+/** One order in the account's list (#7008). */
+export interface AccountOrderSummaryDto {
+  id: string
+  number: string
+  createdAt: string
+  status: OrderStatus
+  lines: OrderLineDto[]
+  itemCount: number
+  totalCents: number
+  currency: string
+  canResumePayment: boolean
 }
 
 export interface OrderLineDto {
@@ -65,7 +92,8 @@ export interface OrderDispatchDto {
   trackingReference?: string | null
 }
 
-export interface OrderDto {
+/** An order as the account it is linked to sees it (#7009). */
+export interface AccountOrderDto {
   id: string
   number: string
   status: OrderStatus
@@ -81,6 +109,8 @@ export interface OrderDto {
   paidAt?: string | null
   dispatch?: OrderDispatchDto | null
   refundStatus?: OrderRefundStatus | null
+  /** True while the order awaits payment and its hold lasts (#7008). */
+  canResumePayment: boolean
 }
 
 export type OrderPaymentStatus = 'PENDING' | 'PAID' | 'FAILED'

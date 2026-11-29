@@ -189,15 +189,19 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                 .build());
     }
 
-    @State("a confirmed order exists")
-    void aConfirmedOrderExists() throws java.security.NoSuchAlgorithmException {
-        String keyHash = java.util.HexFormat.of()
-                .formatHex(java.security.MessageDigest.getInstance("SHA-256")
-                        .digest("pact-order-key".getBytes(java.nio.charset.StandardCharsets.US_ASCII)));
+    @State("an account holder with a confirmed order is signed in")
+    void anAccountHolderWithAConfirmedOrderIsSignedIn() {
+        Account holder = mongoTemplate.insert(Account.builder()
+                .issuer(ACCOUNT_ISSUER)
+                .subject(ACCOUNT_SUBJECT)
+                .email("pact@example.test")
+                .firstName("Pact")
+                .lastName("Shopper")
+                .build());
         mongoTemplate.insert(MerchOrder.builder()
                 .id("0123456789abcdef0123ffff")
                 .number("BJE-20260531-ABCDEF")
-                .accessKeyHash(keyHash)
+                .accountId(holder.getId())
                 .status(OrderStatus.CONFIRMED)
                 .lines(new java.util.ArrayList<>(List.of(OrderLine.builder()
                         .productId("0123456789abcdef0123dddd")

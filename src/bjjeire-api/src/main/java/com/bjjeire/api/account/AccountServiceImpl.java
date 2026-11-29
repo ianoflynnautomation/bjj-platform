@@ -161,6 +161,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    public Optional<String> findId(AccountIdentity caller) {
+        return Optional.ofNullable(find(caller)).map(Account::getId);
+    }
+
+    @Override
     public Optional<String> findEmail(String accountId) {
         return Optional.ofNullable(mongoTemplate.findById(accountId, Account.class))
                 .map(Account::getEmail);

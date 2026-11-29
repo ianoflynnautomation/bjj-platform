@@ -21,6 +21,10 @@ public final class ApiRoutes {
     public static final String PRODUCT = "/api/v1/product";
     /** BJJ Éire merch: guest orders, the shop's payment webhook and the organiser's order admin (ADR-0016). */
     public static final String ORDER = "/api/v1/order";
+    /** The signed-in holder's merch orders (ADR-0019). Governed by {@code Merch} as well as by the account gate. */
+    public static final String ACCOUNT_ORDERS = ACCOUNT + "/orders";
+    /** The return page's question after Stripe Checkout: number and payment state by session id (ADR-0019). */
+    public static final String ORDER_CHECKOUT_STATUS = ORDER + "/checkout-status";
     /** Local development only: issues an organiser token (ADR-0014). Absent everywhere else. */
     public static final String LOCAL_SIGN_IN = "/api/v1/local-sign-in";
     /** Local development only: issues an account token for a typed email (ADR-0014). Absent everywhere else. */
@@ -36,7 +40,7 @@ public final class ApiRoutes {
 
     private static final String[] ACCOUNT_FEATURE_PREFIXES = {ACCOUNT};
 
-    private static final String[] MERCH_FEATURE_PREFIXES = {PRODUCT, ORDER};
+    private static final String[] MERCH_FEATURE_PREFIXES = {PRODUCT, ORDER, ACCOUNT_ORDERS};
 
     private ApiRoutes() {}
 
@@ -65,7 +69,7 @@ public final class ApiRoutes {
      * same rule as {@link #isBjjEireCompetitionFeaturePath}: the path is percent-decoded first.
      *
      * @param requestUri the raw request URI, as {@code HttpServletRequest.getRequestURI()} returns it
-     * @return true for a product or order route
+     * @return true for a product or order route, including the account's orders
      */
     public static boolean isMerchFeaturePath(String requestUri) {
         return startsWithAny(requestUri, MERCH_FEATURE_PREFIXES);

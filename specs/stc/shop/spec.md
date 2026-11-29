@@ -97,7 +97,7 @@ When anyone calls a product or order route (`/api/v1/product/**`, `/api/v1/order
 Then the API answers 404 `urn:bjjeire:not-found` with a `traceId`, before authentication, whatever the token,
 And `GET /api/v1/featureflag` reports `"Merch": false`,
 And the SPA treats an unreachable flag service as merch off,
-And `/shop/products/:slug`, `/shop/basket`, `/shop/checkout`, `/shop/orders/:id`, `/admin/shop` and `/admin/shop/products/:id` land on the default page with no product or order request,
+And `/shop/products/:slug`, `/shop/basket`, `/shop/checkout`, `/shop/checkout/complete`, `/admin/shop` and `/admin/shop/products/:id` land on the default page with no product or order request,
 And the navigation shows no basket, on a wide screen or in the phone menu,
 And Shop shows the directory with no merch section and no product request.
 
@@ -238,19 +238,19 @@ The order goes to Stripe Checkout at the shop's own prices, one line per order l
 
 Given a shopper paying for a basket,
 When the shop's signed webhook (`POST /api/v1/order/stripe-webhook`) reports the Checkout Session paid,
-Then the order is `CONFIRMED`, each size's stock goes down by the quantity bought, and one confirmation mail is sent with the items, the amount paid, the delivery address and the order link `/shop/orders/{id}#key=…`,
-And the same event, or a second event for the same payment, changes nothing. The page Stripe returns to asks again every 2 seconds, up to 30 times, until the order is confirmed, then empties the basket.
+Then the order is `CONFIRMED`, each size's stock goes down by the quantity bought, and one confirmation mail is sent with the items, the amount paid, the delivery address and "View your order", a link to `/account/orders/{id}` (ADR-0019),
+And the same event, or a second event for the same payment, changes nothing. The page Stripe returns to (`/shop/checkout/complete?session_id=…`) asks `checkout-status` every 2 seconds, up to 30 times, until the payment is confirmed, then empties the basket.
 
-**Owns**: T2 `OrderWebhookIT`; T4 `order-page.integration.test.tsx`. **T6**: held (`bjjeire-tests` § Held: the suite cannot complete a Stripe test-mode payment; needs a way to finish one).
+**Owns**: T2 `OrderWebhookIT`; T4 `checkout-complete-page.integration.test.tsx`. **T6**: held (`bjjeire-tests` § Held: the suite cannot complete a Stripe test-mode payment; needs a way to finish one).
 
 ### `#6008` — A failed or abandoned payment releases the stock (P1)
 
 Given a shopper paying for a basket,
 When the payment fails or is abandoned (`checkout.session.expired`, `checkout.session.async_payment_failed`, or the hold sweep finds the session closed),
 Then the order is `EXPIRED`, no money is taken, and its holds are released.
-While the hold lasts, `POST /api/v1/order/{id}/checkout` returns the open session again; after it, 409 `hold-expired`.
+While the hold lasts, the open session is offered again: from the basket in the tab that started it, and to an account holder by `POST /api/v1/account/orders/{id}/checkout`; after it, 409 `hold-expired`.
 
-**Owns**: T2 `OrderWebhookIT`, `OrderHoldSweepIT`, `OrderAccessIT`; T4 `order-page.integration.test.tsx`. **T6**: held (`bjjeire-tests` § Held: the suite cannot complete a Stripe test-mode payment; needs a way to finish one).
+**Owns**: T2 `OrderWebhookIT`, `OrderHoldSweepIT`, `AccountOrderIT` (return to payment); T4 `account-orders-page.integration.test.tsx` and `basket-checkout.integration.test.tsx`. **T6**: held (`bjjeire-tests` § Held: the suite cannot complete a Stripe test-mode payment; needs a way to finish one).
 
 ### `#6009` — The last items are never sold twice (P1)
 
@@ -270,14 +270,11 @@ Each line sends the price the shopper saw (`unitPriceCents`) and the body the fe
 
 **Owns**: T2 `OrderIT`; T4 `basket-checkout.integration.test.tsx`. **T6**: `bjjeire-tests`.
 
-### `#6011` — The order page from the email link (P1)
+### `#6011` — The order page from the email link (P1) — _Withdrawn 2026-11-29_
 
-Given a confirmed order,
-When the shopper follows the link in their confirmation mail,
-Then the SPA reads the key from the URL fragment and sends it as `X-Order-Key` to `GET /api/v1/order/{id}`, and shows the items, amounts, delivery details and status,
-And a wrong, missing or other order's key answers 404 like an unknown id; no route returns the key or its hash.
-
-**Owns**: T2 `OrderAccessIT`; T4 `order-page.integration.test.tsx`; T0 `order.pact.test.ts`. **T6**: the wrong-key half only (`bjjeire-tests`); the confirmed-order half is held, as `#6007`.
+Replaced by the account (ADR-0019, accounts User Story 2): an order is read only by the account it is linked to
+(`#7008`, `#7009`, `#7010`), every order mail links to `/account/orders/{id}` (`#7018`), and the page Stripe returns to
+shows only the order number and payment state (`#7011`). The id is kept and never reused.
 
 ### `#6012` — Guest checkout (P1)
 

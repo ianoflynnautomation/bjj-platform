@@ -18,18 +18,31 @@ interface CheckoutFormProps {
   submitLabel: string
   isSubmitting: boolean
   onSubmit: (details: CheckoutDetails) => void
+  /** A signed-in account holder's name and email (#7006). */
+  initialDetails?: Partial<CheckoutDetails>
+  /** The email is the account's and cannot be changed here (FR-011). */
+  emailLocked?: boolean
+  /** Signed in, but the account is not saved yet: the order is not kept in it (#7007). */
+  accountUnsaved?: boolean
 }
 
 /**
- * A guest's name, email and delivery address (#6006, #6012). No account and no
- * sign-in. Only Ireland and Northern Ireland are offered (FR-017).
+ * The shopper's name, email and delivery address (#6006, #6012). A guest needs
+ * no account; a signed-in holder starts with their name and their account's
+ * email, which they cannot change here (#7006). Only Ireland and Northern Ireland are offered (FR-017).
  */
 export const CheckoutForm = function CheckoutForm({
   submitLabel,
   isSubmitting,
   onSubmit,
+  initialDetails,
+  emailLocked = false,
+  accountUnsaved = false,
 }: CheckoutFormProps): JSX.Element {
-  const [details, setDetails] = useState<CheckoutDetails>(EMPTY_DETAILS)
+  const [details, setDetails] = useState<CheckoutDetails>({
+    ...EMPTY_DETAILS,
+    ...initialDetails,
+  })
   const [errors, setErrors] = useState<Partial<Record<CheckoutField, string>>>(
     {}
   )
@@ -61,7 +74,16 @@ export const CheckoutForm = function CheckoutForm({
         <legend className="text-lg font-bold text-fg">
           {copy.detailsHeading}
         </legend>
-        <p className="text-sm text-fg-subtle">{copy.guestNote}</p>
+        <p
+          className="text-sm text-fg-subtle"
+          data-testid={emailLocked ? CheckoutTestIds.SIGNED_IN : undefined}
+        >
+          {emailLocked
+            ? accountUnsaved
+              ? copy.signedInUnsavedNote
+              : copy.signedInNote
+            : copy.guestNote}
+        </p>
         <div className="grid gap-4 md:grid-cols-2">
           <FormField
             id="checkout-name"
@@ -77,6 +99,8 @@ export const CheckoutForm = function CheckoutForm({
             value={details.email}
             onChange={set('email')}
             error={errors.email}
+            readOnly={emailLocked}
+            hint={emailLocked ? copy.emailLocked : undefined}
           />
         </div>
       </fieldset>

@@ -11,6 +11,8 @@ interface FormFieldProps {
   type?: HTMLInputTypeAttribute
   inputMode?: 'text' | 'decimal' | 'numeric'
   multiline?: boolean
+  /** Shown but not editable, such as a signed-in account's email. */
+  readOnly?: boolean
   className?: string
 }
 
@@ -27,6 +29,7 @@ export const FormField = function FormField({
   type = 'text',
   inputMode,
   multiline = false,
+  readOnly = false,
   className,
 }: FormFieldProps): JSX.Element {
   const hintId = hint ? `${id}-hint` : undefined
@@ -37,7 +40,9 @@ export const FormField = function FormField({
     value,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy,
+    readOnly: readOnly || undefined,
     className: cn(
+      readOnly && 'bg-muted',
       controlClass,
       error ? 'border-danger-500' : 'border-hairline'
     ),

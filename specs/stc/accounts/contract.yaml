@@ -34,6 +34,29 @@ openapi:
       conflicts: [has-active-registration]
       notes: has-active-registration counts only sign-ups in a competition that is not FINISHED or CANCELLED, so a medallist can leave once it finished; removes the profile and deletes the tenant user by the oid claim; tokens of that (iss, sub) issued before the deletion are 401 (DeletedAccount.deletedAt), a later sign-in starts a new empty account
       covers: ["#5012"]
+    # ---- The account's orders (Merch as well as the account gate; US2, ADR-0019) ----
+    - method: GET
+      path: /api/v1/account/orders
+      auth: account
+      query: page, pageSize (1-100)
+      response: PagedResponse<AccountOrderSummaryDto> # id, number, createdAt, status, lines[], itemCount, totalCents, currency, canResumePayment
+      notes: orders with accountId = the caller's account and no releasedAt, newest first; empty before the account's first save
+      covers: ["#7008"]
+    - method: GET
+      path: /api/v1/account/orders/{id}
+      auth: account
+      response: AccountOrderDto # lines, amounts, email, address, createdAt, holdExpiresAt, paidAt, dispatch, refundStatus, canResumePayment; never accountId or clientIp
+      errors: [404 not linked to the caller, unknown, or released: indistinguishable]
+      covers: ["#7009", "#7010"]
+    - method: POST
+      path: /api/v1/account/orders/{id}/checkout
+      auth: account
+      response: OrderCheckoutDto # the open Stripe session again
+      conflicts: [hold-expired, payment-received]
+      errors: [404 as above]
+      covers: ["#7008", "#7010"]
+mails:
+  every order mail (confirmed, dispatched, cancelled, refunded): "View your order" <site>/account/orders/{id}, no key; none for an order with releasedAt ("#7018", FR-015)
 auth:
   account: token from the account issuer (local issuer under the local profile, ADR-0014) -> ROLE_ACCOUNT and nothing else; the organiser token is refused (403)
 startup:
@@ -41,7 +64,11 @@ startup:
 spa_routes:
   /account/profile: BjjEireCompetitions OR Merch; Details tab ("#7002", "#7003")
   /account/signups: BjjEireCompetitions; Sign-ups tab ("#7002")
-  /account/orders: Merch; Orders tab, list not built yet ("#7002")
+  /account/orders: Merch; Orders tab, the linked orders ("#7002", "#7008")
+  /account/orders/:id: Merch; one linked order, or "not in this account" ("#7009", "#7010")
+  /shop/checkout: Merch; signed in, name and account email prefilled, email read-only, account token sent ("#7006", "#7007")
+  /shop/checkout/complete: Merch; order number and payment state by ?session_id= ("#7011")
+  /shop/basket: Merch; "Return to payment" from the tab's session storage while the hold lasts ("#7011")
   /competitions/:slug/signup: asks for competitor details first when profile-incomplete ("#7004")
 pointers:
   database: specs/database-contracts/account.md

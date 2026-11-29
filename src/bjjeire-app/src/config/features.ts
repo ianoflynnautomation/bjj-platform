@@ -60,8 +60,8 @@ export const featureSubRoutes = [
   },
   {
     flag: 'Merch',
-    path: paths.order.path,
-    Component: lazyWithPreload(() => import('@/pages/OrderPage')),
+    path: paths.checkoutComplete.path,
+    Component: lazyWithPreload(() => import('@/pages/CheckoutCompletePage')),
   },
   {
     flag: 'Merch',
@@ -112,6 +112,11 @@ export const featureSubRoutes = [
     flag: 'Merch',
     path: paths.accountOrders.path,
     Component: lazyWithPreload(() => import('@/pages/AccountOrdersPage')),
+  },
+  {
+    flag: 'Merch',
+    path: paths.accountOrder.path,
+    Component: lazyWithPreload(() => import('@/pages/AccountOrderPage')),
   },
   {
     flag: 'BjjEireCompetitions',

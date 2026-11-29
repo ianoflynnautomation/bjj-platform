@@ -82,7 +82,13 @@ class AccountPrivacyIT extends MongoIntegrationTest {
                         .flatMap(java.util.Set::stream)
                         .filter(pattern -> pattern.startsWith(ApiRoutes.ACCOUNT))
                         .distinct())
-                .containsExactlyInAnyOrder(ME, ME + "/competitions");
+                // The account's orders take an order id, never an account id (#7010).
+                .containsExactlyInAnyOrder(
+                        ME,
+                        ME + "/competitions",
+                        ApiRoutes.ACCOUNT_ORDERS,
+                        ApiRoutes.ACCOUNT_ORDERS + "/{id}",
+                        ApiRoutes.ACCOUNT_ORDERS + "/{id}/checkout");
     }
 
     private void put(String body, String token) {
