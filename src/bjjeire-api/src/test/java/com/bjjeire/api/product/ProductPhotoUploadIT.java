@@ -8,10 +8,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bjjeire.api.common.ApiRoutes;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import org.junit.jupiter.api.Tag;
@@ -75,7 +75,7 @@ class ProductPhotoUploadIT extends ProductIntegrationTest {
         String id = createdId(createJson("harp", SIZES));
         byte[] huge = Arrays.copyOf(ProductTestData.PNG, ProductRules.MAX_PHOTO_BYTES + 1);
 
-        HttpResponse<String> refused = uploadWithContentLength(id, huge);
+        UploadReply refused = uploadWithContentLength(id, huge);
 
         assertThat(refused.statusCode()).isEqualTo(HttpStatus.CONTENT_TOO_LARGE.value());
         assertThat(refused.body()).contains("urn:bjjeire:payload-too-large", "5 MB");
@@ -84,10 +84,12 @@ class ProductPhotoUploadIT extends ProductIntegrationTest {
     }
 
     /**
-     * Sends the upload with a Content-Length, as a browser sends a file. Tomcat closes the connection after a 413; with
-     * a chunked body the unread end of it makes the client see a reset instead of the reply.
+     * Sends the upload with a Content-Length, as a browser sends a file, and reads the reply only once the whole body
+     * is written. Tomcat closes the connection after a 413. The JDK's asynchronous {@code HttpClient} can still be
+     * finishing its send when that close arrives, and then it loses the reply ("chunked transfer encoding, state:
+     * READING_LENGTH") about once in ten runs. A blocking connection has finished writing before it reads.
      */
-    private HttpResponse<String> uploadWithContentLength(String id, byte[] content) throws Exception {
+    private UploadReply uploadWithContentLength(String id, byte[] content) throws Exception {
         String boundary = "----bjjeire-test-boundary";
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"big.png\"\r\n"
@@ -96,16 +98,28 @@ class ProductPhotoUploadIT extends ProductIntegrationTest {
         body.write(content);
         body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.US_ASCII));
         URI uri = restTemplate.getUriTemplateHandler().expand(ADMIN + "/" + id + "/photo");
-        try (HttpClient client = HttpClient.newHttpClient()) {
-            return client.send(
-                    HttpRequest.newBuilder(uri)
-                            .header("Authorization", "Bearer " + ORGANISER_TOKEN)
-                            .header("Content-Type", "multipart/form-data; boundary=" + boundary)
-                            .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
-                            .build(),
-                    HttpResponse.BodyHandlers.ofString());
+        byte[] bytes = body.toByteArray();
+        HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
+        try {
+            connection.setRequestMethod("POST");
+            connection.setDoOutput(true);
+            connection.setFixedLengthStreamingMode(bytes.length);
+            connection.setRequestProperty("Authorization", "Bearer " + ORGANISER_TOKEN);
+            connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+            try (OutputStream out = connection.getOutputStream()) {
+                out.write(bytes);
+            }
+            int status = connection.getResponseCode();
+            InputStream reply = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
+            try (reply) {
+                return new UploadReply(status, new String(reply.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        } finally {
+            connection.disconnect();
         }
     }
+
+    private record UploadReply(int statusCode, String body) {}
 
     @Test
     @Tag("#6013")
