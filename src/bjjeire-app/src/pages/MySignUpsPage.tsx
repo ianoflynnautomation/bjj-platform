@@ -6,7 +6,8 @@ import LoadingState from '@/components/ui/state/loading-state'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { MySignUpsTestIds } from '@/constants/registrationDataTestIds'
-import { CompetitorSignInGate } from '@/features/competitor/components/competitor-sign-in-gate'
+import { AccountSignInGate } from '@/features/account/components/account-sign-in-gate'
+import { AccountTabs } from '@/features/account/components/account-tabs'
 import { MyRegistrationsTable } from '@/features/registrations/components/my-registrations-table'
 import { useOwnRegistrations } from '@/features/registrations/hooks/useOwnRegistrations'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -45,21 +46,22 @@ const MySignUps = function MySignUps(): JSX.Element {
   return <MyRegistrationsTable registrations={own.data} />
 }
 
-/** `/account/signups`: the competitor's own sign-ups (#5021). */
+/** `/account/signups`: the account holder's own sign-ups (#5021, #7002). */
 export default function MySignUpsPage(): JSX.Element {
   useDocumentTitle(mine.documentTitle)
   return (
     <PageLayout>
       <div className="space-y-6" data-testid={MySignUpsTestIds.ROOT}>
+        <AccountTabs />
         <header className="space-y-2">
           <h1 className="display-expanded text-3xl font-bold text-fg">
             {mine.heading}
           </h1>
           <p className="text-sm text-fg-subtle">{mine.intro}</p>
         </header>
-        <CompetitorSignInGate>
+        <AccountSignInGate>
           <MySignUps />
-        </CompetitorSignInGate>
+        </AccountSignInGate>
       </div>
     </PageLayout>
   )

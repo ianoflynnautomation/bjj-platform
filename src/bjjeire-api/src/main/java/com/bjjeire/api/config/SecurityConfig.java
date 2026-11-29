@@ -1,6 +1,7 @@
 package com.bjjeire.api.config;
 
 import com.bjjeire.api.common.ApiRoutes;
+import com.bjjeire.api.web.AccountFeatureGateFilter;
 import com.bjjeire.api.web.BjjEireCompetitionFeatureGateFilter;
 import com.bjjeire.api.web.FeatureFlag;
 import com.bjjeire.api.web.FeatureFlagContext;
@@ -50,7 +51,7 @@ import tools.jackson.databind.ObjectMapper;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-    private static final Duration COMPETITOR_DISCOVERY_BACKOFF = Duration.ofSeconds(30);
+    private static final Duration ACCOUNT_DISCOVERY_BACKOFF = Duration.ofSeconds(30);
 
     @Bean
     SecurityFilterChain securityFilterChain(
@@ -63,33 +64,35 @@ public class SecurityConfig {
             ObjectMapper objectMapper,
             Clock clock,
             Environment environment,
-            RevokedCompetitors revokedCompetitors)
+            RevokedAccounts revokedAccounts)
             throws Exception {
         BjjEireProperties.LocalSignIn localSignIn = properties.localSignIn();
         // Fail startup rather than issue organiser tokens outside local development (ADR-0014).
         LocalSignInTokens.requireSafe(localSignIn, environment);
+        // Fail startup rather than refuse every account sign-in (ADR-0019).
+        AccountIssuerGuard.requireConfigured(properties.accountAuth(), properties.featureFlags(), environment);
         String writerAuthority = "SCOPE_" + properties.auth().writerScope();
-        Set<String> competitorIssuers = competitorIssuers(properties);
+        Set<String> accountIssuers = accountIssuers(properties);
         JwtDecoder routingDecoder =
-                bearerDecoder(properties, workforceJwtDecoder, featureFlags, clock, revokedCompetitors);
+                bearerDecoder(properties, workforceJwtDecoder, featureFlags, clock, revokedAccounts);
         // "Authenticated" has always meant a workforce account. A self-registered competitor does not inherit it.
         AuthorizationManager<RequestAuthorizationContext> workforceAccount = (authentication, context) -> {
             Authentication current = authentication.get();
             boolean workforce = current != null
                     && current.isAuthenticated()
                     && !(current instanceof AnonymousAuthenticationToken)
-                    && !isCompetitorPrincipal(current, competitorIssuers);
+                    && !isAccountPrincipal(current, accountIssuers);
             return new AuthorizationDecision(workforce);
         };
-        // A competitor is a principal from the competitor tenant holding the competitor role. A workforce
+        // A competitor is a principal from the account tenant holding the account role. A workforce
         // account with an app role of the same name is not one.
-        AuthorizationManager<RequestAuthorizationContext> competitorAccount = (authentication, context) -> {
+        AuthorizationManager<RequestAuthorizationContext> accountHolder = (authentication, context) -> {
             Authentication current = authentication.get();
             boolean competitor = current != null
-                    && isCompetitorPrincipal(current, competitorIssuers)
+                    && isAccountPrincipal(current, accountIssuers)
                     && current.getAuthorities().stream()
-                            .anyMatch(authority -> IssuerAwareAuthoritiesConverter.COMPETITOR_AUTHORITY.equals(
-                                    authority.getAuthority()));
+                            .anyMatch(authority ->
+                                    IssuerAwareAuthoritiesConverter.ACCOUNT_AUTHORITY.equals(authority.getAuthority()));
             return new AuthorizationDecision(competitor);
         };
         return http.cors(cors -> {})
@@ -99,6 +102,8 @@ public class SecurityConfig {
                         BearerTokenAuthenticationFilter.class)
                 .addFilterBefore(
                         new MerchFeatureGateFilter(featureFlags, objectMapper), BearerTokenAuthenticationFilter.class)
+                .addFilterBefore(
+                        new AccountFeatureGateFilter(featureFlags, objectMapper), BearerTokenAuthenticationFilter.class)
                 .csrf(csrf -> csrf.disable())
                 .exceptionHandling(handling ->
                         handling.authenticationEntryPoint(problemHandlers).accessDeniedHandler(problemHandlers))
@@ -106,7 +111,7 @@ public class SecurityConfig {
                     if (localSignIn.enabled()) {
                         authorize
                                 .requestMatchers(
-                                        HttpMethod.POST, ApiRoutes.LOCAL_SIGN_IN, ApiRoutes.LOCAL_COMPETITOR_SIGN_IN)
+                                        HttpMethod.POST, ApiRoutes.LOCAL_SIGN_IN, ApiRoutes.LOCAL_ACCOUNT_SIGN_IN)
                                 .permitAll();
                     }
                     authorize
@@ -134,11 +139,11 @@ public class SecurityConfig {
                             // and its controller verifies the Stripe signature.
                             .requestMatchers(ApiRoutes.STRIPE_WEBHOOK)
                             .permitAll()
-                            .requestMatchers(ApiRoutes.COMPETITOR + "/**", ApiRoutes.REGISTRATION + "/**")
-                            .access(competitorAccount)
+                            .requestMatchers(ApiRoutes.ACCOUNT + "/**", ApiRoutes.REGISTRATION + "/**")
+                            .access(accountHolder)
                             // No method restriction on these: Spring MVC serves HEAD through the GET handler.
                             .requestMatchers(ApiRoutes.BJJEIRE_COMPETITION + "/*/eligible-division")
-                            .access(competitorAccount)
+                            .access(accountHolder)
                             .requestMatchers(
                                     ApiRoutes.BJJEIRE_COMPETITION + "/admin",
                                     ApiRoutes.BJJEIRE_COMPETITION + "/admin/**",
@@ -221,101 +226,108 @@ public class SecurityConfig {
             JwtDecoder workforceJwtDecoder,
             FeatureFlagService featureFlags,
             Clock clock,
-            RevokedCompetitors revokedCompetitors) {
-        BjjEireProperties.CompetitorAuth competitorAuth = properties.competitorAuth();
+            RevokedAccounts revokedAccounts) {
+        BjjEireProperties.AccountAuth accountAuth = properties.accountAuth();
         BjjEireProperties.LocalSignIn localSignIn = properties.localSignIn();
-        boolean bjjEireCompetitionsEnabled =
-                featureFlags.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous());
+        boolean accountsEnabled = accountsEnabled(featureFlags);
         return new RevocationCheckingJwtDecoder(
                 routingDecoder(
                         workforceJwtDecoder,
-                        competitorJwtDecoder(competitorAuth, clock),
-                        competitorAuth,
-                        bjjEireCompetitionsEnabled,
+                        accountJwtDecoder(accountAuth, clock),
+                        accountAuth,
+                        accountsEnabled,
                         localSignIn.enabled() ? LocalSignInTokens.decoder(localSignIn.secret(), clock) : null),
-                competitorIssuers(properties),
-                revokedCompetitors);
+                accountIssuers(properties),
+                revokedAccounts);
+    }
+
+    /**
+     * The account serves BJJ Éire competitions and merch: either on sends account tokens to the account tenant (#7001,
+     * ADR-0019). With both off they go to the workforce decoder, which refuses their issuer.
+     */
+    static boolean accountsEnabled(FeatureFlagService featureFlags) {
+        return featureFlags.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous())
+                || featureFlags.isEnabled(FeatureFlag.MERCH, FeatureFlagContext.anonymous());
     }
 
     @Bean
     Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter(BjjEireProperties properties) {
-        BjjEireProperties.CompetitorAuth competitorAuth = properties.competitorAuth();
+        BjjEireProperties.AccountAuth accountAuth = properties.accountAuth();
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(
-                new IssuerAwareAuthoritiesConverter(competitorIssuers(properties), competitorAuth.scope()));
+                new IssuerAwareAuthoritiesConverter(accountIssuers(properties), accountAuth.scope()));
         return converter;
     }
 
     /**
-     * Issuers whose tokens are competitors: the competitor tenant, plus the local competitor issuer where local sign-in
-     * is on (ADR-0014). Every other issuer keeps the workforce mapping.
+     * Issuers whose tokens are competitors: the account tenant, plus the local account issuer where local sign-in is on
+     * (ADR-0014). Every other issuer keeps the workforce mapping.
      */
-    static Set<String> competitorIssuers(BjjEireProperties properties) {
+    static Set<String> accountIssuers(BjjEireProperties properties) {
         Set<String> issuers = new HashSet<>();
-        if (!properties.competitorAuth().issuerUri().isEmpty()) {
-            issuers.add(properties.competitorAuth().issuerUri());
+        if (!properties.accountAuth().issuerUri().isEmpty()) {
+            issuers.add(properties.accountAuth().issuerUri());
         }
         if (properties.localSignIn().enabled()) {
-            issuers.add(LocalSignInTokens.COMPETITOR_ISSUER);
+            issuers.add(LocalSignInTokens.ACCOUNT_ISSUER);
         }
         return Set.copyOf(issuers);
     }
 
     /**
-     * Chooses between the two decoders. With the feature off no token is ever sent to the competitor tenant: the
-     * workforce decoder sees it and rejects its issuer.
+     * Chooses between the two decoders. With both features that use accounts off, no token is ever sent to the account
+     * tenant: the workforce decoder sees it and rejects its issuer.
      */
     static JwtDecoder routingDecoder(
             JwtDecoder workforce,
             JwtDecoder competitor,
-            BjjEireProperties.CompetitorAuth competitorAuth,
-            boolean bjjEireCompetitionsEnabled) {
-        return routingDecoder(workforce, competitor, competitorAuth, bjjEireCompetitionsEnabled, null);
+            BjjEireProperties.AccountAuth accountAuth,
+            boolean accountsEnabled) {
+        return routingDecoder(workforce, competitor, accountAuth, accountsEnabled, null);
     }
 
     /** As above, plus the local sign-in decoder where local sign-in is on, or null (ADR-0014). */
     static JwtDecoder routingDecoder(
             JwtDecoder workforce,
             JwtDecoder competitor,
-            BjjEireProperties.CompetitorAuth competitorAuth,
-            boolean bjjEireCompetitionsEnabled,
+            BjjEireProperties.AccountAuth accountAuth,
+            boolean accountsEnabled,
             JwtDecoder local) {
-        return new RoutingJwtDecoder(
-                workforce, competitor, bjjEireCompetitionsEnabled ? competitorAuth.issuerUri() : "", local);
+        return new RoutingJwtDecoder(workforce, competitor, accountsEnabled ? accountAuth.issuerUri() : "", local);
     }
 
     /**
-     * Builds the decoder for competitor tokens. Discovery is deferred to the first competitor token, so a tenant that
-     * is unreachable, or still the placeholder, cannot stop the API from starting, and a failed discovery is not
-     * repeated for {@link #COMPETITOR_DISCOVERY_BACKOFF}.
+     * Builds the decoder for account tokens. Discovery is deferred to the first account token, so a tenant that is
+     * unreachable, or still the placeholder, cannot stop the API from starting, and a failed discovery is not repeated
+     * for {@link #ACCOUNT_DISCOVERY_BACKOFF}.
      */
-    private static JwtDecoder competitorJwtDecoder(BjjEireProperties.CompetitorAuth competitorAuth, Clock clock) {
+    private static JwtDecoder accountJwtDecoder(BjjEireProperties.AccountAuth accountAuth, Clock clock) {
         return new BackoffJwtDecoder(
                 () -> {
-                    NimbusJwtDecoder decoder = JwtDecoders.fromIssuerLocation(competitorAuth.issuerUri());
-                    decoder.setJwtValidator(competitorTokenValidator(competitorAuth));
+                    NimbusJwtDecoder decoder = JwtDecoders.fromIssuerLocation(accountAuth.issuerUri());
+                    decoder.setJwtValidator(accountTokenValidator(accountAuth));
                     return decoder;
                 },
-                COMPETITOR_DISCOVERY_BACKOFF,
+                ACCOUNT_DISCOVERY_BACKOFF,
                 clock);
     }
 
     /**
-     * What a competitor token must satisfy besides its signature: issued by the competitor tenant, not expired, and
-     * meant for this API. With no audience configured every token is rejected.
+     * What an account token must satisfy besides its signature: issued by the account tenant, not expired, and meant
+     * for this API. With no audience configured every token is rejected.
      */
-    static OAuth2TokenValidator<Jwt> competitorTokenValidator(BjjEireProperties.CompetitorAuth competitorAuth) {
-        List<String> audiences = competitorAuth.audiences();
+    static OAuth2TokenValidator<Jwt> accountTokenValidator(BjjEireProperties.AccountAuth accountAuth) {
+        List<String> audiences = accountAuth.audiences();
         OAuth2TokenValidator<Jwt> audience = new JwtClaimValidator<Collection<String>>(
                 JwtClaimNames.AUD, values -> values != null && values.stream().anyMatch(audiences::contains));
         return new DelegatingOAuth2TokenValidator<>(
-                JwtValidators.createDefaultWithIssuer(competitorAuth.issuerUri()), audience);
+                JwtValidators.createDefaultWithIssuer(accountAuth.issuerUri()), audience);
     }
 
-    private static boolean isCompetitorPrincipal(Authentication authentication, Set<String> competitorIssuers) {
+    private static boolean isAccountPrincipal(Authentication authentication, Set<String> accountIssuers) {
         return authentication.getPrincipal() instanceof Jwt jwt
                 && jwt.getClaimAsString(JwtClaimNames.ISS) != null
-                && competitorIssuers.contains(jwt.getClaimAsString(JwtClaimNames.ISS));
+                && accountIssuers.contains(jwt.getClaimAsString(JwtClaimNames.ISS));
     }
 
     @Bean

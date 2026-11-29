@@ -125,7 +125,7 @@ class OpenApiContractIT extends MongoIntegrationTest {
     @Test
     void shouldPublishTheCompetitorProfileRoutesWithTheirRealResponses() throws Exception {
         JsonNode document = objectMapper.readTree(openApiDocument().getBody());
-        String me = ApiRoutes.COMPETITOR + "/me";
+        String me = ApiRoutes.ACCOUNT + "/me";
 
         for (String method : new String[] {"get", "put", "delete"}) {
             assertThat(hasBearerSecurity(document.at(operationPointer(me, method))))

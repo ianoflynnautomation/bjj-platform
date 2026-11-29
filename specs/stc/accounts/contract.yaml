@@ -1,0 +1,48 @@
+# Served surface of the account (ADR-0019). Planned routes stay in
+# specs/004-accounts-order-history/contracts/contract.yaml until their slice ships.
+feature: accounts
+feature_flags:
+  account routes: exist while BjjEireCompetitions OR Merch is on; 404 urn:bjjeire:not-found before authentication while both are off ("#7001")
+  read_only_mode: exempt, as the competition and merch routes are
+openapi:
+  served: /v3/api-docs
+  artifact: ghcr.io/<owner>/bjjeire-openapi-contract
+  routes:
+    - method: GET
+      path: /api/v1/account/me
+      auth: account
+      response: AccountDto   # email, firstName, lastName, competitorDetails|null, profileComplete, saved. Always 200; before the first save saved=false, email from the token, other fields null
+      covers: ["#5007", "#5009", "#7002"]
+    - method: PUT
+      path: /api/v1/account/me
+      auth: account
+      request: SaveAccountCommand   # firstName, lastName (required, <= 60, trimmed); competitorDetails optional (SaveCompetitorDetailsCommand)
+      response: AccountDto   # includes profileComplete and email (from the token); no id, issuer or subject
+      errors: [400 validation (FirstName, LastName, CompetitorDetails.*), 400 UNKNOWN_GYM when competitorDetails.academy.gymId is not in Gym]
+      notes: upsert keyed by (iss, sub); safe to retry; email is never read from the body; competitorDetails null or absent keeps the stored ones
+      covers: ["#5007", "#5008", "#5010", "#7003", "#7004"]
+    - method: GET
+      path: /api/v1/account/me/competitions
+      auth: account
+      response: CompetitorHistoryDto   # gold, silver, bronze totals; competitions[] with medals, latest day first
+      notes: entered = the caller's CONFIRMED sign-ups; medals from recorded results, including divisions that award no team points
+      covers: ["#5039"]
+    - method: DELETE
+      path: /api/v1/account/me
+      auth: account
+      response: 204
+      conflicts: [has-active-registration]
+      notes: has-active-registration counts only sign-ups in a competition that is not FINISHED or CANCELLED, so a medallist can leave once it finished; removes the profile and deletes the tenant user by the oid claim; tokens of that (iss, sub) issued before the deletion are 401 (DeletedAccount.deletedAt), a later sign-in starts a new empty account
+      covers: ["#5012"]
+auth:
+  account: token from the account issuer (local issuer under the local profile, ADR-0014) -> ROLE_ACCOUNT and nothing else; the organiser token is refused (403)
+startup:
+  - outside the local profile the API refuses to start while BjjEireCompetitions or Merch is on and bjjeire.account-auth.issuer-uri is blank or the all-zero placeholder (config.AccountIssuerGuard)
+spa_routes:
+  /account/profile: BjjEireCompetitions OR Merch; Details tab ("#7002", "#7003")
+  /account/signups: BjjEireCompetitions; Sign-ups tab ("#7002")
+  /account/orders: Merch; Orders tab, list not built yet ("#7002")
+  /competitions/:slug/signup: asks for competitor details first when profile-incomplete ("#7004")
+pointers:
+  database: specs/database-contracts/account.md
+  feature: specs/features/accounts.md

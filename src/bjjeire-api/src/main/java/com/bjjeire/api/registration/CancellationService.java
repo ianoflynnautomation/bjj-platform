@@ -1,7 +1,7 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.account.AccountIdentity;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
-import com.bjjeire.api.competitor.CompetitorIdentity;
 
 /** Cancelling sign-ups and the refunds that follow (User Story 4). */
 public interface CancellationService {
@@ -12,7 +12,7 @@ public interface CancellationService {
      * @throws org.springframework.web.server.ResponseStatusException 404 unknown; 403 another competitor's; 409 when it
      *     is not confirmed
      */
-    CancellationDto cancelOwn(CompetitorIdentity caller, String registrationId);
+    CancellationDto cancelOwn(AccountIdentity caller, String registrationId);
 
     /**
      * The organiser cancels one sign-up, refunding it or not, at any time (FR-007).

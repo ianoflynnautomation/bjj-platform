@@ -2,11 +2,11 @@ package com.bjjeire.api.seeder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bjjeire.api.account.Account;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
 import com.bjjeire.api.common.OpenEndedInstant;
 import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.competitor.Competitor;
 import com.bjjeire.api.config.LocalSignInTokens;
 import com.bjjeire.api.config.SeederProperties;
 import com.bjjeire.api.event.BjjEvent;
@@ -170,16 +170,22 @@ class SeederIT extends MongoIntegrationTest {
             assertThat(division.getResult().getConfirmedCompetitors()).isEqualTo(confirmedHere.size());
         });
 
-        Competitor medallist = mongoTemplate.findById(SEEDED_COMPETITOR_ID, Competitor.class);
-        assertThat(medallist.getIssuer()).isEqualTo(LocalSignInTokens.COMPETITOR_ISSUER);
+        Account medallist = mongoTemplate.findById(SEEDED_ACCOUNT_ID, Account.class);
+        assertThat(medallist.getIssuer()).isEqualTo(LocalSignInTokens.ACCOUNT_ISSUER);
         assertThat(medallist.getSubject())
-                .isEqualTo(LocalSignInTokens.COMPETITOR_SUBJECT_PREFIX + sha256("medallist@acceptance.bjjeire.test"));
+                .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("medallist@acceptance.bjjeire.test"));
+        assertThat(medallist.isProfileComplete()).isTrue();
+        // #7003, #7004: a shopper's account has basic details only, so a first sign-up asks for competitor details.
+        Account shopper = mongoTemplate.findById("acce66000000000000000002", Account.class);
+        assertThat(shopper.getSubject())
+                .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("shopper@acceptance.bjjeire.test"));
+        assertThat(shopper.getCompetitorDetails()).isNull();
         assertThat(signUps)
-                .filteredOn(signUp -> SEEDED_COMPETITOR_ID.equals(signUp.getCompetitorId()))
+                .filteredOn(signUp -> SEEDED_ACCOUNT_ID.equals(signUp.getAccountId()))
                 .hasSize(2);
         // A snapshot-only sign-up has no account behind it, so it holds no place: active is unset, as after deletion.
         assertThat(signUps)
-                .filteredOn(signUp -> signUp.getCompetitorId() == null)
+                .filteredOn(signUp -> signUp.getAccountId() == null)
                 .allSatisfy(signUp -> assertThat(signUp.getActive()).isNull());
     }
 
@@ -219,10 +225,10 @@ class SeederIT extends MongoIntegrationTest {
                 .divisionId("acce99000000000000000101")
                 .status(RegistrationStatus.AWAITING_PAYMENT)
                 .build());
-        mongoTemplate.save(Competitor.builder()
+        mongoTemplate.save(Account.builder()
                 .id("202611160000000000000002")
-                .issuer(LocalSignInTokens.COMPETITOR_ISSUER)
-                .subject("local-competitor:created-by-a-test")
+                .issuer(LocalSignInTokens.ACCOUNT_ISSUER)
+                .subject("local-account:created-by-a-test")
                 .build());
 
         SeederRunner testRunner = testDatasetRunner();
@@ -231,7 +237,7 @@ class SeederIT extends MongoIntegrationTest {
         assertThat(testRunner.getExitCode()).isZero();
         assertThat(mongoTemplate.findById("202611160000000000000001", BjjEireCompetitionRegistration.class))
                 .isNotNull();
-        assertThat(mongoTemplate.findById("202611160000000000000002", Competitor.class))
+        assertThat(mongoTemplate.findById("202611160000000000000002", Account.class))
                 .isNotNull();
     }
 
@@ -244,7 +250,7 @@ class SeederIT extends MongoIntegrationTest {
         assertThat(testRunner.getExitCode()).isZero();
     }
 
-    private static final String SEEDED_COMPETITOR_ID = "acce66000000000000000001";
+    private static final String SEEDED_ACCOUNT_ID = "acce66000000000000000001";
 
     private static String sha256(String text) {
         try {

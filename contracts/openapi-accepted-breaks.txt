@@ -2,3 +2,9 @@
 # GET /metrics is hidden from the published document: it answers only on the metrics port (9464), never on the API
 # host the document describes (config/MetricsPortConfig). Delete this line once :latest no longer lists /metrics.
 GET /metrics api path removed without deprecation
+# ADR-0019, specs/004-accounts-order-history research R1: the competitor account became the BJJ Éire account.
+# Nothing is live, so no client is protected. Delete these lines once :latest no longer lists /api/v1/competitor.
+GET /api/v1/competitor/me api path removed without deprecation
+PUT /api/v1/competitor/me api path removed without deprecation
+DELETE /api/v1/competitor/me api path removed without deprecation
+GET /api/v1/competitor/me/history api path removed without deprecation

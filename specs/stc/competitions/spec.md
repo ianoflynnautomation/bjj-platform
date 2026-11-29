@@ -1,9 +1,9 @@
 ---
 feature: competitions
 ssot: specs/features/competitions.md
-database: specs/database-contracts/competition.md, specs/database-contracts/bjjeire-competition.md, specs/database-contracts/bjjeire-competition-registration.md, specs/database-contracts/competitor.md
-api_package: com.bjjeire.api.competition, com.bjjeire.api.bjjeirecompetition, com.bjjeire.api.competitor, com.bjjeire.api.registration
-spa: src/bjjeire-app/src/features/competitions, src/bjjeire-app/src/features/bjjeire-competitions, src/bjjeire-app/src/features/bjjeire-competition-admin, src/bjjeire-app/src/features/competitor, src/bjjeire-app/src/features/registrations
+database: specs/database-contracts/competition.md, specs/database-contracts/bjjeire-competition.md, specs/database-contracts/bjjeire-competition-registration.md, specs/database-contracts/account.md
+api_package: com.bjjeire.api.competition, com.bjjeire.api.bjjeirecompetition, com.bjjeire.api.account, com.bjjeire.api.registration
+spa: src/bjjeire-app/src/features/competitions, src/bjjeire-app/src/features/bjjeire-competitions, src/bjjeire-app/src/features/bjjeire-competition-admin, src/bjjeire-app/src/features/account, src/bjjeire-app/src/features/registrations
 acceptance: bjjeire-tests/tests/features/competitions/
 status: living (directory); draft (BJJ Éire competitions, slice 5 not built)
 ---
@@ -230,16 +230,16 @@ And they return signed in to the page they were on.
 
 Registration and email confirmation are the identity provider's hosted pages (research R1), observable only end to end against the non-production competitor tenant. This repository proves the SPA side: the competitor tenant's popup is used, never the organiser's, and the page loads the profile after it.
 
-**Owns**: T4 `profile-page.integration.test.tsx`, `api-client-competitor.integration.test.ts`; T6 planned (needs T001).
+**Owns**: T4 `profile-page.integration.test.tsx`, `api-client-account.integration.test.ts`; T6 planned (needs T001).
 
 ### `#5007` — A competitor's saved profile is shown back to them (P1)
 
 Given a signed-in competitor,
 When they save first and last name, nationality, date of birth, gender, belt and academy,
-Then `GET /api/v1/competitor/me` returns it with `profileComplete: true`, `saved: true` and the email from their token,
+Then `GET /api/v1/account/me` returns it with `profileComplete: true`, `saved: true` and the email from their token,
 And before the first save it answers 200 with `saved: false`, the email from the token and every other field null (owner's decision 2026-11-15: no 404 on a first visit).
 
-**Owns**: T1 `SaveCompetitorCommandTest`; T2 `CompetitorIT`; T0 `competitor.pact.test.ts`; T3 `profile-form.unit.test.ts`; T4 `profile-page.integration.test.tsx`; T6 planned.
+**Owns**: T1 `SaveAccountCommandTest`; T2 `AccountIT`; T0 `account.pact.test.ts`; T3 `profile-form.unit.test.ts`; T4 `profile-page.integration.test.tsx`; T6 planned.
 
 ### `#5008` — Academy from the directory, typed, or none; affiliation separate (P1)
 
@@ -249,7 +249,7 @@ Then a picked gym is stored by id with the directory's name, a typed name is sto
 And an unknown gym id is 400 `UNKNOWN_GYM`,
 And an affiliation can be named or left empty.
 
-**Owns**: T1 `SaveCompetitorCommandTest`; T2 `CompetitorIT`; T3 `profile-form.unit.test.ts`; T4 `profile-page.integration.test.tsx`; T6 planned.
+**Owns**: T1 `SaveAccountCommandTest`; T2 `AccountIT`; T3 `profile-form.unit.test.ts`; T4 `profile-page.integration.test.tsx`; T6 planned.
 
 ### `#5009` — A profile is private to its owner (P1)
 
@@ -258,16 +258,16 @@ When another competitor, a visitor or the organiser tries to read, change or del
 Then another competitor only ever reaches their own profile, a visitor gets 401 and the organiser 403,
 And no route takes a competitor id.
 
-**Owns**: T2 `CompetitorPrivacyIT`, `BjjEireCompetitionRouteAuthorizationIT`.
+**Owns**: T2 `AccountPrivacyIT`, `BjjEireCompetitionRouteAuthorizationIT`.
 
 ### `#5010` — One account per email; one profile per identity (P1)
 
 Given a registered email,
 When someone registers again with it,
 Then the competitor tenant creates no second account (hosted pages, observable end to end only),
-And the API keeps one profile per (`issuer`, `subject`) however many saves race (`ix_competitor_issuer_subject_unique`).
+And the API keeps one profile per (`issuer`, `subject`) however many saves race (`ux_account_identity`).
 
-**Owns**: T2 `CompetitorIT` (concurrent saves); T6 planned (needs T001).
+**Owns**: T2 `AccountIT` (concurrent saves); T6 planned (needs T001).
 
 ### `#5011` — A forgotten password can be reset (P1)
 
@@ -289,7 +289,7 @@ And signing up or in again afterwards with the same email starts a new, empty ac
 Given an active sign-up (awaiting payment or confirmed) in a competition that has not finished or been cancelled, the delete is refused with 409 `urn:bjjeire:has-active-registration`.
 Given a medallist whose competition has finished, the delete succeeds and the medal and its points stay under "Former competitor" (spec edge case; FR-013).
 
-**Owns**: T1 `RevocationCheckingJwtDecoderTest`, `GraphIdentityDirectoryTest`; T2 `CompetitorDeletionIT`; T4 `profile-page.integration.test.tsx`.
+**Owns**: T1 `RevocationCheckingJwtDecoderTest`, `GraphIdentityDirectoryTest`; T2 `AccountDeletionIT`; T4 `profile-page.integration.test.tsx`.
 
 ### `#5039` — A competitor sees their medal totals and competitions (P1)
 
@@ -299,7 +299,7 @@ Then they see their gold, silver and bronze totals and each competition entered 
 
 Entered means a confirmed sign-up; cancelled, expired and unpaid ones are left out. Medals come from recorded results, including divisions that award no team points. Competitions are listed latest day first.
 
-**Owns**: T2 `CompetitorHistoryIT`, `CompetitorDeletionIT` (`shouldShowEmptyMedalHistoryUntilResultsAreRecorded`); T4 `profile-page.integration.test.tsx`; T6 planned.
+**Owns**: T2 `AccountCompetitionsIT`, `AccountDeletionIT` (`shouldShowEmptyMedalHistoryUntilResultsAreRecorded`); T4 `profile-page.integration.test.tsx`; T6 planned.
 
 ### `#5013` — A visitor is asked to sign in and returns to the sign-up (P1)
 
@@ -346,7 +346,7 @@ Given a competitor already holds a sign-up awaiting payment or confirmed in a di
 When they sign up for the same division again, however many times at once,
 Then they are refused with 409 `urn:bjjeire:already-registered`, no Checkout is created and no place is kept.
 
-**Owns**: T2 `RegistrationIT`, `RegistrationConcurrencyIT` (`ux_registration_active_competitor_division`).
+**Owns**: T2 `RegistrationIT`, `RegistrationConcurrencyIT` (`ux_registration_active_account_division`).
 
 ### `#5018` — Gi and no-gi are separate sign-ups (P1)
 

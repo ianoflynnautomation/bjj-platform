@@ -3,8 +3,6 @@ export const SignUpPageTestIds = {
   HEADING: 'sign-up-page-heading',
   BACK_LINK: 'sign-up-page-back-link',
   NOT_OPEN: 'sign-up-page-not-open',
-  PROFILE_INCOMPLETE: 'sign-up-page-profile-incomplete',
-  PROFILE_LINK: 'sign-up-page-profile-link',
   UNDER_18: 'sign-up-page-under-18',
   NO_DIVISIONS: 'sign-up-page-no-divisions',
   DIVISION_OPTION: 'sign-up-page-division-option',

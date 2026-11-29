@@ -206,7 +206,7 @@ class DivisionResultIT extends ResultsIntegrationTest {
         BjjEireCompetition competition = publishedWith("refuse", division);
         String aoife = confirmed(competition, division, "Aoife Byrne", "Team X", null);
 
-        assertThat(recordResult(COMPETITOR_TOKEN, competition.getId(), division.getId(), aoife, null)
+        assertThat(recordResult(ACCOUNT_TOKEN, competition.getId(), division.getId(), aoife, null)
                         .getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(recordResult(null, competition.getId(), division.getId(), aoife, null)
@@ -215,13 +215,12 @@ class DivisionResultIT extends ResultsIntegrationTest {
         assertThat(recordResult(READER_TOKEN, competition.getId(), division.getId(), aoife, null)
                         .getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
-        assertThat(clearResult(COMPETITOR_TOKEN, competition.getId(), division.getId())
+        assertThat(clearResult(ACCOUNT_TOKEN, competition.getId(), division.getId())
                         .getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
-        assertThat(finish(COMPETITOR_TOKEN, competition.getId()).getStatusCode())
-                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(finish(ACCOUNT_TOKEN, competition.getId()).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(finish(null, competition.getId()).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(resultsForAdmin(COMPETITOR_TOKEN, competition.getId()).getStatusCode())
+        assertThat(resultsForAdmin(ACCOUNT_TOKEN, competition.getId()).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(resultsForAdmin(null, competition.getId()).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(mongoTemplate

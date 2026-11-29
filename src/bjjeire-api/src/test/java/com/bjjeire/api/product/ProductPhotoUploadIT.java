@@ -180,7 +180,7 @@ class ProductPhotoUploadIT extends ProductIntegrationTest {
     void shouldRefuseAnUploadWithACompetitorToken() {
         String id = createdId(createJson("harp", SIZES));
 
-        assertThat(upload(id, ProductTestData.PNG, "p.png", COMPETITOR_TOKEN).getStatusCode())
+        assertThat(upload(id, ProductTestData.PNG, "p.png", ACCOUNT_TOKEN).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(photoFiles()).isZero();
     }

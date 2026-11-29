@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 
-/** The competitor tenant is contacted lazily, and a failure to reach it is not retried on every request. */
+/** The account tenant is contacted lazily, and a failure to reach it is not retried on every request. */
 class BackoffJwtDecoderTest {
     private final AtomicReference<Instant> now = new AtomicReference<>(Instant.parse("2026-11-13T10:00:00Z"));
     private final Clock clock = new Clock() {

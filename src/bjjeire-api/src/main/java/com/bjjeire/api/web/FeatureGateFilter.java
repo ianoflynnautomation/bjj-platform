@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URI;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,7 +23,7 @@ import tools.jackson.databind.ObjectMapper;
 abstract class FeatureGateFilter extends OncePerRequestFilter {
     private final FeatureFlagService featureFlags;
     private final ObjectMapper objectMapper;
-    private final FeatureFlag flag;
+    private final Set<FeatureFlag> flags;
     private final Predicate<String> featurePath;
     private final String detail;
 
@@ -32,9 +33,19 @@ abstract class FeatureGateFilter extends OncePerRequestFilter {
             FeatureFlag flag,
             Predicate<String> featurePath,
             String detail) {
+        this(featureFlags, objectMapper, Set.of(flag), featurePath, detail);
+    }
+
+    /** A feature that exists while any one of {@code flags} is on. */
+    FeatureGateFilter(
+            FeatureFlagService featureFlags,
+            ObjectMapper objectMapper,
+            Set<FeatureFlag> flags,
+            Predicate<String> featurePath,
+            String detail) {
         this.featureFlags = featureFlags;
         this.objectMapper = objectMapper;
-        this.flag = flag;
+        this.flags = Set.copyOf(flags);
         this.featurePath = featurePath;
         this.detail = detail;
     }
@@ -43,7 +54,7 @@ abstract class FeatureGateFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         if (!featurePath.test(request.getRequestURI())
-                || featureFlags.isEnabled(flag, FeatureFlagContext.anonymous())) {
+                || flags.stream().anyMatch(flag -> featureFlags.isEnabled(flag, FeatureFlagContext.anonymous()))) {
             filterChain.doFilter(request, response);
             return;
         }

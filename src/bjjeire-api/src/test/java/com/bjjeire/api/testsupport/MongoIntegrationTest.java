@@ -1,11 +1,11 @@
 package com.bjjeire.api.testsupport;
 
+import com.bjjeire.api.account.Account;
+import com.bjjeire.api.account.DeletedAccount;
 import com.bjjeire.api.audit.AuditLogEntry;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.competitor.Competitor;
-import com.bjjeire.api.competitor.DeletedCompetitor;
 import com.bjjeire.api.deactivation.DeactivationLock;
 import com.bjjeire.api.event.BjjEvent;
 import com.bjjeire.api.gym.Gym;
@@ -59,29 +59,29 @@ public abstract class MongoIntegrationTest {
     protected static final String WRITER_SCOPE = "access_as_writer";
 
     /** A bearer value the stub decoder turns into a signed-in competitor (ADR-0012). */
-    protected static final String COMPETITOR_TOKEN = "competitor-token";
+    protected static final String ACCOUNT_TOKEN = "competitor-token";
 
-    /** A competitor-tenant token that lacks the competitor scope. */
-    protected static final String COMPETITOR_TOKEN_WITHOUT_SCOPE = "competitor-noscope-token";
+    /** An account tenant token that lacks the account scope. */
+    protected static final String ACCOUNT_TOKEN_WITHOUT_SCOPE = "competitor-noscope-token";
 
     /** A workforce token without the writer scope. */
     protected static final String READER_TOKEN = "reader-token-without-writer-scope";
 
-    /** A workforce token whose roles claim contains an app role named COMPETITOR. */
-    protected static final String WORKFORCE_TOKEN_WITH_COMPETITOR_APP_ROLE = "reader-token-with-approle";
+    /** A workforce token whose roles claim contains an app role named ACCOUNT. */
+    protected static final String WORKFORCE_TOKEN_WITH_ACCOUNT_APP_ROLE = "reader-token-with-approle";
 
-    protected static final String COMPETITOR_SUBJECT = "competitor-integration-test";
+    protected static final String ACCOUNT_SUBJECT = "competitor-integration-test";
 
     /**
-     * Prefix of a bearer value naming its own competitor: {@code competitorToken("b")} is a competitor whose subject is
+     * Prefix of a bearer value naming its own competitor: {@code accountToken("b")} is a competitor whose subject is
      * {@code b}, so a test can sign in as two different people.
      */
-    protected static final String COMPETITOR_TOKEN_AS = "competitor-token-as-";
+    protected static final String ACCOUNT_TOKEN_AS = "competitor-token-as-";
 
-    protected static final String COMPETITOR_SCOPE = "access_as_competitor";
-    // Must match bjjeire.competitor-auth.issuer-uri in src/test/resources/application.yml.
-    protected static final String COMPETITOR_ISSUER =
-            "https://00000000-0000-0000-0000-000000000000.ciamlogin.com/" + "00000000-0000-0000-0000-000000000000/v2.0";
+    protected static final String ACCOUNT_SCOPE = "access_as_account";
+    // Must match bjjeire.account-auth.issuer-uri in src/test/resources/application.yml.
+    protected static final String ACCOUNT_ISSUER =
+            "https://11111111-1111-1111-1111-111111111111.ciamlogin.com/" + "11111111-1111-1111-1111-111111111111/v2.0";
 
     @Autowired
     protected MongoTemplate mongoTemplate;
@@ -124,8 +124,8 @@ public abstract class MongoIntegrationTest {
                 Competition.class,
                 Store.class,
                 BjjEireCompetition.class,
-                Competitor.class,
-                DeletedCompetitor.class,
+                Account.class,
+                DeletedAccount.class,
                 BjjEireCompetitionRegistration.class,
                 StripeEvent.class,
                 Product.class,
@@ -154,25 +154,25 @@ public abstract class MongoIntegrationTest {
         mailer.reset();
     }
 
-    /** A competitor token for the competitor whose subject is {@code subject}. It carries no {@code iat}. */
-    protected static String competitorToken(String subject) {
-        return COMPETITOR_TOKEN_AS + subject;
+    /** An account token for the competitor whose subject is {@code subject}. It carries no {@code iat}. */
+    protected static String accountToken(String subject) {
+        return ACCOUNT_TOKEN_AS + subject;
     }
 
-    /** A competitor token for {@code subject} issued at {@code issuedAt}: a later sign-in of the same person. */
-    protected static String competitorToken(String subject, Instant issuedAt) {
-        return COMPETITOR_TOKEN_AS + subject + ISSUED_AT_MARKER + issuedAt.getEpochSecond();
+    /** An account token for {@code subject} issued at {@code issuedAt}: a later sign-in of the same person. */
+    protected static String accountToken(String subject, Instant issuedAt) {
+        return ACCOUNT_TOKEN_AS + subject + ISSUED_AT_MARKER + issuedAt.getEpochSecond();
     }
 
     private static final String ISSUED_AT_MARKER = "~iat~";
 
-    /** The email the stub decoder puts in a competitor token. */
-    protected static String competitorEmail(String subject) {
+    /** The email the stub decoder puts in an account token. */
+    protected static String accountEmail(String subject) {
         return subject + "@example.test";
     }
 
-    /** The directory object id the stub decoder puts in a competitor token. */
-    protected static String competitorObjectId(String subject) {
+    /** The directory object id the stub decoder puts in an account token. */
+    protected static String accountObjectId(String subject) {
         return "oid-" + subject;
     }
 
@@ -208,7 +208,7 @@ public abstract class MongoIntegrationTest {
         // Stub decoder: every token authenticates as the same user and, unless the token value
         // contains "reader", carries the writer scope so existing write ITs keep passing. A
         // "reader" token lets negative security tests assert 403 on writes. A "competitor" token is
-        // issued by the competitor tenant; it carries a scope claim naming the writer scope as well,
+        // issued by the account tenant; it carries a scope claim naming the writer scope as well,
         // which must never become an authority.
         @Bean
         @Primary
@@ -238,11 +238,11 @@ public abstract class MongoIntegrationTest {
         JwtDecoder jwtDecoder() {
             return token -> {
                 if (token.contains("competitor")) {
-                    String scope = token.contains("noscope") ? WRITER_SCOPE : WRITER_SCOPE + " " + COMPETITOR_SCOPE;
+                    String scope = token.contains("noscope") ? WRITER_SCOPE : WRITER_SCOPE + " " + ACCOUNT_SCOPE;
                     String subject;
                     Instant issuedAt = null;
-                    if (token.startsWith(COMPETITOR_TOKEN_AS)) {
-                        subject = token.substring(COMPETITOR_TOKEN_AS.length());
+                    if (token.startsWith(ACCOUNT_TOKEN_AS)) {
+                        subject = token.substring(ACCOUNT_TOKEN_AS.length());
                         int marker = subject.indexOf(ISSUED_AT_MARKER);
                         if (marker >= 0) {
                             issuedAt = Instant.ofEpochSecond(
@@ -250,20 +250,20 @@ public abstract class MongoIntegrationTest {
                             subject = subject.substring(0, marker);
                         }
                     } else {
-                        subject = token.contains("noscope") ? COMPETITOR_SUBJECT + "-noscope" : COMPETITOR_SUBJECT;
+                        subject = token.contains("noscope") ? ACCOUNT_SUBJECT + "-noscope" : ACCOUNT_SUBJECT;
                     }
                     Instant tokenIssuedAt = issuedAt;
                     return Jwt.withTokenValue(token)
                             .header("alg", "none")
                             .claim("sub", subject)
-                            .claim("email", competitorEmail(subject))
+                            .claim("email", accountEmail(subject))
                             .claims(claims -> {
                                 if (tokenIssuedAt != null) {
                                     claims.put("iat", tokenIssuedAt);
                                 }
                             })
-                            .claim("oid", competitorObjectId(subject))
-                            .claim("iss", COMPETITOR_ISSUER)
+                            .claim("oid", accountObjectId(subject))
+                            .claim("iss", ACCOUNT_ISSUER)
                             .claim("scope", scope)
                             .build();
                 }

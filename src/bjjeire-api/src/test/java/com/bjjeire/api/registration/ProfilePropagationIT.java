@@ -27,7 +27,7 @@ import org.springframework.data.mongodb.core.query.Update;
  * the registry holds nothing outstanding before it reads a sign-up.
  */
 class ProfilePropagationIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
+    private static final String AOIFE = accountToken("aoife");
     private static final String EVENT_PUBLICATIONS = "event_publication";
     private static final Duration PROPAGATION = Duration.ofSeconds(10);
     // The clock is fixed, so a publication made "now" is never older than zero: look a second ahead instead.
@@ -141,7 +141,7 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
         awaitProfileChangesProcessed();
-        String competitorId = onlyRegistration().getCompetitorId();
+        String accountId = onlyRegistration().getAccountId();
 
         rejectSignUpsNamed("Aoibhe Byrne");
         try {
@@ -150,7 +150,7 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
 
             String stored = outstandingProfileChanges().getFirst().toJson();
             assertThat(stored)
-                    .contains(competitorId)
+                    .contains(accountId)
                     .doesNotContain("Aoibhe")
                     .doesNotContain("Byrne")
                     .doesNotContain(ADULT_BIRTH_DATE)

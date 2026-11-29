@@ -11,7 +11,7 @@ import {
   bjjEireCompetitions,
   bjjEireCompetitionAdmin,
 } from './bjjeire-competitions'
-import { competitor } from './competitor'
+import { account } from './account'
 import { registrations } from './registrations'
 
 export const uiContent = {
@@ -29,6 +29,6 @@ export const uiContent = {
   supportModal,
   bjjEireCompetitions,
   bjjEireCompetitionAdmin,
-  competitor,
+  account,
   registrations,
 } as const

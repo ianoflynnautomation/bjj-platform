@@ -35,11 +35,11 @@ function isAdminRead(url: string | undefined): boolean {
  * token, whatever the method (ADR-0012). The organiser token is never sent
  * on them, and the competitor token is never sent anywhere else.
  */
-function isCompetitorRoute(url: string | undefined): boolean {
+function isAccountRoute(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`.split('?')[0]
-  const { competitor, registration, bjjEireCompetitions } = API_RESOURCE_ROUTES
+  const { account, registration, bjjEireCompetitions } = API_RESOURCE_ROUTES
   return (
-    [competitor, registration].some(
+    [account, registration].some(
       prefix => path === prefix || path.startsWith(`${prefix}/`)
     ) ||
     (path.startsWith(`${bjjEireCompetitions}/`) &&
@@ -77,9 +77,9 @@ class ApiService {
     this.instance.interceptors.request.use(async config => {
       const method = (config.method ?? 'get').toLowerCase()
 
-      if (isCompetitorRoute(config.url)) {
-        const { getCompetitorToken } = await import('@/lib/competitor-auth')
-        const token = await getCompetitorToken()
+      if (isAccountRoute(config.url)) {
+        const { getAccountToken } = await import('@/lib/account-auth')
+        const token = await getAccountToken()
         if (token !== null) {
           config.headers.set('Authorization', `Bearer ${token}`)
         }

@@ -125,8 +125,8 @@ class BjjEireCompetitionAdminIT extends MongoIntegrationTest {
         record Caller(String token, HttpStatus expected) {}
         for (Caller caller : List.of(
                 new Caller(null, HttpStatus.UNAUTHORIZED),
-                new Caller(COMPETITOR_TOKEN, HttpStatus.FORBIDDEN),
-                new Caller(COMPETITOR_TOKEN_WITHOUT_SCOPE, HttpStatus.FORBIDDEN),
+                new Caller(ACCOUNT_TOKEN, HttpStatus.FORBIDDEN),
+                new Caller(ACCOUNT_TOKEN_WITHOUT_SCOPE, HttpStatus.FORBIDDEN),
                 new Caller(READER_TOKEN, HttpStatus.FORBIDDEN))) {
             assertThat(exchange(HttpMethod.POST, ApiRoutes.BJJEIRE_COMPETITION, create, caller.token())
                             .getStatusCode())

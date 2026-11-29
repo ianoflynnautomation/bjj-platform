@@ -1,5 +1,8 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.account.AccountIdentity;
+import com.bjjeire.api.account.AccountService;
+import com.bjjeire.api.account.SignUpProfile;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
@@ -7,11 +10,6 @@ import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
 import com.bjjeire.api.bjjeirecompetition.DivisionDto;
 import com.bjjeire.api.bjjeirecompetition.RegistrationState;
 import com.bjjeire.api.common.ApiCache;
-import com.bjjeire.api.competitor.CompetitorIdentity;
-import com.bjjeire.api.competitor.CompetitorService;
-import com.bjjeire.api.competitor.CompetitorServiceImpl;
-import com.bjjeire.api.competitor.Eligibility;
-import com.bjjeire.api.competitor.SignUpProfile;
 import com.bjjeire.api.config.BjjEireProperties;
 import com.bjjeire.api.registration.PaymentGateway.CheckoutRequest;
 import com.bjjeire.api.registration.PaymentGateway.CheckoutSession;
@@ -54,11 +52,11 @@ public class RegistrationServiceImpl implements RegistrationService {
     static final String UNCONFIRMED_PAYMENT_METRIC = RegistrationMetrics.PAYMENT_UNCONFIRMED;
     private static final Duration UNKNOWN_STATE_ALERT_AFTER = Duration.ofHours(24);
 
-    private static final String UNPAID_SLOT_INDEX = "ux_registration_unpaid_slot";
+    private static final String UNPAID_SLOT_INDEX = "ux_registration_account_unpaid_slot";
 
     private final MongoTemplate mongoTemplate;
     private final BjjEireCompetitionService bjjEireCompetitionService;
-    private final CompetitorService competitorService;
+    private final AccountService accountService;
     private final PaymentGateway paymentGateway;
     private final RegistrationSupport support;
     private final AuditInfoProvider auditInfoProvider;
@@ -71,7 +69,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     public RegistrationServiceImpl(
             MongoTemplate mongoTemplate,
             BjjEireCompetitionService bjjEireCompetitionService,
-            CompetitorService competitorService,
+            AccountService accountService,
             PaymentGateway paymentGateway,
             RegistrationSupport support,
             AuditInfoProvider auditInfoProvider,
@@ -81,7 +79,7 @@ public class RegistrationServiceImpl implements RegistrationService {
             RegistrationMetrics metrics) {
         this.mongoTemplate = mongoTemplate;
         this.bjjEireCompetitionService = bjjEireCompetitionService;
-        this.competitorService = competitorService;
+        this.accountService = accountService;
         this.paymentGateway = paymentGateway;
         this.support = support;
         this.auditInfoProvider = auditInfoProvider;
@@ -95,7 +93,28 @@ public class RegistrationServiceImpl implements RegistrationService {
     // ---- Sign-up --------------------------------------------------------------------------------------------------
 
     @Override
-    public RegistrationCheckoutDto create(CompetitorIdentity caller, CreateRegistrationCommand command) {
+    public List<DivisionDto> getEligibleDivisions(AccountIdentity caller, String competitionId) {
+        BjjEireCompetitionDto competition =
+                bjjEireCompetitionService.getPublicById(competitionId).orElseThrow(ApiProblems::notFound);
+        RegistrationState state = competition.registrationState();
+        if (state != RegistrationState.OPEN && state != RegistrationState.FULL) {
+            // A closed competition, or one not open yet, offers no division at all.
+            throw ApiProblems.conflict(
+                    ProblemTypes.REGISTRATION_NOT_OPEN, "Registration for this competition is not open.");
+        }
+        SignUpProfile profile = accountService
+                .findSignUpProfile(caller)
+                .filter(SignUpProfile::profileComplete)
+                .orElseThrow(Eligibility::profileIncomplete);
+        if (!Eligibility.isAdultOn(profile.dateOfBirth(), competition.date())) {
+            throw Eligibility.underEighteen();
+        }
+        return Eligibility.eligibleDivisions(
+                profile.gender(), profile.belt(), profile.dateOfBirth(), competition.divisions(), competition.date());
+    }
+
+    @Override
+    public RegistrationCheckoutDto create(AccountIdentity caller, CreateRegistrationCommand command) {
         BjjEireCompetitionDto competition =
                 bjjEireCompetitionService.getPublicById(command.competitionId()).orElseThrow(ApiProblems::notFound);
         DivisionDto division =
@@ -106,12 +125,12 @@ public class RegistrationServiceImpl implements RegistrationService {
                     ProblemTypes.REGISTRATION_NOT_OPEN, "Registration for this competition is not open.");
         }
 
-        SignUpProfile profile = competitorService
+        SignUpProfile profile = accountService
                 .findSignUpProfile(caller)
                 .filter(SignUpProfile::profileComplete)
-                .orElseThrow(CompetitorServiceImpl::profileIncomplete);
+                .orElseThrow(Eligibility::profileIncomplete);
         if (!Eligibility.isAdultOn(profile.dateOfBirth(), competition.date())) {
-            throw CompetitorServiceImpl.underEighteen();
+            throw Eligibility.underEighteen();
         }
         if (!Eligibility.isEligible(
                 profile.gender(), profile.belt(), profile.dateOfBirth(), division, competition.date())) {
@@ -122,10 +141,10 @@ public class RegistrationServiceImpl implements RegistrationService {
         if (state == RegistrationState.FULL) {
             throw full();
         }
-        if (hasActive(profile.competitorId(), competition.id(), division.id())) {
+        if (hasActive(profile.accountId(), competition.id(), division.id())) {
             throw alreadyRegistered();
         }
-        if (unpaidCount(profile.competitorId(), competition.id()) >= RegistrationRules.MAX_UNPAID_PER_COMPETITION) {
+        if (unpaidCount(profile.accountId(), competition.id()) >= RegistrationRules.MAX_UNPAID_PER_COMPETITION) {
             throw tooManyUnpaid();
         }
 
@@ -186,7 +205,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     }
 
     @Override
-    public RegistrationCheckoutDto resumeCheckout(CompetitorIdentity caller, String registrationId) {
+    public RegistrationCheckoutDto resumeCheckout(AccountIdentity caller, String registrationId) {
         BjjEireCompetitionRegistration registration = support.owned(caller, registrationId);
         Instant now = clock.instant();
         boolean awaiting = registration.getStatus() == RegistrationStatus.AWAITING_PAYMENT
@@ -215,13 +234,12 @@ public class RegistrationServiceImpl implements RegistrationService {
     // ---- Reads ----------------------------------------------------------------------------------------------------
 
     @Override
-    public List<RegistrationDto> getOwn(CompetitorIdentity caller) {
-        Optional<SignUpProfile> profile = competitorService.findSignUpProfile(caller);
+    public List<RegistrationDto> getOwn(AccountIdentity caller) {
+        Optional<SignUpProfile> profile = accountService.findSignUpProfile(caller);
         if (profile.isEmpty()) {
             return List.of();
         }
-        Query query = Query.query(
-                        Criteria.where("competitorId").is(profile.get().competitorId()))
+        Query query = Query.query(Criteria.where("accountId").is(profile.get().accountId()))
                 .with(Sort.by(Sort.Order.desc("createdAt")));
         List<BjjEireCompetitionRegistration> registrations =
                 mongoTemplate.find(query, BjjEireCompetitionRegistration.class);
@@ -493,7 +511,7 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     @Override
     public RegistrationDto changeOwnDivision(
-            CompetitorIdentity caller, String registrationId, ChangeDivisionCommand command) {
+            AccountIdentity caller, String registrationId, ChangeDivisionCommand command) {
         BjjEireCompetitionRegistration registration = support.owned(caller, registrationId);
         BjjEireCompetitionDto competition = bjjEireCompetitionService
                 .getForAdmin(registration.getCompetitionId())
@@ -514,10 +532,10 @@ public class RegistrationServiceImpl implements RegistrationService {
         if (target.id().equals(registration.getDivisionId())) {
             return support.toDto(registration, competition);
         }
-        SignUpProfile profile = competitorService
+        SignUpProfile profile = accountService
                 .findSignUpProfile(caller)
                 .filter(SignUpProfile::profileComplete)
-                .orElseThrow(CompetitorServiceImpl::profileIncomplete);
+                .orElseThrow(Eligibility::profileIncomplete);
         if (!Eligibility.isEligible(
                 profile.gender(), profile.belt(), profile.dateOfBirth(), target, competition.date())) {
             throw ApiProblems.conflict(
@@ -644,7 +662,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         return BjjEireCompetitionRegistration.builder()
                 .competitionId(competition.id())
                 .divisionId(division.id())
-                .competitorId(profile.competitorId())
+                .accountId(profile.accountId())
                 .status(RegistrationStatus.AWAITING_PAYMENT)
                 .active(Boolean.TRUE)
                 .holdExpiresAt(RegistrationRules.holdExpiresAt(now, hold))
@@ -687,10 +705,10 @@ public class RegistrationServiceImpl implements RegistrationService {
                 "checkout-" + id + "-1");
     }
 
-    private boolean hasActive(String competitorId, String competitionId, String divisionId) {
+    private boolean hasActive(String accountId, String competitionId, String divisionId) {
         return mongoTemplate.exists(
-                Query.query(Criteria.where("competitorId")
-                        .is(competitorId)
+                Query.query(Criteria.where("accountId")
+                        .is(accountId)
                         .and("competitionId")
                         .is(competitionId)
                         .and("divisionId")
@@ -700,10 +718,10 @@ public class RegistrationServiceImpl implements RegistrationService {
                 BjjEireCompetitionRegistration.class);
     }
 
-    private long unpaidCount(String competitorId, String competitionId) {
+    private long unpaidCount(String accountId, String competitionId) {
         return mongoTemplate.count(
-                Query.query(Criteria.where("competitorId")
-                        .is(competitorId)
+                Query.query(Criteria.where("accountId")
+                        .is(accountId)
                         .and("competitionId")
                         .is(competitionId)
                         .and("status")

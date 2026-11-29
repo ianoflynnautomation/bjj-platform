@@ -15,8 +15,8 @@ import org.springframework.http.ResponseEntity;
 
 /** A sign-up named in a result can no longer be cancelled or moved (FR-026, data-model.md). */
 class ResultRecordedIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife-medal");
-    private static final String CIARAN = competitorToken("ciaran-medal");
+    private static final String AOIFE = accountToken("aoife-medal");
+    private static final String CIARAN = accountToken("ciaran-medal");
     private static final String ADMIN = "integration-test-token";
 
     @Test

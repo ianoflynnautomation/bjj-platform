@@ -20,8 +20,8 @@ import org.springframework.http.HttpStatus;
  * to watch. Counters are shared by the one Spring context, so each test compares before and after.
  */
 class RegistrationMetricsIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
 
     @Autowired
     private MeterRegistry meterRegistry;

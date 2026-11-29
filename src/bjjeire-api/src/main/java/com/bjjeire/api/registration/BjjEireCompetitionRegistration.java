@@ -1,6 +1,6 @@
 package com.bjjeire.api.registration;
 
-import com.bjjeire.api.competitor.Academy;
+import com.bjjeire.api.account.Academy;
 import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -47,7 +47,7 @@ public class BjjEireCompetitionRegistration {
     private String divisionId;
 
     /** Null after account deletion. */
-    private String competitorId;
+    private String accountId;
 
     private RegistrationStatus status;
 
@@ -59,7 +59,8 @@ public class BjjEireCompetitionRegistration {
 
     /**
      * 0 or 1 while awaiting payment, absent otherwise. Unique per competitor and competition
-     * ({@code ux_registration_unpaid_slot}), so the database allows at most two unpaid sign-ups at once (FR-041).
+     * ({@code ux_registration_account_unpaid_slot}), so the database allows at most two unpaid sign-ups at once
+     * (FR-041).
      */
     private Integer unpaidSlot;
 

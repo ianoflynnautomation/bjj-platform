@@ -1,5 +1,8 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.account.AccountIdentity;
+import com.bjjeire.api.account.AccountService;
+import com.bjjeire.api.account.SignUpProfile;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
@@ -9,9 +12,6 @@ import com.bjjeire.api.bjjeirecompetition.DivisionDto;
 import com.bjjeire.api.bjjeirecompetition.ResultService;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.MailMessage;
-import com.bjjeire.api.competitor.CompetitorIdentity;
-import com.bjjeire.api.competitor.CompetitorService;
-import com.bjjeire.api.competitor.SignUpProfile;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.util.Optional;
@@ -33,7 +33,7 @@ import org.springframework.web.server.ResponseStatusException;
 class RegistrationSupport {
     private final MongoTemplate mongoTemplate;
     private final BjjEireCompetitionService bjjEireCompetitionService;
-    private final CompetitorService competitorService;
+    private final AccountService accountService;
     private final RegistrationMailSender mailSender;
     private final AuditInfoProvider auditInfoProvider;
     private final AuditRecorder auditRecorder;
@@ -99,17 +99,17 @@ class RegistrationSupport {
      *
      * @throws org.springframework.web.server.ResponseStatusException 404 unknown; 403 another competitor's
      */
-    BjjEireCompetitionRegistration owned(CompetitorIdentity caller, String registrationId) {
+    BjjEireCompetitionRegistration owned(AccountIdentity caller, String registrationId) {
         BjjEireCompetitionRegistration registration =
                 mongoTemplate.findById(registrationId, BjjEireCompetitionRegistration.class);
         if (registration == null) {
             throw ApiProblems.notFound();
         }
-        String callerId = competitorService
+        String callerId = accountService
                 .findSignUpProfile(caller)
-                .map(SignUpProfile::competitorId)
+                .map(SignUpProfile::accountId)
                 .orElse(null);
-        if (callerId == null || !callerId.equals(registration.getCompetitorId())) {
+        if (callerId == null || !callerId.equals(registration.getAccountId())) {
             throw ApiProblems.forbidden();
         }
         return registration;
@@ -148,7 +148,7 @@ class RegistrationSupport {
     void mail(BjjEireCompetitionRegistration registration, MailTemplate template) {
         try {
             Optional<String> to =
-                    Optional.ofNullable(registration.getCompetitorId()).flatMap(competitorService::findEmail);
+                    Optional.ofNullable(registration.getAccountId()).flatMap(accountService::findEmail);
             Optional<BjjEireCompetitionDto> competition =
                     bjjEireCompetitionService.getForAdmin(registration.getCompetitionId());
             if (to.isEmpty() || competition.isEmpty()) {
@@ -185,7 +185,7 @@ class RegistrationSupport {
                     FindAndModifyOptions.options().returnNew(true),
                     BjjEireCompetitionRegistration.class);
         } catch (DuplicateKeyException held) {
-            // ux_registration_active_competitor_division: one active sign-up per competitor and division (FR-020).
+            // ux_registration_active_account_division: one active sign-up per competitor and division (FR-020).
             throw ApiProblems.conflict(
                     ProblemTypes.ALREADY_REGISTERED,
                     "There is already a sign-up for this competitor in that division.");

@@ -20,9 +20,9 @@ import tools.jackson.databind.ObjectMapper;
 
 /** The public competitor list: confirmed sign-ups only, and no private field (#5015, FR-011). */
 class PublicCompetitorListIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
-    private static final String NIAMH = competitorToken("niamh");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
+    private static final String NIAMH = accountToken("niamh");
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -74,13 +74,13 @@ class PublicCompetitorListIT extends RegistrationIntegrationTest {
                 "phone",
                 "address",
                 "nationality",
-                "competitorId",
+                "accountId",
                 "payment",
                 "checkout",
                 "registrationId")) {
             assertThat(json).doesNotContainIgnoringCase(field);
         }
-        assertThat(json).doesNotContain(competitorEmail("aoife")).doesNotContain("1990-04-12");
+        assertThat(json).doesNotContain(accountEmail("aoife")).doesNotContain("1990-04-12");
     }
 
     @Test

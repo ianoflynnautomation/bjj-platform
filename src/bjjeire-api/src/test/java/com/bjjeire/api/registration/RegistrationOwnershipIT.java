@@ -28,8 +28,8 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
 
     private static final String UNKNOWN_DIVISION_ID = "665f1c2b9b1e8a0012345679";
 
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
     private static final String ME = ApiRoutes.REGISTRATION + "/me";
 
     @Autowired
@@ -71,7 +71,7 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
         assertThat(mine.at("/paymentStatus").asString()).isEqualTo("PAID");
         assertThat(java.time.Instant.parse(mine.at("/refundableUntil").asString()))
                 .isEqualTo(CLOSES_AT);
-        assertThat(mine.has("competitorId")).isFalse();
+        assertThat(mine.has("accountId")).isFalse();
         assertThat(mine.has("payment")).isFalse();
     }
 
@@ -185,7 +185,7 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
         BjjEireCompetitionRegistration aoifes = onlyRegistration();
 
         assertThat(checkout(aoifes.getId(), CIARAN).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-        assertThat(checkout(aoifes.getId(), competitorToken("no-profile")).getStatusCode())
+        assertThat(checkout(aoifes.getId(), accountToken("no-profile")).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(checkout(UNKNOWN_COMPETITION_ID, CIARAN).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }

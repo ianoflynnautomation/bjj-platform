@@ -16,9 +16,9 @@ public record BjjEireProperties(
         RateLimit rateLimit,
         ReadOnlyMode readOnlyMode,
         Map<String, Boolean> featureFlags,
-        CompetitorAuth competitorAuth,
+        AccountAuth accountAuth,
         LocalSignIn localSignIn,
-        CompetitorDirectory competitorDirectory,
+        AccountDirectory accountDirectory,
         Stripe stripe,
         Mail mail,
         Registration registration,
@@ -26,10 +26,9 @@ public record BjjEireProperties(
     // Two constructors: tell Spring Boot which one binds configuration.
     @ConstructorBinding
     public BjjEireProperties {
-        competitorAuth = competitorAuth == null ? new CompetitorAuth("", List.of(), "") : competitorAuth;
+        accountAuth = accountAuth == null ? new AccountAuth("", List.of(), "") : accountAuth;
         localSignIn = localSignIn == null ? new LocalSignIn(false, "") : localSignIn;
-        competitorDirectory =
-                competitorDirectory == null ? new CompetitorDirectory("", "", "", "", "", "") : competitorDirectory;
+        accountDirectory = accountDirectory == null ? new AccountDirectory("", "", "", "", "", "") : accountDirectory;
         stripe = java.util.Objects.requireNonNullElseGet(stripe, () -> new Stripe("", "", "", ""));
         mail = java.util.Objects.requireNonNullElseGet(mail, () -> new Mail(""));
         registration = java.util.Objects.requireNonNullElseGet(registration, () -> new Registration(null, null, null));
@@ -71,11 +70,11 @@ public record BjjEireProperties(
     public record Auth(String writerScope) {}
 
     /**
-     * Application credentials for Microsoft Graph in the competitor tenant, used only to delete a competitor's sign-in
+     * Application credentials for Microsoft Graph in the account tenant, used only to delete a competitor's sign-in
      * identity (research R11). Without a tenant, a client and one credential, deletion stops the identity at the API
      * only.
      *
-     * @param tenantId the competitor tenant's id
+     * @param tenantId the account tenant's id
      * @param clientId the application allowed to delete users
      * @param clientSecret its secret; never logged. Used in preference to {@code federatedTokenFile}
      * @param federatedTokenFile the projected service-account token for AKS workload identity, used when no secret is
@@ -83,7 +82,7 @@ public record BjjEireProperties(
      * @param authorityHost the sign-in host, default {@code https://login.microsoftonline.com/}
      * @param graphBaseUrl Graph's base address, default {@code https://graph.microsoft.com/v1.0}
      */
-    public record CompetitorDirectory(
+    public record AccountDirectory(
             String tenantId,
             String clientId,
             String clientSecret,
@@ -93,7 +92,7 @@ public record BjjEireProperties(
         public static final String DEFAULT_AUTHORITY_HOST = "https://login.microsoftonline.com/";
         public static final String DEFAULT_GRAPH_BASE_URL = "https://graph.microsoft.com/v1.0";
 
-        public CompetitorDirectory {
+        public AccountDirectory {
             tenantId = tenantId == null ? "" : tenantId.trim();
             clientId = clientId == null ? "" : clientId.trim();
             clientSecret = clientSecret == null ? "" : clientSecret;
@@ -117,23 +116,23 @@ public record BjjEireProperties(
 
         @Override
         public String toString() {
-            return "CompetitorDirectory[tenantId=" + tenantId + ", clientId=" + clientId + ", federatedTokenFile="
+            return "AccountDirectory[tenantId=" + tenantId + ", clientId=" + clientId + ", federatedTokenFile="
                     + federatedTokenFile + ", authorityHost=" + authorityHost + ", graphBaseUrl=" + graphBaseUrl
                     + ", clientSecret=" + (clientSecret.isEmpty() ? "" : "***") + "]";
         }
     }
 
     /**
-     * The second token issuer: the external tenant that holds competitor accounts (ADR-0012).
+     * The second token issuer: the external tenant that holds accounts (ADR-0012).
      *
-     * @param issuerUri issuer of competitor tokens; blank means no competitor tenant is trusted
+     * @param issuerUri issuer of account tokens; blank means no account tenant is trusted
      * @param audiences accepted {@code aud} values of the competitor-facing API registration
-     * @param scope scope a competitor token must carry
+     * @param scope scope an account token must carry
      */
-    public record CompetitorAuth(String issuerUri, List<String> audiences, String scope) {
-        public static final String DEFAULT_SCOPE = "access_as_competitor";
+    public record AccountAuth(String issuerUri, List<String> audiences, String scope) {
+        public static final String DEFAULT_SCOPE = "access_as_account";
 
-        public CompetitorAuth {
+        public AccountAuth {
             issuerUri = issuerUri == null ? "" : issuerUri.trim();
             audiences = audiences == null
                     ? List.of()

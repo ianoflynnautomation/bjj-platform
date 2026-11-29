@@ -25,13 +25,13 @@ class MerchRouteAuthorizationIT extends MongoIntegrationTest {
         for (String path : new String[] {
             ApiRoutes.PRODUCT, ApiRoutes.PRODUCT + "/harp-rashguard", ApiRoutes.PRODUCT + "/photo" + SHA256
         }) {
-            for (String token : new String[] {null, COMPETITOR_TOKEN}) {
+            for (String token : new String[] {null, ACCOUNT_TOKEN}) {
                 assertAllowed(status(HttpMethod.GET, path, token), "GET " + path);
             }
         }
     }
 
-    /** #6012: a guest checks out and reads their order with no account; a competitor token changes nothing. */
+    /** #6012: a guest checks out and reads their order with no account; an account token changes nothing. */
     @Test
     @Tag("#6012")
     void shouldLetGuestsStartReadAndResumeAnOrderWithoutAToken() {
@@ -42,7 +42,7 @@ class MerchRouteAuthorizationIT extends MongoIntegrationTest {
             new Call(HttpMethod.POST, ApiRoutes.ORDER + ID + "/checkout"),
             new Call(HttpMethod.GET, ApiRoutes.ORDER + "/delivery")
         }) {
-            for (String token : new String[] {null, COMPETITOR_TOKEN}) {
+            for (String token : new String[] {null, ACCOUNT_TOKEN}) {
                 assertAllowed(status(call.method(), call.path(), token), call.method() + " " + call.path());
             }
         }
@@ -84,12 +84,12 @@ class MerchRouteAuthorizationIT extends MongoIntegrationTest {
             assertThat(status(call.method(), call.path(), null))
                     .as("anonymous %s", label)
                     .isEqualTo(HttpStatus.UNAUTHORIZED);
-            assertThat(status(call.method(), call.path(), COMPETITOR_TOKEN))
+            assertThat(status(call.method(), call.path(), ACCOUNT_TOKEN))
                     .as("competitor %s", label)
                     .isEqualTo(HttpStatus.FORBIDDEN);
-            // Competitor tokens carry the writer scope's name in their scope claim; it must never map (ADR-0012).
-            assertThat(status(call.method(), call.path(), COMPETITOR_TOKEN_WITHOUT_SCOPE))
-                    .as("competitor tenant without scope %s", label)
+            // Account tokens carry the writer scope's name in their scope claim; it must never map (ADR-0012).
+            assertThat(status(call.method(), call.path(), ACCOUNT_TOKEN_WITHOUT_SCOPE))
+                    .as("account tenant without scope %s", label)
                     .isEqualTo(HttpStatus.FORBIDDEN);
             assertThat(status(call.method(), call.path(), READER_TOKEN))
                     .as("reader %s", label)

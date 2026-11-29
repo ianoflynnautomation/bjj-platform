@@ -2,7 +2,7 @@ package com.bjjeire.api.registration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.competitor.Academy;
+import com.bjjeire.api.account.Academy;
 import org.junit.jupiter.api.Test;
 
 /** Grouping keys for academies and affiliations (research R8). */

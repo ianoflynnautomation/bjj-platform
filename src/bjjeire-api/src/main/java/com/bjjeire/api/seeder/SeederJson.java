@@ -1,8 +1,8 @@
 package com.bjjeire.api.seeder;
 
+import com.bjjeire.api.account.Account;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.competitor.Competitor;
 import com.bjjeire.api.event.BjjEvent;
 import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
@@ -38,7 +38,7 @@ public final class SeederJson {
             mapper.addMixIn(entityType, EntityJsonMixin.class);
         }
         for (Class<?> auditedType :
-                List.of(BjjEireCompetition.class, Competitor.class, BjjEireCompetitionRegistration.class)) {
+                List.of(BjjEireCompetition.class, Account.class, BjjEireCompetitionRegistration.class)) {
             mapper.addMixIn(auditedType, AuditJsonMixin.class);
         }
         return mapper;

@@ -9,8 +9,8 @@ import {
   seedOwnRegistrations,
 } from '@/features/registrations/testing/registration-test-helpers'
 
-const { competitorMsal } = vi.hoisted(() => ({
-  competitorMsal: {
+const { accountMsal } = vi.hoisted(() => ({
+  accountMsal: {
     initialize: vi.fn(() => Promise.resolve()),
     getAllAccounts: vi.fn<() => object[]>(() => [{ username: 'aoife' }]),
     acquireTokenSilent: vi.fn(() =>
@@ -22,15 +22,15 @@ const { competitorMsal } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@/lib/competitor-msal-config', () => ({
-  competitorMsalInstance: competitorMsal,
-  competitorLoginRequest: { scopes: ['access_as_competitor'] },
+vi.mock('@/lib/account-msal-config', () => ({
+  accountMsalInstance: accountMsal,
+  accountLoginRequest: { scopes: ['access_as_account'] },
 }))
 
 const { complete } = uiContent.registrations
 
 beforeEach(() => {
-  competitorMsal.getAllAccounts.mockReturnValue([{ username: 'aoife' }])
+  accountMsal.getAllAccounts.mockReturnValue([{ username: 'aoife' }])
 })
 
 afterEach(() => {

@@ -11,7 +11,7 @@ const DIVISION_ID = '0123456789abcdef0123cccc'
 const REGISTRATION_ID = '0123456789abcdef0123bbbb'
 const OTHER_DIVISION_ID = '0123456789abcdef0123eeee'
 
-const COMPETITOR_AUTHORIZATION = regex('^Bearer .+$', 'Bearer competitor-token')
+const ACCOUNT_AUTHORIZATION = regex('^Bearer .+$', 'Bearer competitor-token')
 const INSTANT = regex(
   String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$`,
   '2026-05-31T00:30:00Z'
@@ -47,7 +47,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
       .given('a competitor with a profile and a competition open for sign-up')
       .uponReceiving('a request for the divisions the competitor may enter')
       .withRequest('GET', path, builder => {
-        builder.headers({ Authorization: COMPETITOR_AUTHORIZATION })
+        builder.headers({ Authorization: ACCOUNT_AUTHORIZATION })
       })
       .willRespondWith(200, builder => {
         builder.headers({ 'content-type': 'application/json' })
@@ -76,7 +76,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
       .uponReceiving('a sign-up for one division')
       .withRequest('POST', API_ROUTES.registration, builder => {
         builder.headers({
-          Authorization: COMPETITOR_AUTHORIZATION,
+          Authorization: ACCOUNT_AUTHORIZATION,
           'content-type': 'application/json',
         })
         builder.jsonBody(command)
@@ -110,7 +110,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
       .given('a competitor with an unpaid sign-up')
       .uponReceiving('a request to return to the payment page')
       .withRequest('POST', path, builder => {
-        builder.headers({ Authorization: COMPETITOR_AUTHORIZATION })
+        builder.headers({ Authorization: ACCOUNT_AUTHORIZATION })
       })
       .willRespondWith(200, builder => {
         builder.headers({ 'content-type': 'application/json' })
@@ -134,7 +134,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
       .given('a competitor with an unpaid sign-up')
       .uponReceiving("a request for the competitor's sign-ups")
       .withRequest('GET', path, builder => {
-        builder.headers({ Authorization: COMPETITOR_AUTHORIZATION })
+        builder.headers({ Authorization: ACCOUNT_AUTHORIZATION })
       })
       .willRespondWith(200, builder => {
         builder.headers({ 'content-type': 'application/json' })
@@ -203,7 +203,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
       .given('a competitor with a confirmed sign-up and another division open')
       .uponReceiving('a request to cancel a confirmed sign-up')
       .withRequest('POST', path, builder => {
-        builder.headers({ Authorization: COMPETITOR_AUTHORIZATION })
+        builder.headers({ Authorization: ACCOUNT_AUTHORIZATION })
       })
       .willRespondWith(200, builder => {
         builder.headers({ 'content-type': 'application/json' })
@@ -234,7 +234,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
       )
       .withRequest('PUT', path, builder => {
         builder.headers({
-          Authorization: COMPETITOR_AUTHORIZATION,
+          Authorization: ACCOUNT_AUTHORIZATION,
           'Content-Type': 'application/json',
         })
         builder.jsonBody({ divisionId: OTHER_DIVISION_ID })

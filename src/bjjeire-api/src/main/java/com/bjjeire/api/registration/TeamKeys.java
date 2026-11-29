@@ -1,6 +1,6 @@
 package com.bjjeire.api.registration;
 
-import com.bjjeire.api.competitor.Academy;
+import com.bjjeire.api.account.Academy;
 import java.util.Locale;
 
 /**

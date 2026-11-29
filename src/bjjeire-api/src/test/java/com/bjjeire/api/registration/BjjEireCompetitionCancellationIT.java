@@ -22,9 +22,9 @@ import tools.jackson.databind.ObjectMapper;
 
 /** The organiser cancels a whole competition (FR-029). */
 class BjjEireCompetitionCancellationIT extends RegistrationIntegrationTest {
-    private static final String AOIFE = competitorToken("aoife");
-    private static final String CIARAN = competitorToken("ciaran");
-    private static final String NIAMH = competitorToken("niamh");
+    private static final String AOIFE = accountToken("aoife");
+    private static final String CIARAN = accountToken("ciaran");
+    private static final String NIAMH = accountToken("niamh");
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -65,7 +65,7 @@ class BjjEireCompetitionCancellationIT extends RegistrationIntegrationTest {
         List<MailMessage> sent = mailer.awaitSent(2);
         assertThat(sent)
                 .extracting(MailMessage::to)
-                .containsExactlyInAnyOrder(competitorEmail("aoife"), competitorEmail("ciaran"));
+                .containsExactlyInAnyOrder(accountEmail("aoife"), accountEmail("ciaran"));
         assertThat(sent).allSatisfy(mail -> {
             assertThat(mail.subject()).contains("Competition cancelled");
             assertThat(mail.body()).contains("refund of €25.00");

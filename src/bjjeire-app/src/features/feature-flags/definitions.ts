@@ -63,7 +63,7 @@ export const FEATURE_FLAGS = {
     key: 'BjjEireCompetitions',
     defaultValue: false,
     description:
-      'BJJ Éire competitions: featured section on /competitions, /competitions/:slug pages, competitor accounts and sign-ups (ADR-0013, ADR-0015).',
+      'BJJ Éire competitions: featured section on /competitions, /competitions/:slug pages and sign-ups (ADR-0013, ADR-0015). The account stays while this or Merch is on (ADR-0019).',
     addedAt: '2026-11-13',
   },
   Merch: {

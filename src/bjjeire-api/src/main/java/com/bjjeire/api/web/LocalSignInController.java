@@ -37,14 +37,14 @@ public class LocalSignInController {
                 properties.localSignIn().secret(), properties.auth().writerScope(), clock);
     }
 
-    /** A competitor token for whoever typed this email; the same email is always the same competitor. */
-    @PostMapping(ApiRoutes.LOCAL_COMPETITOR_SIGN_IN)
-    public LocalSignInTokens.Issued signInCompetitor(@RequestBody @Valid CompetitorSignIn request) {
-        return LocalSignInTokens.issueCompetitor(
-                properties.localSignIn().secret(), properties.competitorAuth().scope(), request.email(), clock);
+    /** An account token for whoever typed this email; the same email is always the same competitor. */
+    @PostMapping(ApiRoutes.LOCAL_ACCOUNT_SIGN_IN)
+    public LocalSignInTokens.Issued signInAccount(@RequestBody @Valid AccountSignIn request) {
+        return LocalSignInTokens.issueAccount(
+                properties.localSignIn().secret(), properties.accountAuth().scope(), request.email(), clock);
     }
 
     /** @param email identifies the local competitor */
-    public record CompetitorSignIn(
+    public record AccountSignIn(
             @NotBlank @Email @Size(max = 254) String email) {}
 }

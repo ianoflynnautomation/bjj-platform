@@ -32,11 +32,9 @@ class BjjEireCompetitionFeatureGateFilterTest {
                 "/api/v1/bjjeire-competition",
                 "/api/v1/bjjeire-competition/bjjeire",
                 "/api/v1/bjjeire-competition/abc/leaderboard",
-                "/api/v1/competitor/me",
                 "/api/v1/registration/me",
                 // Security and MVC match the decoded path, so the gate must too.
                 "/api/v1/%62jjeire-competition",
-                "/api/v1/%63ompetitor/me",
                 "/api/v1/registratio%6E/me"
             })
     void shouldAnswerNotFoundOnReadsWhenFlagIsOff(String path) throws Exception {

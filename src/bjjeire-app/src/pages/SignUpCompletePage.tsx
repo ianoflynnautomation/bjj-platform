@@ -7,7 +7,7 @@ import LoadingState from '@/components/ui/state/loading-state'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { SignUpCompleteTestIds } from '@/constants/registrationDataTestIds'
-import { CompetitorSignInGate } from '@/features/competitor/components/competitor-sign-in-gate'
+import { AccountSignInGate } from '@/features/account/components/account-sign-in-gate'
 import { resumeCheckout } from '@/features/registrations/api/registration-api'
 import { useCheckoutRedirect } from '@/features/registrations/hooks/useCheckoutRedirect'
 import { useAwaitedRegistration } from '@/features/registrations/hooks/useOwnRegistrations'
@@ -144,9 +144,9 @@ export default function SignUpCompletePage(): JSX.Element {
         className="mx-auto max-w-2xl space-y-6 rounded-xl bg-surface-solid p-6 ring-1 ring-hairline"
         data-testid={SignUpCompleteTestIds.ROOT}
       >
-        <CompetitorSignInGate>
+        <AccountSignInGate>
           <Outcome slug={slug} registrationId={registrationId} />
-        </CompetitorSignInGate>
+        </AccountSignInGate>
         <nav className="flex flex-wrap gap-4 text-sm">
           <Link
             to={paths.bjjEireCompetition.getHref(slug)}

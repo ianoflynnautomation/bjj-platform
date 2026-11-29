@@ -38,13 +38,11 @@ class BjjEireCompetitionFeatureOffIT extends MongoIntegrationTest {
                 ApiRoutes.BJJEIRE_COMPETITION + "/admin",
                 ApiRoutes.BJJEIRE_COMPETITION + ID + "/leaderboard",
                 ApiRoutes.BJJEIRE_COMPETITION + ID + "/eligible-division",
-                ApiRoutes.COMPETITOR + "/me",
                 ApiRoutes.REGISTRATION + "/me",
-                "/api/v1/%62jjeire-competition",
-                "/api/v1/%63ompetitor/me"
+                "/api/v1/%62jjeire-competition"
             })
     void shouldAnswerNotFoundBeforeAuthenticationOnEveryBjjEireCompetitionRead(String path) {
-        for (String token : new String[] {null, COMPETITOR_TOKEN, "integration-test-token"}) {
+        for (String token : new String[] {null, ACCOUNT_TOKEN, "integration-test-token"}) {
             assertFeatureAbsent(exchange(HttpMethod.GET, path, token));
         }
     }
@@ -59,7 +57,7 @@ class BjjEireCompetitionFeatureOffIT extends MongoIntegrationTest {
                 ApiRoutes.STRIPE_WEBHOOK
             })
     void shouldAnswerNotFoundBeforeAuthenticationOnEveryBjjEireCompetitionWrite(String path) {
-        for (String token : new String[] {null, COMPETITOR_TOKEN, "integration-test-token"}) {
+        for (String token : new String[] {null, ACCOUNT_TOKEN, "integration-test-token"}) {
             assertFeatureAbsent(exchange(HttpMethod.POST, path, token));
         }
     }
@@ -104,6 +102,20 @@ class BjjEireCompetitionFeatureOffIT extends MongoIntegrationTest {
                 method,
                 jsonEntity("{}", bearerToken),
                 String.class);
+    }
+
+    /** #7001: with both features that use accounts off, the account is absent too, before any token is read. */
+    @ParameterizedTest
+    @Tag("#7001")
+    @ValueSource(strings = {ApiRoutes.ACCOUNT + "/me", ApiRoutes.ACCOUNT + "/me/competitions", "/api/v1/%61ccount/me"})
+    void shouldAnswerNotFoundBeforeAuthenticationOnEveryAccountRouteWhileBothFeaturesAreOff(String path) {
+        for (String token : new String[] {null, ACCOUNT_TOKEN, "integration-test-token"}) {
+            for (HttpMethod method : new HttpMethod[] {HttpMethod.GET, HttpMethod.PUT, HttpMethod.DELETE}) {
+                ResponseEntity<String> response = exchange(method, path, token);
+                assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                assertThat(response.getBody()).contains("BJJ Éire accounts are not available.");
+            }
+        }
     }
 
     private static void assertFeatureAbsent(ResponseEntity<String> response) {
