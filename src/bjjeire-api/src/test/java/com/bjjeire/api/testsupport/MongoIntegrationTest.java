@@ -17,6 +17,7 @@ import com.bjjeire.api.product.ProductPhotoStore;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
 import com.bjjeire.api.store.Store;
+import com.mongodb.client.MongoClient;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -101,6 +102,9 @@ public abstract class MongoIntegrationTest {
     @Autowired
     protected RecordingMailer mailer;
 
+    @Autowired
+    private MongoClient mongoClient;
+
     @LocalServerPort
     private int port;
 
@@ -118,6 +122,7 @@ public abstract class MongoIntegrationTest {
 
     @BeforeEach
     void resetPersistentState() {
+        disableTtlMonitorOnce();
         for (Class<?> entityType : List.of(
                 Gym.class,
                 BjjEvent.class,
@@ -152,6 +157,23 @@ public abstract class MongoIntegrationTest {
         paymentGateway.reset();
         shopPaymentGateway.reset();
         mailer.reset();
+    }
+
+    private static volatile boolean ttlMonitorDisabled;
+
+    /**
+     * Stops the server's TTL monitor. Test documents stamp {@code expiresAt} and {@code retainUntil} from
+     * {@link #FIXED_NOW}, which is in the real past, so the monitor (it wakes every 60 seconds) would delete them in
+     * the middle of whichever test it lands on. The TTL indexes are still created and asserted.
+     */
+    private void disableTtlMonitorOnce() {
+        if (ttlMonitorDisabled) {
+            return;
+        }
+        mongoClient
+                .getDatabase("admin")
+                .runCommand(new org.bson.Document("setParameter", 1).append("ttlMonitorEnabled", false));
+        ttlMonitorDisabled = true;
     }
 
     /** An account token for the competitor whose subject is {@code subject}. It carries no {@code iat}. */
