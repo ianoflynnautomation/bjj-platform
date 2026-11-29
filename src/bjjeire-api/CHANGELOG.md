@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.37](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.36...api-v0.1.37) (2026-11-29)
+
+
+### Features
+
+* accounts order history ([#265](https://github.com/ianoflynnautomation/bjjeire/issues/265)) ([d01f080](https://github.com/ianoflynnautomation/bjjeire/commit/d01f08054f76634a4482dd6fc8b26c3782f6d312))
+
 ## [0.1.36](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.35...api-v0.1.36) (2026-11-28)
 
 
