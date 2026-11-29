@@ -10,6 +10,7 @@ import { CheckoutTestIds } from '@/constants/merchDataTestIds'
 import { CheckoutForm } from '@/features/merch/components/checkout-form'
 import { useBasketView } from '@/features/merch/hooks/useBasketView'
 import { useCheckout } from '@/features/merch/hooks/useCheckout'
+import { useCheckoutAccount } from '@/features/merch/hooks/useCheckoutAccount'
 import { useDelivery } from '@/features/merch/hooks/useDelivery'
 import {
   toAddress,
@@ -21,12 +22,16 @@ import { buttonVariants } from '@/lib/button-variants'
 
 const { checkout: copy, basket } = uiContent.merch
 
-/** A guest pays for the basket: the full amount and delivery details first (#6006, #6012). */
+/**
+ * The shopper pays for the basket: the full amount and delivery details first
+ * (#6006, #6012). Signed in, the order is kept in the account (#7006, #7007).
+ */
 export default function CheckoutPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   const view = useBasketView()
   const { delivery, ...deliveryQuery } = useDelivery()
   const checkout = useCheckout()
+  const shopper = useCheckoutAccount()
 
   const pay = (details: CheckoutDetails): void => {
     if (delivery === undefined) {
@@ -88,7 +93,7 @@ export default function CheckoutPage(): JSX.Element {
         </Link>
       </div>
     )
-  } else if (view.isLoading || deliveryQuery.isLoading) {
+  } else if (view.isLoading || deliveryQuery.isLoading || shopper.isLoading) {
     content = <LoadingState />
   } else if (view.isError || deliveryQuery.isError || delivery === undefined) {
     content = (
@@ -122,6 +127,13 @@ export default function CheckoutPage(): JSX.Element {
       <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
         <div className="rounded-xl bg-surface-solid p-6 shadow-card ring-1 ring-hairline">
           <CheckoutForm
+            initialDetails={
+              shopper.account === null
+                ? undefined
+                : { name: shopper.account.name, email: shopper.account.email }
+            }
+            emailLocked={shopper.account !== null}
+            accountUnsaved={shopper.account?.saved === false}
             submitLabel={copy.submit(formatPrice(total))}
             isSubmitting={checkout.isPending}
             onSubmit={pay}

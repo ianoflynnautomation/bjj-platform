@@ -76,6 +76,8 @@ export const BasketTestIds = {
   LINE_TOTAL: 'basket-line-total',
   LINE_QUANTITY: 'basket-line-quantity',
   LINE_REMOVE: 'basket-line-remove',
+  RESUME: 'basket-resume',
+  RESUME_BUTTON: 'basket-resume-button',
   LINE_PROBLEM: 'basket-line-problem',
   ITEMS_TOTAL: 'basket-items-total',
   CHECKOUT: 'basket-checkout',
@@ -89,6 +91,7 @@ export const CheckoutTestIds = {
   TOTAL: 'checkout-total',
   FORM: 'checkout-form',
   SUBMIT: 'checkout-submit',
+  SIGNED_IN: 'checkout-signed-in',
   ERROR: 'checkout-error',
   CHANGES: 'checkout-changes',
   CHANGE: 'checkout-change',
@@ -107,5 +110,13 @@ export const OrderPageTestIds = {
   RESUME: 'order-resume',
   ERROR: 'order-error',
   NOT_FOUND: 'order-not-found',
-  NO_KEY: 'order-no-key',
+} as const
+
+/** The page Stripe returns to (#7011). */
+export const CheckoutCompleteTestIds = {
+  ROOT: 'checkout-complete-page',
+  NUMBER: 'checkout-complete-number',
+  STATE: 'checkout-complete-state',
+  VIEW_ORDER: 'checkout-complete-view-order',
+  NOT_FOUND: 'checkout-complete-not-found',
 } as const

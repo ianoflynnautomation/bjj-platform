@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import { useState, type JSX } from 'react'
 import { Link } from 'react-router'
 import PageErrorBoundary from '@/components/error/page-error-boundary'
 import PageLayout from '@/components/layout/page-layout'
@@ -10,12 +10,53 @@ import { BasketTestIds } from '@/constants/merchDataTestIds'
 import { BasketLines } from '@/features/merch/components/basket-lines'
 import { useBasketView } from '@/features/merch/hooks/useBasketView'
 import { formatPrice } from '@/features/merch/utils/merch-format'
+import { readOpenCheckout } from '@/features/merch/utils/open-checkout'
+import { Button } from '@/components/ui/button/button'
+import { goToCheckout } from '@/lib/checkout-redirect'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { buttonVariants } from '@/lib/button-variants'
 
 const { basket: copy } = uiContent.merch
 
 /** The shopper's basket (#6005, #6010). Kept in this browser; no account needed. */
+const HOLD_TIME = new Intl.DateTimeFormat('en-IE', {
+  timeStyle: 'short',
+  timeZone: 'Europe/Dublin',
+})
+
+/**
+ * The checkout this tab started and left unpaid, while its hold lasts: the same
+ * Stripe page again (#7011, research R5). An account holder can also return to
+ * it from their orders.
+ */
+const ResumePayment = function ResumePayment(): JSX.Element | null {
+  const [open] = useState(() => readOpenCheckout(Date.now()))
+  if (open === null) {
+    return null
+  }
+  return (
+    <div
+      role="status"
+      className="rounded-xl bg-surface-solid p-4 ring-1 ring-hairline"
+      data-testid={BasketTestIds.RESUME}
+    >
+      <p className="text-fg">
+        {copy.resume.message(
+          open.orderNumber,
+          HOLD_TIME.format(new Date(open.holdExpiresAt))
+        )}
+      </p>
+      <Button
+        className="mt-3"
+        onClick={() => void goToCheckout(open.checkoutUrl)}
+        data-testid={BasketTestIds.RESUME_BUTTON}
+      >
+        {copy.resume.button}
+      </Button>
+    </div>
+  )
+}
+
 export default function BasketPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   const view = useBasketView()
@@ -82,6 +123,7 @@ export default function BasketPage(): JSX.Element {
           <h1 className="display-expanded text-3xl font-bold text-fg">
             {copy.title}
           </h1>
+          <ResumePayment />
           {content}
         </section>
       </PageLayout>

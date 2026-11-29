@@ -60,6 +60,11 @@ export const merch = {
     title: 'Your basket',
     empty: 'Your basket is empty.',
     emptyLink: 'Browse BJJ Éire merch',
+    resume: {
+      message: (number: string, time: string): string =>
+        `Order ${number} is waiting for payment. Its items are held for you until ${time}.`,
+      button: 'Return to payment',
+    },
     loadFailed: 'Your basket could not be loaded.',
     size: (size: string): string => `Size ${size}`,
     each: (price: string): string => `${price} each`,
@@ -90,7 +95,12 @@ export const merch = {
     backToBasket: 'Back to basket',
     detailsHeading: 'Your details',
     guestNote:
-      'No account needed. We email your receipt and a link to your order.',
+      'No account needed. We email your receipt. To see your order later, sign in with the same email.',
+    signedInNote:
+      'You are signed in, so this order will be kept in your account.',
+    signedInUnsavedNote:
+      'You are signed in, but your account is not finished, so this order is not kept in it yet. Add your name in My account first to keep your orders there.',
+    emailLocked: 'The email of your account. Sign out to use another one.',
     name: 'Full name',
     email: 'Email',
     addressHeading: 'Delivery address',
@@ -154,6 +164,25 @@ export const merch = {
       fallback: 'Something went wrong. Nothing was charged; please try again.',
     },
   },
+  checkoutComplete: {
+    documentTitle: 'Thank you | BJJ Éire',
+    heading: 'Thank you',
+    number: (number: string): string => `Order ${number}`,
+    states: {
+      AWAITING_PAYMENT:
+        'Your payment is being confirmed. This page updates by itself in a moment.',
+      CONFIRMED:
+        'Your payment is confirmed and a receipt is on its way to your email.',
+      NOT_PAID: 'This order was not paid, so nothing was charged.',
+    },
+    stillConfirming:
+      'Your payment is taking longer than usual to confirm. We will email you as soon as it does; there is no need to pay again.',
+    notFound:
+      'We could not find this checkout. If you paid, a receipt is on its way to your email.',
+    viewOrder: 'View your order',
+    viewOrderHint: 'Sign in with the email you paid with to see the order.',
+    backToBasket: 'Back to basket',
+  },
   order: {
     documentTitle: 'Your order | BJJ Éire',
     title: (number: string): string => `Order ${number}`,
@@ -161,8 +190,9 @@ export const merch = {
     notFound: {
       title: 'Order not found',
       message:
-        'Open the order with the link in your confirmation email. The link must be complete, including the part after #.',
+        'This order is not in this account. Orders appear in the account signed in with the email they were placed with.',
     },
+    backToOrders: 'All my orders',
     statuses: {
       AWAITING_PAYMENT: 'Waiting for payment',
       CONFIRMED: 'Confirmed',
@@ -170,8 +200,6 @@ export const merch = {
       EXPIRED: 'Not paid',
       REFUNDED: 'Refunded',
     },
-    noKeyAfterPayment:
-      'Thank you. If your payment went through, your order is confirmed and a receipt with a link to your order is on its way to your email.',
     confirming:
       'Your payment is being confirmed. This page updates by itself in a moment.',
     stillConfirming:

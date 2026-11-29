@@ -1,16 +1,16 @@
 import type { JSX } from 'react'
 import { uiContent } from '@/config/ui-content'
 import { OrderPageTestIds } from '@/constants/merchDataTestIds'
-import type { OrderDto } from '@/types/orders'
+import type { AccountOrderDto } from '@/types/orders'
 import { formatPrice } from '../utils/merch-format'
 
 const { order: copy, checkout } = uiContent.merch
 
 interface OrderDetailsProps {
-  order: OrderDto
+  order: AccountOrderDto
 }
 
-/** What was bought, what it cost and where it goes (#6011). */
+/** What was bought, what it cost and where it goes (#7009). */
 export const OrderDetails = function OrderDetails({
   order,
 }: OrderDetailsProps): JSX.Element {

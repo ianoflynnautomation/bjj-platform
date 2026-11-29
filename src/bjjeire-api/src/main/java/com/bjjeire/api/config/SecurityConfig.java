@@ -156,7 +156,7 @@ public class SecurityConfig {
                                     ApiRoutes.BJJEIRE_COMPETITION + "/**")
                             .permitAll();
                     // Ahead of the writer-only catch-all below.
-                    merchRules(authorize, writerAuthority);
+                    merchRules(authorize, writerAuthority, guestOrAccountHolder(accountHolder));
                     writerCatchAll(authorize, writerAuthority, workforceAccount);
                 })
                 .oauth2ResourceServer(oauth2 -> oauth2.authenticationEntryPoint(problemHandlers)
@@ -187,14 +187,31 @@ public class SecurityConfig {
     }
 
     /**
+     * Checkout takes no token (a guest) or an account token (ADR-0019, research R10). A token that is not valid never
+     * gets here (401), and any other principal, such as the organiser's, is refused rather than treated as a guest.
+     */
+    private static AuthorizationManager<RequestAuthorizationContext> guestOrAccountHolder(
+            AuthorizationManager<RequestAuthorizationContext> accountHolder) {
+        return (authentication, context) -> {
+            Authentication current = authentication.get();
+            if (current == null || current instanceof AnonymousAuthenticationToken || !current.isAuthenticated()) {
+                return new AuthorizationDecision(true);
+            }
+            return accountHolder.authorize(authentication, context);
+        };
+    }
+
+    /**
      * BJJ Éire merch (ADR-0016). The admin rules come first: the public patterns {@code /product/*} and
      * {@code /order/*} would otherwise match {@code /admin} and make the admin lists public. No method restriction on
-     * them, so HEAD is covered too. Guests need no token: they check out without an account (spec {@code #6012}) and
-     * read an order with its key, which the order controller checks.
+     * them, so HEAD is covered too. Guests need no token to check out (spec {@code #6012}); an account holder may send
+     * theirs (ADR-0019). An order is read only through the account ({@code /api/v1/account/orders}, under the account
+     * rule) or by the admin; a GET on any other {@code /order/*} path is open only so it answers 404, not 401.
      */
     private static void merchRules(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
-            String writerAuthority) {
+            String writerAuthority,
+            AuthorizationManager<RequestAuthorizationContext> guestOrAccountHolder) {
         authorize
                 .requestMatchers(
                         ApiRoutes.PRODUCT + "/admin",
@@ -212,8 +229,8 @@ public class SecurityConfig {
                         ApiRoutes.PRODUCT + "/photo/**",
                         ApiRoutes.ORDER + "/*")
                 .permitAll()
-                .requestMatchers(HttpMethod.POST, ApiRoutes.ORDER, ApiRoutes.ORDER + "/*/checkout")
-                .permitAll();
+                .requestMatchers(HttpMethod.POST, ApiRoutes.ORDER)
+                .access(guestOrAccountHolder);
     }
 
     /**
@@ -335,8 +352,8 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(properties.cors().allowedOrigins());
         configuration.setAllowedMethods(List.of("GET", "HEAD", "OPTIONS", "POST", "PUT", "DELETE"));
-        // X-Order-Key: a guest reads their order with the key from its link (ADR-0016).
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Order-Key"));
+        // No order key header any more: an order is read only through the account (ADR-0019, FR-014).
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setExposedHeaders(
                 List.of("X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset", "Retry-After"));
 

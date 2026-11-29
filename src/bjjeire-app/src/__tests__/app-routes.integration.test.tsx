@@ -463,7 +463,8 @@ const MERCH_ROUTES = [
   paths.product.getHref('rashguard'),
   paths.basket.path,
   paths.checkout.path,
-  paths.order.getHref('0123456789abcdef01234567'),
+  paths.checkoutComplete.getHref('cs_test_x'),
+  paths.accountOrder.getHref('0123456789abcdef01234567'),
   paths.adminShop.path,
   paths.adminShopProduct.getHref('0123456789abcdef01234567'),
 ]

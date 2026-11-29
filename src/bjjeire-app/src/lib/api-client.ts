@@ -31,9 +31,10 @@ function isAdminRead(url: string | undefined): boolean {
 }
 
 /**
- * Routes that act for the signed-in competitor and carry the competitor
- * token, whatever the method (ADR-0012). The organiser token is never sent
- * on them, and the competitor token is never sent anywhere else.
+ * Routes that act for the signed-in account holder and carry the account
+ * token, whatever the method (ADR-0012, ADR-0019). The organiser token is
+ * never sent on them. The account token is sent nowhere else, except on a
+ * checkout made while signed in.
  */
 function isAccountRoute(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`.split('?')[0]
@@ -48,17 +49,32 @@ function isAccountRoute(url: string | undefined): boolean {
 }
 
 /**
- * The shop's guest writes (ADR-0016, #6012): starting a checkout and
- * returning to one. A guest has no account, so these carry no token and must
- * never load the organiser sign-in.
+ * Starting a checkout (ADR-0016, #6012). A guest sends no token; a signed-in
+ * account holder sends theirs, so the order belongs to the account (#7007).
+ * It never loads the organiser sign-in.
  */
-function isGuestOrderWrite(url: string | undefined): boolean {
+function isCheckoutWrite(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`.split('?')[0]
-  const { orders } = API_RESOURCE_ROUTES
-  return (
-    path === orders ||
-    new RegExp(`^${orders}/[0-9a-f]{24}/checkout$`, 'u').test(path)
-  )
+  return path === API_RESOURCE_ROUTES.orders
+}
+
+/**
+ * The account token for a checkout, or null for a guest. A session that can no
+ * longer give a token checks out as a guest with the email shown, and the
+ * order then links by that email (spec edge case "sign-in expires during
+ * checkout").
+ */
+async function optionalAccountToken(): Promise<string | null> {
+  try {
+    const { hasAccountSession, getAccountToken } =
+      await import('@/lib/account-auth')
+    return (await hasAccountSession()) ? await getAccountToken() : null
+  } catch (error) {
+    logger.warn('Checkout continues as a guest: no account token', {
+      message: error instanceof Error ? error.message : String(error),
+    })
+    return null
+  }
 }
 
 class ApiService {
@@ -85,10 +101,14 @@ class ApiService {
         }
         return config
       }
-      if (
-        (method === 'get' && !isAdminRead(config.url)) ||
-        isGuestOrderWrite(config.url)
-      ) {
+      if (method === 'post' && isCheckoutWrite(config.url)) {
+        const token = await optionalAccountToken()
+        if (token !== null) {
+          config.headers.set('Authorization', `Bearer ${token}`)
+        }
+        return config
+      }
+      if (method === 'get' && !isAdminRead(config.url)) {
         return config
       }
       // Public reads never need a token, so the sign-in code loads only for a write or an admin read.

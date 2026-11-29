@@ -5,6 +5,7 @@ import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.event.BjjEvent;
 import com.bjjeire.api.gym.Gym;
+import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
 import com.bjjeire.api.store.Store;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -41,7 +42,17 @@ public final class SeederJson {
                 List.of(BjjEireCompetition.class, Account.class, BjjEireCompetitionRegistration.class)) {
             mapper.addMixIn(auditedType, AuditJsonMixin.class);
         }
+        mapper.addMixIn(MerchOrder.class, CreatedAtJsonMixin.class);
         return mapper;
+    }
+
+    /** Orders store only their creation time, under {@code createdAt}. */
+    private interface CreatedAtJsonMixin {
+        @JsonProperty("createdAt")
+        Instant getCreatedOnUtc();
+
+        @JsonProperty("createdAt")
+        void setCreatedOnUtc(Instant value);
     }
 
     private interface AuditJsonMixin {

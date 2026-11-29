@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: In progress. Phases 1–3 built (decisions, the rename, User Story 1); living spec: [specs/features/accounts.md](../features/accounts.md). User Stories 2–7 not built
+**Status**: In progress. Phases 1–4 built (decisions, the rename, User Stories 1 and 2); living spec: [specs/features/accounts.md](../features/accounts.md). User Stories 3–7 not built
 
 **Input**: User description: "I think user profile should be able to see competitions and shop orders. The competition profile should maybe be user profile in which user can manage competitions and also see order history from merch purchases." Follow-up: "Whatever is the modern best practice to handle [claiming past guest orders and deleting an account]. No shortcuts or hacks to make it work. If a lot of refactor is needed this is fine. I want the best product."
 

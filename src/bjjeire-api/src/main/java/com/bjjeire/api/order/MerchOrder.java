@@ -12,7 +12,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
-/** One guest's purchase of BJJ Éire merch (specs/database-contracts/merch-order.md). */
+/** One purchase of BJJ Éire merch, by a guest or an account holder (specs/database-contracts/merch-order.md). */
 @Getter
 @Setter
 @Builder(toBuilder = true)
@@ -29,15 +29,17 @@ public class MerchOrder {
     /** {@code BJE-<yyyymmdd>-<6 base32>}, the Irish date it was made. Unique. */
     private String number;
 
-    /** SHA-256 hex of the access key in the order's link (research R6). Never returned by any route. */
-    private String accessKeyHash;
+    /**
+     * The account that placed the order while signed in (#7007, ADR-0019), or null for a guest order. Never returned by
+     * any route. Removed when that account is deleted ({@link #releasedAt}).
+     */
+    private String accountId;
 
     /**
-     * The access key itself, kept only until the confirmation mail is built from it (ADR-0018). Removed when the order
-     * is confirmed or refunded; an expired order keeps it, because a late payment can still confirm it, and is deleted
-     * 30 days later. Never returned by any route.
+     * Set when the account the order belonged to was deleted (accounts User Story 5). A released order never links to
+     * an account again, and its mails carry no account link (#7024, #7025).
      */
-    private String accessKey;
+    private Instant releasedAt;
 
     private OrderStatus status;
 

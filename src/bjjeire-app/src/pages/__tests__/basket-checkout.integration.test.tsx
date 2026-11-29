@@ -16,12 +16,35 @@ import {
   seedDelivery,
 } from '@/features/merch/testing/order-test-helpers'
 import { addToBasket, readBasket } from '@/features/merch/utils/basket'
-import { orderKeyStorageKey } from '@/features/merch/utils/order-key'
+import {
+  OPEN_CHECKOUT_STORAGE_KEY,
+  rememberOpenCheckout,
+} from '@/features/merch/utils/open-checkout'
+import { seedOwnProfile } from '@/features/account/testing/account-test-helpers'
+import { createBasicAccount } from '@/testing/factories/account.factory'
 import { createProduct } from '@/testing/factories/product.factory'
 import { createOrderCheckout } from '@/testing/factories/order.factory'
 import type { ProductDto } from '@/types/products'
 
 const { basket: basketCopy, checkout: copy } = uiContent.merch
+
+const { accountMsal } = vi.hoisted(() => ({
+  accountMsal: {
+    initialize: vi.fn(() => Promise.resolve()),
+    getAllAccounts: vi.fn<() => object[]>(() => []),
+    acquireTokenSilent: vi.fn(() =>
+      Promise.resolve({ accessToken: 'account-token' })
+    ),
+    loginPopup: vi.fn(() => Promise.resolve({})),
+    logoutPopup: vi.fn(() => Promise.resolve()),
+    clearCache: vi.fn(() => Promise.resolve()),
+  },
+}))
+
+vi.mock('@/lib/account-msal-config', () => ({
+  accountMsalInstance: accountMsal,
+  accountLoginRequest: { scopes: ['access_as_account'] },
+}))
 
 const assign = vi.fn<(url: string) => void>()
 
@@ -54,10 +77,15 @@ function tee(overrides: Partial<ProductDto> = {}): ProductDto {
 
 async function fillDetails(
   user: ReturnType<typeof renderShopRoute>['user'],
-  country: 'IE' | 'GB' = 'IE'
+  country: 'IE' | 'GB' = 'IE',
+  nameAndEmail = true
 ): Promise<void> {
-  await user.type(await screen.findByLabelText(copy.name), 'Aoife Byrne')
-  await user.type(screen.getByLabelText(copy.email), 'aoife@example.test')
+  if (nameAndEmail) {
+    await user.type(await screen.findByLabelText(copy.name), 'Aoife Byrne')
+    await user.type(screen.getByLabelText(copy.email), 'aoife@example.test')
+  } else {
+    await screen.findByLabelText(copy.name)
+  }
   await user.type(screen.getByLabelText(copy.line1), '1 Shop Street')
   await user.type(screen.getByLabelText(copy.town), 'Galway')
   await user.type(screen.getByLabelText(copy.county), 'Galway')
@@ -74,6 +102,7 @@ describe('Basket and checkout (User Story 3)', () => {
   beforeEach(() => {
     localStorage.clear()
     sessionStorage.clear()
+    accountMsal.getAllAccounts.mockReturnValue([])
     vi.stubGlobal('location', { href: window.location.href, assign })
   })
 
@@ -232,7 +261,7 @@ describe('Basket and checkout (User Story 3)', () => {
     seedCatalogue([harp()])
     seedDelivery(650)
     addToBasket('0000000000000000000000a1', 'M', 2, 5)
-    const checkout = createOrderCheckout({ orderKey: 'the-key' })
+    const checkout = createOrderCheckout({ orderNumber: 'BJE-20261123-GUEST1' })
     const orders = captureCreateOrder(orderCreated(checkout))
     const { user } = renderShopRoute(paths.checkout.getHref())
 
@@ -268,9 +297,103 @@ describe('Basket and checkout (User Story 3)', () => {
       },
     ])
     expect(orders.authorizations()).toEqual([null])
-    expect(sessionStorage.getItem(orderKeyStorageKey(checkout.orderId))).toBe(
-      'the-key'
+    // #7011: no key any more; the basket can offer the same payment while the hold lasts.
+    expect(
+      JSON.parse(sessionStorage.getItem(OPEN_CHECKOUT_STORAGE_KEY) ?? '{}')
+    ).toEqual({
+      orderNumber: 'BJE-20261123-GUEST1',
+      checkoutUrl: checkout.checkoutUrl,
+      holdExpiresAt: checkout.holdExpiresAt,
+    })
+  })
+
+  // #7006 #7007
+  it('given a signed-in account holder, when the checkout opens, then their name and email are filled in, the email cannot be changed, and the order carries their account', async () => {
+    accountMsal.getAllAccounts.mockReturnValue([{ username: 'aoife' }])
+    seedOwnProfile(
+      createBasicAccount({
+        email: 'aoife@account.test',
+        firstName: 'Aoife',
+        lastName: 'Byrne',
+      })
     )
+    seedCatalogue([harp()])
+    seedDelivery(650)
+    addToBasket('0000000000000000000000a1', 'M', 1, 5)
+    const orders = captureCreateOrder(orderCreated(createOrderCheckout()))
+    const { user } = renderShopRoute(paths.checkout.getHref())
+
+    expect(await screen.findByLabelText(copy.name)).toHaveValue('Aoife Byrne')
+    const email = screen.getByLabelText(copy.email)
+    expect(email).toHaveValue('aoife@account.test')
+    expect(email).toHaveAttribute('readonly')
+    expect(screen.getByTestId(CheckoutTestIds.SIGNED_IN)).toHaveTextContent(
+      copy.signedInNote
+    )
+    await user.type(email, 'x')
+    expect(email).toHaveValue('aoife@account.test')
+    await fillDetails(user, 'IE', false)
+    await user.click(screen.getByTestId(CheckoutTestIds.SUBMIT))
+
+    await waitFor(() => expect(orders.bodies()).toHaveLength(1))
+    expect(orders.bodies()[0]).toMatchObject({
+      email: 'aoife@account.test',
+      address: { name: 'Aoife Byrne' },
+    })
+    expect(orders.authorizations()).toEqual(['Bearer account-token'])
+  })
+
+  // #7007: a holder who never saved their account has nothing to keep the order in yet, and is told so.
+  it('given a signed-in holder who has not finished their account, when the checkout opens, then the sign-in email is used but they are not told the order is kept', async () => {
+    accountMsal.getAllAccounts.mockReturnValue([{ username: 'new' }])
+    seedOwnProfile(null)
+    seedCatalogue([harp()])
+    seedDelivery(650)
+    addToBasket('0000000000000000000000a1', 'M', 1, 5)
+    renderShopRoute(paths.checkout.getHref())
+
+    const email = await screen.findByLabelText(copy.email)
+    await waitFor(() => expect(email).toHaveValue('new@example.test'))
+    expect(email).toHaveAttribute('readonly')
+    expect(screen.getByTestId(CheckoutTestIds.SIGNED_IN)).toHaveTextContent(
+      copy.signedInUnsavedNote
+    )
+    expect(screen.queryByText(copy.signedInNote)).not.toBeInTheDocument()
+  })
+
+  // #7011
+  it('given a checkout this tab left unpaid, when the shopper opens the basket while its hold lasts, then they can return to the same payment', async () => {
+    seedCatalogue([harp()])
+    rememberOpenCheckout({
+      orderNumber: 'BJE-20261123-OPEN01',
+      checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_open',
+      holdExpiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+    })
+    const { user } = renderShopRoute(paths.basket.getHref())
+
+    expect(await screen.findByTestId(BasketTestIds.RESUME)).toHaveTextContent(
+      'BJE-20261123-OPEN01'
+    )
+    await user.click(screen.getByTestId(BasketTestIds.RESUME_BUTTON))
+
+    expect(assign).toHaveBeenCalledWith(
+      'https://checkout.stripe.com/c/pay/cs_test_open'
+    )
+  })
+
+  // #7011
+  it('given a checkout whose hold has ended, when the shopper opens the basket, then no return to payment is offered', async () => {
+    seedCatalogue([harp()])
+    rememberOpenCheckout({
+      orderNumber: 'BJE-20261123-OLD001',
+      checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_old',
+      holdExpiresAt: new Date(Date.now() - 60_000).toISOString(),
+    })
+    renderShopRoute(paths.basket.getHref())
+
+    expect(await screen.findByTestId(BasketTestIds.ROOT)).toBeInTheDocument()
+    expect(screen.queryByTestId(BasketTestIds.RESUME)).not.toBeInTheDocument()
+    expect(sessionStorage.getItem(OPEN_CHECKOUT_STORAGE_KEY)).toBeNull()
   })
 
   // #6012

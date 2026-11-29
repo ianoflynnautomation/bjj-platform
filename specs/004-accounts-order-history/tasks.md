@@ -174,25 +174,25 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
 
 ### Tests first
 
-- [ ] T020 [P] [US2] API ITs (T2), in the `order` test package, with the recording Stripe fake:
+- [x] T020 [P] [US2] API ITs (T2), in the `order` test package, with the recording Stripe fake:
   - `#7006`/`#7007`: `POST /api/v1/order` with an account token stores `accountId` and the account's email, ignoring the body's email; with no token it stores no `accountId`; with an invalid token it answers 401 and creates nothing.
   - `#7008`: `GET /api/v1/account/orders` lists the account's orders newest first, with `canResumePayment` true only while the hold lasts; `POST /api/v1/account/orders/{id}/checkout` reopens the same Stripe session.
   - `#7009`: `GET /api/v1/account/orders/{id}` returns lines, delivery, amounts, status, tracking and refund.
   - `#7010`: another account's order, an unknown id and a guest order with a different email all answer the same 404 problem.
   - `#7011`: `GET /api/v1/order/checkout-status?session=` returns only `orderNumber` and `paymentState` (`AWAITING_PAYMENT`, `CONFIRMED`, `NOT_PAID`); an unknown session, or one created more than 24 h ago, answers 404.
   - Assert in `OrderIntegrationTest` that `GET /api/v1/order/{id}` and `X-Order-Key` no longer exist (FR-014).
-- [ ] T021 [P] [US2] API test (T2): every order mail (confirmed, dispatched, cancelled, refunded) links to `<site>/account/orders/{id}`, and none contains `#key=` (FR-015). Assert it in the existing order mail ITs.
-- [ ] T022 [P] [US2] SPA tests:
+- [x] T021 [P] [US2] API test (T2): every order mail (confirmed, dispatched, cancelled, refunded) links to `<site>/account/orders/{id}`, and none contains `#key=` (FR-015). Assert it in the existing order mail ITs.
+- [x] T022 [P] [US2] SPA tests:
   - `pages/__tests__/checkout-page.integration.test.tsx`: signed in, the name and email are filled in and the email is read-only, and the order request carries the account token; signed out, there is no sign-in step (`#7006`, `#7011`).
   - `pages/__tests__/account-orders-page.integration.test.tsx` and `account-order-page.integration.test.tsx`: the list, details and "Return to payment" (`#7008`, `#7009`).
   - `pages/__tests__/checkout-complete-page.integration.test.tsx`: it shows the order number and payment state only, with "View your order" (`#7011`).
   - `pages/__tests__/basket-page.integration.test.tsx`: it resumes from the session-stored Stripe URL while the hold lasts.
   - Update `contracts/pact/` for the account order routes and checkout-status.
-- [ ] T023 [US2] List the T6 scenarios `#7006`, `#7008`, `#7009` and `#7011` for `bjjeire-tests/specs/features/accounts.md`. Use seeded orders (data-model § Test seed), so no Stripe payment is needed.
+- [x] T023 [US2] List the T6 scenarios `#7006`, `#7008`, `#7009` and `#7011` for `bjjeire-tests/specs/features/accounts.md`. Use seeded orders (data-model § Test seed), so no Stripe payment is needed.
 
 ### Implementation
 
-- [ ] T024 [US2] API, in the `order` package:
+- [x] T024 [US2] API, in the `order` package:
   - **Order fields:** `MerchOrder.accountId` (ObjectId string or null) and `releasedAt` (instant or null). Remove `accessKey`, `OrderAccessKeys`, `X-Order-Key`, `GET /{id}` and the guest `POST /{id}/checkout`.
   - **New routes:** `AccountOrderController` at `/api/v1/account/orders` (list, get, resume) and the `checkout-status` route. Stripe's `success_url` becomes `/shop/checkout/complete?session_id={CHECKOUT_SESSION_ID}`.
   - **Indexes:** `ix_order_account_created` (`accountId`, `createdAt` desc, partial on `accountId` existing), in `config/MongoIndexInitializer`.
@@ -201,8 +201,8 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
   - **Docs:** update `specs/database-contracts/merch-order.md`.
 
   Makes T020 and T021 pass.
-- [ ] T025 [US2] _(partly done in slice 1: `shopper@acceptance.bjjeire.test` is seeded with basic details only and checked in `SeederIT`; the owned order and `seeder/data-test/orders/` are still to do)_ Seed `shopper@acceptance.bjjeire.test` (no competitor details) in `seeder/data-test/accounts/`, with one owned order in `seeder/data-test/orders/`: a new test-only collection directory with `_template.json`, never pruned, like registrations. Extend `SeederIT`.
-- [ ] T026 [US2] SPA:
+- [x] T025 [US2] _(the shopper account in slice 1; its owned order in `seeder/data-test/orders/` with slice 2, both checked in `SeederIT`)_ Seed `shopper@acceptance.bjjeire.test` (no competitor details) in `seeder/data-test/accounts/`, with one owned order in `seeder/data-test/orders/`: a new test-only collection directory with `_template.json`, never pruned, like registrations. Extend `SeederIT`.
+- [x] T026 [US2] SPA:
   - **Checkout:** prefill and send the token from `features/merch`.
   - **Pages:** `pages/AccountOrdersPage.tsx` and `AccountOrderPage.tsx` (reuse the order-details component), and `pages/CheckoutCompletePage.tsx`.
   - **Basket:** resume from session storage.
@@ -210,7 +210,7 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
   - **Copy and ids:** in `config/content/merch.ts` and `account.ts`, and the test-id constants.
 
   Makes T022 pass.
-- [ ] T027 [US2] Living specs:
+- [x] T027 [US2] Living specs:
   - edit `specs/features/shop.md`: FR-015, FR-016 and `#6011` are replaced; mark `#6011` withdrawn with a note, keeping its id;
   - update `specs/stc/shop/spec.md`, `contract.yaml` and `traceability.md` for the removed routes;
   - in `specs/features/accounts.md`, add US2 and its traceability rows.

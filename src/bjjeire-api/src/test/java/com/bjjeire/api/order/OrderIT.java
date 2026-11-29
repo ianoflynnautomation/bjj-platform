@@ -7,10 +7,7 @@ import com.bjjeire.api.order.ShopPaymentGateway.ShopCheckoutRequest;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.product.ProductStatus;
 import com.bjjeire.api.product.SizeId;
-import java.security.MessageDigest;
 import java.time.Duration;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -40,8 +37,7 @@ class OrderIT extends OrderIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         JsonNode body = json(response);
         String orderId = body.at("/orderId").asString();
-        String key = body.at("/orderKey").asString();
-        assertThat(Base64.getUrlDecoder().decode(key)).hasSize(32);
+        assertThat(body.has("orderKey")).isFalse();
         assertThat(body.at("/checkoutUrl").asString()).startsWith("https://checkout.stripe.test/");
         assertThat(body.at("/holdExpiresAt").asString())
                 .isEqualTo(FIXED_NOW.plus(Duration.ofMinutes(30)).toString());
@@ -55,10 +51,7 @@ class OrderIT extends OrderIntegrationTest {
         MerchOrder stored = order(orderId);
         assertThat(stored.getStatus()).isEqualTo(OrderStatus.AWAITING_PAYMENT);
         assertThat(stored.getNumber()).matches("^BJE-20260531-[A-Z2-7]{6}$");
-        assertThat(stored.getAccessKeyHash())
-                .isEqualTo(HexFormat.of()
-                        .formatHex(MessageDigest.getInstance("SHA-256")
-                                .digest(key.getBytes(java.nio.charset.StandardCharsets.US_ASCII))));
+        assertThat(stored.getAccountId()).isNull();
         assertThat(stored.getEmail()).isEqualTo("aoife@example.test");
         assertThat(stored.getItemsCents()).isEqualTo(13_500);
         assertThat(stored.getDeliveryCents()).isEqualTo(650);
@@ -86,8 +79,9 @@ class OrderIT extends OrderIntegrationTest {
         assertThat(checkout.address().country()).isEqualTo("IE");
         assertThat(checkout.expiresAt()).isEqualTo(FIXED_NOW.plus(Duration.ofMinutes(32)));
         assertThat(checkout.idempotencyKey()).isEqualTo("order-checkout-" + orderId + "-1");
-        assertThat(checkout.successUrl()).isEqualTo(SITE + "/shop/orders/" + orderId + "?checkout=complete");
-        assertThat(checkout.successUrl() + checkout.cancelUrl()).doesNotContain(key);
+        assertThat(checkout.successUrl()).isEqualTo(SITE + "/shop/checkout/complete?session_id={CHECKOUT_SESSION_ID}");
+        assertThat(checkout.cancelUrl()).isEqualTo(SITE + "/shop/basket?checkout=cancelled");
+        assertThat(checkout.successUrl() + checkout.cancelUrl()).doesNotContain(orderId);
     }
 
     @Test
@@ -219,12 +213,12 @@ class OrderIT extends OrderIntegrationTest {
     void shouldRefuseAFourthUnpaidOrderFromTheSameEmail() {
         Product harp = product("by-email", 4500, stock(SizeId.M, 10));
         for (int i = 1; i <= 3; i++) {
-            orderService.create(command(harp, "Same@example.test"), "10.0.0." + i);
+            orderService.create(command(harp, "Same@example.test"), "10.0.0." + i, null);
         }
 
         ResponseStatusException refused = org.junit.jupiter.api.Assertions.assertThrows(
                 ResponseStatusException.class,
-                () -> orderService.create(command(harp, "same@example.test"), "10.0.0.4"));
+                () -> orderService.create(command(harp, "same@example.test"), "10.0.0.4", null));
 
         assertThat(refused.getBody().getType().toString()).isEqualTo("urn:bjjeire:too-many-unpaid");
         assertThat(held(harp.getId(), SizeId.M)).isEqualTo(3);
@@ -252,7 +246,7 @@ class OrderIT extends OrderIntegrationTest {
         List<String> ids = new java.util.ArrayList<>();
         for (int i = 1; i <= 3; i++) {
             ids.add(orderService
-                    .create(command(harp, "slots@example.test"), "10.3.0." + i)
+                    .create(command(harp, "slots@example.test"), "10.3.0." + i, null)
                     .orderId());
         }
         MerchOrder first = order(ids.getFirst());
@@ -260,15 +254,15 @@ class OrderIT extends OrderIntegrationTest {
         MerchOrder second = order(ids.get(1));
         postSignedWebhook(paidEvent("evt_slot_paid", second));
 
-        orderService.create(command(harp, "slots@example.test"), "10.3.0.4");
-        orderService.create(command(harp, "slots@example.test"), "10.3.0.5");
+        orderService.create(command(harp, "slots@example.test"), "10.3.0.4", null);
+        orderService.create(command(harp, "slots@example.test"), "10.3.0.5", null);
 
         assertThat(order(ids.getFirst()).getEmailSlot()).isNull();
         assertThat(order(ids.get(1)).getEmailSlot()).isNull();
         assertThat(order(ids.get(1)).getIpSlot()).isNull();
         ResponseStatusException fourth = org.junit.jupiter.api.Assertions.assertThrows(
                 ResponseStatusException.class,
-                () -> orderService.create(command(harp, "slots@example.test"), "10.3.0.6"));
+                () -> orderService.create(command(harp, "slots@example.test"), "10.3.0.6", null));
         assertThat(fourth.getBody().getType().toString()).isEqualTo("urn:bjjeire:too-many-unpaid");
     }
 
@@ -302,7 +296,7 @@ class OrderIT extends OrderIntegrationTest {
                 Product.class);
         setDeliveryFee(900);
 
-        JsonNode read = json(getOrder(orderId, checkout.at("/orderKey").asString()));
+        JsonNode read = objectMapper.valueToTree(OrderServiceImpl.toDto(order(orderId), FIXED_NOW));
         assertThat(read.at("/lines/0/unitPriceCents").asInt()).isEqualTo(4500);
         assertThat(read.at("/lines/0/productName").asString()).isEqualTo("Harp Rashguard price-kept");
         assertThat(read.at("/deliveryCents").asInt()).isEqualTo(650);

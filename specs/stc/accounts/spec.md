@@ -5,7 +5,7 @@ database: specs/database-contracts/account.md, specs/database-contracts/merch-or
 api_package: com.bjjeire.api.account, com.bjjeire.api.order, com.bjjeire.api.registration
 spa: src/bjjeire-app/src/features/account, src/bjjeire-app/src/features/merch, src/bjjeire-app/src/features/account-admin
 acceptance: bjjeire-tests/tests/features/accounts/
-status: living (US1); draft (US2–US7, not built)
+status: living (US1, US2); draft (US3–US7, not built)
 ---
 
 # STC: Accounts and order history
@@ -67,31 +67,53 @@ And `profileComplete` and the eligibility rules are unchanged.
 
 Protected competitor accounts created before this feature; none exist.
 
-### User Story 2 — Orders placed while signed in (not built)
+### User Story 2 — Orders placed while signed in (built)
 
 ### `#7006` — Checkout is prefilled for a signed-in holder (P1)
 
-**Owns**: T4 `checkout-page.integration.test.tsx`. Planned.
+Given a signed-in account holder at checkout,
+When the checkout form opens,
+Then their name and account email are filled in, and the email cannot be changed.
+
+**Owns**: T4 `basket-checkout.integration.test.tsx` (`given a signed-in account holder…`).
 
 ### `#7007` — A signed-in order belongs to the account from creation (P1)
 
-**Owns**: T2 order IT. Planned.
+Given a signed-in account holder,
+When they place an order (`POST /api/v1/order` with an account token),
+Then the order stores their `accountId` and their account's email, whatever the body says, paid or not,
+And a token that is present but no longer valid answers 401 and the organiser's 403; neither creates anything.
+
+**Owns**: T2 `AccountOrderIT`.
 
 ### `#7008` — The orders section lists linked orders, newest first (P1)
 
-**Owns**: T2 order IT. Planned.
+Given an account with orders,
+When its holder opens Orders (`GET /api/v1/account/orders`),
+Then every linked order shows newest first with its number, date, items, total and status, and an unpaid order within its hold offers "Return to payment" (`POST /api/v1/account/orders/{id}/checkout`, the same Stripe page).
+
+**Owns**: T2 `AccountOrderIT`; T4 `account-orders-page.integration.test.tsx`.
 
 ### `#7009` — A linked order opens with its full details (P1)
 
-**Owns**: T2 order IT. Planned.
+**Owns**: T2 `AccountOrderIT`; T4 `account-orders-page.integration.test.tsx`; T0 `order.pact.test.ts`.
 
 ### `#7010` — Another person's order answers as if it did not exist (P1)
 
-**Owns**: T2 order IT. Planned.
+Given an order linked to another account, a guest order, or an unknown id,
+When an account holder asks for it or for its payment page,
+Then the answer is the same 404 `urn:bjjeire:not-found`, and no guest read or resume of an order exists any more (FR-014).
+
+**Owns**: T2 `AccountOrderIT`.
 
 ### `#7011` — Guest checkout is unchanged; the return page shows number and state only (P1)
 
-**Owns**: T2 `checkout-status` IT; T4 `checkout-complete-page.integration.test.tsx`. Planned.
+Given a visitor who is not signed in,
+When they buy merch,
+Then checkout works with no sign-in step,
+And the page Stripe returns to (`/shop/checkout/complete?session_id=…`, `GET /api/v1/order/checkout-status`) shows only the order number and `AWAITING_PAYMENT`, `CONFIRMED` or `NOT_PAID`, with "View your order"; an unknown session or one older than 24 hours answers 404.
+
+**Owns**: T2 `AccountOrderIT`; T4 `checkout-complete-page.integration.test.tsx` and `basket-checkout.integration.test.tsx`.
 
 ### User Story 3 — Guest orders by verified email (not built)
 
@@ -123,7 +145,7 @@ Protected competitor accounts created before this feature; none exist.
 
 ### `#7018` — Every order mail leads back to the order (P1)
 
-**Owns**: T2 order mail IT; T4 `account-order-page.integration.test.tsx`. Planned.
+**Owns**: T2 order mail ITs (`AccountOrderIT`, `OrderWebhookIT`, `OrderAdminIT`: every mail links to `/account/orders/{id}`, built with US2); the sign-in half and the "not in this account" state with US4. Partly built.
 
 ### `#7019` — _Withdrawn 2026-11-29_
 

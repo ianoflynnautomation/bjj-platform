@@ -5,6 +5,7 @@ import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.event.BjjEvent;
 import com.bjjeire.api.gym.Gym;
+import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
 import com.bjjeire.api.store.Store;
@@ -66,6 +67,16 @@ public record SeederCollection(
                     "accounts",
                     Account.class,
                     entity -> ((Account) entity).getId(),
+                    entity -> {},
+                    true,
+                    false),
+            // Orders the seeded accounts own or match (test dataset only, never pruned: acceptance runs place orders
+            // through the API too). Their states are seeded directly, so acceptance needs no Stripe payment.
+            new SeederCollection(
+                    MerchOrder.ENTITY_NAME,
+                    "orders",
+                    MerchOrder.class,
+                    entity -> ((MerchOrder) entity).getId(),
                     entity -> {},
                     true,
                     false),

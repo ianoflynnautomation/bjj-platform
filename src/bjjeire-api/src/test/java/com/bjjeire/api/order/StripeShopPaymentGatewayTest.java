@@ -24,8 +24,8 @@ class StripeShopPaymentGatewayTest {
             new DeliveryAddressDto(
                     "Aoife Byrne", "1 Shop Street", "Flat 2", "Galway", "Galway", "H91 E2K3", "IE", "+353 91 000 000"),
             Instant.parse("2026-05-31T00:32:00Z"),
-            "https://bjjeire.test/shop/orders/order1?checkout=complete",
-            "https://bjjeire.test/shop/orders/order1?checkout=cancelled",
+            "https://bjjeire.test/shop/checkout/complete?session_id={CHECKOUT_SESSION_ID}",
+            "https://bjjeire.test/shop/basket?checkout=cancelled",
             "order-checkout-order1-1");
 
     @Test

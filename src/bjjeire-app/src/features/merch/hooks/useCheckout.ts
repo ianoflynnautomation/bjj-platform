@@ -6,7 +6,7 @@ import type { BasketChangeDto, CreateOrderCommand } from '@/types/orders'
 import { createOrder } from '../api/orders'
 import { removeFromBasket, setLineQuantity } from '../utils/basket'
 import { formatPrice } from '../utils/merch-format'
-import { rememberOrderKey } from '../utils/order-key'
+import { rememberOpenCheckout } from '../utils/open-checkout'
 import {
   BASKET_CHANGED,
   orderProblem,
@@ -66,9 +66,12 @@ export function useCheckout(): {
   const mutation = useMutation({
     mutationFn: ({ command }: CheckoutInput) => createOrder(command),
     onSuccess: checkout => {
-      if (checkout.orderKey) {
-        rememberOrderKey(checkout.orderId, checkout.orderKey)
-      }
+      // So the basket can offer this payment again while the hold lasts.
+      rememberOpenCheckout({
+        orderNumber: checkout.orderNumber,
+        checkoutUrl: checkout.checkoutUrl,
+        holdExpiresAt: checkout.holdExpiresAt,
+      })
       if (!goToCheckout(checkout.checkoutUrl)) {
         setError(copy.problems.fallback)
       }

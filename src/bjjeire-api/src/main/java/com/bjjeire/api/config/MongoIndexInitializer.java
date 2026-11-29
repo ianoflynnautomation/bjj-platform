@@ -331,6 +331,20 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .unique()
                         .partial(PartialIndexFilter.of(Criteria.where("ipSlot").exists(true))));
 
+        // #7008: an account's orders, newest first. Partial, so guest orders stay out of it.
+        ensure(
+                MerchOrder.ENTITY_NAME,
+                new Index()
+                        .on("accountId", Sort.Direction.ASC)
+                        .on("createdAt", Sort.Direction.DESC)
+                        .named("ix_order_account_created")
+                        .partial(PartialIndexFilter.of(
+                                Criteria.where("accountId").exists(true))));
+        // #7011: the return page asks by Stripe Checkout session id.
+        ensure(
+                MerchOrder.ENTITY_NAME,
+                new Index().on("payment.checkoutSessionId", Sort.Direction.ASC).named("ix_order_checkoutSessionId"));
+
         // Research R11: paid orders go after six years, expired ones after 30 days. Unpaid orders have none.
         ensure(
                 MerchOrder.ENTITY_NAME,

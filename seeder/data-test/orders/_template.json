@@ -1,0 +1,52 @@
+[
+  {
+    "status": "CONFIRMED",
+    "lines": [
+      {
+        "productId": "202611190000000000000001",
+        "productName": "Harp Rashguard",
+        "kind": "RASHGUARD",
+        "sizeId": "M",
+        "quantity": 1,
+        "unitPriceCents": 4500,
+        "photo": "29ae7a9e083cd3369d710e4938810b5bca4954d51d1afc7280da9b6a10b9632c"
+      }
+    ],
+    "itemsCents": 4500,
+    "deliveryCents": 650,
+    "totalCents": 5150,
+    "currency": "EUR",
+    "email": "shopper@acceptance.bjjeire.test",
+    "address": {
+      "name": "Seán Ó Briain",
+      "line1": "1 Shop Street",
+      "line2": null,
+      "town": "Galway",
+      "county": "Galway",
+      "postcode": "H91 E2K3",
+      "country": "IE",
+      "phone": null
+    },
+    "holdExpiresAt": null,
+    "payment": {
+      "status": "PAID",
+      "checkoutSessionId": null,
+      "checkoutUrl": null,
+      "paymentIntentId": null,
+      "paidAt": "2026-01-21T10:00:00Z"
+    },
+    "refund": null,
+    "dispatch": null,
+    "createdAt": "2026-01-21T09:55:00Z",
+    "expiredAt": null,
+    "refundedAt": null,
+    "clientIp": null,
+    "emailSlot": null,
+    "ipSlot": null,
+    "accountId": "<Account id, or null for a guest order>",
+    "releasedAt": null,
+    "retainUntil": "2032-01-21T10:00:00Z",
+    "id": "000000000000000000000000",
+    "number": "BJE-<yyyymmdd>-<6 base32>"
+  }
+]

@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * An order as the organiser sees it to fulfil it (#6018, FR-018): what was bought, what was paid, the shopper's contact
- * and delivery details, and where the payment, refund and dispatch stand. Never the guest's access key or its hash.
+ * and delivery details, and where the payment, refund and dispatch stand. Never the account id or the client address.
  *
  * @param paymentUnconfirmed Stripe reports the payment but no webhook confirmed it; resolve it by hand
  * @param refund set once a refund was asked for; {@code FAILED} means Stripe could not complete it (#6021)

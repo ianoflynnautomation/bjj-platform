@@ -59,6 +59,15 @@ public interface AccountService {
     Optional<SignUpProfile> findSignUpProfileById(String accountId);
 
     /**
+     * The id of the caller's account, for work another feature records against it, such as an order placed signed in
+     * (#7007).
+     *
+     * @param caller the identity from the token
+     * @return the account id, or empty before the holder's first save
+     */
+    Optional<String> findId(AccountIdentity caller);
+
+    /**
      * Returns the sign-in email of a competitor, for sign-up mail sent without a caller (the payment webhook).
      *
      * @param accountId profile id

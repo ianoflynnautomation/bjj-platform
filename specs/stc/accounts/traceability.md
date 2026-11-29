@@ -2,7 +2,7 @@
 
 Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 [specs/features/accounts.md](../../features/accounts.md). Only built issues
-have rows; `#7006`–`#7034` follow with their slices.
+have rows; `#7012`–`#7034` follow with their slices (`#7018` partly).
 
 | Issue | Layer | Test path | Implementation path |
 | ----- | ----- | --------- | ------------------- |
@@ -26,6 +26,22 @@ have rows; `#7006`–`#7034` follow with their slices.
 | `#7004` | T1 unit | `src/bjjeire-api/src/test/java/com/bjjeire/api/account/SaveAccountCommandTest.java` (`shouldCallAnAccountCompleteOnlyWithNamesAndCompetitorDetails…`) | `account/Account`, `account/CompetitorDetails` |
 | `#7004` | T2 IT and T1 unit | existing eligibility and sign-up tests, unchanged: `registration/RegistrationIT.java` (T2), `registration/EligibilityTest.java` (T1, moved) | `registration/RegistrationServiceImpl.getEligibleDivisions`, `registration/Eligibility`, `registration/EligibleDivisionController` |
 | `#7004` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7006` | T4 SPA (owner) | `src/bjjeire-app/src/pages/__tests__/basket-checkout.integration.test.tsx` (`given a signed-in account holder, when the checkout opens…`, `given a signed-in holder who has not finished their account…`) | `features/merch/hooks/useCheckoutAccount.ts`, `features/merch/components/checkout-form.tsx` (`initialDetails`, `emailLocked`), `pages/CheckoutPage.tsx`, `lib/api-client.ts` (`optionalAccountToken`) |
+| `#7006` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7007` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/order/AccountOrderIT.java` (`shouldMakeAnOrderPlacedSignedInBelongToTheAccountWithItsEmailWhetherOrNotItIsPaid`, `shouldRefuseAnInvalidOrOrganiserTokenAndCreateNothing`) | `order/OrderController.createOrder`, `order/OrderServiceImpl.create`, `config/SecurityConfig.guestOrAccountHolder`, `account/AccountService.findId` |
+| `#7008` | T2 IT (owner) | `AccountOrderIT.java` (`shouldListTheAccountsOrdersNewestFirstAndOfferPaymentOnlyWhileTheHoldLasts`, `shouldReturnTheSameStripePageWhileTheHoldLastsAndSayWhenItHasEnded`) | `order/AccountOrderController`, `OrderServiceImpl.listForAccount`, `resumeForAccount`, index `ix_order_account_created` |
+| `#7008` | T4 SPA | `src/bjjeire-app/src/pages/__tests__/account-orders-page.integration.test.tsx` (list, empty, more than one page, return to payment) | `pages/AccountOrdersPage.tsx`, `features/merch/hooks/useOwnOrders.ts` |
+| `#7008` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned; seeded `shopper@` order) | running images |
+| `#7009` | T2 IT (owner) | `AccountOrderIT.java` (`shouldShowALinkedOrdersItemsAmountsDeliveryStatusTrackingAndRefund`: dispatch and tracking, then a pending refund) | `OrderServiceImpl.getForAccount`, `order/AccountOrderDto` |
+| `#7009` | T4 SPA | `account-orders-page.integration.test.tsx` (`given a linked order…` with its total and address text, `given a refunded order…`) | `pages/AccountOrderPage.tsx`, `features/merch/components/order-details.tsx` |
+| `#7009` | T0 Pact | `src/bjjeire-app/src/contracts/pact/order.pact.test.ts` (`GET /api/v1/account/orders/{id}`, `GET /api/v1/account/orders`); provider state `an account holder with a confirmed order is signed in` | `order/AccountOrderController` |
+| `#7009` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7010` | T2 IT (owner) | `AccountOrderIT.java` (`shouldAnswerAnotherAccountsOrderAGuestOrderAndAnUnknownIdWithTheSameNotFound`, `shouldOfferNoGuestReadOrResumeOfAnOrder`, `shouldNoLongerAllowAnOrderKeyHeaderFromTheBrowser`); `account/AccountPrivacyIT.java` (no route takes an account id) | `OrderServiceImpl.linked`, `linkedTo` |
+| `#7010` | T4 SPA | `account-orders-page.integration.test.tsx` (`given an order that is not linked…`) | `pages/AccountOrderPage.tsx` |
+| `#7011` | T2 IT (owner) | `AccountOrderIT.java` (`shouldTakeAGuestOrderWithNoTokenAndLinkItToNoAccount`, `shouldTellTheReturnPageOnlyTheOrderNumberAndPaymentStateBySession`, `shouldSayNotPaidForAnExpiredCheckoutAndNotFoundForAnUnknownOrOldSession`); `config/MerchRouteAuthorizationIT.java` | `OrderController.getCheckoutStatus`, `OrderServiceImpl.checkoutStatus`, `CheckoutPaymentState`, index `ix_order_checkoutSessionId` |
+| `#7011` | T4 SPA | `src/bjjeire-app/src/pages/__tests__/checkout-complete-page.integration.test.tsx`; `basket-checkout.integration.test.tsx` (guest checkout, return to payment from the basket) | `pages/CheckoutCompletePage.tsx`, `features/merch/hooks/useCheckoutStatus.ts`, `pages/BasketPage.tsx`, `features/merch/utils/open-checkout.ts` |
+| `#7011` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7018` | T2 IT (mails, partly) | `AccountOrderIT.java` (`shouldLinkTheConfirmationMailToTheOrderInTheAccount`), `OrderWebhookIT.java`, `OrderAdminIT.java` (dispatch, cancellation, refund mails link to `/account/orders/{id}`) | `order/OrderMails.accountLink`, `viewYourOrder` |
 
 Not a requirement issue: the start-up check of tasks.md T012 (ADR-0019, research R2) is
 `src/bjjeire-api/src/test/java/com/bjjeire/api/config/AccountIssuerGuardTest.java` → `config/AccountIssuerGuard`.

@@ -6,20 +6,28 @@ import { server } from '@/testing/msw/server'
 import { renderWithProviders } from '@/testing/render-utils'
 import { testApiUrl } from '@/testing/seed-helpers'
 import { createPaginatedProducts } from '@/testing/factories/product.factory'
-import { createDelivery } from '@/testing/factories/order.factory'
+import {
+  createDelivery,
+  createPaginatedOrders,
+} from '@/testing/factories/order.factory'
 import type {
+  AccountOrderDto,
+  AccountOrderSummaryDto,
+  CheckoutStatusDto,
   CreateOrderCommand,
   OrderCheckoutDto,
-  OrderDto,
 } from '@/types/orders'
 import type { ProductDto, ProductSummaryDto } from '@/types/products'
 import BasketPage from '@/pages/BasketPage'
 import CheckoutPage from '@/pages/CheckoutPage'
-import OrderPage from '@/pages/OrderPage'
+import AccountOrderPage from '@/pages/AccountOrderPage'
+import AccountOrdersPage from '@/pages/AccountOrdersPage'
+import CheckoutCompletePage from '@/pages/CheckoutCompletePage'
 import ProductPage from '@/pages/ProductPage'
 import { PRODUCTS_API } from './merch-test-helpers'
 
 export const ORDERS_API = testApiUrl(API_ROUTES.orders)
+export const ACCOUNT_ORDERS_API = testApiUrl(`${API_ROUTES.account}/orders`)
 
 function summaryOf(product: ProductDto): ProductSummaryDto {
   return {
@@ -97,49 +105,79 @@ export function problem(
 }
 
 /**
- * Answers GET /order/{id} only when X-Order-Key is {@code key}; 404 otherwise,
- * as the API does. Successive reads return the orders in turn, then the last.
+ * Answers GET /order/checkout-status for one session; successive reads return
+ * the states in turn, then the last. Any other session is 404.
  */
-export function seedOrder(
-  key: string,
-  ...orders: OrderDto[]
-): { reads: () => number; keys: () => (string | null)[] } {
-  const keys: (string | null)[] = []
-  const id = orders[0]?.id ?? ''
+export function seedCheckoutStatus(
+  session: string,
+  ...statuses: CheckoutStatusDto[]
+): { reads: () => number } {
+  let reads = 0
   server.use(
-    http.get(`${ORDERS_API}/${id}`, ({ request }) => {
-      const sent = request.headers.get('X-Order-Key')
-      keys.push(sent)
-      if (sent !== key) {
+    http.get(`${ORDERS_API}/checkout-status`, ({ request }) => {
+      if (new URL(request.url).searchParams.get('session') !== session) {
         return HttpResponse.json(
           { type: 'urn:bjjeire:not-found', title: 'Resource Not Found' },
           { status: 404 }
         )
       }
-      const order = orders[Math.min(keys.length - 1, orders.length - 1)]
-      return HttpResponse.json({ ...order })
+      reads += 1
+      return HttpResponse.json({
+        ...statuses[Math.min(reads - 1, statuses.length - 1)],
+      })
     })
   )
-  return {
-    reads: (): number => keys.length,
-    keys: (): (string | null)[] => keys,
-  }
+  return { reads: (): number => reads }
 }
 
-/** Answers POST /order/{id}/checkout. */
-export function captureResumeCheckout(
+/**
+ * Answers GET /account/orders with these rows, a page at a time as the API
+ * does; returns each request's Authorization.
+ */
+export function seedOwnOrders(orders: AccountOrderSummaryDto[]): {
+  authorizations: () => (string | null)[]
+} {
+  const authorizations: (string | null)[] = []
+  server.use(
+    http.get(ACCOUNT_ORDERS_API, ({ request }) => {
+      authorizations.push(request.headers.get('Authorization'))
+      const query = new URL(request.url).searchParams
+      const page = Number(query.get('page') ?? '1')
+      const size = Number(query.get('pageSize') ?? '20')
+      return HttpResponse.json(createPaginatedOrders(orders, page, size))
+    })
+  )
+  return { authorizations: (): (string | null)[] => authorizations }
+}
+
+/** Answers GET /account/orders/{id} with the order, or 404 when it is null (#7010). */
+export function seedOwnOrder(id: string, order: AccountOrderDto | null): void {
+  server.use(
+    http.get(`${ACCOUNT_ORDERS_API}/${id}`, () =>
+      order === null
+        ? HttpResponse.json(
+            { type: 'urn:bjjeire:not-found', title: 'Resource Not Found' },
+            { status: 404 }
+          )
+        : HttpResponse.json({ ...order })
+    )
+  )
+}
+
+/** Answers POST /account/orders/{id}/checkout. */
+export function captureResumeOwnCheckout(
   id: string,
   respond: () => { status: number; body: JsonBodyType }
-): { keys: () => (string | null)[] } {
-  const keys: (string | null)[] = []
+): { calls: () => number } {
+  let calls = 0
   server.use(
-    http.post(`${ORDERS_API}/${id}/checkout`, ({ request }) => {
-      keys.push(request.headers.get('X-Order-Key'))
+    http.post(`${ACCOUNT_ORDERS_API}/${id}/checkout`, () => {
+      calls += 1
       const { status, body } = respond()
       return HttpResponse.json(body, { status })
     })
   )
-  return { keys: (): (string | null)[] => keys }
+  return { calls: (): number => calls }
 }
 
 /** The shop's guest pages, as the app routes them, with merch switched on. */
@@ -151,7 +189,12 @@ export function renderShopRoute(
       <Route path={paths.product.path} element={<ProductPage />} />
       <Route path={paths.basket.path} element={<BasketPage />} />
       <Route path={paths.checkout.path} element={<CheckoutPage />} />
-      <Route path={paths.order.path} element={<OrderPage />} />
+      <Route
+        path={paths.checkoutComplete.path}
+        element={<CheckoutCompletePage />}
+      />
+      <Route path={paths.accountOrders.path} element={<AccountOrdersPage />} />
+      <Route path={paths.accountOrder.path} element={<AccountOrderPage />} />
       <Route path={paths.shop.path} element={<p>Shop</p>} />
     </Routes>,
     { initialRoutes: [route], featureFlags: { Merch: true } }

@@ -119,7 +119,8 @@ class OrderConcurrencyIT extends OrderIntegrationTest {
                                                 OrderRulesTest.address("IE", null),
                                                 0,
                                                 true),
-                                        "10.9.9.9");
+                                        "10.9.9.9",
+                                        null);
                                 return "created";
                             } catch (ResponseStatusException refused) {
                                 return String.valueOf(refused.getBody().getType());
@@ -147,7 +148,8 @@ class OrderConcurrencyIT extends OrderIntegrationTest {
         try {
             orderService.create(
                     new CreateOrderCommand(lines, email, OrderRulesTest.address("IE", null), 0, true),
-                    "10.2." + (shopper / 250) + "." + (shopper % 250));
+                    "10.2." + (shopper / 250) + "." + (shopper % 250),
+                    null);
             return "created";
         } catch (ResponseStatusException refused) {
             return String.valueOf(refused.getBody().getType());
@@ -164,7 +166,8 @@ class OrderConcurrencyIT extends OrderIntegrationTest {
             orderService.create(
                     new CreateOrderCommand(
                             lines, "shopper" + shopper + "@example.test", OrderRulesTest.address("IE", null), 0, true),
-                    "10.1." + (shopper / 250) + "." + (shopper % 250));
+                    "10.1." + (shopper / 250) + "." + (shopper % 250),
+                    null);
             return "created";
         } catch (ResponseStatusException refused) {
             return String.valueOf(refused.getBody().getType());

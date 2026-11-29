@@ -1,9 +1,12 @@
 import type {
+  AccountOrderDto,
+  AccountOrderSummaryDto,
   AdminOrderDto,
+  CheckoutStatusDto,
   OrderCheckoutDto,
-  OrderDto,
   ShopDeliveryDto,
 } from '@/types/orders'
+import type { PaginatedResponse } from '@/types/common'
 
 let _orderId = 0
 
@@ -32,7 +35,7 @@ export function createOrderCheckout(
 ): OrderCheckoutDto {
   return {
     orderId: nextId(),
-    orderKey: 'test-order-key',
+    orderNumber: 'BJE-20261123-ABCDEF',
     checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_shop_1',
     holdExpiresAt: '2026-11-23T10:30:00Z',
     totalCents: 9650,
@@ -66,7 +69,10 @@ export function createAdminOrder(
   }
 }
 
-export function createOrder(overrides: Partial<OrderDto> = {}): OrderDto {
+/** An order as its account sees it: paid and waiting to be sent, unless overridden (#7009). */
+export function createOrder(
+  overrides: Partial<AccountOrderDto> = {}
+): AccountOrderDto {
   return {
     id: nextId(),
     number: 'BJE-20261123-ABCDEF',
@@ -103,6 +109,58 @@ export function createOrder(overrides: Partial<OrderDto> = {}): OrderDto {
     paidAt: '2026-11-23T10:05:00Z',
     dispatch: null,
     refundStatus: null,
+    canResumePayment: false,
     ...overrides,
+  }
+}
+
+/** One row of the account's orders list (#7008), from a full order. */
+export function createOrderSummary(
+  overrides: Partial<AccountOrderSummaryDto> = {}
+): AccountOrderSummaryDto {
+  const order = createOrder()
+  return {
+    id: order.id,
+    number: order.number,
+    createdAt: order.createdAt,
+    status: order.status,
+    lines: order.lines,
+    itemCount: order.lines.reduce((sum, line) => sum + line.quantity, 0),
+    totalCents: order.totalCents,
+    currency: order.currency,
+    canResumePayment: false,
+    ...overrides,
+  }
+}
+
+export function createCheckoutStatus(
+  overrides: Partial<CheckoutStatusDto> = {}
+): CheckoutStatusDto {
+  return {
+    orderNumber: 'BJE-20261123-ABCDEF',
+    paymentState: 'CONFIRMED',
+    ...overrides,
+  }
+}
+
+/** One page of the account's orders. */
+export function createPaginatedOrders(
+  orders: AccountOrderSummaryDto[],
+  page = 1,
+  pageSize = 20
+): PaginatedResponse<AccountOrderSummaryDto> {
+  const totalPages = Math.max(1, Math.ceil(orders.length / pageSize))
+  return {
+    data: orders.slice((page - 1) * pageSize, page * pageSize),
+    pagination: {
+      totalItems: orders.length,
+      currentPage: page,
+      pageSize,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+      nextPageUrl: null,
+      previousPageUrl: null,
+    },
   }
 }

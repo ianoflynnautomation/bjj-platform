@@ -4,7 +4,7 @@
 **Design record**: [../003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md)
 **Database**: [store.md](../database-contracts/store.md) (directory), [product.md](../database-contracts/product.md), [merch-order.md](../database-contracts/merch-order.md), [shop-settings.md](../database-contracts/shop-settings.md) (merch)
 **API**: `/api/v1/store` (directory, unchanged by the rename), `/api/v1/product` (merch catalogue and product admin), `/api/v1/order` (guest orders, the delivery fee and the shop's Stripe webhook)
-**SPA route**: `/shop`. The old `/stores` address, and anything under it, redirects to `/shop`. Merch: `/shop/products/:slug`, `/shop/basket`, `/shop/checkout`, `/shop/orders/:id`, `/admin/shop`, `/admin/shop/products/:id`.
+**SPA route**: `/shop`. The old `/stores` address, and anything under it, redirects to `/shop`. Merch: `/shop/products/:slug`, `/shop/basket`, `/shop/checkout`, `/shop/checkout/complete`, `/admin/shop`, `/admin/shop/products/:id`.
 **Feature flags**: `Stores` (the directory, fail-closed). The flag keeps its name. `Merch` (BJJ Éire merch, `FEATURE_MERCH`, fail-closed, off by default; ADR-0016). Shop and its navigation entry are there while either is on.
 **Acceptance**: `bjjeire-tests/specs/features/shop.md`, `bjjeire-tests/tests/features/stores/`
 **Requirements**: `bjjeire/requirements` · epic `&4` (`#4001`–`#4007`) · merch epic (`#6001`–`#6028`, provisional)
@@ -114,7 +114,7 @@ a guest on Stripe's hosted page, the same provider BJJ Éire competitions use.
 4. `#6008`: Given a shopper paying for a basket, when the payment fails or is abandoned, then no order is confirmed, no money is taken, and the stock held for them is released
 5. `#6009`: Given the last items of a size, when two shoppers try to buy them at the same moment, then only as many as are in stock are sold; the other shopper is told the size sold out and is not charged, or is refunded in full if a charge was taken
 6. `#6010`: Given a basket that holds a size that has since sold out or a price that has since changed, when the shopper goes to pay, then they are told what changed before they pay
-7. `#6011`: Given a confirmed order, when the shopper follows the link in their confirmation email, then they can see the order's items, amount paid, delivery details and status
+7. `#6011`: _Withdrawn 2026-11-29_ (ADR-0019, accounts User Story 2). An order is no longer read from a link with a key: every order mail links to the order in the account, which opens after signing in with the order's email (`#7008`, `#7009`, `#7018` in [accounts.md](accounts.md)).
 8. `#6012`: Given a visitor with no account, when they buy merch, then they check out as a guest with their name and email, and are never asked to sign in or create an account
 
 Rules:
@@ -124,10 +124,11 @@ Rules:
 - Delivery is one flat fee per order, to the Republic of Ireland or Northern Ireland only (a Northern Ireland postcode starts BT). An Irish address may leave out the Eircode; one that is given must be valid. Until the organiser sets a fee, delivery is free.
 - The checkout sends the prices and delivery fee the shopper saw. If any of them, or the availability, changed, nothing is held or charged: the shopper sees each change, the basket is updated, and they pay again. Right after a price change, another API replica can show the old price for up to 30 seconds, so a second try in that window can be told the same change again.
 - Stock is held for 30 minutes while the shopper pays, and released if they do not finish. A guest can hold at most 3 unpaid orders at once, per email and per address they connect from; never more, even when several arrive at once.
-- Only Stripe's signed message confirms an order, whether or not the shopper comes back to the site. The page Stripe returns to waits for it, asking every 2 seconds for up to a minute, then empties the basket.
+- Only Stripe's signed message confirms an order, whether or not the shopper comes back to the site. Stripe returns the shopper to `/shop/checkout/complete?session_id=…`, which shows only the order number and whether payment is confirmed, asking every 2 seconds for up to a minute, then empties the basket. It offers "View your order", which leads to the account (`#7011`).
 - A payment that arrives after the hold ended confirms the order if the stock is still there, and is otherwise refunded in full automatically, with a mail saying so.
-- The confirmation mail lists the items, the delivery fee, the amount paid and the address, and links to the order page. The link holds a key after `#`; anyone with the link can read the order, nobody without it can, and a wrong key reads as "Order not found" ([ADR-0018](../../docs/adr/0018-order-access-key-kept-until-confirmed.md)).
-- A waiting order can be returned to Stripe's page until its hold ends; after that the shopper starts again from the basket.
+- The confirmation mail lists the items, the delivery fee, the amount paid and the address. Every order mail (confirmation, dispatch, cancellation, refund) ends with "View your order" and a link to `/account/orders/{id}`; no mail carries a key ([ADR-0019](../../docs/adr/0019-one-account-orders-read-through-it.md), which superseded ADR-0018).
+- A shopper signed in at checkout starts with their name and their account's email, which they cannot change there, and the order belongs to their account from creation (`#7006`, `#7007`). A guest checks out exactly as before.
+- A waiting order can be returned to Stripe's page until its hold ends: from the basket in the tab that started it, or from the account's orders. After that the shopper starts again from the basket.
 - If the confirmation mail cannot be sent, the order stays confirmed.
 
 ## User Story 8 — Organiser fulfils orders and refunds (P2)
@@ -161,7 +162,7 @@ Rules:
 3. `#6028`: Given the store directory is switched off and merch is on, when a visitor opens the site, then the Shop navigation entry and the Shop page are still there, showing only the merch section with no directory and no directory search
 
 With merch off, every merch address (`/shop/products/:slug`, `/shop/basket`,
-`/shop/checkout`, `/shop/orders/:id`, `/admin/shop`, `/admin/shop/products/:id`)
+`/shop/checkout`, `/shop/checkout/complete`, `/admin/shop`, `/admin/shop/products/:id`)
 lands on the default page with no product or order request, and the
 navigation has no basket. With the directory off and merch on, Shop keeps
 its heading and shows the merch section with no store request; an old

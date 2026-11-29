@@ -39,10 +39,11 @@ export const paths = {
     label: 'Checkout',
     getHref: () => '/shop/checkout',
   },
-  order: {
-    path: '/shop/orders/:id',
-    label: 'Order',
-    getHref: (id: string) => `/shop/orders/${encodeURIComponent(id)}`,
+  checkoutComplete: {
+    path: '/shop/checkout/complete',
+    label: 'Thank you',
+    getHref: (session: string) =>
+      `/shop/checkout/complete?session_id=${encodeURIComponent(session)}`,
   },
   adminShop: {
     path: '/admin/shop',
@@ -90,6 +91,11 @@ export const paths = {
     path: '/account/orders',
     label: 'My orders',
     getHref: () => '/account/orders',
+  },
+  accountOrder: {
+    path: '/account/orders/:id',
+    label: 'Order',
+    getHref: (id: string) => `/account/orders/${encodeURIComponent(id)}`,
   },
   accountSignUps: {
     path: '/account/signups',

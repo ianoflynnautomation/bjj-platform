@@ -73,9 +73,8 @@ Two more kinds of write serve BJJ Éire competitions and merch:
   valid account token; a present but invalid token answers 401. An order is
   read only by the account it is linked to (`/api/v1/account/orders`) or by
   the admin. `GET /api/v1/order/checkout-status` is public by Stripe
-  Checkout session id and returns no personal data (ADR-0019). Until that
-  slice ships, the guest order key of ADR-0018 still serves
-  `GET /api/v1/order/{id}`. Product and order admin routes need the admin
+  Checkout session id and returns no personal data (ADR-0019). No route reads
+  an order with a key. Product and order admin routes need the admin
   authority.
 
 BJJ Éire competition and registration routes are governed by the
