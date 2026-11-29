@@ -2,7 +2,10 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
-import { AccountOrdersTestIds } from '@/constants/accountDataTestIds'
+import {
+  AccountOrdersTestIds,
+  AccountTabsTestIds,
+} from '@/constants/accountDataTestIds'
 import { OrderPageTestIds } from '@/constants/merchDataTestIds'
 import {
   captureResumeOwnCheckout,
@@ -174,6 +177,21 @@ describe('Account orders (#7008, #7009, #7010)', () => {
     expect(
       screen.queryByTestId(OrderPageTestIds.RESUME)
     ).not.toBeInTheDocument()
+  })
+
+  // #7002 (QA 2026-11-29): an order's page sits under Orders, so that tab stays the current one.
+  it('given a linked order, when the holder opens it, then the Orders tab is marked as the current page', async () => {
+    seedOwnOrder(OLDER, createOrder({ id: OLDER }))
+    renderShopRoute(paths.accountOrder.getHref(OLDER))
+
+    await screen.findByTestId(OrderPageTestIds.NUMBER)
+    expect(screen.getByTestId(AccountTabsTestIds.ORDERS)).toHaveAttribute(
+      'aria-current',
+      'page'
+    )
+    expect(screen.getByTestId(AccountTabsTestIds.DETAILS)).not.toHaveAttribute(
+      'aria-current'
+    )
   })
 
   // #7009: the refund, once one was asked for.

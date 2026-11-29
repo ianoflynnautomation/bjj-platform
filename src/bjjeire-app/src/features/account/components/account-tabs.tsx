@@ -27,18 +27,23 @@ export const AccountTabs = function AccountTabs(): JSX.Element {
       label: tabs.details,
       testId: AccountTabsTestIds.DETAILS,
       shown: true,
+      // Exact: nothing sits under Details.
+      exact: true,
     },
     {
       to: paths.accountSignUps.getHref(),
       label: tabs.signUps,
       testId: AccountTabsTestIds.SIGN_UPS,
       shown: signUps,
+      exact: true,
     },
     {
       to: paths.accountOrders.getHref(),
       label: tabs.orders,
       testId: AccountTabsTestIds.ORDERS,
       shown: orders,
+      // An order's own page sits under Orders, so the tab stays current there.
+      exact: false,
     },
   ].filter(item => item.shown)
 
@@ -52,7 +57,7 @@ export const AccountTabs = function AccountTabs(): JSX.Element {
         <NavLink
           key={item.to}
           to={item.to}
-          end
+          end={item.exact}
           className={({ isActive }) =>
             cn(tabClass, isActive ? activeClass : inactiveClass)
           }
