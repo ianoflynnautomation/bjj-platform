@@ -1,6 +1,6 @@
 # Feature: Accounts and order history
 
-**Status**: In progress. User Stories 1 (one account for competitions and the shop) and 2 (orders placed while signed in) are shipped. User Stories 3–7 (guest orders by verified email, email-code sign-in, deletion and inactivity, organiser tools, data export) are designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
+**Status**: In progress. User Stories 1 (one account for competitions and the shop), 2 (orders placed while signed in) and 3 (guest orders by verified email) are shipped. User Stories 4–7 (email-code sign-in, deletion and inactivity, organiser tools, data export) are designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
 **Design record**: [../004-accounts-order-history/](../004-accounts-order-history/spec.md)
 **Decision**: [ADR-0019](../../docs/adr/0019-one-account-orders-read-through-it.md) (amends ADR-0012 and ADR-0016, supersedes ADR-0018)
 **Database**: [account.md](../database-contracts/account.md), [merch-order.md](../database-contracts/merch-order.md)
@@ -62,22 +62,48 @@ read it. A second purchase from a signed-out browser asks for no sign-in.
 2. Given a signed-in account holder, when they place an order, then the order belongs to their account from the moment it is created, whether or not it is ever paid (`#7007`)
 3. Given an account with orders, when the account holder opens the orders section, then they see every linked order, newest first, with its number, date, items, total and status; an order still awaiting payment offers a way back to the same payment page while its hold lasts (`#7008`)
 4. Given a linked order, when the account holder opens it, then they see its items, sizes, amount paid, delivery details, status, tracking reference and any refund (`#7009`)
-5. Given an order linked to another account, or a guest order, when an account holder asks for it by any means, then it is refused exactly as an order that does not exist would be (`#7010`)
+5. Given an order linked to another account, or a guest order under an email that is not the account's verified email, when an account holder asks for it by any means, then it is refused exactly as an order that does not exist would be (`#7010`)
 6. Given a visitor who is not signed in, when they buy merch, then checkout works as before, with no sign-in step and no account needed; and after paying, the page they return to shows the order number and whether payment is confirmed, with no personal details, and offers "View your order" (`#7011`)
 
 How it behaves:
 
-- **Checkout.** Signed in, the checkout form starts with the account's name and its email, which is read-only ("The email of your account. Sign out to use another one."), and says the order will be kept in the account. The order request carries the account token, so the API records the account and uses the token's verified email whatever the form sends. A token that is present but no longer valid is refused (401), and the organiser's token is refused (403): neither is ever treated as a guest. A sign-in that cannot produce a token checks out as a guest with the email shown. An account not saved yet has nothing to keep the order in: checkout still uses the sign-in email, read-only, but says the account is not finished and the order is not kept in it yet; the order has no account link and will link by that email with User Story 3. A token with no `email` claim (a misconfigured tenant, research R3) still makes the order the account's by id; its receipt then goes to the email typed at checkout. `/account/orders` loads every page of the account's orders, 100 at a time.
+- **Checkout.** Signed in, the checkout form starts with the account's name and its email, which is read-only ("The email of your account. Sign out to use another one."), and says the order will be kept in the account. The order request carries the account token, so the API records the account and uses the token's verified email whatever the form sends. A token that is present but no longer valid is refused (401), and the organiser's token is refused (403): neither is ever treated as a guest. A sign-in that cannot produce a token checks out as a guest with the email shown. An account not saved yet has nothing to keep the order in: checkout still uses the sign-in email, read-only, but says the account is not finished and the order is not kept in it yet; the order has no account link and appears in the account by that email (User Story 3). A token with no `email` claim (a misconfigured tenant, research R3) still makes the order the account's by id; its receipt then goes to the email typed at checkout. `/account/orders` loads every page of the account's orders, 100 at a time.
 - **Orders.** `/account/orders` lists the account's orders, newest first: number, date placed, items, item count, total and status, each linking to `/account/orders/{id}`. An unpaid order within its hold shows "Return to payment", which opens the same Stripe page (`POST /api/v1/account/orders/{id}/checkout`; `hold-expired` and `payment-received` are explained). The order page shows the status message, items, amounts, delivery address, tracking and refund. Any order not linked to the account reads "This order is not in this account", the same as an unknown one.
 - **No order key.** `GET /api/v1/order/{id}`, the guest `POST /api/v1/order/{id}/checkout`, `X-Order-Key` and `/shop/orders/:id` are gone (ADR-0019, `#6011` withdrawn). Stripe returns the shopper to `/shop/checkout/complete?session_id=…`; that page asks `GET /api/v1/order/checkout-status` every 2 seconds for up to a minute and shows only the order number and "being confirmed", "confirmed" or "not paid". An unknown session, or one more than 24 hours old, reads as "We could not find this checkout". Confirmed, it empties the basket. "View your order" leads to the account's orders.
 - **Returning to payment as a guest.** The tab that started a checkout keeps its Stripe page, order number and hold time in session storage; the basket offers "Return to payment" until the hold ends, and Stripe's cancel address brings the shopper back to the basket.
 - **Mails.** Every order mail (confirmation, dispatch, cancellation, refund) ends with "View your order: <site>/account/orders/{id}" and "Sign in with this email address to see it." No mail carries a key.
 - **Test data.** `shopper@acceptance.bjjeire.test` owns one confirmed order, `BJE-20260121-ACCNT1`, seeded paid in `seeder/data-test/orders/`.
 
-## User Stories 3–7
+## User Story 3 — Past guest orders appear once the shopper signs in with that email (P1)
+
+Someone who bought as a guest later creates an account, or signs in, with the
+same email address. Their guest orders are already in the account. There is
+nothing to claim and no order number or key to type.
+
+**Independent Test**: buy as a guest with an email address. Sign in with that
+address and save the account: the guest order is in Orders. Sign in with a
+different address: the order is not there.
+
+**Acceptance Scenarios**:
+
+1. Given guest orders placed with an email address, when someone signs in to an account whose verified email is that address, then those orders appear in the account's orders section with no further step, including orders placed before the account existed (`#7012`)
+2. Given an account whose email the sign-in service has not verified, when its holder opens the orders section, then no guest order appears, only orders placed while signed in; and they are told how to verify the email to see guest orders (`#7013`)
+3. Given email addresses that differ only in letter case or surrounding spaces, when guest orders are matched to an account, then they match; addresses that differ in any other way, including dots or `+` tags, do not (`#7014`)
+4. Given an account holder who changes their account's verified email, when they open the orders section, then orders placed while signed in are still there, guest orders under the old email no longer are, and guest orders under the new email are (`#7015`)
+
+How it behaves:
+
+- **Linked orders.** An account's orders are those it placed signed in (`accountId` is the account's) and guest orders (no `accountId`, no `releasedAt`) whose email equals the account's email. The match is made when the orders are read, so nothing is copied or claimed, and a guest order placed after the account was created appears as well. `GET /api/v1/account/orders` and `GET /api/v1/account/orders/{id}` use the same rule, so a guest order under the account's email opens and can be paid again exactly like an owned one. The account must have been saved: before the first save there is no account and the list is empty.
+- **Verified email.** The account's email is only ever the sign-in token's `email` claim, lower-cased and trimmed (research R3). Every call to `GET /api/v1/account/me` and to the orders routes brings the stored email up to the claim, so after the sign-in service verifies a new address, guest orders follow it. The local sign-in (ADR-0014) issues the claim directly, so it counts as verified there.
+- **No email claim.** A token without one gives `email` absent and `emailVerified: false` on `GET /api/v1/account/me`, and the stored email is removed. Only orders placed signed in are listed, and `/account/orders` says: "Your sign-in did not confirm your email address, so orders you placed without signing in are not shown here. Sign out, then sign in again with your email address to see them."
+- **Matching.** Orders store their email lower-cased and trimmed at checkout (checkout refuses an address with spaces in it), and the account's email is stored the same way, so the comparison is plain equality: letter case and surrounding spaces are ignored, and dots and `+` tags count.
+- **Released orders** (User Story 5) never link, whatever the email.
+- **Index.** `ix_order_guest_email_created` (`email`, `createdAt` descending) serves the guest half of the rule. It is not partial: MongoDB's partial filters cannot say "field absent", so the query checks `accountId` and `releasedAt` on the few orders one email holds.
+- **Test data.** `shopper@acceptance.bjjeire.test` also has one paid guest order, `BJE-20260110-GUEST1`, placed before the account existed, with no `accountId`. It appears in the shopper's orders.
+
+## User Stories 4–7
 
 Not built. See [specs/004-accounts-order-history/spec.md](../004-accounts-order-history/spec.md).
-Until User Story 3 ships, a guest order appears in no account.
 
 ## Requirements
 
@@ -85,7 +111,10 @@ Until User Story 3 ships, a guest order appears in no account.
 - **FR-002**: An account needs only basic details; competitor details are asked for at the first competition sign-up. Built.
 - **FR-003**: The account shows details, sign-ups while competitions are on, and orders while merch is on. Built.
 - **FR-011**: An order placed signed in belongs to the account from creation, with the account's verified email. Built.
-- **FR-013**: The holder sees any linked order without a link or key, and learns nothing about any other order. Built for orders placed signed in.
+- **FR-008**: Only a verified email links guest orders: the token's `email` claim, and none without it. Built.
+- **FR-012**: The orders section lists orders placed signed in and guest orders under the verified email, ignoring letter case and surrounding spaces only; never released orders. Built.
+- **FR-013**: The holder sees any linked order without a link or key, and learns nothing about any other order. Built.
+- **FR-025**: Linking, listing and reading orders rely only on the token's identity and email claim, never on what the browser sends. Built.
 - **FR-014**, **FR-014a**: No route or mail opens an order without sign-in; the return page shows the number and payment state only. Built.
 - **FR-015**: Every order mail links to the order in the account. Built (the released-order case comes with User Story 5).
 - **FR-005**: Competition sign-up rules are unchanged. Built.

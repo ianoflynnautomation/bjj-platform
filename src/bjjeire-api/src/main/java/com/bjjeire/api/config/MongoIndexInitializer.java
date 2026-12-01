@@ -339,6 +339,11 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .unique()
                         .partial(PartialIndexFilter.of(Criteria.where("ipSlot").exists(true))));
 
+        ensureAccountOrderIndexes();
+    }
+
+    /** How orders are read after checkout (accounts User Stories 2 and 3, the return page), and how long they stay. */
+    private void ensureAccountOrderIndexes() {
         // #7008: an account's orders, newest first. Partial, so guest orders stay out of it.
         ensure(
                 MerchOrder.ENTITY_NAME,
@@ -348,6 +353,14 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .named("ix_order_account_created")
                         .partial(PartialIndexFilter.of(
                                 Criteria.where("accountId").exists(true))));
+        // #7012: guest orders under an account's verified email, newest first. Not partial: a partial filter cannot say
+        // "accountId absent", so the query's other conditions are checked on the few documents an email holds.
+        ensure(
+                MerchOrder.ENTITY_NAME,
+                new Index()
+                        .on("email", Sort.Direction.ASC)
+                        .on("createdAt", Sort.Direction.DESC)
+                        .named("ix_order_guest_email_created"));
         // #7011: the return page asks by Stripe Checkout session id.
         ensure(
                 MerchOrder.ENTITY_NAME,

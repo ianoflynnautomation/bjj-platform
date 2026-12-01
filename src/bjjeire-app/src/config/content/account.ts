@@ -116,7 +116,9 @@ export const account = {
     documentTitle: 'My orders | BJJ Éire',
     heading: 'My orders',
     empty:
-      'You have no merch orders yet. Orders you place while signed in appear here.',
+      'You have no merch orders yet. Orders you place while signed in, or as a guest with your account email, appear here.',
+    unverifiedEmail:
+      'Your sign-in did not confirm your email address, so orders you placed without signing in are not shown here. Sign out, then sign in again with your email address to see them.',
     loadFailed: 'Your orders could not be loaded.',
     placedOn: (date: string): string => `Placed ${date}`,
     itemCount: (count: number): string =>

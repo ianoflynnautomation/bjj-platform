@@ -61,7 +61,7 @@ Each entry records a decision the plan rests on. Codebase facts were checked on 
   The orders an account sees are:
   `accountId == me` OR (`accountId` absent AND `releasedAt` absent AND `email == my verified email`).
   - This is computed at read time. No claim step writes anything, so a change of verified email moves guest orders with it (`#7015`) and the rule cannot drift.
-  - **Two new indexes:** `ix_order_account_created` (`accountId`, `createdAt` desc, partial on `accountId` existing), and `ix_order_guest_email_created` (`email`, `createdAt` desc, partial on `accountId` and `releasedAt` both absent).
+  - **Two new indexes:** `ix_order_account_created` (`accountId`, `createdAt` desc, partial on `accountId` existing), and `ix_order_guest_email_created` (`email`, `createdAt` desc). As built (slice 3), not partial: a MongoDB partial filter cannot express "field absent", so the query checks `accountId` and `releasedAt` on the email's few orders.
 - **Rationale.** Read-time linking is what established shops do for "orders appear when you sign in with that email". It makes `#7012` hold retroactively without a back-fill job. Ownership by id makes signed-in orders survive an email change.
 - **Alternatives considered.**
   - **Copy `accountId` onto matching guest orders at sign-in:** a claim job that must also undo itself on an email change. More states, same result.

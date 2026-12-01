@@ -26,6 +26,7 @@ export function createCompetitorDetails(
 export function createAccount(overrides: Partial<AccountDto> = {}): AccountDto {
   return {
     email: 'aoife@example.test',
+    emailVerified: true,
     firstName: 'Aoife',
     lastName: 'Byrne',
     competitorDetails: createCompetitorDetails(),
@@ -50,6 +51,7 @@ export function createBasicAccount(
 export function createUnsavedAccount(email: string): AccountDto {
   return {
     email,
+    emailVerified: true,
     firstName: null,
     lastName: null,
     competitorDetails: null,

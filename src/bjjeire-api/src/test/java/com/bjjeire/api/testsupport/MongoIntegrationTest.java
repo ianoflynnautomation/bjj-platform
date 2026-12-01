@@ -187,6 +187,32 @@ public abstract class MongoIntegrationTest {
     }
 
     private static final String ISSUED_AT_MARKER = "~iat~";
+    private static final String EMAIL_MARKER = "~email~";
+
+    /**
+     * An account token for {@code subject} whose {@code email} claim is {@code email} exactly as given, spaces and
+     * letter case included; with a null {@code email} the token carries no email claim (research R3).
+     */
+    protected static String accountTokenWithEmail(String subject, String email) {
+        String encoded = email == null
+                ? ""
+                : java.util.Base64.getUrlEncoder()
+                        .withoutPadding()
+                        .encodeToString(email.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return ACCOUNT_TOKEN_AS + subject + EMAIL_MARKER + encoded;
+    }
+
+    /** The email claim a stub account token carries: the one it names, none, or by default its subject's. */
+    private static String emailClaim(String token, String subject) {
+        int marker = token.indexOf(EMAIL_MARKER);
+        if (marker < 0) {
+            return accountEmail(subject);
+        }
+        String encoded = token.substring(marker + EMAIL_MARKER.length());
+        return encoded.isEmpty()
+                ? null
+                : new String(java.util.Base64.getUrlDecoder().decode(encoded), java.nio.charset.StandardCharsets.UTF_8);
+    }
 
     /** The email the stub decoder puts in an account token. */
     protected static String accountEmail(String subject) {
@@ -264,7 +290,7 @@ public abstract class MongoIntegrationTest {
                     String subject;
                     Instant issuedAt = null;
                     if (token.startsWith(ACCOUNT_TOKEN_AS)) {
-                        subject = token.substring(ACCOUNT_TOKEN_AS.length());
+                        subject = token.substring(ACCOUNT_TOKEN_AS.length()).split(EMAIL_MARKER, 2)[0];
                         int marker = subject.indexOf(ISSUED_AT_MARKER);
                         if (marker >= 0) {
                             issuedAt = Instant.ofEpochSecond(
@@ -275,11 +301,14 @@ public abstract class MongoIntegrationTest {
                         subject = token.contains("noscope") ? ACCOUNT_SUBJECT + "-noscope" : ACCOUNT_SUBJECT;
                     }
                     Instant tokenIssuedAt = issuedAt;
+                    String tokenEmail = emailClaim(token, subject);
                     return Jwt.withTokenValue(token)
                             .header("alg", "none")
                             .claim("sub", subject)
-                            .claim("email", accountEmail(subject))
                             .claims(claims -> {
+                                if (tokenEmail != null) {
+                                    claims.put("email", tokenEmail);
+                                }
                                 if (tokenIssuedAt != null) {
                                     claims.put("iat", tokenIssuedAt);
                                 }

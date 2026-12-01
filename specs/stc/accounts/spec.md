@@ -5,7 +5,7 @@ database: specs/database-contracts/account.md, specs/database-contracts/merch-or
 api_package: com.bjjeire.api.account, com.bjjeire.api.order, com.bjjeire.api.registration
 spa: src/bjjeire-app/src/features/account, src/bjjeire-app/src/features/merch, src/bjjeire-app/src/features/account-admin
 acceptance: bjjeire-tests/tests/features/accounts/
-status: living (US1, US2); draft (US3–US7, not built)
+status: living (US1, US2, US3); draft (US4–US7, not built)
 ---
 
 # STC: Accounts and order history
@@ -100,7 +100,7 @@ Then every linked order shows newest first with its number, date, items, total a
 
 ### `#7010` — Another person's order answers as if it did not exist (P1)
 
-Given an order linked to another account, a guest order, or an unknown id,
+Given an order linked to another account, a guest order under an email that is not the account's verified email, or an unknown id,
 When an account holder asks for it or for its payment page,
 Then the answer is the same 404 `urn:bjjeire:not-found`, and no guest read or resume of an order exists any more (FR-014).
 
@@ -115,23 +115,40 @@ And the page Stripe returns to (`/shop/checkout/complete?session_id=…`, `GET /
 
 **Owns**: T2 `AccountOrderIT`; T4 `checkout-complete-page.integration.test.tsx` and `basket-checkout.integration.test.tsx`.
 
-### User Story 3 — Guest orders by verified email (not built)
+### User Story 3 — Guest orders by verified email
 
 ### `#7012` — Guest orders appear under the verified email (P1)
 
-**Owns**: T2 order IT. Planned.
+Given guest orders placed with an email address, some before the account existed,
+When the holder of a saved account whose token's `email` claim is that address lists or opens their orders (`GET /api/v1/account/orders`, `/{id}`),
+Then those orders are listed and open, as orders placed signed in do, with no claim step; released orders and other emails' guest orders do not.
+
+**Owns**: T2 `GuestOrderLinkIT`. T6 `bjjeire-tests/specs/features/accounts.md` (the seeded guest order `BJE-20260110-GUEST1`).
 
 ### `#7013` — No verified email, no guest orders (P1)
 
-**Owns**: T2 order IT. Planned.
+Given an account whose token carries no `email` claim,
+When its holder opens Orders,
+Then only orders placed signed in are listed, `GET /api/v1/account/me` answers `emailVerified: false` with no email, the stored email is removed,
+And `/account/orders` tells them to sign in again with their email address to see guest orders.
+
+**Owns**: T2 `GuestOrderLinkIT` (API); T4 `account-orders-page.integration.test.tsx` (the notice).
 
 ### `#7014` — Email matching ignores case and surrounding spaces only (P1)
 
-**Owns**: T2 order IT. Planned.
+Given a token email ` NEW.Person@Example.ie ` and guest orders under `new.person@example.ie`, `New.Person@EXAMPLE.IE`, `newperson@example.ie` and `new.person+x@example.ie`,
+When the holder lists their orders,
+Then the first two are listed and the others are not; the account's email is stored as `new.person@example.ie`.
+
+**Owns**: T2 `GuestOrderLinkIT`.
 
 ### `#7015` — Guest orders follow the verified email (P1)
 
-**Owns**: T2 order IT. Planned.
+Given an account with an order placed signed in, and guest orders under its old and its new email,
+When the holder signs in with a token whose `email` claim is the new address,
+Then the owned order and the new email's guest orders are listed and open, the old email's are not, and the stored email is the new one.
+
+**Owns**: T2 `GuestOrderLinkIT`.
 
 ### User Story 4 — Sign-in by email code (not built)
 

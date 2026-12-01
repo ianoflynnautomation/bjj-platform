@@ -227,25 +227,25 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
 
 ### Tests first
 
-- [ ] T028 [P] [US3] API ITs (T2):
+- [x] T028 [P] [US3] API ITs (T2):
   - `#7012`: guest orders under the account's email, placed before the account existed, are listed.
   - `#7013`: a token without an `email` claim gives `email: null` and `emailVerified: false`, and lists owned orders only.
   - `#7014`: `NEW.Person@example.ie ` matches `new.person@example.ie`; `newperson@…` and `new.person+x@…` do not.
   - `#7015`: after the account's email changes, owned orders stay, old-email guest orders go and new-email guest orders appear.
   - Each case also checks `GET /api/v1/account/orders/{id}` agrees with the list.
-- [ ] T029 [P] [US3] SPA test: `pages/__tests__/account-orders-page.integration.test.tsx` shows the unverified-email notice when `emailVerified` is false (`#7013`).
-- [ ] T030 [US3] List the T6 scenario `#7012` for `bjjeire-tests/specs/features/accounts.md`, using the seeded guest order under `shopper@…`.
+- [x] T029 [P] [US3] SPA test: `pages/__tests__/account-orders-page.integration.test.tsx` shows the unverified-email notice when `emailVerified` is false (`#7013`).
+- [x] T030 [US3] List the T6 scenario `#7012` for `bjjeire-tests/specs/features/accounts.md`, using the seeded guest order under `shopper@…`.
 
 ### Implementation
 
-- [ ] T031 [US3] API, in the `order` package:
+- [x] T031 [US3] API, in the `order` package:
   - the linked-orders rule from data-model § "Linked orders";
-  - `ix_order_guest_email_created` (`email`, `createdAt` desc, partial on `accountId` and `releasedAt` absent);
+  - `ix_order_guest_email_created` (`email`, `createdAt` desc). As built: not partial, because a MongoDB partial filter cannot express "field absent";
   - `account` refreshes `email` from the token claim (lower-cased and trimmed) on each sign-in touch, and exposes `emailVerified`.
 
   Seed one guest order under `shopper@…` in `seeder/data-test/orders/`. Makes T028 pass.
-- [ ] T032 [US3] SPA: the unverified-email notice, with copy in `config/content/account.ts`. Makes T029 pass.
-- [ ] T033 [US3] Living specs: `specs/features/accounts.md` US3, traceability rows `#7012`–`#7015`, and the `account.md` and `merch-order.md` contract updates.
+- [x] T032 [US3] SPA: the unverified-email notice, with copy in `config/content/account.ts`. Makes T029 pass.
+- [x] T033 [US3] Living specs: `specs/features/accounts.md` US3, traceability rows `#7012`–`#7015`, and the `account.md` and `merch-order.md` contract updates.
 
 **Checkpoint**: quickstart § 3 passes.
 

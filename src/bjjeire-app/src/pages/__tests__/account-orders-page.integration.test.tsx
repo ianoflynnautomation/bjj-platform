@@ -19,6 +19,8 @@ import {
   createOrderSummary,
 } from '@/testing/factories/order.factory'
 import { formatPrice } from '@/features/merch/utils/merch-format'
+import { seedOwnProfile } from '@/features/account/testing/account-test-helpers'
+import { createBasicAccount } from '@/testing/factories/account.factory'
 
 const { accountMsal } = vi.hoisted(() => ({
   accountMsal: {
@@ -221,5 +223,35 @@ describe('Account orders (#7008, #7009, #7010)', () => {
     expect(
       screen.getByRole('link', { name: orderCopy.backToOrders })
     ).toHaveAttribute('href', paths.accountOrders.getHref())
+  })
+})
+
+describe('Account orders and the verified email (#7013)', () => {
+  // #7013
+  it('given an account whose email the sign-in did not verify, when the holder opens Orders, then they are told guest orders are not shown and how to see them', async () => {
+    seedOwnProfile(createBasicAccount({ email: null, emailVerified: false }))
+    seedOwnOrders([createOrderSummary({ id: NEWER })])
+    renderShopRoute(paths.accountOrders.getHref())
+
+    expect(
+      await screen.findByTestId(AccountOrdersTestIds.UNVERIFIED_EMAIL)
+    ).toHaveTextContent(copy.unverifiedEmail)
+    expect(await screen.findAllByTestId(AccountOrdersTestIds.ROW)).toHaveLength(
+      1
+    )
+  })
+
+  // #7013: a verified email needs no notice.
+  it('given an account whose email the sign-in verified, when the holder opens Orders, then no notice shows', async () => {
+    seedOwnProfile(createBasicAccount())
+    seedOwnOrders([createOrderSummary({ id: NEWER })])
+    renderShopRoute(paths.accountOrders.getHref())
+
+    expect(await screen.findAllByTestId(AccountOrdersTestIds.ROW)).toHaveLength(
+      1
+    )
+    expect(
+      screen.queryByTestId(AccountOrdersTestIds.UNVERIFIED_EMAIL)
+    ).not.toBeInTheDocument()
   })
 })

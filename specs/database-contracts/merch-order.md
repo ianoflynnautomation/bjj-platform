@@ -4,7 +4,7 @@ BJJ Éire merch orders, by guests and account holders (ADR-0016, ADR-0019). Buil
 
 **Collections**: `MerchOrder`, `OrderStripeEvent`
 **Java**: `com.bjjeire.api.order.MerchOrder` (embedded `OrderLine`, `DeliveryAddress`, `OrderPayment`, `OrderRefund`, `OrderDispatch`), `com.bjjeire.api.order.OrderStripeEvent`
-**Seeder**: test dataset only, `seeder/data-test/orders/` (`_template.json` documents the shape): one confirmed order owned by `shopper@acceptance.bjjeire.test`, seeded paid so acceptance needs no Stripe payment. `--prune` never touches it. Real orders are written only through the API and by Stripe's webhook.
+**Seeder**: test dataset only, `seeder/data-test/orders/` (`_template.json` documents the shape): one confirmed order owned by `shopper@acceptance.bjjeire.test` (`BJE-20260121-ACCNT1`), and one confirmed guest order under that email with no `accountId` (`BJE-20260110-GUEST1`, placed before the account existed, `#7012`), both seeded paid so acceptance needs no Stripe payment. `--prune` never touches it. Real orders are written only through the API and by Stripe's webhook.
 **API contract**: [../stc/shop/contract.yaml](../stc/shop/contract.yaml) (checkout, admin) and [../stc/accounts/contract.yaml](../stc/accounts/contract.yaml) (the account's orders)
 **Design record**: [../003-bjjeire-merch-shop/data-model.md](../003-bjjeire-merch-shop/data-model.md)
 
@@ -92,7 +92,7 @@ Each is one `findAndModify` guarded on the status it leaves, so a redelivered ev
 
 ### Indexes
 
-`ux_order_number` (unique), `ix_order_status_created`, `ix_order_refundStatus_created` (`refund.status`, `createdAt` descending: the admin overview's unsettled refunds and the list filtered to them), `ix_order_account_created` (`accountId`, `createdAt` desc; partial on `accountId` existing: the account's orders, `#7008`), `ix_order_checkoutSessionId` (`payment.checkoutSessionId`: the return page's `checkout-status`, `#7011`), `ix_order_paidAt` (sparse), `ix_order_refundedAt` (sparse), `ix_order_hold` (`status`, `holdExpiresAt`), `ux_order_unpaid_email_slot` and `ux_order_unpaid_ip_slot` (unique, partial on the slot existing), `ttl_order_retainUntil` (`expireAfterSeconds: 0`). Declared in `config/MongoIndexInitializer`.
+`ux_order_number` (unique), `ix_order_status_created`, `ix_order_refundStatus_created` (`refund.status`, `createdAt` descending: the admin overview's unsettled refunds and the list filtered to them), `ix_order_account_created` (`accountId`, `createdAt` desc; partial on `accountId` existing: the account's orders, `#7008`), `ix_order_guest_email_created` (`email`, `createdAt` desc; not partial, because a partial filter cannot say "field absent": guest orders under an account's verified email, `#7012`), `ix_order_checkoutSessionId` (`payment.checkoutSessionId`: the return page's `checkout-status`, `#7011`), `ix_order_paidAt` (sparse), `ix_order_refundedAt` (sparse), `ix_order_hold` (`status`, `holdExpiresAt`), `ux_order_unpaid_email_slot` and `ux_order_unpaid_ip_slot` (unique, partial on the slot existing), `ttl_order_retainUntil` (`expireAfterSeconds: 0`). Declared in `config/MongoIndexInitializer`.
 
 ## OrderStripeEvent
 
@@ -114,4 +114,9 @@ Only events whose object has `metadata.bjjeireKind = order` are recorded.
 
 ## Linked orders (read rule)
 
-An account sees the orders with `accountId` equal to its id and no `releasedAt` (`#7007`, `#7008`). Guest orders under the account's verified email join that rule with accounts User Story 3 (not built yet).
+An account sees, when the orders are read (`#7007`, `#7008`, `#7012`):
+
+- the orders with `accountId` equal to its id and no `releasedAt`; and
+- while the account has an email, the guest orders (`accountId` and `releasedAt` absent or null) whose `email` equals it. Both emails are stored lower-cased and trimmed, so this ignores letter case and surrounding spaces and nothing else (`#7014`). An account with no email sees no guest orders (`#7013`).
+
+The list and the single-order read use the same rule. Nothing is written to a guest order when it links.

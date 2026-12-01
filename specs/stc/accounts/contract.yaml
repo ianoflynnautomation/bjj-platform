@@ -11,13 +11,14 @@ openapi:
     - method: GET
       path: /api/v1/account/me
       auth: account
-      response: AccountDto   # email, firstName, lastName, competitorDetails|null, profileComplete, saved. Always 200; before the first save saved=false, email from the token, other fields null
-      covers: ["#5007", "#5009", "#7002"]
+      response: AccountDto   # email, emailVerified, firstName, lastName, competitorDetails|null, profileComplete, saved. Always 200; before the first save saved=false, email from the token, other fields null
+      notes: email is the token's email claim, lower-cased and trimmed, or null without one; emailVerified = email is not null (research R3). Each call refreshes the stored email from the claim
+      covers: ["#5007", "#5009", "#7002", "#7013"]
     - method: PUT
       path: /api/v1/account/me
       auth: account
       request: SaveAccountCommand   # firstName, lastName (required, <= 60, trimmed); competitorDetails optional (SaveCompetitorDetailsCommand)
-      response: AccountDto   # includes profileComplete and email (from the token); no id, issuer or subject
+      response: AccountDto   # includes profileComplete, email and emailVerified (from the token); no id, issuer or subject
       errors: [400 validation (FirstName, LastName, CompetitorDetails.*), 400 UNKNOWN_GYM when competitorDetails.academy.gymId is not in Gym]
       notes: upsert keyed by (iss, sub); safe to retry; email is never read from the body; competitorDetails null or absent keeps the stored ones
       covers: ["#5007", "#5008", "#5010", "#7003", "#7004"]
@@ -40,14 +41,15 @@ openapi:
       auth: account
       query: page, pageSize (1-100)
       response: PagedResponse<AccountOrderSummaryDto> # id, number, createdAt, status, lines[], itemCount, totalCents, currency, canResumePayment
-      notes: orders with accountId = the caller's account and no releasedAt, newest first; empty before the account's first save
-      covers: ["#7008"]
+      notes: linked orders, newest first; empty before the account's first save. Linked = accountId is the caller's account, OR (no accountId AND no releasedAt AND email = the account's email, when that is not null). The account's email is the token's email claim, lower-cased and trimmed, refreshed on each call; matching ignores case and surrounding spaces only
+      covers: ["#7008", "#7012", "#7013", "#7014", "#7015"]
     - method: GET
       path: /api/v1/account/orders/{id}
       auth: account
       response: AccountOrderDto # lines, amounts, email, address, createdAt, holdExpiresAt, paidAt, dispatch, refundStatus, canResumePayment; never accountId or clientIp
       errors: [404 not linked to the caller, unknown, or released: indistinguishable]
-      covers: ["#7009", "#7010"]
+      notes: linked as for the list
+      covers: ["#7009", "#7010", "#7012", "#7013", "#7014", "#7015"]
     - method: POST
       path: /api/v1/account/orders/{id}/checkout
       auth: account

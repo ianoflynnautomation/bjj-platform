@@ -49,7 +49,7 @@ It gains `deletedBy`, one of `SELF`, `ORGANISER` or `INACTIVITY` (FR-026).
 
 **Indexes:**
 - added: `ix_order_account_created` (`accountId`, `createdAt` desc; partial on `accountId` existing);
-- added: `ix_order_guest_email_created` (`email`, `createdAt` desc; partial on `accountId` and `releasedAt` absent);
+- added: `ix_order_guest_email_created` (`email`, `createdAt` desc). As built, not partial: a partial filter cannot express "field absent", so the query checks `accountId` and `releasedAt` on the email's few orders;
 - unchanged: the rest. All are declared in `config/MongoIndexInitializer`.
 
 ### Linked orders (read-time rule)

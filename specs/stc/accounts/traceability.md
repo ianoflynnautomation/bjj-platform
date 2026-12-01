@@ -2,7 +2,7 @@
 
 Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 [specs/features/accounts.md](../../features/accounts.md). Only built issues
-have rows; `#7012`–`#7034` follow with their slices (`#7018` partly).
+have rows; `#7016`–`#7034` follow with their slices (`#7018` partly).
 
 | Issue | Layer | Test path | Implementation path |
 | ----- | ----- | --------- | ------------------- |
@@ -42,6 +42,13 @@ have rows; `#7012`–`#7034` follow with their slices (`#7018` partly).
 | `#7011` | T2 IT (owner) | `AccountOrderIT.java` (`shouldTakeAGuestOrderWithNoTokenAndLinkItToNoAccount`, `shouldTellTheReturnPageOnlyTheOrderNumberAndPaymentStateBySession`, `shouldSayNotPaidForAnExpiredCheckoutAndNotFoundForAnUnknownOrOldSession`); `config/MerchRouteAuthorizationIT.java` | `OrderController.getCheckoutStatus`, `OrderServiceImpl.checkoutStatus`, `CheckoutPaymentState`, index `ix_order_checkoutSessionId` |
 | `#7011` | T4 SPA | `src/bjjeire-app/src/pages/__tests__/checkout-complete-page.integration.test.tsx`; `basket-checkout.integration.test.tsx` (guest checkout, return to payment from the basket) | `pages/CheckoutCompletePage.tsx`, `features/merch/hooks/useCheckoutStatus.ts`, `pages/BasketPage.tsx`, `features/merch/utils/open-checkout.ts` |
 | `#7011` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7012` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/order/GuestOrderLinkIT.java` (`shouldListGuestOrdersUnderTheVerifiedEmailIncludingThosePlacedBeforeTheAccountExisted`); `seeder/SeederIT.java` (the seeded guest order) | `order/OrderServiceImpl.linkedTo`, `account/AccountServiceImpl.findOrderOwner`, `account/AccountOrderOwner`, index `ix_order_guest_email_created` (`config/MongoIndexInitializer`), `seeder/data-test/orders/acceptance-orders.json` (`BJE-20260110-GUEST1`) |
+| `#7012` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7013` | T2 IT (owner, API) | `GuestOrderLinkIT.java` (`shouldListOnlyOwnedOrdersAndSayTheEmailIsUnverifiedWhenTheTokenHasNoEmail`) | `account/AccountDto.emailVerified`, `account/AccountServiceImpl.findRefreshed`, `order/OrderServiceImpl.linkedTo` |
+| `#7013` | T4 SPA (owner, the notice) | `src/bjjeire-app/src/pages/__tests__/account-orders-page.integration.test.tsx` (`Account orders and the verified email (#7013)`) | `pages/AccountOrdersPage.tsx` (`UnverifiedEmailNotice`), `config/content/account.ts` (`orders.unverifiedEmail`), `types/account.ts` |
+| `#7013` | T0 | `src/bjjeire-app/src/contracts/pact/account.pact.test.ts` (`emailVerified`) | `account/AccountDto` |
+| `#7014` | T2 IT (owner) | `GuestOrderLinkIT.java` (`shouldMatchIgnoringLetterCaseAndSurroundingSpacesButNotDotsOrPlusTags`) | `account/AccountIdentity.from` (lower-cased, trimmed), `order/OrderServiceImpl.create` (order email lower-cased, trimmed) |
+| `#7015` | T2 IT (owner) | `GuestOrderLinkIT.java` (`shouldKeepOwnedOrdersAndFollowTheNewEmailForGuestOrdersAfterTheEmailChanges`) | `account/AccountServiceImpl.findRefreshed` |
 | `#7018` | T2 IT (mails, partly) | `AccountOrderIT.java` (`shouldLinkTheConfirmationMailToTheOrderInTheAccount`), `OrderWebhookIT.java`, `OrderAdminIT.java` (dispatch, cancellation, refund mails link to `/account/orders/{id}`) | `order/OrderMails.accountLink`, `viewYourOrder` |
 
 Not a requirement issue: the start-up check of tasks.md T012 (ADR-0019, research R2) is

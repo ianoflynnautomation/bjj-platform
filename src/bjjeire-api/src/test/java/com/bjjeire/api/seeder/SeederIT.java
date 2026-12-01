@@ -187,6 +187,13 @@ class SeederIT extends MongoIntegrationTest {
         assertThat(owned.getStatus()).isEqualTo(com.bjjeire.api.order.OrderStatus.CONFIRMED);
         assertThat(owned.getEmail()).isEqualTo("shopper@acceptance.bjjeire.test");
         assertThat(owned.getCreatedOnUtc()).isEqualTo(java.time.Instant.parse("2026-01-21T09:55:00Z"));
+        // #7012: and one guest order under its email, placed before the account existed, that links by the email.
+        com.bjjeire.api.order.MerchOrder guest =
+                mongoTemplate.findById("acce77000000000000000002", com.bjjeire.api.order.MerchOrder.class);
+        assertThat(guest.getAccountId()).isNull();
+        assertThat(guest.getReleasedAt()).isNull();
+        assertThat(guest.getEmail()).isEqualTo(shopper.getEmail());
+        assertThat(guest.getCreatedOnUtc()).isBefore(shopper.getCreatedOnUtc());
         assertThat(signUps)
                 .filteredOn(signUp -> SEEDED_ACCOUNT_ID.equals(signUp.getAccountId()))
                 .hasSize(2);

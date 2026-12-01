@@ -48,6 +48,7 @@ export const AccountOrdersTestIds = {
   ROW_LINK: 'account-orders-row-link',
   ROW_STATUS: 'account-orders-row-status',
   ROW_RESUME: 'account-orders-row-resume',
+  UNVERIFIED_EMAIL: 'account-orders-unverified-email',
 }
 
 /** The competitor-details step of a first competition sign-up (#7004). */

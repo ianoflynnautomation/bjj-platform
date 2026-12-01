@@ -68,6 +68,15 @@ public interface AccountService {
     Optional<String> findId(AccountIdentity caller);
 
     /**
+     * Who the caller's orders belong to: their account and their verified email. Refreshes the stored email from the
+     * token first, so guest orders follow the email the sign-in vouches for now (#7015).
+     *
+     * @param caller the identity from the token
+     * @return the owner, or empty before the holder's first save
+     */
+    Optional<AccountOrderOwner> findOrderOwner(AccountIdentity caller);
+
+    /**
      * Returns the sign-in email of a competitor, for sign-up mail sent without a caller (the payment webhook).
      *
      * @param accountId profile id

@@ -8,6 +8,7 @@ final class AccountMapper {
         CompetitorDetails details = account.getCompetitorDetails();
         return new AccountDto(
                 account.getEmail(),
+                account.getEmail() != null,
                 account.getFirstName(),
                 account.getLastName(),
                 details == null

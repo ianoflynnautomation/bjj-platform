@@ -41,6 +41,11 @@ export interface CompetitorDetailsDto {
 export interface AccountDto {
   /** From the sign-in; not editable here. */
   email?: string | null
+  /**
+   * Whether the sign-in vouched for the email. Without it, guest orders do not
+   * appear in the account (#7013).
+   */
+  emailVerified: boolean
   firstName?: string | null
   lastName?: string | null
   /** Absent until the first competition sign-up asks for it (#7004). */

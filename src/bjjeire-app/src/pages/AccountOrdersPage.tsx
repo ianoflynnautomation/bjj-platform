@@ -10,6 +10,7 @@ import { AccountOrdersTestIds } from '@/constants/accountDataTestIds'
 import { OrderPageTestIds } from '@/constants/merchDataTestIds'
 import { AccountSignInGate } from '@/features/account/components/account-sign-in-gate'
 import { AccountTabs } from '@/features/account/components/account-tabs'
+import { useOwnProfile } from '@/features/account/hooks/useOwnProfile'
 import {
   useOwnOrders,
   useResumeOwnCheckout,
@@ -114,7 +115,32 @@ const OwnOrders = function OwnOrders(): JSX.Element {
   )
 }
 
-/** `/account/orders` (Merch): every order linked to the account, newest first (#7008). */
+/**
+ * Said when the sign-in vouched for no email: then guest orders cannot appear
+ * here, only orders placed while signed in (#7013, research R3).
+ */
+const UnverifiedEmailNotice =
+  function UnverifiedEmailNotice(): JSX.Element | null {
+    const profile = useOwnProfile()
+    if (profile.data === undefined || profile.data.emailVerified) {
+      return null
+    }
+    return (
+      <p
+        role="status"
+        className="rounded-xl bg-surface-solid p-4 text-sm text-fg ring-1 ring-hairline"
+        data-testid={AccountOrdersTestIds.UNVERIFIED_EMAIL}
+      >
+        {orders.unverifiedEmail}
+      </p>
+    )
+  }
+
+/**
+ * `/account/orders` (Merch): every order linked to the account, newest first:
+ * those placed signed in and guest orders under the verified email (#7008,
+ * #7012).
+ */
 export default function AccountOrdersPage(): JSX.Element {
   useDocumentTitle(orders.documentTitle)
   return (
@@ -125,6 +151,7 @@ export default function AccountOrdersPage(): JSX.Element {
           {orders.heading}
         </h1>
         <AccountSignInGate>
+          <UnverifiedEmailNotice />
           <OwnOrders />
         </AccountSignInGate>
       </div>

@@ -20,7 +20,7 @@ holder and the organiser.
 | `id` | `_id` | ObjectId string | never sent to the SPA; no route takes it |
 | `issuer` | `issuer` | string | token issuer: the account tenant, or the local account issuer in local development (ADR-0014). Set on insert only |
 | `subject` | `subject` | string | token `sub`. (`issuer`, `subject`) is **unique**. Set on insert only |
-| `email` | `email` | string \| null | the token's `email` claim, refreshed on every save; never taken from the body. Null when the tenant sends no such claim |
+| `email` | `email` | string \| null | the token's `email` claim, lower-cased and trimmed: the verified email (research R3). Written on every save, and brought up to the claim on every read of the account or its orders, so guest orders follow it (`#7015`); never taken from the body. Null when the token carries no such claim, and then no guest order links (`#7013`). Served with `emailVerified` (= not null) |
 | `firstName` | `firstName` | string | required, ≤ 60, stored trimmed |
 | `lastName` | `lastName` | string | required, ≤ 60, stored trimmed |
 | `competitorDetails` | `competitorDetails` | `CompetitorDetails` \| null | null until the holder gives them, at their first competition sign-up (`#7003`, `#7004`). A save without them keeps the stored ones |

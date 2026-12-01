@@ -80,7 +80,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public AccountDto getOwn(AccountIdentity caller) {
-        Account account = find(caller);
+        Account account = findRefreshed(caller);
         return account == null ? AccountDto.unsaved(caller.email()) : AccountMapper.toDto(account);
     }
 
@@ -163,6 +163,12 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public Optional<String> findId(AccountIdentity caller) {
         return Optional.ofNullable(find(caller)).map(Account::getId);
+    }
+
+    @Override
+    public Optional<AccountOrderOwner> findOrderOwner(AccountIdentity caller) {
+        return Optional.ofNullable(findRefreshed(caller))
+                .map(account -> new AccountOrderOwner(account.getId(), account.getEmail()));
     }
 
     @Override
@@ -298,6 +304,22 @@ public class AccountServiceImpl implements AccountService {
 
     private Account find(AccountIdentity caller) {
         return mongoTemplate.findOne(identityQuery(caller), Account.class);
+    }
+
+    /**
+     * The caller's account with its email brought up to the token's claim (research R3). The claim is the only source
+     * of the email: once the sign-in vouches for another address, or for none, the stored one follows (#7013, #7015).
+     */
+    private Account findRefreshed(AccountIdentity caller) {
+        Account account = find(caller);
+        if (account != null && !java.util.Objects.equals(account.getEmail(), caller.email())) {
+            mongoTemplate.updateFirst(
+                    Query.query(Criteria.where("_id").is(account.getId())),
+                    Update.update("email", caller.email()),
+                    Account.class);
+            account.setEmail(caller.email());
+        }
+        return account;
     }
 
     /**

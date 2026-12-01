@@ -1,6 +1,7 @@
 package com.bjjeire.api.order;
 
 import com.bjjeire.api.account.AccountIdentity;
+import com.bjjeire.api.account.AccountOrderOwner;
 import com.bjjeire.api.account.AccountService;
 import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
@@ -287,12 +288,12 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public PagedResponse<AccountOrderSummaryDto> listForAccount(
             AccountIdentity caller, PaginationRequest paginationRequest, String basePath) {
-        Optional<String> accountId = accountService.findId(caller);
-        if (accountId.isEmpty()) {
+        Optional<AccountOrderOwner> owner = accountService.findOrderOwner(caller);
+        if (owner.isEmpty()) {
             return PagedResponses.withNavigationLinks(
                     PagedResponses.of(List.of(), paginationRequest, 0), uriService, basePath);
         }
-        Query query = Query.query(linkedTo(accountId.get()));
+        Query query = Query.query(linkedTo(owner.get()));
         long totalItems = mongoTemplate.count(query, MerchOrder.class);
         query.with(PageRequest.of(paginationRequest.page() - 1, paginationRequest.pageSize(), NEWEST_FIRST));
         Instant now = clock.instant();
@@ -353,16 +354,35 @@ public class OrderServiceImpl implements OrderService {
     /** The order, when it is linked to the caller's account; empty otherwise, as for an unknown id (#7010). */
     private Optional<MerchOrder> linked(String id, AccountIdentity caller) {
         return accountService
-                .findId(caller)
-                .flatMap(accountId -> Optional.ofNullable(mongoTemplate.findOne(
+                .findOrderOwner(caller)
+                .flatMap(owner -> Optional.ofNullable(mongoTemplate.findOne(
                         Query.query(
-                                new Criteria().andOperator(Criteria.where("_id").is(id), linkedTo(accountId))),
+                                new Criteria().andOperator(Criteria.where("_id").is(id), linkedTo(owner))),
                         MerchOrder.class)));
     }
 
-    /** The orders an account sees: those it placed signed in (#7007). Released orders never (#7024). */
-    private static Criteria linkedTo(String accountId) {
-        return Criteria.where("accountId").is(accountId).and("releasedAt").exists(false);
+    /**
+     * The orders an account sees (data-model § "Linked orders"): those it placed signed in (#7007), and guest orders
+     * under its verified email (#7012). Both are stored lower-cased and trimmed, so equality ignores case and
+     * surrounding spaces and nothing else (#7014). No verified email, no guest orders (#7013). Released orders never
+     * (#7024): release removes {@code accountId} and sets {@code releasedAt}.
+     */
+    private static Criteria linkedTo(AccountOrderOwner owner) {
+        Criteria owned = Criteria.where("accountId")
+                .is(owner.accountId())
+                .and("releasedAt")
+                .exists(false);
+        if (owner.email() == null) {
+            return owned;
+        }
+        // is(null) matches a field that is absent or null alike.
+        Criteria guest = Criteria.where("accountId")
+                .is(null)
+                .and("releasedAt")
+                .is(null)
+                .and("email")
+                .is(owner.email());
+        return new Criteria().orOperator(owned, guest);
     }
 
     private static boolean canResumePayment(MerchOrder order, Instant now) {

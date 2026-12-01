@@ -16,6 +16,7 @@ const ME = `${API_ROUTES.account}/me`
 
 const PROFILE_BODY = {
   email: string('pact@example.test'),
+  emailVerified: boolean(true),
   firstName: string('Aoife'),
   lastName: string('Byrne'),
   competitorDetails: like({
@@ -33,6 +34,7 @@ const PROFILE_BODY = {
 /** An account with basic details only (#7003): no competitorDetails in the body. */
 const BASIC_BODY = {
   email: string('pact@example.test'),
+  emailVerified: boolean(true),
   firstName: string('Aoife'),
   lastName: string('Byrne'),
   profileComplete: boolean(false),
