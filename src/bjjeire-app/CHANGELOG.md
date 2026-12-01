@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.50](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.49...frontend-v0.1.50) (2026-12-01)
+
+
+### Features
+
+* add admin account area feature ([#271](https://github.com/ianoflynnautomation/bjjeire/issues/271)) ([3f28680](https://github.com/ianoflynnautomation/bjjeire/commit/3f28680e2b9ee17f3a01ca5a2784fcd77cfa7cd8))
+
 ## [0.1.49](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.48...frontend-v0.1.49) (2026-11-29)
 
 
