@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.40](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.39...api-v0.1.40) (2026-12-01)
+
+
+### Features
+
+* add account orders slice 3 ([d708693](https://github.com/ianoflynnautomation/bjjeire/commit/d70869387991a1566ec364fd386191d65a0feaeb))
+
 ## [0.1.39](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.38...api-v0.1.39) (2026-12-01)
 
 
