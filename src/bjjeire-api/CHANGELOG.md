@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.39](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.38...api-v0.1.39) (2026-12-01)
+
+
+### Features
+
+* add admin account area feature ([#271](https://github.com/ianoflynnautomation/bjjeire/issues/271)) ([3f28680](https://github.com/ianoflynnautomation/bjjeire/commit/3f28680e2b9ee17f3a01ca5a2784fcd77cfa7cd8))
+
 ## [0.1.38](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.37...api-v0.1.38) (2026-11-29)
 
 
