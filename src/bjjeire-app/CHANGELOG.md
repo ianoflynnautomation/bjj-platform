@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.51](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.50...frontend-v0.1.51) (2026-12-01)
+
+
+### Features
+
+* add account orders slice 3 ([d708693](https://github.com/ianoflynnautomation/bjjeire/commit/d70869387991a1566ec364fd386191d65a0feaeb))
+
 ## [0.1.50](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.49...frontend-v0.1.50) (2026-12-01)
 
 
