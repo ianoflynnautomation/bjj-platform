@@ -341,7 +341,7 @@ Supporting tests with no requirement issue: `config/LocalSignInTokensTest` (`sho
 | `#5003` | T6 | `bjjeire-tests/tests/features/competitions/` (planned; seeded `acceptance-opens-later`, `acceptance-closed`) | running images |
 | `#5004` | T2 IT | `bjjeirecompetition/BjjEireCompetitionAdminIT.java` (`shouldRefuseCreateEditAndPublishToAnyoneWhoIsNotTheOrganiser`) | `config/SecurityConfig` (competition writes and `/admin` reads need the writer scope) |
 | `#5004` | T2 IT | `config/BjjEireCompetitionRouteAuthorizationIT.java` (`shouldReserveBjjEireCompetitionWritesForTheAdmin`, `shouldReserveBjjEireCompetitionAdminReadsForTheAdmin`) | `config/SecurityConfig` |
-| `#5004` | T4 SPA | `pages/__tests__/admin-bjjeire-competitions-page.integration.test.tsx` (signed out: sign-in asked, no request) | `features/bjjeire-competition-admin/components/admin-sign-in-gate.tsx` |
+| `#5004` | T4 SPA | `pages/__tests__/admin-bjjeire-competitions-page.integration.test.tsx` (signed out: sign-in asked, no request) | `features/admin/components/admin-sign-in-gate.tsx` |
 | `#5005` | T2 IT | `bjjeirecompetition/BjjEireCompetitionAdminIT.java` (`shouldStopTheOrganiserRemovingADivisionThatHasActiveSignUps`, `shouldLetTheOrganiserRemoveADivisionWhoseSignUpsAreNoLongerActive`) | `BjjEireCompetitionServiceImpl.update`, `MongoDivisionSignUps` |
 | `#5005` | T4 SPA | `pages/__tests__/admin-bjjeire-competition-page.integration.test.tsx` (division-has-signups message) | `pages/AdminBjjEireCompetitionPage`, `utils/problem-message.ts` |
 

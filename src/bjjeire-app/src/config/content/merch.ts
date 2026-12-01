@@ -347,6 +347,9 @@ export const merchAdmin = {
       'Every order, newest first. Mark an order dispatched once it is sent, or cancel it with a full refund.',
     filterLabel: 'Show',
     allStatuses: 'All orders',
+    refundFilterLabel: 'Refund',
+    anyRefund: 'Any refund or none',
+    unsettledRefunds: 'Pending or failed',
     statuses: {
       AWAITING_PAYMENT: 'Waiting for payment',
       CONFIRMED: 'Paid, to send',

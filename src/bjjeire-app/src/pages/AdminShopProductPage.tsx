@@ -2,12 +2,11 @@ import { useState, type JSX } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { Link, useParams } from 'react-router'
-import PageLayout from '@/components/layout/page-layout'
 import ErrorState from '@/components/ui/state/error-state'
 import LoadingState from '@/components/ui/state/loading-state'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
-import { AdminSignInGate } from '@/features/bjjeire-competition-admin/components/admin-sign-in-gate'
+import { AdminFrame } from '@/features/admin/components/admin-frame'
 import {
   getAdminProduct,
   updateProduct,
@@ -161,10 +160,8 @@ const AdminShopProduct = function AdminShopProduct(): JSX.Element {
 export default function AdminShopProductPage(): JSX.Element {
   useDocumentTitle(copy.productDocumentTitle)
   return (
-    <PageLayout>
-      <AdminSignInGate message={copy.signInMessage}>
-        <AdminShopProduct />
-      </AdminSignInGate>
-    </PageLayout>
+    <AdminFrame signInMessage={copy.signInMessage}>
+      <AdminShopProduct />
+    </AdminFrame>
   )
 }

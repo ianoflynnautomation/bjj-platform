@@ -2,7 +2,6 @@ import { useState, type JSX } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { Link, useParams } from 'react-router'
-import PageLayout from '@/components/layout/page-layout'
 import { Badge } from '@/components/ui/badge/badge'
 import { Button } from '@/components/ui/button/button'
 import ErrorState from '@/components/ui/state/error-state'
@@ -15,7 +14,7 @@ import {
   publishBjjEireCompetition,
   updateBjjEireCompetition,
 } from '@/features/bjjeire-competition-admin/api/bjjeire-competition-admin-api'
-import { AdminSignInGate } from '@/features/bjjeire-competition-admin/components/admin-sign-in-gate'
+import { AdminFrame } from '@/features/admin/components/admin-frame'
 import { AdminSignUps } from '@/features/bjjeire-competition-admin/components/admin-sign-ups'
 import { BjjEireCompetitionCancelAction } from '@/features/bjjeire-competition-admin/components/bjjeire-competition-cancel-action'
 import { BjjEireCompetitionFinishAction } from '@/features/bjjeire-competition-admin/components/bjjeire-competition-finish-action'
@@ -226,10 +225,8 @@ const AdminBjjEireCompetition =
 export default function AdminBjjEireCompetitionPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <PageLayout>
-      <AdminSignInGate>
-        <AdminBjjEireCompetition />
-      </AdminSignInGate>
-    </PageLayout>
+    <AdminFrame signInMessage={copy.signIn.message}>
+      <AdminBjjEireCompetition />
+    </AdminFrame>
   )
 }

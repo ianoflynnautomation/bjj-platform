@@ -31,6 +31,8 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
 
     private static final Set<String> ROW_FIELDS = Set.of(
             "registrationId",
+            "competitionId",
+            "competitionName",
             "displayName",
             "email",
             "phone",

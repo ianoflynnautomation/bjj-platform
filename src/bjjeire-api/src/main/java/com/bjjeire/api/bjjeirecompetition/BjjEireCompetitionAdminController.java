@@ -35,12 +35,16 @@ public class BjjEireCompetitionAdminController {
     private final BjjEireCompetitionService bjjEireCompetitionService;
 
     @GetMapping("/admin")
-    @Operation(summary = "List every competition, drafts included")
+    @Operation(
+            summary = "List every competition, drafts included",
+            description = "openForSignUp=true lists only those taking sign-ups now (registrationState OPEN: published,"
+                    + " inside the window, not full); false lists every other one.")
     public ResponseEntity<PagedResponse<BjjEireCompetitionSummaryDto>> listBjjEireCompetitionsForAdmin(
+            @RequestParam(required = false) Boolean openForSignUp,
             @RequestParam(defaultValue = "1") @Min(1) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int pageSize) {
         return ResponseEntity.ok(
-                bjjEireCompetitionService.getAllForAdmin(new PaginationRequest(page, pageSize), ADMIN));
+                bjjEireCompetitionService.getAllForAdmin(openForSignUp, new PaginationRequest(page, pageSize), ADMIN));
     }
 
     @GetMapping("/admin/{id}")

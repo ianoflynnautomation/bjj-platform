@@ -6,6 +6,7 @@ export const NavigationTestIds = {
   MOBILE_TOGGLE: 'navigation-mobile-toggle',
   MOBILE_PANEL: 'navigation-mobile-panel',
   MOBILE_LINK: 'navigation-mobile-link',
+  MOBILE_THEME_TOGGLE: 'navigation-mobile-theme-toggle',
   SUPPORT_BUTTON: 'navigation-support-button',
   GITHUB_LINK: 'navigation-github-link',
 }

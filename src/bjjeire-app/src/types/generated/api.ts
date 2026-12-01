@@ -796,6 +796,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/order/admin/summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Count what the shop has waiting for the organiser
+     * @description awaitingDispatch is the total of status=CONFIRMED (paid, not yet sent); unsettledRefunds is the total of refundStatus=PENDING&refundStatus=FAILED. Zero when nothing waits.
+     */
+    get: operations['getOrderSummary']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/featureflag': {
     parameters: {
       query?: never
@@ -952,7 +972,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** List every competition, drafts included */
+    /**
+     * List every competition, drafts included
+     * @description openForSignUp=true lists only those taking sign-ups now (registrationState OPEN: published, inside the window, not full); false lists every other one.
+     */
     get: operations['listBjjEireCompetitionsForAdmin']
     put?: never
     post?: never
@@ -991,6 +1014,46 @@ export interface paths {
      * @description For the organiser's results tab: the recorded podium by sign-up id, and the confirmed competitors who may be chosen.
      */
     get: operations['getBjjEireCompetitionResultsForAdmin']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bjjeire-competition/admin/summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Count what BJJ Éire competitions have waiting for the organiser
+     * @description openForSignUp is the total of GET /admin?openForSignUp=true; awaitingPayment is the total of GET /admin/registration?status=AWAITING_PAYMENT. Zero when nothing waits.
+     */
+    get: operations['getBjjEireCompetitionSummary']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bjjeire-competition/admin/registration': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List sign-ups across every competition
+     * @description Oldest first, every status unless status is given. Each row names its competitionId and has the competitor's private details, as the per-competition list does.
+     */
+    get: operations['listAllBjjEireCompetitionRegistrations']
     put?: never
     post?: never
     delete?: never
@@ -1453,6 +1516,8 @@ export interface components {
     }
     AdminRegistrationDto: {
       registrationId?: string
+      competitionId?: string
+      competitionName?: string
       displayName?: string
       email?: string
       phone?: string
@@ -1840,6 +1905,12 @@ export interface components {
       data?: components['schemas']['AdminOrderDto'][]
       pagination?: components['schemas']['PaginationMetadata']
     }
+    OrderAdminSummaryDto: {
+      /** Format: int64 */
+      awaitingDispatch?: number
+      /** Format: int64 */
+      unsettledRefunds?: number
+    }
     PagedResponseGymDto: {
       data?: components['schemas']['GymDto'][]
       pagination?: components['schemas']['PaginationMetadata']
@@ -1945,6 +2016,12 @@ export interface components {
       displayName?: string
       academy?: string
       affiliation?: string
+    }
+    BjjEireCompetitionAdminSummaryDto: {
+      /** Format: int64 */
+      openForSignUp?: number
+      /** Format: int64 */
+      awaitingPayment?: number
     }
     AccountOrderSummaryDto: {
       id?: string
@@ -3576,6 +3653,7 @@ export interface operations {
           | 'DISPATCHED'
           | 'EXPIRED'
           | 'REFUNDED'
+        refundStatus?: ('PENDING' | 'REFUNDED' | 'FAILED')[]
         page?: number
         pageSize?: number
       }
@@ -3593,6 +3671,26 @@ export interface operations {
         content: {
           '*/*': components['schemas']['PagedResponseAdminOrderDto']
           'text/csv': string
+        }
+      }
+    }
+  }
+  getOrderSummary: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['OrderAdminSummaryDto']
         }
       }
     }
@@ -3815,6 +3913,7 @@ export interface operations {
   listBjjEireCompetitionsForAdmin: {
     parameters: {
       query?: {
+        openForSignUp?: boolean
         page?: number
         pageSize?: number
       }
@@ -3875,6 +3974,50 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['AdminDivisionResultDto'][]
+        }
+      }
+    }
+  }
+  getBjjEireCompetitionSummary: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BjjEireCompetitionAdminSummaryDto']
+        }
+      }
+    }
+  }
+  listAllBjjEireCompetitionRegistrations: {
+    parameters: {
+      query?: {
+        status?: 'AWAITING_PAYMENT' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED'
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseAdminRegistrationDto']
         }
       }
     }

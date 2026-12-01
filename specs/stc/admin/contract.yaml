@@ -1,0 +1,28 @@
+# Served surface of the admin area (specs/features/admin.md). It adds no API rule: each feature serves its own
+# organiser-only summary route and list filters, listed in its own overlay:
+#   GET /api/v1/order/admin/summary, GET /api/v1/order/admin?refundStatus=  -> specs/stc/shop/contract.yaml
+#   GET /api/v1/bjjeire-competition/admin/summary, ?openForSignUp=, /admin/registration?status=  -> specs/stc/competitions/contract.yaml
+# Every one sits under an existing admin pattern in SecurityConfig (writer scope) and its feature's flag gate.
+feature: admin
+routes: []
+spa_routes:
+  - path: /admin
+    flag: [BjjEireCompetitions, Merch]   # either; with both off it and every tab land on the default page
+    page: AdminPage   # overview: one count per switched-on part, each linking to the filtered list
+    covers: ["#8001", "#8003", "#8005"]
+  - path: /admin/competitions, /admin/competitions/:id, /admin/competitions/awaiting-payment
+    flag: BjjEireCompetitions
+    tab: Competitions
+    covers: ["#8004", "#8005"]
+  - path: /admin/shop, /admin/shop/products/:id
+    flag: Merch
+    tab: Shop
+    covers: ["#8004", "#8005"]
+frame:
+  component: features/admin/components/admin-frame.tsx   # organiser sign-in gate, tab bar, sign-out round every admin page
+  sign_in: the organiser's (workforce tenant, or local sign-in under the local profile); an account holder's never opens it
+  header_link: navigation "Admin" link to /admin, only while an organiser is signed in in this browser and the area exists (#8002)
+pointers:
+  feature_spec: specs/features/admin.md
+  ui_strings_file: src/bjjeire-app/src/config/content/admin.ts
+  test_ids: src/bjjeire-app/src/constants/adminDataTestIds.ts

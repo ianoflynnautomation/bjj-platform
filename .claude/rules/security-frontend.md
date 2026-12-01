@@ -8,6 +8,7 @@ paths:
 
 ## Tokens (MSAL / Entra)
 - `msal-config.ts` keeps tokens in `memoryStorage`. Do not move the cache to `localStorage` or `sessionStorage`
+- A fresh admin page (bookmark, reload, new tab) restores the organiser with `ssoSilent` against the Entra session, not from storage (`lib/admin-auth.ts`, #8004). The only thing it stores is a signed-out marker in `localStorage`, `ORGANISER_SIGNED_OUT_KEY`, which stops the silent check in every tab after a sign-out, even one Entra did not finish; never a token or an account
 - `api-client.ts` loads MSAL only for a write and attaches the Bearer token in the request interceptor. Public reads carry no token
 - When silent token acquisition fails, the interceptor throws. Do not change it to send the write unauthenticated
 - The only scope requested is `env.MSAL_API_SCOPE`. Do not add `/.default` or wider scopes

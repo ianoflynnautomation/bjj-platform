@@ -3,6 +3,7 @@ import type {
   AccountOrderSummaryDto,
   AdminOrderDto,
   CheckoutStatusDto,
+  OrderAdminSummaryDto,
   OrderCheckoutDto,
   ShopDeliveryDto,
 } from '@/types/orders'
@@ -163,4 +164,10 @@ export function createPaginatedOrders(
       previousPageUrl: null,
     },
   }
+}
+
+export function createOrderAdminSummary(
+  overrides: Partial<OrderAdminSummaryDto> = {}
+): OrderAdminSummaryDto {
+  return { awaitingDispatch: 3, unsettledRefunds: 1, ...overrides }
 }

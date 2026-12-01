@@ -7,7 +7,8 @@ import java.util.stream.Stream;
 
 /**
  * Writes the organiser's sign-up export (FR-006) as RFC 4180 CSV, one column per {@link AdminRegistrationDto} field in
- * declaration order. A value a spreadsheet would run as a formula is prefixed with an apostrophe (OWASP CSV injection).
+ * declaration order, except {@code competitionId} and {@code competitionName}: an export is of one competition already.
+ * A value a spreadsheet would run as a formula is prefixed with an apostrophe (OWASP CSV injection).
  */
 final class RegistrationCsv {
     static final List<String> COLUMNS = List.of(

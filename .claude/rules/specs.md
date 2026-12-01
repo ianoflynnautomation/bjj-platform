@@ -22,7 +22,7 @@ spec edit must follow.
 ## Requirement issues
 - Each acceptance scenario is one GitLab issue in `bjjeire/requirements`, cited as `` `#NNNN` `` (provisional ids are fine until the issues exist; say so on the **Requirements** line)
 - The epic stays on the overlay's **Requirements** line; each scenario heading cites its issue
-- Ranges are per epic (`#1xxx` gyms, `#2xxx` events, `#3xxx` competitions, `#4xxx` stores and shop, `#5xxx` BJJ Éire competitions, `#6xxx` merch, `#7xxx` accounts and order history). Read `specs/stc/README.md` before taking a new range
+- Ranges are per epic (`#1xxx` gyms, `#2xxx` events, `#3xxx` competitions, `#4xxx` stores and shop, `#5xxx` BJJ Éire competitions, `#6xxx` merch, `#7xxx` accounts and order history, `#8xxx` admin). Read `specs/stc/README.md` before taking a new range
 - Never renumber or reuse an issue. A withdrawn scenario keeps its id with a note
 
 ## What a spec says

@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -47,14 +48,27 @@ public class OrderAdminController {
     @GetMapping
     @Operation(
             summary = "List orders, newest first",
-            description = "Every status unless status is given. Each row has the items and sizes, the amounts, the"
-                    + " shopper's email and delivery address, and where the payment, refund and dispatch stand. Add"
-                    + " format=csv for every matching order as a CSV download.")
+            description = "Every status unless status is given, and any refund unless refundStatus is given (repeat it"
+                    + " for several: refundStatus=PENDING&refundStatus=FAILED lists the refunds still to settle). Each"
+                    + " row has the items and sizes, the amounts, the shopper's email and delivery address, and where"
+                    + " the payment, refund and dispatch stand. Add format=csv for every matching order as a CSV"
+                    + " download.")
     public ResponseEntity<PagedResponse<AdminOrderDto>> listOrders(
             @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) List<OrderRefundStatus> refundStatus,
             @RequestParam(defaultValue = "1") @Min(1) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int pageSize) {
-        return ResponseEntity.ok(orderAdminService.list(status, new PaginationRequest(page, pageSize), ADMIN));
+        return ResponseEntity.ok(
+                orderAdminService.list(status, refundStatus, new PaginationRequest(page, pageSize), ADMIN));
+    }
+
+    @GetMapping("/summary")
+    @Operation(
+            summary = "Count what the shop has waiting for the organiser",
+            description = "awaitingDispatch is the total of status=CONFIRMED (paid, not yet sent); unsettledRefunds is"
+                    + " the total of refundStatus=PENDING&refundStatus=FAILED. Zero when nothing waits.")
+    public ResponseEntity<OrderAdminSummaryDto> getOrderSummary() {
+        return ResponseEntity.ok(orderAdminService.summary());
     }
 
     @GetMapping(params = "format=csv", produces = "text/csv")
@@ -62,7 +76,9 @@ public class OrderAdminController {
             summary = "Export orders as CSV",
             description = "Every matching order, newest first, named order-<Irish date>.csv. A value a spreadsheet"
                     + " would run as a formula starts with an apostrophe.")
-    public ResponseEntity<String> exportOrders(@RequestParam(required = false) OrderStatus status) {
+    public ResponseEntity<String> exportOrders(
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) List<OrderRefundStatus> refundStatus) {
         String filename = "order-" + LocalDate.now(clock.withZone(IRELAND)) + ".csv";
         return ResponseEntity.ok()
                 .contentType(CSV)
@@ -72,7 +88,7 @@ public class OrderAdminController {
                                 .filename(filename)
                                 .build()
                                 .toString())
-                .body(orderAdminService.exportCsv(status));
+                .body(orderAdminService.exportCsv(status, refundStatus));
     }
 
     @PostMapping("/{id}/dispatch")

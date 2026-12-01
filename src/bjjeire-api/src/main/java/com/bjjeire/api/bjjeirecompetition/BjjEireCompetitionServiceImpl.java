@@ -28,6 +28,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.aggregation.ComparisonOperators;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
@@ -78,10 +79,40 @@ public class BjjEireCompetitionServiceImpl implements BjjEireCompetitionService 
 
     @Override
     public PagedResponse<BjjEireCompetitionSummaryDto> getAllForAdmin(
-            PaginationRequest paginationRequest, String basePath) {
+            Boolean openForSignUp, PaginationRequest paginationRequest, String basePath) {
+        Criteria criteria;
+        if (openForSignUp == null) {
+            criteria = new Criteria();
+        } else if (openForSignUp) {
+            criteria = openForSignUp(clock.instant());
+        } else {
+            criteria = new Criteria().norOperator(openForSignUp(clock.instant()));
+        }
         PagedResponse<BjjEireCompetitionSummaryDto> page =
-                loadPage(paginationRequest, new Criteria(), Sort.by(Sort.Order.desc("date"), Sort.Order.asc("name")));
+                loadPage(paginationRequest, criteria, Sort.by(Sort.Order.desc("date"), Sort.Order.asc("name")));
         return PagedResponses.withNavigationLinks(page, uriService, basePath);
+    }
+
+    @Override
+    public long countOpenForSignUp() {
+        return mongoTemplate.count(Query.query(openForSignUp(clock.instant())), BjjEireCompetition.class);
+    }
+
+    /**
+     * {@link BjjEireCompetitionRules#registrationState} is {@code OPEN}, as a query: published, the window has opened
+     * and not closed, and there is no limit or a place left.
+     */
+    private static Criteria openForSignUp(Instant now) {
+        return new Criteria()
+                .andOperator(
+                        Criteria.where("status").is(BjjEireCompetitionStatus.PUBLISHED),
+                        Criteria.where("registrationOpensAt").lte(now),
+                        Criteria.where("registrationClosesAt").gt(now),
+                        new Criteria()
+                                .orOperator(
+                                        Criteria.where("competitorLimit").is(null),
+                                        Criteria.expr(ComparisonOperators.valueOf("placesTaken")
+                                                .lessThan("competitorLimit"))));
     }
 
     @Override

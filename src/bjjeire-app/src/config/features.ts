@@ -64,6 +64,12 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/CheckoutCompletePage')),
   },
   {
+    // The organiser's one admin area: it exists while either part it manages is on (#8001).
+    flag: ['BjjEireCompetitions', 'Merch'],
+    path: paths.admin.path,
+    Component: lazyWithPreload(() => import('@/pages/AdminPage')),
+  },
+  {
     flag: 'Merch',
     path: paths.adminShop.path,
     Component: lazyWithPreload(() => import('@/pages/AdminShopPage')),
@@ -93,6 +99,13 @@ export const featureSubRoutes = [
     path: paths.adminBjjEireCompetitions.path,
     Component: lazyWithPreload(
       () => import('@/pages/AdminBjjEireCompetitionsPage')
+    ),
+  },
+  {
+    flag: 'BjjEireCompetitions',
+    path: paths.adminSignUpsAwaitingPayment.path,
+    Component: lazyWithPreload(
+      () => import('@/pages/AdminSignUpsAwaitingPaymentPage')
     ),
   },
   {

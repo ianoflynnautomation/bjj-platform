@@ -9,6 +9,9 @@ import java.time.LocalDate;
 /**
  * One row of the organiser's sign-up list (FR-006). Admin only: these fields never appear in a public response.
  *
+ * @param competitionId the competition the sign-up is for, so a list across competitions can link to each (#8003)
+ * @param competitionName that competition's name, so a list across competitions names each row without a second request
+ *     (#8003); null once the competition is gone
  * @param email null once the competitor deleted their account
  * @param division null when the division has since been removed
  * @param paymentUnconfirmed Stripe reports the session paid but no webhook confirmed it: resolve by hand
@@ -19,6 +22,8 @@ import java.time.LocalDate;
  */
 public record AdminRegistrationDto(
         String registrationId,
+        String competitionId,
+        String competitionName,
         String displayName,
         String email,
         String phone,

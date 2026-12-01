@@ -26,11 +26,21 @@ public interface BjjEireCompetitionService {
     /**
      * Lists every competition, drafts included, latest day first.
      *
+     * @param openForSignUp true for only those taking sign-ups now, false for only those that are not, null for all
+     *     (#8003)
      * @param paginationRequest page and page size
      * @param basePath path used to build page links
      * @return the page
      */
-    PagedResponse<BjjEireCompetitionSummaryDto> getAllForAdmin(PaginationRequest paginationRequest, String basePath);
+    PagedResponse<BjjEireCompetitionSummaryDto> getAllForAdmin(
+            Boolean openForSignUp, PaginationRequest paginationRequest, String basePath);
+
+    /**
+     * Counts the competitions taking sign-ups now: the total of {@code getAllForAdmin(true, ...)} (#8003).
+     *
+     * @return published, inside the registration window, and not full
+     */
+    long countOpenForSignUp();
 
     /**
      * Returns one competition in any status.

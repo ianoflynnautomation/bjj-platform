@@ -73,31 +73,111 @@ function loadMsalConfig(): Promise<MsalConfigModule> {
   return msalConfig
 }
 
+// Whether this browser holds an organiser session, for the header's Admin
+// link (#8002). MSAL keeps its cache in memory, so a Microsoft session lasts
+// as long as the page; this mirrors what the last check, sign-in or sign-out
+// found, without loading MSAL on a public page.
+let microsoftSignedIn = false
+const sessionListeners = new Set<() => void>()
+
+function announce(signedIn: boolean): boolean {
+  microsoftSignedIn = signedIn
+  for (const listener of sessionListeners) {
+    listener()
+  }
+  return signedIn
+}
+
+/** Calls `listener` whenever the organiser signs in or out. Returns the unsubscribe. */
+export function subscribeToAdminSession(listener: () => void): () => void {
+  sessionListeners.add(listener)
+  return () => {
+    sessionListeners.delete(listener)
+  }
+}
+
+/** Whether an organiser is signed in, as far as this page knows, without loading MSAL. */
+export function isAdminSignedIn(): boolean {
+  return usesLocalSignIn() ? readLocalSession() !== null : microsoftSignedIn
+}
+
 /** Whether `signInAdmin` uses local sign-in rather than Microsoft. */
 export function usesLocalSignIn(): boolean {
   return env.LOCAL_SIGN_IN
 }
 
-/** Whether an organiser is signed in. */
+/**
+ * Set when the organiser signs out, so no later check in this browser, in any
+ * tab, signs them straight back in from Entra's session, even if Entra's own
+ * sign-out did not finish. A marker in localStorage, never a token.
+ */
+export const ORGANISER_SIGNED_OUT_KEY = 'bjjeire.organiserSignedOut'
+
+/**
+ * Whether an organiser is signed in. MSAL's cache lives in memory, so a
+ * bookmark, a reload or a new browser tab starts with no account: then this
+ * asks Entra, in a hidden frame, whether the organiser is still signed in
+ * there (#8004). That fails, and the sign-in shows, when there is no Entra
+ * session or the browser blocks the frame's cookies.
+ */
 export async function hasAdminSession(): Promise<boolean> {
   if (usesLocalSignIn()) {
-    return readLocalSession() !== null
+    return announce(readLocalSession() !== null)
   }
   // Loaded on demand: public pages never fetch MSAL.
-  const { msalInstance } = await loadMsalConfig()
+  const { msalInstance, loginRequest } = await loadMsalConfig()
   await msalInstance.initialize()
-  return msalInstance.getAllAccounts().length > 0
+  if (msalInstance.getAllAccounts().length > 0) {
+    return announce(true)
+  }
+  if (localStorage.getItem(ORGANISER_SIGNED_OUT_KEY) !== null) {
+    return announce(false)
+  }
+  try {
+    await msalInstance.ssoSilent(loginRequest)
+  } catch (error) {
+    // Expected for anyone without an Entra session: not a failure.
+    logger.debug('No organiser session to restore silently', error)
+  }
+  return announce(msalInstance.getAllAccounts().length > 0)
 }
 
 /** Signs the organiser in. Resolves false when they are still signed out. */
 export async function signInAdmin(): Promise<boolean> {
   if (usesLocalSignIn()) {
-    return signInLocally()
+    return announce(await signInLocally())
   }
   const { msalInstance, loginRequest } = await loadMsalConfig()
   await msalInstance.initialize()
   await msalInstance.loginPopup(loginRequest)
-  return msalInstance.getAllAccounts().length > 0
+  const signedIn = msalInstance.getAllAccounts().length > 0
+  if (signedIn) {
+    localStorage.removeItem(ORGANISER_SIGNED_OUT_KEY)
+  }
+  return announce(signedIn)
+}
+
+/**
+ * Signs the organiser out of this site and of the workforce tenant, so every
+ * admin page asks for the sign-in again (#8004).
+ */
+export async function signOutAdmin(): Promise<void> {
+  if (usesLocalSignIn()) {
+    sessionStorage.removeItem(LOCAL_SESSION_KEY)
+    announce(false)
+    return
+  }
+  localStorage.setItem(ORGANISER_SIGNED_OUT_KEY, 'true')
+  const { msalInstance } = await loadMsalConfig()
+  await msalInstance.initialize()
+  const accounts = msalInstance.getAllAccounts()
+  if (accounts.length > 0) {
+    await msalInstance.logoutPopup({
+      account: accounts[0],
+      mainWindowRedirectUri: globalThis.location.href,
+    })
+  }
+  announce(false)
 }
 
 /**

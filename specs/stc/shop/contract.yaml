@@ -122,14 +122,14 @@ openapi:
     - method: GET
       path: /api/v1/order/admin
       auth: admin
-      query: status? (OrderStatus), page, pageSize
+      query: status? (OrderStatus), refundStatus? (OrderRefundStatus, repeatable; refundStatus=PENDING&refundStatus=FAILED is the overview's unsettled refunds, #8003), page, pageSize
       response: PagedResponse<AdminOrderDto> # newest first; lines, amounts, email, address, paymentStatus, paymentUnconfirmed, refund{status, amountCents, attempts, requestedAt, completedAt, failureReason}, dispatch
       notes: never accessKey, accessKeyHash or clientIp; an unknown status is 400
       covers: ["#6018", "#6025"]
     - method: GET
       path: /api/v1/order/admin?format=csv
       auth: admin
-      query: status?
+      query: status?, refundStatus? (repeatable)
       response: text/csv, attachment order-<Irish date>.csv; columns in order.OrderCsv.COLUMNS; a leading = + - @ tab or CR is escaped with an apostrophe
       covers: ["#6018"]
     - method: POST
@@ -147,6 +147,12 @@ openapi:
       notes: full amount, key order-refund-<id>-<attempt>; stock returns unless dispatched; asking again retries a FAILED refund and returns a completed or pending one unchanged
       conflicts: [order-not-refundable, dispatched-needs-confirmation, conflict (changed meanwhile)]
       covers: ["#6020", "#6021"]
+    - method: GET
+      path: /api/v1/order/admin/summary
+      auth: admin
+      response: OrderAdminSummaryDto # awaitingDispatch (total of status=CONFIRMED), unsettledRefunds (total of refundStatus=PENDING&refundStatus=FAILED); database counts, zero when nothing waits
+      notes: the admin overview's shop counts (specs/features/admin.md); 404 while Merch is off, like every order route
+      covers: ["#8003", "#8006"]
     - method: GET
       path: /api/v1/order/admin/settings
       auth: admin
@@ -184,7 +190,7 @@ spa:
       component: BasketBadge
     - path: /admin/shop
       flag: Merch
-      page: AdminShopPage # organiser sign-in gate
+      page: AdminShopPage # inside the admin area's frame (specs/stc/admin/contract.yaml); ?tab=orders&status=CONFIRMED and ?tab=orders&refund=unsettled open the orders filtered, from the overview
     - path: /admin/shop/products/:id
       flag: Merch
       page: AdminShopProductPage

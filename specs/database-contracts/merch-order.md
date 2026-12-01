@@ -92,7 +92,7 @@ Each is one `findAndModify` guarded on the status it leaves, so a redelivered ev
 
 ### Indexes
 
-`ux_order_number` (unique), `ix_order_status_created`, `ix_order_account_created` (`accountId`, `createdAt` desc; partial on `accountId` existing: the account's orders, `#7008`), `ix_order_checkoutSessionId` (`payment.checkoutSessionId`: the return page's `checkout-status`, `#7011`), `ix_order_paidAt` (sparse), `ix_order_refundedAt` (sparse), `ix_order_hold` (`status`, `holdExpiresAt`), `ux_order_unpaid_email_slot` and `ux_order_unpaid_ip_slot` (unique, partial on the slot existing), `ttl_order_retainUntil` (`expireAfterSeconds: 0`). Declared in `config/MongoIndexInitializer`.
+`ux_order_number` (unique), `ix_order_status_created`, `ix_order_refundStatus_created` (`refund.status`, `createdAt` descending: the admin overview's unsettled refunds and the list filtered to them), `ix_order_account_created` (`accountId`, `createdAt` desc; partial on `accountId` existing: the account's orders, `#7008`), `ix_order_checkoutSessionId` (`payment.checkoutSessionId`: the return page's `checkout-status`, `#7011`), `ix_order_paidAt` (sparse), `ix_order_refundedAt` (sparse), `ix_order_hold` (`status`, `holdExpiresAt`), `ux_order_unpaid_email_slot` and `ux_order_unpaid_ip_slot` (unique, partial on the slot existing), `ttl_order_retainUntil` (`expireAfterSeconds: 0`). Declared in `config/MongoIndexInitializer`.
 
 ## OrderStripeEvent
 

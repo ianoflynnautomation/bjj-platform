@@ -288,6 +288,14 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .on("createdAt", Sort.Direction.DESC)
                         .named("ix_order_status_created"));
 
+        // The admin overview's unsettled refunds and the list filtered to them, newest first (#8003).
+        ensure(
+                MerchOrder.ENTITY_NAME,
+                new Index()
+                        .on("refund.status", Sort.Direction.ASC)
+                        .on("createdAt", Sort.Direction.DESC)
+                        .named("ix_order_refundStatus_created"));
+
         // Dashboard sales and refunds in a period (#6022).
         ensure(
                 MerchOrder.ENTITY_NAME,

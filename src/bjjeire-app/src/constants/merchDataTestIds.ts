@@ -48,6 +48,7 @@ export const MerchAdminOrderTestIds = {
   TABS: 'merch-admin-tabs',
   LIST: 'merch-admin-orders',
   FILTER: 'merch-admin-orders-filter',
+  REFUND_FILTER: 'merch-admin-orders-refund-filter',
   EXPORT: 'merch-admin-orders-export',
   EMPTY: 'merch-admin-orders-empty',
   ROW: 'merch-admin-order-row',
