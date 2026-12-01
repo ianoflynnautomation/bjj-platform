@@ -13,6 +13,18 @@ public interface RegistrationAdminService {
     PagedResponse<AdminRegistrationDto> list(String competitionId, PaginationRequest paginationRequest);
 
     /**
+     * Sign-ups across every competition, oldest first, optionally of one status (#8003): the list the admin overview's
+     * "awaiting payment" count links to.
+     *
+     * @param status null for every status
+     */
+    PagedResponse<AdminRegistrationDto> listAll(
+            RegistrationStatus status, PaginationRequest paginationRequest, String basePath);
+
+    /** Counts the sign-ups awaiting payment: the total of {@code listAll(AWAITING_PAYMENT, ...)} (#8003). */
+    long countAwaitingPayment();
+
+    /**
      * The same rows as {@link #list}, all of them, as CSV with a header row (RFC 4180).
      *
      * @throws org.springframework.web.server.ResponseStatusException 404 for an unknown competition

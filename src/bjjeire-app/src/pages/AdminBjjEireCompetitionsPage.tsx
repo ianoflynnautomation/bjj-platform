@@ -1,11 +1,10 @@
 import { useState, type JSX } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
-import PageLayout from '@/components/layout/page-layout'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { createBjjEireCompetition } from '@/features/bjjeire-competition-admin/api/bjjeire-competition-admin-api'
-import { AdminSignInGate } from '@/features/bjjeire-competition-admin/components/admin-sign-in-gate'
+import { AdminFrame } from '@/features/admin/components/admin-frame'
 import { ADMIN_BJJEIRE_COMPETITIONS_KEY } from '@/features/bjjeire-competition-admin/api/query-keys'
 import { AdminBjjEireCompetitionList } from '@/features/bjjeire-competition-admin/components/admin-bjjeire-competition-list'
 import { BjjEireCompetitionForm } from '@/features/bjjeire-competition-admin/components/bjjeire-competition-form'
@@ -67,10 +66,8 @@ const AdminBjjEireCompetitions =
 export default function AdminBjjEireCompetitionsPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <PageLayout>
-      <AdminSignInGate>
-        <AdminBjjEireCompetitions />
-      </AdminSignInGate>
-    </PageLayout>
+    <AdminFrame signInMessage={copy.signIn.message}>
+      <AdminBjjEireCompetitions />
+    </AdminFrame>
   )
 }

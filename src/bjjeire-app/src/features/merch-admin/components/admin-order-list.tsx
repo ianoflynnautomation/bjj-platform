@@ -1,5 +1,6 @@
 import { useState, type JSX } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router'
 import { Badge } from '@/components/ui/badge/badge'
 import { Button } from '@/components/ui/button/button'
 import { SelectField } from '@/components/ui/form/select-field'
@@ -14,6 +15,7 @@ import { usePaginatedQuery } from '@/hooks/usePaginatedQuery'
 import { formatDate } from '@/utils/date-utils'
 import {
   ORDER_STATUSES,
+  UNSETTLED_REFUND_STATUSES,
   type AdminOrderDto,
   type OrderStatus,
 } from '@/types/orders'
@@ -50,9 +52,18 @@ function statusLabel(order: AdminOrderDto): string {
     : copy.statuses[order.status]
 }
 
+type RefundFilter = 'unsettled' | null
+
 interface OrderListParams {
   page?: number
   status: OrderStatus | null
+  refund: RefundFilter
+}
+
+function refundStatuses(
+  refund: RefundFilter
+): typeof UNSETTLED_REFUND_STATUSES {
+  return refund === 'unsettled' ? UNSETTLED_REFUND_STATUSES : []
 }
 
 const cellClass = 'px-3 py-3 align-top text-sm text-fg'
@@ -64,14 +75,24 @@ export const AdminOrderList = function AdminOrderList(): JSX.Element {
   const queryClient = useQueryClient()
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // The overview's counts link here with the filter in the address (#8003).
+  const [searchParams] = useSearchParams()
+  const askedStatus = searchParams.get('status')
   const list = usePaginatedQuery<AdminOrderDto, OrderListParams>({
     queryKeyBase: [...ADMIN_ORDERS_KEY],
-    fetchFn: ({ status, page }) => getAdminOrders(status, page ?? 1),
-    initialParams: { page: 1, status: null },
+    fetchFn: ({ status, refund, page }) =>
+      getAdminOrders(status, page ?? 1, refundStatuses(refund)),
+    initialParams: {
+      page: 1,
+      status: ORDER_STATUSES.includes(askedStatus as OrderStatus)
+        ? (askedStatus as OrderStatus)
+        : null,
+      refund: searchParams.get('refund') === 'unsettled' ? 'unsettled' : null,
+    },
   })
-  const { status } = list.params
+  const { status, refund } = list.params
   const exportCsv = useMutation({
-    mutationFn: () => exportAdminOrders(status),
+    mutationFn: () => exportAdminOrders(status, refundStatuses(refund)),
     onSuccess: csv =>
       downloadCsv(
         csv,
@@ -281,6 +302,20 @@ export const AdminOrderList = function AdminOrderList(): JSX.Element {
           }))}
           placeholder={copy.allStatuses}
           dataTestId={MerchAdminOrderTestIds.FILTER}
+          className="w-56"
+        />
+        <SelectField
+          id="admin-orders-refund"
+          label={copy.refundFilterLabel}
+          value={refund ?? ''}
+          onChange={value =>
+            list.updateFilters({
+              refund: value === 'unsettled' ? 'unsettled' : null,
+            })
+          }
+          options={[{ value: 'unsettled', label: copy.unsettledRefunds }]}
+          placeholder={copy.anyRefund}
+          dataTestId={MerchAdminOrderTestIds.REFUND_FILTER}
           className="w-56"
         />
         <Button

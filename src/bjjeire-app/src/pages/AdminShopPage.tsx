@@ -1,10 +1,9 @@
 import { useState, type JSX } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
-import PageLayout from '@/components/layout/page-layout'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
-import { AdminSignInGate } from '@/features/bjjeire-competition-admin/components/admin-sign-in-gate'
+import { AdminFrame } from '@/features/admin/components/admin-frame'
 import { createProduct } from '@/features/merch-admin/api/merch-admin-api'
 import { ADMIN_PRODUCTS_KEY } from '@/features/merch-admin/api/query-keys'
 import { AdminOrderList } from '@/features/merch-admin/components/admin-order-list'
@@ -74,10 +73,8 @@ const AdminShop = function AdminShop(): JSX.Element {
 export default function AdminShopPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <PageLayout>
-      <AdminSignInGate message={copy.signInMessage}>
-        <AdminShop />
-      </AdminSignInGate>
-    </PageLayout>
+    <AdminFrame signInMessage={copy.signInMessage}>
+      <AdminShop />
+    </AdminFrame>
   )
 }

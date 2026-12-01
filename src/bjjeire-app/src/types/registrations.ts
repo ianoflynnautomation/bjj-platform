@@ -87,6 +87,10 @@ export interface TeamMergeDto {
 /** One row of the organiser's sign-up list (FR-006). Never shown to the public. */
 export interface AdminRegistrationDto {
   registrationId: string
+  /** The competition the sign-up is for; the list across competitions links to it (#8003). */
+  competitionId: string
+  /** That competition's name; absent once the competition is gone (#8003). */
+  competitionName?: string | null
   displayName?: string | null
   email?: string | null
   phone?: string | null
@@ -106,4 +110,12 @@ export interface AdminRegistrationDto {
   paymentUnconfirmed?: boolean
   profileMismatch?: boolean
   createdAt?: string | null
+}
+
+/** What BJJ Éire competitions have waiting for the organiser (#8003). */
+export interface BjjEireCompetitionAdminSummaryDto {
+  /** Competitions taking sign-ups now. */
+  openForSignUp: number
+  /** Sign-ups in any competition not yet paid. */
+  awaitingPayment: number
 }

@@ -153,6 +153,34 @@ describe('AppRoutes: the account', () => {
   })
 })
 
+describe('AppRoutes: the admin area', () => {
+  // #8001, #8005: no admin area while both parts it manages are off.
+  it.each([
+    paths.admin.path,
+    paths.adminBjjEireCompetitions.path,
+    paths.adminSignUpsAwaitingPayment.path,
+    paths.adminShop.path,
+  ])(
+    'given BjjEireCompetitions and Merch both off, when anyone opens %s, then they land on About and nothing is requested from the API',
+    async route => {
+      const requested = vi.fn()
+      server.events.on('request:start', requested)
+
+      renderAppRoutes(route, ALL_OFF)
+
+      expect(
+        await screen.findByRole(
+          'heading',
+          { level: 1, name: uiContent.about.title },
+          LAZY_PAGE
+        )
+      ).toBeInTheDocument()
+      expect(requested).not.toHaveBeenCalled()
+      server.events.removeAllListeners('request:start')
+    }
+  )
+})
+
 describe('AppRoutes: BJJ Éire competitions', () => {
   // #5038, #3014
   it.each(BJJEIRE_COMPETITION_ROUTES)(

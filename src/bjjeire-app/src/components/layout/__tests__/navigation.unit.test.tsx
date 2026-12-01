@@ -1,12 +1,21 @@
-import { screen } from '@testing-library/react'
-import { describe, it, expect, vi } from 'vitest'
+import { act, screen } from '@testing-library/react'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import Navigation from '../navigation'
 import { NavigationTestIds } from '@/constants/commonDataTestIds'
 import { AccountNavTestIds } from '@/constants/accountDataTestIds'
+import { AdminTestIds } from '@/constants/adminDataTestIds'
+import { LOCAL_ACCOUNT_SESSION_KEY } from '@/lib/account-auth'
+import {
+  LOCAL_SESSION_KEY,
+  hasAdminSession,
+  signInAdmin,
+  signOutAdmin,
+} from '@/lib/admin-auth'
 import { BasketTestIds } from '@/constants/merchDataTestIds'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { renderWithProviders } from '@/testing/render-utils'
+import type * as EnvModule from '@/config/env'
 
 // Navigation renders the theme toggle, whose useTheme hook reads localStorage.
 vi.stubGlobal('localStorage', {
@@ -15,10 +24,196 @@ vi.stubGlobal('localStorage', {
   removeItem: vi.fn(),
 })
 
+// Which organiser sign-in the Admin link tests use, fixed here rather than read from the machine: local sign-in
+// (ADR-0014) by default, or Microsoft through a mocked MSAL, the path every deployed build takes.
+const { signIn, mockMsal } = vi.hoisted(() => ({
+  signIn: { local: true },
+  mockMsal: {
+    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+    getAllAccounts: vi.fn<() => object[]>(() => []),
+    loginPopup: vi.fn<() => Promise<object>>(() => Promise.resolve({})),
+    logoutPopup: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+  },
+}))
+
+vi.mock('@/config/env', async importOriginal => {
+  const actual = await importOriginal<typeof EnvModule>()
+  return {
+    env: {
+      ...actual.env,
+      get LOCAL_SIGN_IN(): boolean {
+        return signIn.local
+      },
+    },
+  }
+})
+
+vi.mock('@/lib/msal-config', () => ({
+  msalInstance: mockMsal,
+  loginRequest: { scopes: ['access_as_writer'] },
+}))
+
+const SESSION = JSON.stringify({
+  accessToken: 'token',
+  expiresAt: '2999-01-01T00:00:00Z',
+})
+
+/** Local sign-in, which this test build uses (ADR-0014): a stored organiser session, then the check that finds it. */
+async function organiserSignsIn(): Promise<void> {
+  sessionStorage.setItem(LOCAL_SESSION_KEY, SESSION)
+  await act(async () => {
+    await hasAdminSession()
+  })
+}
+
 // Both flags enabled so the nav has Events + Gyms + About links to interact with.
 const featureFlags = { BjjEvents: true, Gyms: true }
 
 describe('Navigation', () => {
+  describe('Admin link', () => {
+    afterEach(async () => {
+      await act(async () => {
+        await signOutAdmin()
+      })
+      sessionStorage.clear()
+    })
+
+    // #8002
+    it('given a visitor, when the nav renders, then there is no Admin link', () => {
+      renderWithProviders(<Navigation />, {
+        featureFlags: {
+          ...featureFlags,
+          BjjEireCompetitions: true,
+          Merch: true,
+        },
+      })
+
+      expect(
+        screen.queryByTestId(AdminTestIds.HEADER_LINK)
+      ).not.toBeInTheDocument()
+    })
+
+    // #8002
+    it('given the organiser signs in, when the nav shows, then an Admin link leads to /admin, and it goes when they sign out', async () => {
+      renderWithProviders(<Navigation />, {
+        featureFlags: { ...featureFlags, Merch: true },
+      })
+
+      await organiserSignsIn()
+
+      const link = screen.getByRole('link', {
+        name: uiContent.admin.headerLink,
+      })
+      expect(link).toHaveAttribute('href', paths.admin.getHref())
+      expect(link).toHaveAttribute('data-testid', AdminTestIds.HEADER_LINK)
+
+      await act(async () => {
+        await signOutAdmin()
+      })
+
+      expect(
+        screen.queryByTestId(AdminTestIds.HEADER_LINK)
+      ).not.toBeInTheDocument()
+    })
+
+    // #8002, on the Microsoft sign-in every deployed build uses.
+    it('given Microsoft sign-in, when the organiser signs in, then an Admin link appears, and it goes when they sign out', async () => {
+      signIn.local = false
+      mockMsal.loginPopup.mockImplementation(() => {
+        mockMsal.getAllAccounts.mockReturnValue([
+          { username: 'owner@bjjeire.test' },
+        ])
+        return Promise.resolve({})
+      })
+      mockMsal.logoutPopup.mockImplementation(() => {
+        mockMsal.getAllAccounts.mockReturnValue([])
+        return Promise.resolve()
+      })
+      try {
+        renderWithProviders(<Navigation />, {
+          featureFlags: { ...featureFlags, Merch: true },
+        })
+        expect(
+          screen.queryByTestId(AdminTestIds.HEADER_LINK)
+        ).not.toBeInTheDocument()
+
+        await act(async () => {
+          await signInAdmin()
+        })
+
+        expect(
+          screen.getByRole('link', { name: uiContent.admin.headerLink })
+        ).toHaveAttribute('href', paths.admin.getHref())
+
+        await act(async () => {
+          await signOutAdmin()
+        })
+
+        expect(mockMsal.logoutPopup).toHaveBeenCalledTimes(1)
+        expect(
+          screen.queryByTestId(AdminTestIds.HEADER_LINK)
+        ).not.toBeInTheDocument()
+      } finally {
+        signIn.local = true
+        mockMsal.getAllAccounts.mockReturnValue([])
+      }
+    })
+
+    // #8002: an account holder's sign-in is not the organiser's.
+    it('given an account holder signed in to their own account, when the nav renders, then there is an account link and no Admin link', () => {
+      sessionStorage.setItem(LOCAL_ACCOUNT_SESSION_KEY, SESSION)
+      renderWithProviders(<Navigation />, {
+        featureFlags: { ...featureFlags, BjjEireCompetitions: true },
+      })
+
+      expect(
+        screen.getByTestId(AccountNavTestIds.ACCOUNT_LINK)
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByTestId(AdminTestIds.HEADER_LINK)
+      ).not.toBeInTheDocument()
+      sessionStorage.clear()
+    })
+
+    // #8002: on a phone the bar has no room for the link, so the menu carries it, as it does the basket.
+    it('given the organiser is signed in, when the phone menu opens, then it lists Admin leading to /admin', async () => {
+      const { user } = renderWithProviders(<Navigation />, {
+        featureFlags: { ...featureFlags, Merch: true },
+      })
+      await organiserSignsIn()
+
+      await user.click(screen.getByTestId(NavigationTestIds.MOBILE_TOGGLE))
+
+      const menuLink = screen.getByTestId(AdminTestIds.MENU_LINK)
+      expect(menuLink).toHaveAttribute('href', paths.admin.getHref())
+      expect(menuLink).toHaveAccessibleName(uiContent.admin.headerLink)
+    })
+
+    // #8002
+    it('given a visitor, when the phone menu opens, then it does not list Admin', async () => {
+      const { user } = renderWithProviders(<Navigation />, {
+        featureFlags: { ...featureFlags, Merch: true },
+      })
+
+      await user.click(screen.getByTestId(NavigationTestIds.MOBILE_TOGGLE))
+
+      expect(
+        screen.queryByTestId(AdminTestIds.MENU_LINK)
+      ).not.toBeInTheDocument()
+    })
+
+    // #8002, #8001: no admin area, so no entry to it, while both parts are off.
+    it('given the organiser is signed in but both parts are off, when the nav renders, then there is no Admin link', async () => {
+      renderWithProviders(<Navigation />, { featureFlags })
+
+      await organiserSignsIn()
+
+      expect(
+        screen.queryByTestId(AdminTestIds.HEADER_LINK)
+      ).not.toBeInTheDocument()
+    })
+  })
+
   describe('Account entry point', () => {
     // #7001 (was #5038): one entry point while either feature that uses accounts is on, none while both are off.
     it('given BjjEireCompetitions and Merch are both off, when the nav renders, then there is no account link', () => {
@@ -70,6 +265,30 @@ describe('Navigation', () => {
         'href',
         paths.basket.getHref()
       )
+    })
+  })
+
+  describe('Theme switch', () => {
+    // On the narrowest phones the bar has no room for the theme toggle, so the menu carries it too.
+    it('given the menu is open, when the theme switch in it is pressed, then the theme moves on and both switches offer the next one', async () => {
+      const { user } = renderWithProviders(<Navigation />, { featureFlags })
+      await user.click(screen.getByTestId(NavigationTestIds.MOBILE_TOGGLE))
+
+      await user.click(
+        screen.getByTestId(NavigationTestIds.MOBILE_THEME_TOGGLE)
+      )
+
+      expect(
+        screen.getByTestId(NavigationTestIds.MOBILE_THEME_TOGGLE)
+      ).toHaveAccessibleName(uiContent.navigation.switchToCompetition)
+      expect(
+        screen.getAllByRole('button', {
+          name: uiContent.navigation.switchToCompetition,
+        })
+      ).toHaveLength(2)
+      expect(
+        screen.getByTestId(NavigationTestIds.MOBILE_PANEL)
+      ).toBeInTheDocument()
     })
   })
 

@@ -187,3 +187,17 @@ export interface BasketChangeDto {
   nowAvailable?: number | null
   nowPriceCents?: number | null
 }
+
+/** What the shop has waiting for the organiser (#8003). */
+export interface OrderAdminSummaryDto {
+  /** Paid orders not yet dispatched. */
+  awaitingDispatch: number
+  /** Refunds pending or failed. */
+  unsettledRefunds: number
+}
+
+/** The refund states the overview counts as still to settle, and the order list filters to (#8003). */
+export const UNSETTLED_REFUND_STATUSES: readonly OrderRefundStatus[] = [
+  'PENDING',
+  'FAILED',
+]

@@ -2,6 +2,7 @@ import type { components } from '@/types/generated/api'
 import type {
   AdminCancelCommand,
   AdminRegistrationDto,
+  BjjEireCompetitionAdminSummaryDto,
   CancellationDto,
   ChangeDivisionCommand,
   CreateRegistrationCommand,
@@ -73,6 +74,10 @@ type AdminRowKeys = KeysArePublished<
   AdminRegistrationDto,
   Schemas['AdminRegistrationDto']
 >
+type CompetitionSummaryKeys = KeysArePublished<
+  BjjEireCompetitionAdminSummaryDto,
+  Schemas['BjjEireCompetitionAdminSummaryDto']
+>
 
 // Separate checks. An intersection of `true` is redundant, and the lint fixer deletes it.
 export const registrationsContractOk = [
@@ -89,4 +94,5 @@ export const registrationsContractOk = [
   true satisfies MergeKeys,
   true satisfies MergeResultKeys,
   true satisfies AdminRowKeys,
+  true satisfies CompetitionSummaryKeys,
 ] as const

@@ -4,6 +4,7 @@ import type { PaginatedResponse } from '@/types/common'
 import type {
   AdminCancelCommand,
   AdminRegistrationDto,
+  BjjEireCompetitionAdminSummaryDto,
   CancellationDto,
   ChangeDivisionCommand,
   MergeTeamsCommand,
@@ -23,11 +24,32 @@ const { bjjEireCompetitions, bjjEireCompetitionsAdmin } = API_RESOURCE_ROUTES
 /** The API's largest page: the organiser sees every competition at once. */
 const ADMIN_PAGE_SIZE = 100
 
-export const getAdminBjjEireCompetitions = (): Promise<
-  PaginatedResponse<BjjEireCompetitionSummaryDto>
-> =>
+/**
+ * Every competition, or with `openForSignUp` only those taking sign-ups now
+ * (#8003).
+ */
+export const getAdminBjjEireCompetitions = (
+  openForSignUp = false
+): Promise<PaginatedResponse<BjjEireCompetitionSummaryDto>> =>
   api.get(bjjEireCompetitionsAdmin, {
-    params: { page: 1, pageSize: ADMIN_PAGE_SIZE },
+    params: {
+      page: 1,
+      pageSize: ADMIN_PAGE_SIZE,
+      ...(openForSignUp ? { openForSignUp: true } : {}),
+    },
+  })
+
+/** What BJJ Éire competitions have waiting for the organiser, for the admin overview (#8003). */
+export const getBjjEireCompetitionAdminSummary =
+  (): Promise<BjjEireCompetitionAdminSummaryDto> =>
+    api.get(`${bjjEireCompetitionsAdmin}/summary`)
+
+/** Sign-ups awaiting payment across every competition, oldest first (#8003). */
+export const getSignUpsAwaitingPayment = (
+  page: number
+): Promise<PaginatedResponse<AdminRegistrationDto>> =>
+  api.get(`${bjjEireCompetitionsAdmin}/registration`, {
+    params: { status: 'AWAITING_PAYMENT', page, pageSize: ADMIN_PAGE_SIZE },
   })
 
 export const getAdminBjjEireCompetition = (

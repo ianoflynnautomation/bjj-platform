@@ -29,7 +29,8 @@ specs/
 │   ├── events.md
 │   ├── competitions.md           # directory + BJJ Éire competitions (ADR-0015)
 │   ├── shop.md                   # store directory (was Stores) + BJJ Éire merch
-│   └── accounts.md               # one account for competitions and merch (ADR-0019)
+│   ├── accounts.md               # one account for competitions and merch (ADR-0019)
+│   └── admin.md                  # the organiser's one admin area
 └── stc/                          # Spec-To-Check overlay (GitLab issue ids, contracts, traceability)
     ├── README.md
     ├── gyms/

@@ -1,6 +1,7 @@
 import type { PaginatedResponse } from '@/types/common'
 import type {
   AdminRegistrationDto,
+  BjjEireCompetitionAdminSummaryDto,
   CancellationDto,
   DivisionCompetitorsDto,
   ListedCompetitorDto,
@@ -84,6 +85,7 @@ export function createAdminRegistration(
   const id = ++_registrationId
   return {
     registrationId: `registration-id-${id}`,
+    competitionId: 'bjjeire-competition-id-1',
     displayName: 'Aoife Byrne',
     email: 'aoife@example.test',
     phone: '+353 87 123 4567',
@@ -124,4 +126,10 @@ export function createPaginatedAdminRegistrations(
       previousPageUrl: null,
     },
   }
+}
+
+export function createBjjEireCompetitionAdminSummary(
+  overrides: Partial<BjjEireCompetitionAdminSummaryDto> = {}
+): BjjEireCompetitionAdminSummaryDto {
+  return { openForSignUp: 2, awaitingPayment: 4, ...overrides }
 }

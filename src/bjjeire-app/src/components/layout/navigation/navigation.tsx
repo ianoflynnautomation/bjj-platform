@@ -7,6 +7,7 @@ import {
   SunIcon,
   MoonIcon,
   FireIcon,
+  WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline'
 import SupportModal from '@/components/support/support-modal'
 import { BitcoinIcon } from '@/components/ui/icons/bitcoin-icon'
@@ -14,6 +15,8 @@ import { GitHubIcon } from '@/components/ui/icons/github-icon'
 import { paths } from '@/config/paths'
 import { NavigationTestIds } from '@/constants/commonDataTestIds'
 import { AccountNavTestIds } from '@/constants/accountDataTestIds'
+import { AdminTestIds } from '@/constants/adminDataTestIds'
+import { useAdminSignedIn } from '@/features/admin/hooks/useAdminSession'
 import {
   isRequirementEnabled,
   useFeatureFlagClient,
@@ -45,6 +48,9 @@ const Navigation = function Navigation(): JSX.Element {
     'BjjEireCompetitions',
     'Merch',
   ])
+  // #8002: the admin area's only entry, for the organiser signed in in this browser, while the area exists.
+  const organiserSignedIn = useAdminSignedIn()
+  const showAdmin = showAccount && organiserSignedIn
   // #6026: no basket while merch is switched off.
   const showBasket = flags.isEnabled('Merch')
 
@@ -102,8 +108,27 @@ const Navigation = function Navigation(): JSX.Element {
             <div className="flex items-center gap-2">
               {showBasket && (
                 <BasketBadge
-                  className={cn(navIconButtonClass, 'max-md:hidden')}
+                  className={cn(navIconButtonClass, 'max-lg:hidden')}
                 />
+              )}
+              {/* Below lg the menu carries it, like the basket; icon only until xl, where the bar has room for the word. */}
+              {showAdmin && (
+                <Link
+                  to={paths.admin.getHref()}
+                  className={cn(
+                    navIconButtonClass,
+                    'gap-1.5 text-sm font-semibold max-lg:hidden xl:px-3'
+                  )}
+                  data-testid={AdminTestIds.HEADER_LINK}
+                >
+                  <WrenchScrewdriverIcon
+                    className="h-5 w-5"
+                    aria-hidden="true"
+                  />
+                  <span className="max-xl:sr-only">
+                    {uiContent.admin.headerLink}
+                  </span>
+                </Link>
               )}
               {showAccount && (
                 <Link
@@ -115,9 +140,11 @@ const Navigation = function Navigation(): JSX.Element {
                   <UserCircleIcon className="h-5 w-5" aria-hidden="true" />
                 </Link>
               )}
+              {/* Below 360px the bar has no room for it; the menu carries it. */}
               <NavIconButton
                 onClick={cycleTheme}
                 aria-label={themeCycle.nextLabel}
+                className="max-[360px]:hidden"
               >
                 <themeCycle.Icon className="h-5 w-5" aria-hidden="true" />
               </NavIconButton>
@@ -143,12 +170,12 @@ const Navigation = function Navigation(): JSX.Element {
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white p-0.5">
                   <BitcoinIcon className="h-full w-full" aria-hidden="true" />
                 </span>
-                {/* Icon only on tablets, where the bar also holds the basket. */}
-                <span className="sr-only min-[400px]:not-sr-only md:max-lg:sr-only">
+                {/* Icon only until the bar has room for the word beside the account and theme controls. */}
+                <span className="sr-only min-[430px]:not-sr-only">
                   {uiContent.navigation.supportButtonLabel}
                 </span>
               </Button>
-              <div className="flex items-center md:hidden">
+              <div className="flex items-center lg:hidden">
                 <button
                   onClick={toggleMobileMenu}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-fg-subtle transition-colors hover:bg-muted hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus"
@@ -167,7 +194,17 @@ const Navigation = function Navigation(): JSX.Element {
             </div>
           </div>
         </div>
-        {isMobileMenuOpen && <MobileMenu onLinkClick={closeMobileMenu} />}
+        {isMobileMenuOpen && (
+          <MobileMenu
+            onLinkClick={closeMobileMenu}
+            showAdmin={showAdmin}
+            themeSwitch={{
+              label: themeCycle.nextLabel,
+              Icon: themeCycle.Icon,
+              onSwitch: cycleTheme,
+            }}
+          />
+        )}
       </nav>
       <SupportModal isOpen={isSupportModalOpen} onClose={closeSupportModal} />
     </>

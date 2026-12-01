@@ -45,10 +45,27 @@ export const paths = {
     getHref: (session: string) =>
       `/shop/checkout/complete?session_id=${encodeURIComponent(session)}`,
   },
+  admin: {
+    path: '/admin',
+    label: 'Admin',
+    getHref: () => '/admin',
+  },
   adminShop: {
     path: '/admin/shop',
     label: 'Manage shop',
     getHref: () => '/admin/shop',
+  },
+  /** The shop's orders tab filtered to paid orders not yet dispatched (#8003). */
+  adminShopOrdersAwaitingDispatch: {
+    path: '/admin/shop',
+    label: 'Orders awaiting dispatch',
+    getHref: () => '/admin/shop?tab=orders&status=CONFIRMED',
+  },
+  /** The shop's orders tab filtered to refunds pending or failed (#8003). */
+  adminShopUnsettledRefunds: {
+    path: '/admin/shop',
+    label: 'Unsettled refunds',
+    getHref: () => '/admin/shop?tab=orders&refund=unsettled',
   },
   adminShopProduct: {
     path: '/admin/shop/products/:id',
@@ -76,6 +93,17 @@ export const paths = {
     path: '/admin/competitions',
     label: 'Manage competitions',
     getHref: () => '/admin/competitions',
+  },
+  /** The competitions list filtered to those open for sign-up (#8003). */
+  adminBjjEireCompetitionsOpen: {
+    path: '/admin/competitions',
+    label: 'Competitions open for sign-up',
+    getHref: () => '/admin/competitions?open=true',
+  },
+  adminSignUpsAwaitingPayment: {
+    path: '/admin/competitions/awaiting-payment',
+    label: 'Sign-ups awaiting payment',
+    getHref: () => '/admin/competitions/awaiting-payment',
   },
   adminBjjEireCompetition: {
     path: '/admin/competitions/:id',

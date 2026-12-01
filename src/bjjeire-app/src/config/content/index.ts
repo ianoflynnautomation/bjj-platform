@@ -13,6 +13,7 @@ import {
 } from './bjjeire-competitions'
 import { account } from './account'
 import { registrations } from './registrations'
+import { admin } from './admin'
 
 export const uiContent = {
   shared,
@@ -31,4 +32,5 @@ export const uiContent = {
   bjjEireCompetitionAdmin,
   account,
   registrations,
+  admin,
 } as const

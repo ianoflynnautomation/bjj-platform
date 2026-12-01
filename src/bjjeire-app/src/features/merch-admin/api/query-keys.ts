@@ -6,3 +6,5 @@ export const ADMIN_ORDERS_KEY = ['admin-orders'] as const
 export const SHOP_SETTINGS_KEY = ['shop-settings'] as const
 /** One product in the organiser's editor. */
 export const adminProductKey = (id: string) => ['admin-product', id] as const
+/** The admin overview's shop counts (#8003). */
+export const ORDER_ADMIN_SUMMARY_KEY = ['admin-order-summary'] as const

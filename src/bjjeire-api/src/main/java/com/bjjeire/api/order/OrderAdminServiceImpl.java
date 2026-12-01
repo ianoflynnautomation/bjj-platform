@@ -15,6 +15,7 @@ import com.bjjeire.api.product.StockLedger.StockLine;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -65,8 +66,12 @@ public class OrderAdminServiceImpl implements OrderAdminService {
     // ---- Orders list ----------------------------------------------------------------------------------------------
 
     @Override
-    public PagedResponse<AdminOrderDto> list(OrderStatus status, PaginationRequest paginationRequest, String basePath) {
-        Query query = Query.query(filter(status));
+    public PagedResponse<AdminOrderDto> list(
+            OrderStatus status,
+            Collection<OrderRefundStatus> refundStatuses,
+            PaginationRequest paginationRequest,
+            String basePath) {
+        Query query = Query.query(filter(status, refundStatuses));
         long totalItems = mongoTemplate.count(query, MerchOrder.class);
         query.with(PageRequest.of(paginationRequest.page() - 1, paginationRequest.pageSize(), NEWEST_FIRST));
         List<AdminOrderDto> orders = mongoTemplate.find(query, MerchOrder.class).stream()
@@ -77,15 +82,27 @@ public class OrderAdminServiceImpl implements OrderAdminService {
     }
 
     @Override
-    public String exportCsv(OrderStatus status) {
-        Query query = Query.query(filter(status)).with(NEWEST_FIRST);
+    public String exportCsv(OrderStatus status, Collection<OrderRefundStatus> refundStatuses) {
+        Query query = Query.query(filter(status, refundStatuses)).with(NEWEST_FIRST);
         return OrderCsv.write(mongoTemplate.find(query, MerchOrder.class).stream()
                 .map(OrderAdminServiceImpl::toDto)
                 .toList());
     }
 
-    private static Criteria filter(OrderStatus status) {
-        return status == null ? new Criteria() : Criteria.where("status").is(status);
+    @Override
+    public OrderAdminSummaryDto summary() {
+        return new OrderAdminSummaryDto(
+                mongoTemplate.count(Query.query(filter(OrderStatus.CONFIRMED, List.of())), MerchOrder.class),
+                mongoTemplate.count(Query.query(filter(null, UNSETTLED)), MerchOrder.class));
+    }
+
+    /** The list's filter. The overview's counts use the same one, so a count and its list always agree (FR-008). */
+    private static Criteria filter(OrderStatus status, Collection<OrderRefundStatus> refundStatuses) {
+        Criteria criteria =
+                status == null ? new Criteria() : Criteria.where("status").is(status);
+        return refundStatuses == null || refundStatuses.isEmpty()
+                ? criteria
+                : criteria.and("refund.status").in(refundStatuses);
     }
 
     // ---- Dispatch -------------------------------------------------------------------------------------------------

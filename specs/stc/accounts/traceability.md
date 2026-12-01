@@ -14,6 +14,7 @@ have rows; `#7012`–`#7034` follow with their slices (`#7018` partly).
 | `#7001` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
 | `#7002` | T4 SPA (owner) | `src/bjjeire-app/src/pages/__tests__/account-page.integration.test.tsx` | `features/account/components/account-tabs.tsx`, `pages/ProfilePage.tsx`, `pages/AccountOrdersPage.tsx`, `config/content/account.ts` |
 | `#7002` | T4 SPA | `src/bjjeire-app/src/__tests__/app-routes.integration.test.tsx` (sign-ups follow `BjjEireCompetitions`, orders follow `Merch`) | `config/features.ts` |
+| `#7002` | T4 SPA | `src/bjjeire-app/src/pages/__tests__/account-orders-page.integration.test.tsx` (`… the Orders tab is marked as the current page`, from QA 2026-11-29) | `features/account/components/account-tabs.tsx` |
 | `#7002` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
 | `#7003` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/account/AccountIT.java` (`shouldCreateAnAccountFromBasicDetailsAloneWithNoCompetitorDetails`, `shouldTrimTheNamesAndRefuseOnesLongerThanSixtyCharacters`) | `account/AccountServiceImpl.saveOwn`, `account/SaveAccountCommand`, `account/Account` |
 | `#7003` | T1 unit | `src/bjjeire-api/src/test/java/com/bjjeire/api/account/SaveAccountCommandTest.java` (`shouldAcceptBasicDetailsWithNoCompetitorDetails`, `shouldRequireBothNamesAndADateOfBirthInCompetitorDetails`) | `account/SaveAccountCommand`, `account/SaveCompetitorDetailsCommand` |

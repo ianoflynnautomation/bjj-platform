@@ -11,6 +11,8 @@ import type {
 import type {
   AdminOrderDto,
   DispatchCommand,
+  OrderAdminSummaryDto,
+  OrderRefundStatus,
   OrderStatus,
   RefundCommand,
   ShopSettingsCommand,
@@ -25,18 +27,43 @@ const orderPath = (id: string): string =>
 /** One page of orders, newest first; every status unless one is given (#6018). */
 export const getAdminOrders = (
   status: OrderStatus | null,
-  page: number
+  page: number,
+  refundStatuses: readonly OrderRefundStatus[] = []
 ): Promise<PaginatedResponse<AdminOrderDto>> =>
   api.get(ordersAdmin, {
-    params: { page, pageSize: ORDERS_PAGE_SIZE, ...(status ? { status } : {}) },
+    params: orderFilter(status, refundStatuses, {
+      page: String(page),
+      pageSize: String(ORDERS_PAGE_SIZE),
+    }),
   })
+
+/** The list's filter. A refund status repeats, as `refundStatus=PENDING&refundStatus=FAILED` (#8003). */
+function orderFilter(
+  status: OrderStatus | null,
+  refundStatuses: readonly OrderRefundStatus[],
+  base: Record<string, string>
+): URLSearchParams {
+  const params = new URLSearchParams(base)
+  if (status) {
+    params.set('status', status)
+  }
+  for (const refundStatus of refundStatuses) {
+    params.append('refundStatus', refundStatus)
+  }
+  return params
+}
+
+/** What the shop has waiting for the organiser, for the admin overview (#8003). */
+export const getOrderAdminSummary = (): Promise<OrderAdminSummaryDto> =>
+  api.get(`${ordersAdmin}/summary`)
 
 /** Every matching order as CSV text, for a download built in the browser (the request needs the token). */
 export const exportAdminOrders = (
-  status: OrderStatus | null
+  status: OrderStatus | null,
+  refundStatuses: readonly OrderRefundStatus[] = []
 ): Promise<string> =>
   api.get(ordersAdmin, {
-    params: { format: 'csv', ...(status ? { status } : {}) },
+    params: orderFilter(status, refundStatuses, { format: 'csv' }),
     responseType: 'text',
   })
 

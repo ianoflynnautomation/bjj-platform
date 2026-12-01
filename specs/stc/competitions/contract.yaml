@@ -83,8 +83,21 @@ bjjeire_competitions:
     - method: GET
       path: /api/v1/bjjeire-competition/admin
       auth: admin
+      query: openForSignUp? (true lists only registrationState OPEN, false every other; #8003), page, pageSize
       response: PagedResponse<BjjEireCompetitionSummaryDto>   # includes DRAFT; latest day first
-      covers: ["#5001", "#5004"]
+      covers: ["#5001", "#5004", "#8003"]
+    - method: GET
+      path: /api/v1/bjjeire-competition/admin/summary
+      auth: admin
+      response: BjjEireCompetitionAdminSummaryDto   # openForSignUp (total of ?openForSignUp=true), awaitingPayment (total of /admin/registration?status=AWAITING_PAYMENT); database counts, zero when nothing waits
+      notes: the admin overview's competition counts (specs/features/admin.md); served by registration.BjjEireCompetitionAdminOverviewController
+      covers: ["#8003", "#8006"]
+    - method: GET
+      path: /api/v1/bjjeire-competition/admin/registration
+      auth: admin
+      query: status? (RegistrationStatus), page, pageSize
+      response: PagedResponse<AdminRegistrationDto>   # every competition, oldest first; the same fields as the per-competition list, competitionId and competitionName included
+      covers: ["#8003", "#8006"]
     - method: GET
       path: /api/v1/bjjeire-competition/admin/{id}
       auth: admin
@@ -149,8 +162,8 @@ bjjeire_competitions:
       path: /api/v1/bjjeire-competition/{id}/registration
       auth: admin
       response: PagedResponse<AdminRegistrationDto>
-      fields: [registrationId, displayName, email, phone, dateOfBirth, gender, belt, academy, affiliation, academyKey, affiliationKey, division, status, amountCents, paymentStatus, refundStatus, paymentUnconfirmed, profileMismatch, createdAt]
-      notes: "academyKey / affiliationKey: the grouping keys the team-merge route takes. paymentUnconfirmed: Stripe reports the session paid but no webhook confirmed it (the reconciliation check). ?format=csv returns the full list as text/csv with the same fields as columns (FR-006). Admin only: these fields never appear in a public response"
+      fields: [registrationId, competitionId, competitionName, displayName, email, phone, dateOfBirth, gender, belt, academy, affiliation, academyKey, affiliationKey, division, status, amountCents, paymentStatus, refundStatus, paymentUnconfirmed, profileMismatch, createdAt]
+      notes: "academyKey / affiliationKey: the grouping keys the team-merge route takes. paymentUnconfirmed: Stripe reports the session paid but no webhook confirmed it (the reconciliation check). ?format=csv returns the full list as text/csv with the same fields as columns except competitionId and competitionName, since the export is of one competition (FR-006). competitionName is absent once the competition is gone. Admin only: these fields never appear in a public response"
     - method: PUT
       path: /api/v1/bjjeire-competition/{id}/registration/{registrationId}/division
       auth: admin
@@ -237,7 +250,8 @@ bjjeire_competitions:
     - /competitions/:slug/signup/complete   # return from checkout; polls registration until CONFIRMED
     - /account/profile                     # competitor: profile, medals, history, delete account
     - /account/signups                     # competitor: my sign-ups, cancel, change division
-    - /admin/competitions                   # admin: list, create
+    - /admin/competitions                   # admin: list, create; ?open=true lists only those open for sign-up (#8003)
+    - /admin/competitions/awaiting-payment  # admin: sign-ups awaiting payment across competitions (#8003)
     - /admin/competitions/:id               # admin: edit, divisions, publish, sign-ups, merge, results, finish
 
   pointers:

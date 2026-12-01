@@ -2,6 +2,7 @@ import type { components } from '@/types/generated/api'
 import type {
   AdminOrderDto,
   AdminOrderRefundDto,
+  OrderAdminSummaryDto,
   CreateOrderCommand,
   DeliveryAddressDto,
   DispatchCommand,
@@ -79,6 +80,10 @@ type RefundValues =
 
 // The organiser's side (User Story 5).
 type AdminOrderKeys = KeysArePublished<AdminOrderDto, Schemas['AdminOrderDto']>
+type OrderSummaryKeys = KeysArePublished<
+  OrderAdminSummaryDto,
+  Schemas['OrderAdminSummaryDto']
+>
 type AdminRefundKeys = KeysArePublished<
   AdminOrderRefundDto,
   Schemas['AdminOrderRefundDto']
@@ -115,6 +120,7 @@ type AdminRefundValues =
 // Separate checks. An intersection of `true` is redundant, and the lint fixer deletes it.
 export const ordersAdminContractOk = [
   true satisfies AdminOrderKeys,
+  true satisfies OrderSummaryKeys,
   true satisfies AdminRefundKeys,
   true satisfies DispatchCommandKeys,
   true satisfies RefundCommandKeys,
