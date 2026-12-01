@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.49](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.48...frontend-v0.1.49) (2026-11-29)
+
+
+### Features
+
+* accounts orders implementation slice 2 ([#267](https://github.com/ianoflynnautomation/bjjeire/issues/267)) ([6436fe2](https://github.com/ianoflynnautomation/bjjeire/commit/6436fe2bbf85eae4a049ad7e2ccaf1f4c8d0f0f6))
+
 ## [0.1.48](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.47...frontend-v0.1.48) (2026-11-29)
 
 
