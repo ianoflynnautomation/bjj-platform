@@ -75,6 +75,12 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/AdminShopPage')),
   },
   {
+    // The sales and stock dashboard is the admin area's own tab, not a part of Shop (#8005).
+    flag: 'Merch',
+    path: paths.adminDashboard.path,
+    Component: lazyWithPreload(() => import('@/pages/AdminDashboardPage')),
+  },
+  {
     flag: 'Merch',
     path: paths.adminShopProduct.path,
     Component: lazyWithPreload(() => import('@/pages/AdminShopProductPage')),

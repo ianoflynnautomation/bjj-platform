@@ -4,11 +4,10 @@ import { uiContent } from '@/config/ui-content'
 import { MerchAdminDashboardTestIds } from '@/constants/merchDataTestIds'
 import { formatPrice } from '@/features/merch/utils/merch-format'
 import {
-  renderAdminShopPage,
+  renderAdminDashboardPage,
   seedAdminProducts,
   seedDashboard,
   seedDashboardError,
-  seedShopSettings,
 } from '@/features/merch-admin/testing/merch-admin-test-helpers'
 import {
   createDashboard,
@@ -32,8 +31,8 @@ vi.mock('@/lib/msal-config', () => ({
   loginRequest: { scopes: ['access_as_writer'] },
 }))
 
-const { dashboard: copy, tabs } = uiContent.merchAdmin
-const DASHBOARD = '/admin/shop?tab=dashboard'
+const { dashboard: copy } = uiContent.merchAdmin
+const { tabs } = uiContent.admin
 
 function signedIn(): void {
   mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
@@ -65,7 +64,7 @@ describe('AdminShopPage: dashboard', () => {
   // #6025: no figures load without the organiser's sign-in.
   it('given nobody is signed in, when the dashboard tab opens, then it asks for the organiser sign-in and requests no figures', async () => {
     const dashboard = seedDashboard(() => createDashboard())
-    renderAdminShopPage(DASHBOARD)
+    renderAdminDashboardPage()
 
     expect(
       await screen.findByRole('heading', {
@@ -86,10 +85,10 @@ describe('AdminShopPage: dashboard', () => {
         netCents: 12000,
       })
     )
-    renderAdminShopPage(DASHBOARD)
+    renderAdminDashboardPage()
 
     expect(
-      await screen.findByRole('tab', { name: tabs.dashboard, selected: true })
+      await screen.findByRole('heading', { level: 1, name: copy.heading })
     ).toBeInTheDocument()
     await waitFor(() => expect(total(copy.orders)).toBe('3'))
     expect(total(copy.taken)).toBe(formatPrice(16500, 'EUR'))
@@ -111,7 +110,7 @@ describe('AdminShopPage: dashboard', () => {
           })
         : createDashboard({ orders: 3 })
     )
-    const { user } = renderAdminShopPage(DASHBOARD)
+    const { user } = renderAdminDashboardPage()
     await waitFor(() => expect(total(copy.orders)).toBe('3'))
 
     await user.selectOptions(
@@ -137,7 +136,7 @@ describe('AdminShopPage: dashboard', () => {
         orders: 12,
       })
     )
-    const { user } = renderAdminShopPage(DASHBOARD)
+    const { user } = renderAdminDashboardPage()
     await waitFor(() => expect(dashboard.calls).toHaveLength(1))
 
     await user.selectOptions(
@@ -186,7 +185,7 @@ describe('AdminShopPage: dashboard', () => {
         ],
       })
     )
-    renderAdminShopPage(DASHBOARD)
+    renderAdminDashboardPage()
 
     const table = await screen.findByRole('table', {
       name: copy.bestSellersLabel,
@@ -222,7 +221,7 @@ describe('AdminShopPage: dashboard', () => {
         byProduct: [],
       })
     )
-    renderAdminShopPage(DASHBOARD)
+    renderAdminDashboardPage()
 
     expect(await screen.findByText(copy.noSales)).toBeInTheDocument()
     expect(total(copy.orders)).toBe('0')
@@ -255,7 +254,7 @@ describe('AdminShopPage: dashboard', () => {
         ],
       })
     )
-    renderAdminShopPage(DASHBOARD)
+    renderAdminDashboardPage()
 
     const table = await screen.findByRole('table', { name: copy.stockLabel })
     const rows = within(table).getAllByTestId(
@@ -284,7 +283,7 @@ describe('AdminShopPage: dashboard', () => {
     async (_case, from, to) => {
       signedIn()
       const dashboard = seedDashboard(() => createDashboard())
-      const { user } = renderAdminShopPage(DASHBOARD)
+      const { user } = renderAdminDashboardPage()
       await waitFor(() => expect(dashboard.calls).toHaveLength(1))
 
       await user.selectOptions(
@@ -305,14 +304,13 @@ describe('AdminShopPage: dashboard', () => {
     signedIn()
     let orders = 3
     const dashboard = seedDashboard(() => createDashboard({ orders }))
-    seedShopSettings({ deliveryFeeCents: 500, version: 1 })
     // The app's five-minute cache: the test client's would hide a stale revisit.
-    const { user } = renderAdminShopPage(DASHBOARD, { productionCache: true })
+    const { user } = renderAdminDashboardPage({ productionCache: true })
     await waitFor(() => expect(total(copy.orders)).toBe('3'))
 
-    await user.click(screen.getByRole('tab', { name: tabs.settings }))
+    await user.click(screen.getByRole('link', { name: tabs.shop }))
     orders = 4
-    await user.click(screen.getByRole('tab', { name: tabs.dashboard }))
+    await user.click(screen.getByRole('link', { name: tabs.dashboard }))
 
     await waitFor(() => expect(total(copy.orders)).toBe('4'))
     expect(dashboard.calls).toHaveLength(2)
@@ -321,7 +319,7 @@ describe('AdminShopPage: dashboard', () => {
   it('given the dashboard fails to load, when the organiser retries, then it asks again', async () => {
     signedIn()
     seedDashboardError()
-    const { user } = renderAdminShopPage(DASHBOARD)
+    const { user } = renderAdminDashboardPage()
 
     expect(await screen.findByText(copy.loadFailed)).toBeInTheDocument()
     const dashboard = seedDashboard(() => createDashboard({ orders: 7 }))

@@ -20,6 +20,7 @@ import type {
   ShopSettingsCommand,
   ShopSettingsDto,
 } from '@/types/orders'
+import AdminDashboardPage from '@/pages/AdminDashboardPage'
 import AdminShopPage from '@/pages/AdminShopPage'
 import AdminShopProductPage from '@/pages/AdminShopProductPage'
 
@@ -336,6 +337,29 @@ export function renderAdminShopProductPage(
 }
 
 // ---- Dashboard (User Story 6) --------------------------------------------------------------------------------------
+
+/**
+ * Opens the admin area's Dashboard tab (#8005). The Shop tab's page is routed too, so a test can leave the dashboard
+ * through the admin tabs and come back. `productionCache` keeps answers as the app does (five minutes).
+ */
+export function renderAdminDashboardPage(
+  options: { productionCache?: boolean } = {}
+): ReturnType<typeof renderWithProviders> {
+  return renderWithProviders(
+    <Routes>
+      <Route
+        path={paths.adminDashboard.path}
+        element={<AdminDashboardPage />}
+      />
+      <Route path={paths.adminShop.path} element={<AdminShopPage />} />
+    </Routes>,
+    {
+      initialRoutes: [paths.adminDashboard.path],
+      featureFlags: FLAGS,
+      productionCache: options.productionCache,
+    }
+  )
+}
 
 /** Answers the dashboard with what `respond` builds from the period asked for; records each request's parameters. */
 export function seedDashboard(

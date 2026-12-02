@@ -104,9 +104,9 @@ const Figures = function Figures({ dashboard }: FiguresProps): JSX.Element {
       </ul>
 
       <section aria-labelledby="dashboard-best-sellers" className="space-y-3">
-        <h3 id="dashboard-best-sellers" className="text-lg font-bold text-fg">
+        <h2 id="dashboard-best-sellers" className="text-lg font-bold text-fg">
           {copy.bestSellers}
-        </h3>
+        </h2>
         {dashboard.byProduct.length === 0 ? (
           <p
             className="text-sm text-fg-subtle"
@@ -178,9 +178,9 @@ const Figures = function Figures({ dashboard }: FiguresProps): JSX.Element {
       </section>
 
       <section aria-labelledby="dashboard-stock" className="space-y-3">
-        <h3 id="dashboard-stock" className="text-lg font-bold text-fg">
+        <h2 id="dashboard-stock" className="text-lg font-bold text-fg">
           {copy.stock}
-        </h3>
+        </h2>
         <p className="text-sm text-fg-subtle">
           {copy.lowHint(dashboard.lowStockLevel)}
         </p>
@@ -289,17 +289,7 @@ export const SalesDashboard = function SalesDashboard(): JSX.Element {
   }
 
   return (
-    <section
-      aria-labelledby="dashboard-heading"
-      className="space-y-6"
-      data-testid={MerchAdminDashboardTestIds.ROOT}
-    >
-      <div className="space-y-2">
-        <h2 id="dashboard-heading" className="text-xl font-bold text-fg">
-          {copy.heading}
-        </h2>
-        <p className="text-sm text-fg-subtle">{copy.intro}</p>
-      </div>
+    <div className="space-y-6" data-testid={MerchAdminDashboardTestIds.ROOT}>
       <div className="flex flex-wrap items-start gap-4">
         {/* The select's empty choice is Today, the default, so Today is not listed twice. */}
         <SelectField
@@ -343,6 +333,6 @@ export const SalesDashboard = function SalesDashboard(): JSX.Element {
         )}
       </div>
       {body}
-    </section>
+    </div>
   )
 }

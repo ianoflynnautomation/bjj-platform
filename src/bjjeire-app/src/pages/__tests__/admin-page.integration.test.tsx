@@ -165,7 +165,12 @@ describe('AdminPage: one admin area', () => {
       within(tabs)
         .getAllByRole('link')
         .map(link => link.textContent)
-    ).toEqual([copy.tabs.overview, copy.tabs.competitions, copy.tabs.shop])
+    ).toEqual([
+      copy.tabs.overview,
+      copy.tabs.competitions,
+      copy.tabs.shop,
+      copy.tabs.dashboard,
+    ])
     expect(
       within(tabs).getByRole('link', { name: copy.tabs.overview })
     ).toHaveAttribute('aria-current', 'page')
@@ -732,7 +737,12 @@ describe('AdminPage: tabs follow their feature flags', () => {
   it.each([
     {
       flags: BOTH_ON,
-      tabs: [copy.tabs.overview, copy.tabs.competitions, copy.tabs.shop],
+      tabs: [
+        copy.tabs.overview,
+        copy.tabs.competitions,
+        copy.tabs.shop,
+        copy.tabs.dashboard,
+      ],
     },
     {
       flags: { ...ALL_OFF, BjjEireCompetitions: true },
@@ -740,7 +750,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
     },
     {
       flags: { ...ALL_OFF, Merch: true },
-      tabs: [copy.tabs.overview, copy.tabs.shop],
+      tabs: [copy.tabs.overview, copy.tabs.shop, copy.tabs.dashboard],
     },
   ])(
     'given $flags, when the admin area shows, then its tabs are $tabs',
@@ -772,6 +782,11 @@ describe('AdminPage: tabs follow their feature flags', () => {
     {
       flags: { ...ALL_OFF, BjjEireCompetitions: true },
       route: paths.adminShop.path,
+      landing: paths.about.path,
+    },
+    {
+      flags: { ...ALL_OFF, BjjEireCompetitions: true },
+      route: paths.adminDashboard.path,
       landing: paths.about.path,
     },
   ])(

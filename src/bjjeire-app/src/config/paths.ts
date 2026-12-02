@@ -50,6 +50,12 @@ export const paths = {
     label: 'Admin',
     getHref: () => '/admin',
   },
+  /** The organiser's sales and stock dashboard, its own admin tab while merch is on (#8005, #6022). */
+  adminDashboard: {
+    path: '/admin/dashboard',
+    label: 'Sales dashboard',
+    getHref: () => '/admin/dashboard',
+  },
   adminShop: {
     path: '/admin/shop',
     label: 'Manage shop',
