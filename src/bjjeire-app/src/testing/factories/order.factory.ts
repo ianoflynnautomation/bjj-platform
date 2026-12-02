@@ -3,6 +3,9 @@ import type {
   AccountOrderSummaryDto,
   AdminOrderDto,
   CheckoutStatusDto,
+  DashboardDto,
+  DashboardProductDto,
+  DashboardStockDto,
   OrderAdminSummaryDto,
   OrderCheckoutDto,
   ShopDeliveryDto,
@@ -170,4 +173,57 @@ export function createOrderAdminSummary(
   overrides: Partial<OrderAdminSummaryDto> = {}
 ): OrderAdminSummaryDto {
   return { awaitingDispatch: 3, unsettledRefunds: 1, ...overrides }
+}
+
+/** One product's sales in the dashboard: a rashguard, M and L, unless overridden. */
+export function createDashboardProduct(
+  overrides: Partial<DashboardProductDto> = {}
+): DashboardProductDto {
+  return {
+    productId: nextId(),
+    name: 'BJJ Éire Harp Rashguard',
+    kind: 'RASHGUARD',
+    units: 3,
+    cents: 13500,
+    bySize: [
+      { sizeId: 'M', units: 2, cents: 9000 },
+      { sizeId: 'L', units: 1, cents: 4500 },
+    ],
+    ...overrides,
+  }
+}
+
+/** One product size's stock in the dashboard: plenty left, unless overridden. */
+export function createDashboardStock(
+  overrides: Partial<DashboardStockDto> = {}
+): DashboardStockDto {
+  return {
+    productId: nextId(),
+    name: 'BJJ Éire Harp Rashguard',
+    sizeId: 'M',
+    available: 20,
+    low: false,
+    soldOut: false,
+    ...overrides,
+  }
+}
+
+/** The organiser's dashboard for today: three orders, one refunded, unless overridden. */
+export function createDashboard(
+  overrides: Partial<DashboardDto> = {}
+): DashboardDto {
+  return {
+    period: 'TODAY',
+    from: '2026-11-23',
+    to: '2026-11-23',
+    orders: 3,
+    takenCents: 16500,
+    refundedCents: 4500,
+    netCents: 12000,
+    currency: 'EUR',
+    lowStockLevel: 5,
+    byProduct: [createDashboardProduct()],
+    stock: [createDashboardStock()],
+    ...overrides,
+  }
 }

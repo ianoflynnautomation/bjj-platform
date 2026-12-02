@@ -8,3 +8,5 @@ export const SHOP_SETTINGS_KEY = ['shop-settings'] as const
 export const adminProductKey = (id: string) => ['admin-product', id] as const
 /** The admin overview's shop counts (#8003). */
 export const ORDER_ADMIN_SUMMARY_KEY = ['admin-order-summary'] as const
+/** The organiser's sales and stock dashboard; the period and dates follow (#6022). */
+export const ADMIN_DASHBOARD_KEY = ['admin-shop-dashboard'] as const

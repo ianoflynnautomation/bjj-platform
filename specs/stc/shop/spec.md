@@ -331,9 +331,49 @@ And this holds for a late payment's automatic refund too: the order shows "Paid 
 Given anyone who is not the organiser (anonymous, competitor, scope-less competitor, workforce reader),
 When they call any `/api/v1/order/admin/**` route (list, export, dispatch, refund, settings),
 Then they get 401 (anonymous) or 403, and nothing changes.
-*The dashboard half lands with slice 5.*
+The dashboard half is below.
 
 **Owns**: T2 `OrderAdminIT`, `MerchRouteAuthorizationIT`; T4 `admin-shop-orders.integration.test.tsx` (signed out, nothing requested).
+
+### `#6022` — Sales totals for a period (P2)
+
+Given orders over time,
+When the organiser opens the Dashboard tab of `/admin/shop` and picks a period (`GET /api/v1/order/admin/dashboard?period=`): today, last 7 days, last 30 days, this year, or two dates,
+Then the dashboard shows the number of orders paid in the period, the money they took (delivery included), the refunds completed in the period and the net (taken less refunded),
+And every period is whole Irish calendar days ending today, midnight to midnight in `Europe/Dublin`, summer time included,
+And an order counts in the period it was paid in, and its refund in the period the refund completed in, so a refund this week of an order paid last week counts as refunded this week and not as taken,
+And the figures equal a sum over the orders list read the same way (FR-026, SC-005),
+And two dates without both, with the first after the second, or outside 2000-01-01 to today, are 400 `urn:bjjeire:bad-request`; with no period it is today.
+
+**Owns**: T1 `SalesDashboardTest` (periods, summer time, sums); T2 `DashboardIT` (matches the orders list, 400). T4 `admin-shop-dashboard.integration.test.tsx` (period picker, totals). **T6**: `bjjeire-tests`.
+
+### `#6023` — Best sellers by product and size (P2)
+
+Given orders paid in a period,
+When the organiser views the dashboard,
+Then each product sold shows its units and the money its lines took, per size and in total, best sellers first: by units, then money,
+And a product is named as it is now, or by the name it was sold under once it is deleted,
+And a period with no sales says so.
+
+**Owns**: T1 `SalesDashboardTest`; T2 `DashboardIT` (one smoke); T4 `admin-shop-dashboard.integration.test.tsx`.
+
+### `#6024` — Stock left, low and sold out (P2)
+
+Given products,
+When the organiser views the dashboard,
+Then every size of every product, in any status, shows what is left to sell (stock less what unpaid checkouts hold), by product name then size,
+And a size with 5 or fewer left is marked low, and one with none left is marked sold out.
+
+**Owns**: T1 `SalesDashboardTest`; T2 `DashboardIT` (holds and sales counted); T4 `admin-shop-dashboard.integration.test.tsx`. **T6**: `bjjeire-tests`.
+
+### `#6025` — Only the organiser (dashboard half) (P2)
+
+Given anyone who is not the organiser (anonymous, account holder, scope-less account, workforce reader),
+When they call `GET /api/v1/order/admin/dashboard`,
+Then they get 401 (anonymous) or 403,
+And the Dashboard tab asks for the organiser sign-in and requests nothing.
+
+**Owns**: T2 `DashboardIT`; T4 `admin-shop-dashboard.integration.test.tsx` (signed out, nothing requested).
 
 ## Executable contract
 

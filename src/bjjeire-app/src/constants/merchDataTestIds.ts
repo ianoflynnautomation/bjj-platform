@@ -62,6 +62,22 @@ export const MerchAdminOrderTestIds = {
   SETTINGS_ERROR: 'merch-admin-settings-error',
 } as const
 
+/** The organiser's sales and stock dashboard (User Story 6). */
+export const MerchAdminDashboardTestIds = {
+  ROOT: 'merch-admin-dashboard',
+  PERIOD: 'merch-admin-dashboard-period',
+  RANGE: 'merch-admin-dashboard-range',
+  TOTAL: 'merch-admin-dashboard-total',
+  TOTAL_VALUE: 'merch-admin-dashboard-total-value',
+  BEST_SELLERS: 'merch-admin-dashboard-best-sellers',
+  BEST_SELLER_ROW: 'merch-admin-dashboard-best-seller',
+  UNITS: 'merch-admin-dashboard-units',
+  NO_SALES: 'merch-admin-dashboard-no-sales',
+  STOCK: 'merch-admin-dashboard-stock',
+  STOCK_ROW: 'merch-admin-dashboard-stock-row',
+  STOCK_STATUS: 'merch-admin-dashboard-stock-status',
+} as const
+
 export const BasketTestIds = {
   BADGE: 'basket-badge',
   BADGE_COUNT: 'basket-badge-count',

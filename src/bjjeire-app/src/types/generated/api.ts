@@ -1119,6 +1119,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/order/admin/dashboard': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Sales and stock for a period
+     * @description Orders paid in the period, the money they took (delivery included), refunds completed in it and the net; units and money per product and size, best sellers first; and the stock left of every product size, with sizes at or below lowStockLevel marked low and none left marked soldOut. Periods are whole Irish days ending today; TODAY when none is given. CUSTOM needs from and to (ISO dates, to included); without both, with from after to, or outside 2000-01-01 to today, it is 400. An order counts when it was paid and its refund when the refund completed, as the orders list shows them.
+     */
+    get: operations['getDashboard']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1604,6 +1624,7 @@ export interface components {
     }
     AccountDto: {
       email?: string
+      emailVerified?: boolean
       firstName?: string
       lastName?: string
       competitorDetails?: components['schemas']['CompetitorDetailsDto']
@@ -2091,6 +2112,56 @@ export interface components {
       /** Format: int32 */
       bronze?: number
       competitions?: components['schemas']['CompetitionMedalsDto'][]
+    }
+    DashboardDto: {
+      /** @enum {string} */
+      period?: 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_YEAR' | 'CUSTOM'
+      /** Format: date */
+      from?: string
+      /** Format: date */
+      to?: string
+      /** Format: int64 */
+      orders?: number
+      /** Format: int64 */
+      takenCents?: number
+      /** Format: int64 */
+      refundedCents?: number
+      /** Format: int64 */
+      netCents?: number
+      currency?: string
+      /** Format: int32 */
+      lowStockLevel?: number
+      byProduct?: components['schemas']['DashboardProductDto'][]
+      stock?: components['schemas']['DashboardStockDto'][]
+    }
+    DashboardProductDto: {
+      productId?: string
+      name?: string
+      /** @enum {string} */
+      kind?: 'RASHGUARD' | 'SHORTS' | 'T_SHIRT'
+      /** Format: int32 */
+      units?: number
+      /** Format: int64 */
+      cents?: number
+      bySize?: components['schemas']['DashboardSizeDto'][]
+    }
+    DashboardSizeDto: {
+      /** @enum {string} */
+      sizeId?: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'
+      /** Format: int32 */
+      units?: number
+      /** Format: int64 */
+      cents?: number
+    }
+    DashboardStockDto: {
+      productId?: string
+      name?: string
+      /** @enum {string} */
+      sizeId?: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'
+      /** Format: int32 */
+      available?: number
+      low?: boolean
+      soldOut?: boolean
     }
   }
   responses: never
@@ -4092,6 +4163,31 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['CompetitorHistoryDto']
+        }
+      }
+    }
+  }
+  getDashboard: {
+    parameters: {
+      query?: {
+        period?:
+          'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_YEAR' | 'CUSTOM'
+        from?: string
+        to?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DashboardDto']
         }
       }
     }

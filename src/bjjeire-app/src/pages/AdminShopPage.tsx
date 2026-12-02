@@ -9,6 +9,7 @@ import { ADMIN_PRODUCTS_KEY } from '@/features/merch-admin/api/query-keys'
 import { AdminOrderList } from '@/features/merch-admin/components/admin-order-list'
 import { AdminProductList } from '@/features/merch-admin/components/admin-product-list'
 import { DeliveryFeeForm } from '@/features/merch-admin/components/delivery-fee-form'
+import { SalesDashboard } from '@/features/merch-admin/components/sales-dashboard'
 import { ShopAdminTabs } from '@/features/merch-admin/components/shop-admin-tabs'
 import { ProductForm } from '@/features/merch-admin/components/product-form'
 import { problemMessage } from '@/features/merch-admin/utils/problem-message'
@@ -62,6 +63,7 @@ const AdminShop = function AdminShop(): JSX.Element {
         panels={{
           products,
           orders: <AdminOrderList />,
+          dashboard: <SalesDashboard />,
           settings: <DeliveryFeeForm />,
         }}
       />
@@ -69,7 +71,7 @@ const AdminShop = function AdminShop(): JSX.Element {
   )
 }
 
-/** The organiser's shop admin: products (User Story 4), orders (User Story 5) and the delivery fee. */
+/** The organiser's shop admin: products (User Story 4), orders (User Story 5), the dashboard (User Story 6) and the delivery fee. */
 export default function AdminShopPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (

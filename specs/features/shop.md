@@ -1,6 +1,6 @@
 # Feature: Shop
 
-**Status**: In progress. Part 1 (the directory, renamed from Stores) is shipped: slice 1 of [specs/003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md). Part 2 (BJJ Éire merch) is designed there. Built so far: its plumbing (slice 0), the catalogue with the organiser's product admin (slice 2), the basket, guest checkout and order page (slice 3), the organiser's orders, refunds and delivery fee (slice 4), and Shop with only merch on (US7, `#6028`). The dashboard is not built.
+**Status**: Living. Part 1 (the directory, renamed from Stores) and Part 2 (BJJ Éire merch) are shipped, from the design record [specs/003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md): the plumbing, the catalogue with the organiser's product admin, the basket, guest checkout and order page, the organiser's orders, refunds and delivery fee, the sales and stock dashboard, and Shop with only merch on.
 **Design record**: [../003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md)
 **Database**: [store.md](../database-contracts/store.md) (directory), [product.md](../database-contracts/product.md), [merch-order.md](../database-contracts/merch-order.md), [shop-settings.md](../database-contracts/shop-settings.md) (merch)
 **API**: `/api/v1/store` (directory, unchanged by the rename), `/api/v1/product` (merch catalogue and product admin), `/api/v1/order` (guest orders, the delivery fee and the shop's Stripe webhook)
@@ -172,9 +172,23 @@ Competitions (`#3015`), where the page goes away with its directory. If no
 product is published then, Shop shows its heading and nothing else, with no
 placeholder, as `#6003` asks.
 
-## Not built yet
+## User Story 10 — Organiser sees a sales and stock dashboard (P2)
 
-Story 6 (dashboard) of the design record, `#6022`–`#6025`
-(the dashboard half), is specified in
-[specs/003-bjjeire-merch-shop/spec.md](../003-bjjeire-merch-shop/spec.md)
-and move here as each slice ships.
+User Story 6 in the design record and the STC overlay.
+
+The organiser opens the Dashboard tab of `/admin/shop` (`?tab=dashboard`) with the organiser sign-in.
+
+1. `#6022`: Given orders over time, when the organiser picks a period (today, last 7 days, last 30 days, this year, or two dates), then the dashboard shows the number of paid orders, money taken, money refunded and net sales for that period, matching the orders list
+2. `#6023`: Given orders in a period, when the organiser views the dashboard, then they see units sold and money taken per product and per size, best sellers first
+3. `#6024`: Given products in stock, when the organiser views the dashboard, then they see the stock left for every product size, with sizes at or below the low-stock level (5 units) and sold-out sizes marked
+4. `#6025`: Given a person who is not the organiser, when they try to open the orders list or the dashboard, then they are refused
+
+Rules:
+
+- Periods are whole Irish calendar days ending today, midnight to midnight in Irish time, summer time included. The dashboard opens on today. Two dates include both days and fall between 1 January 2000 and today; it asks for nothing until both are filled in, and says so when the first is after the second or a date falls outside that window.
+- An order counts on the day it was paid, and its refund on the day the refund completed. A refund this week of an order paid last week counts as refunded this week, not as a sale, so the net can be negative.
+- Money taken is what shoppers paid, delivery included. Money per product is what its lines sold for, delivery excluded, at the price each was sold at.
+- Best sellers are ordered by units, then money. A product is named as it is now, or by the name it was sold under once deleted. A period with no sales says so.
+- Stock covers every size of every product, drafts and hidden ones included: what is left to sell, which is stock less what unpaid checkouts hold. Five or fewer is low; none is sold out.
+- The figures are worked out fresh on each visit, never cached, so they match the orders list (FR-026).
+- `GET /api/v1/order/admin/dashboard` needs the organiser sign-in: 401 without one, 403 for anyone else.

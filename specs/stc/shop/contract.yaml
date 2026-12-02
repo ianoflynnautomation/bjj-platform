@@ -154,6 +154,13 @@ openapi:
       notes: the admin overview's shop counts (specs/features/admin.md); 404 while Merch is off, like every order route
       covers: ["#8003", "#8006"]
     - method: GET
+      path: /api/v1/order/admin/dashboard
+      auth: admin
+      query: period? (DashboardPeriod TODAY | LAST_7_DAYS | LAST_30_DAYS | THIS_YEAR | CUSTOM; default TODAY), from?, to? (ISO dates, Irish days, to included; CUSTOM only)
+      response: DashboardDto # period, from, to, orders, takenCents (delivery included), refundedCents, netCents, currency, lowStockLevel (5), byProduct[{productId, name, kind, units, cents, bySize[{sizeId, units, cents}]}] best sellers first, stock[{productId, name, sizeId, available, low, soldOut}] by name then size
+      notes: sales by payment.paidAt, refunds by refundedAt, both in the period's Irish days; not cached; CUSTOM without both dates, with from after to, or outside 2000-01-01 to today, or an unknown period, is 400
+      covers: ["#6022", "#6023", "#6024", "#6025"]
+    - method: GET
       path: /api/v1/order/admin/settings
       auth: admin
       response: ShopSettingsDto # deliveryFeeCents, version (0 before the first save)
@@ -190,7 +197,7 @@ spa:
       component: BasketBadge
     - path: /admin/shop
       flag: Merch
-      page: AdminShopPage # inside the admin area's frame (specs/stc/admin/contract.yaml); ?tab=orders&status=CONFIRMED and ?tab=orders&refund=unsettled open the orders filtered, from the overview
+      page: AdminShopPage # inside the admin area's frame (specs/stc/admin/contract.yaml); ?tab=orders&status=CONFIRMED and ?tab=orders&refund=unsettled open the orders filtered, from the overview; ?tab=dashboard opens the sales and stock dashboard (#6022–#6024)
     - path: /admin/shop/products/:id
       flag: Merch
       page: AdminShopProductPage
