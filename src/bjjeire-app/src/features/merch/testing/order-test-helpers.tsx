@@ -182,7 +182,8 @@ export function captureResumeOwnCheckout(
 
 /** The shop's guest pages, as the app routes them, with merch switched on. */
 export function renderShopRoute(
-  route: string
+  route: string,
+  options: { productionCache?: boolean } = {}
 ): ReturnType<typeof renderWithProviders> {
   return renderWithProviders(
     <Routes>
@@ -197,6 +198,10 @@ export function renderShopRoute(
       <Route path={paths.accountOrder.path} element={<AccountOrderPage />} />
       <Route path={paths.shop.path} element={<p>Shop</p>} />
     </Routes>,
-    { initialRoutes: [route], featureFlags: { Merch: true } }
+    {
+      initialRoutes: [route],
+      featureFlags: { Merch: true },
+      productionCache: options.productionCache,
+    }
   )
 }

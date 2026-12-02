@@ -5,7 +5,7 @@ database: specs/database-contracts/account.md, specs/database-contracts/merch-or
 api_package: com.bjjeire.api.account, com.bjjeire.api.order, com.bjjeire.api.registration
 spa: src/bjjeire-app/src/features/account, src/bjjeire-app/src/features/merch, src/bjjeire-app/src/features/account-admin
 acceptance: bjjeire-tests/tests/features/accounts/
-status: living (US1, US2, US3); draft (US4–US7, not built)
+status: living (US1–US4; #7017 checked in preview only); draft (US5–US7, not built)
 ---
 
 # STC: Accounts and order history
@@ -150,19 +150,37 @@ Then the owned order and the new email's guest orders are listed and open, the o
 
 **Owns**: T2 `GuestOrderLinkIT`.
 
-### User Story 4 — Sign-in by email code (not built)
+### User Story 4 — Sign-in by email code
 
 ### `#7016` — Sign in with an email and a code (P1)
 
-**Owns**: T4 account sign-in tests. Planned.
+Given a visitor with or without an account,
+When they choose "Sign in or create an account", enter their email and then the code sent to it in the account tenant's popup,
+Then they are signed in on the page they were on; a new address gets an account, and the Details page asks for a name to finish it,
+And the sign-in explains the code and never asks for a password; no API route or schema mentions one (FR-009).
+
+The code itself is the account tenant's hosted page (research R2). This repository proves the SPA side and the absence of any password path.
+
+**Owns**: T4 `account-page.integration.test.tsx` (`Sign-in by email code (#7016)`). Guard: T2 `OpenApiContractIT.shouldOfferNoPasswordRouteOrField`. T6 `bjjeire-tests/specs/features/accounts.md` against the local sign-in.
 
 ### `#7017` — Wrong, expired or reused codes are refused (P1)
 
-**Owns**: the sign-in service's configuration; checked in preview. Planned.
+Given a code was sent,
+When it is wrong, more than 10 minutes old or already used,
+Then the account tenant refuses it with a way to send a new one, and slows repeated wrong codes.
+
+All of it is the account tenant's built-in email one-time passcode (research R2); no code is made or checked by BJJ Éire.
+
+**Owns**: the tenant's configuration (terraform, tasks.md T005), checked in preview by `docs/account-operations.md` § "Email-code sign-in". Not automated here.
 
 ### `#7018` — Every order mail leads back to the order (P1)
 
-**Owns**: T2 order mail ITs (`AccountOrderIT`, `OrderWebhookIT`, `OrderAdminIT`: every mail links to `/account/orders/{id}`, built with US2); the sign-in half and the "not in this account" state with US4. Partly built.
+Given an order mail of any kind,
+When the shopper follows its "View your order" link (`<site>/account/orders/{id}`),
+Then signed out they are asked to sign in first and the order opens on that address after it;
+And signed in with another email, the page says the order is not in this account, names the email signed in, and offers "Sign in with another email", which signs out and brings the sign-in back on the same address.
+
+**Owns**: T2 order mail ITs (`AccountOrderIT`, `OrderWebhookIT`, `OrderAdminIT`: every mail links to `/account/orders/{id}`); T4 `account-orders-page.integration.test.tsx` (`Order mail links (#7018)`). T6 `bjjeire-tests/specs/features/accounts.md`.
 
 ### `#7019` — _Withdrawn 2026-11-29_
 

@@ -69,9 +69,8 @@ Paths below are relative to `src/bjjeire-api/src/test/java/com/bjjeire/api/`
 ## Slice 6 — Phase 9, polish and verification
 
 Every issue `#5001`–`#5042` has at least one row below T6 in the slices that follow,
-except `#5011` (password reset). Like the hosted parts of `#5006` and `#5010`, it
-happens on the competitor tenant's pages. It stays `UNTESTED` until that tenant
-exists (T001) and `bjjeire-tests` runs against it.
+except `#5011` (password reset), withdrawn 2026-12-01 because sign-in is by email
+code only (accounts `#7016`, FR-009).
 
 Supporting tests with no requirement issue (T107, signals for FR-018, FR-024, FR-027,
 FR-030 and SC-004/SC-005): `registration/RegistrationMetricsIT.java`
@@ -295,12 +294,12 @@ Supporting tests with no requirement issue: `registration/RegistrationStatusTest
 | `#5008` | T1 unit | `account/SaveAccountCommandTest.java` (`shouldAcceptNoAcademyAndNoAffiliation`, `shouldNeedAnAcademyNameOrADirectoryGym`) | `SaveAccountCommand.AcademyChoice`, `NameOrGym` |
 | `#5008` | T2 IT | `account/AccountIT.java` (`shouldTakeTheAcademyNameFromTheDirectoryGym`, `shouldRefuseAGymThatIsNotInTheDirectory`, `shouldAcceptATypedAcademyNameOrNoAcademyAndAnOptionalAffiliation`, `shouldRefuseAGymThatIsNotPublicInTheDirectory`, `shouldKeepAChosenGymThatHasSinceLeftTheDirectory`) | `AccountServiceImpl.resolveAcademy` (active gyms only; a kept gym stays) |
 | `#5008` | T3 SPA | `features/account/utils/__tests__/profile-form.unit.test.ts` (academy modes) | `features/account/utils/profile-form.ts` |
-| `#5008` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (search and pick a directory gym; no academy and empty affiliation) | `features/account/components/academy-picker.tsx` |
+| `#5008` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (search and pick a directory gym; every matching gym offered once over a directory of several pages, added 2026-12-01 after the mutation audit; no academy and empty affiliation) | `features/account/components/academy-picker.tsx`, `features/account/api/account-api.ts` (`getAllDirectoryGyms`) |
 | `#5009` | T2 IT | `account/AccountPrivacyIT.java` (`shouldNeverShowOneCompetitorAnotherCompetitorsProfile`, `shouldNeverLetOneCompetitorChangeOrDeleteAnotherCompetitorsProfile`, `shouldRefuseVisitorsAndTheOrganiser`, `shouldOfferNoRouteThatNamesACompetitor`) | `AccountController` (caller from the token only), `config/SecurityConfig` |
 | `#5009` | T2 IT | `config/BjjEireCompetitionRouteAuthorizationIT.java` (`shouldReserveCompetitorRoutesForSignedInCompetitors`) | `config/SecurityConfig` |
 | `#5010` | T2 IT | `account/AccountIT.java` (`shouldNeverCreateTwoProfilesForOneIdentity`) | `ux_account_identity`, `AccountServiceImpl.saveOwn` (upsert, one retry) |
 | `#5010` | T6 | `bjjeire-tests` (planned; hosted pages, needs T001) | competitor tenant |
-| `#5011` | T6 | `bjjeire-tests` (planned; hosted pages, needs T001) | competitor tenant |
+| `#5011` | — | withdrawn 2026-12-01; guard: `web/OpenApiContractIT.java` (`shouldOfferNoPasswordRouteOrField`) | none |
 | `#5012` | T2 IT | `account/AccountDeletionIT.java` (`shouldRemoveThePersonalDetailsAndTheSignInIdentity`, `shouldRefuseTheDeletedIdentityFromThenOn`, `shouldStillDeleteTheAccountWhenTheDirectoryCannotBeReached`, `shouldDeleteTheIdentityOfSomeoneWhoNeverSavedAProfile`, `shouldRefuseWhileTheCompetitorHasAnActiveSignUp`, `shouldRefuseWhenTheActiveSignUpStoresTheCompetitorAsAnObjectId`, `shouldAllowDeletionWhenEverySignUpHasEnded`, `shouldLetThePersonSignUpAgainWithTheSameEmailAfterDeleting`, `shouldDeleteTheNewAccountTooWhenThePersonDeletesAgain`) | `AccountServiceImpl.deleteOwn`, `DeletedAccount`, `MongoRevokedAccounts` |
 | `#5012` | T1 unit | `account/AccountServiceTest.java` (`shouldRemoveAProfileSavedWhileTheAccountWasBeingDeleted`, `shouldRefuseRatherThanFailWhenTheProfileVanishedAfterTheSave`, `shouldRemoveByIdentityAfterRevokingSoARacingFirstSaveIsNotLeftBehind`) | `AccountServiceImpl.saveOwn` (revoked check after the upsert), `deleteOwn` (remove by identity after revoking) |
 | `#5012` | T1 unit | `config/RevocationCheckingJwtDecoderTest.java` (incl. `shouldAcceptATokenIssuedAfterTheDeletion`), `account/GraphIdentityDirectoryTest.java` | `config/RevocationCheckingJwtDecoder`, `GraphIdentityDirectory` |
@@ -312,7 +311,7 @@ Supporting tests with no requirement issue: `config/LocalSignInTokensTest` (`sho
 
 ### Known limits (slice 2)
 
-- `#5006`, `#5010` (no second account) and `#5011` happen on the competitor tenant's hosted pages. No automated test here can reach them; they wait for the tenant (T001) and `bjjeire-tests`.
+- `#5006` and `#5010` (no second account) happen on the account tenant's hosted pages (`#5011` is withdrawn). No automated test here can reach them; they wait for the tenant (T001) and `bjjeire-tests`.
 - The Graph deletion is proven against a mock server only. The least Graph permission for deleting an external-tenant user (T009) and the claims an External ID access token carries (`email`, `oid`) are not verified against a real tenant. Without `oid`, or without Graph credentials, the identity stays in the tenant and only the API refuses it; the failure is logged and counted.
 - Account deletion does not yet anonymise earlier sign-ups or stamp `financialRecordsExpireAt`: no sign-ups exist before slice 3, and those steps are slice 4 (T091, T092). Active sign-ups already block the delete.
 - `GET /me/competitions` is always empty until results exist (slice 5, T102).

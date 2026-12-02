@@ -259,18 +259,18 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
 
 ### Tests first
 
-- [ ] T034 [P] [US4] SPA tests:
+- [x] T034 [P] [US4] _(as built: the order-page tests are in `account-orders-page.integration.test.tsx`, beside the other order-page tests; the tenant's user flow is bound to the app registration in External ID, not named in the MSAL request, so the test checks only that the account MSAL instance is used, never the organiser's.)_ SPA tests:
   - `features/account/**/__tests__`: the sign-in copy asks for an email and a code, never a password, and the MSAL request uses the account tenant's user flow (`#7016`, FR-009).
   - `pages/__tests__/account-order-page.integration.test.tsx`: opening `/account/orders/{id}` signed out asks for sign-in first, then shows the order; signed in as an account the order is not linked to, it shows "This order is not in this account" with how to sign in with the order's email (`#7018`).
-- [ ] T035 [P] [US4] API IT (T2): a token from the account issuer whose email the tenant reports is accepted, a password-reset route or flow does not exist, and `#5011` is marked withdrawn in `specs/features/competitions.md` (FR-009).
-- [ ] T036 [US4] List the T6 scenarios `#7016` and `#7018` for `bjjeire-tests/specs/features/accounts.md`, against the local sign-in. Record `#7017` as preview-only (quickstart § 4 step 4).
+- [x] T035 [P] [US4] API IT (T2): a token from the account issuer whose email the tenant reports is accepted, a password-reset route or flow does not exist, and `#5011` is marked withdrawn in `specs/features/competitions.md` (FR-009).
+- [x] T036 [US4] List the T6 scenarios `#7016` and `#7018` for `bjjeire-tests/specs/features/accounts.md`, against the local sign-in. Record `#7017` as preview-only (quickstart § 4 step 4).
 
 ### Implementation
 
-- [ ] T037 [US4] SPA: the sign-in UI and copy for the email code (`config/content/account.ts`), the "not in this account" state, and the signed-out redirect back to the order after sign-in. Makes T034 pass.
-- [ ] T038 [US4] Remove any password-reset copy, link or route left from BE2 (`#5011`). Makes T035 pass.
-- [ ] T039 [US4] Check T005's terraform plan includes the email-OTP flow, and record the preview check for `#7017` in `docs/registration-operations.md`, or a new `docs/account-operations.md`.
-- [ ] T040 [US4] Living specs: `specs/features/accounts.md` US4, and traceability rows `#7016`–`#7018`.
+- [x] T037 [US4] SPA: the sign-in UI and copy for the email code (`config/content/account.ts`), the "not in this account" state, and the signed-out redirect back to the order after sign-in. Makes T034 pass.
+- [x] T038 [US4] Remove any password-reset copy, link or route left from BE2 (`#5011`). Makes T035 pass.
+- [ ] T039 [US4] _(2026-12-01: the preview check is written in `docs/account-operations.md`; checking T005's plan waits for T005, the tenant, which is still open.)_ Check T005's terraform plan includes the email-OTP flow, and record the preview check for `#7017` in `docs/registration-operations.md`, or a new `docs/account-operations.md`.
+- [x] T040 [US4] Living specs: `specs/features/accounts.md` US4, and traceability rows `#7016`–`#7018`.
 
 **Checkpoint**: quickstart § 4 steps 1–3 pass locally. Step 4 runs in preview.
 

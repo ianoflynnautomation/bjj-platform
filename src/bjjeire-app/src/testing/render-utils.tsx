@@ -2,6 +2,7 @@ import { type ReactElement, type ReactNode } from 'react'
 import { render, type RenderResult } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { queryConfig } from '@/lib/react-query'
 import { MemoryRouter } from 'react-router'
 import {
   FeatureFlagProvider,
@@ -12,13 +13,22 @@ import {
 interface RenderWithProvidersOptions {
   initialRoutes?: string[]
   featureFlags?: Partial<FeatureFlagsMap>
+  /**
+   * Keep cached data as the app does (`lib/react-query.ts`), instead of the
+   * test default that drops it at once. For tests about what a cache keeps,
+   * such as nothing of one account showing after another signs in.
+   */
+  productionCache?: boolean
 }
 
 interface RenderWithProvidersResult extends RenderResult {
   user: UserEvent
 }
 
-export function createTestQueryClient(): QueryClient {
+export function createTestQueryClient(productionCache = false): QueryClient {
+  if (productionCache) {
+    return new QueryClient({ defaultOptions: { queries: queryConfig.queries } })
+  }
   return new QueryClient({
     defaultOptions: {
       queries: {
@@ -67,12 +77,14 @@ function Providers({
   children,
   initialRoutes = ['/'],
   featureFlags,
+  productionCache,
 }: Readonly<{
   children: ReactNode
   initialRoutes?: string[]
   featureFlags?: Partial<FeatureFlagsMap>
+  productionCache?: boolean
 }>): ReactElement {
-  const queryClient = createTestQueryClient()
+  const queryClient = createTestQueryClient(productionCache)
   const flags = buildFlags(featureFlags)
   return (
     <QueryClientProvider client={queryClient}>
@@ -93,6 +105,7 @@ export function renderWithProviders(
       <Providers
         initialRoutes={options.initialRoutes}
         featureFlags={options.featureFlags}
+        productionCache={options.productionCache}
       >
         {children}
       </Providers>

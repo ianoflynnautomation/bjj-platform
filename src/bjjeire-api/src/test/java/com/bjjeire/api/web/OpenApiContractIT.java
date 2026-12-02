@@ -143,6 +143,20 @@ class OpenApiContractIT extends MongoIntegrationTest {
                 .doesNotContain("200");
     }
 
+    /**
+     * FR-009: sign-in is by email code in the account tenant only. The API never takes, stores, sets or resets a
+     * password, so no route or schema mentions one ({@code #5011} withdrawn).
+     */
+    @Test
+    @org.junit.jupiter.api.Tag("#7016")
+    void shouldOfferNoPasswordRouteOrField() throws Exception {
+        String document = openApiDocument().getBody();
+
+        assertThat(document.toLowerCase(java.util.Locale.ROOT)).doesNotContain("password");
+        assertThat(objectMapper.readTree(document).at("/paths").propertyNames())
+                .noneMatch(path -> path.contains("reset") || path.contains("forgot"));
+    }
+
     @Test
     void shouldReturnAPublicBjjEireCompetitionListingThatMatchesTheServedSchema() throws Exception {
         mongoTemplate.insert(BjjEireCompetition.builder()

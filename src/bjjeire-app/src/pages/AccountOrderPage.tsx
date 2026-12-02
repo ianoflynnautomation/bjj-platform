@@ -10,6 +10,8 @@ import { uiContent } from '@/config/ui-content'
 import { OrderPageTestIds } from '@/constants/merchDataTestIds'
 import { AccountSignInGate } from '@/features/account/components/account-sign-in-gate'
 import { AccountTabs } from '@/features/account/components/account-tabs'
+import { useAccountSession } from '@/features/account/hooks/useAccountSession'
+import { useOwnProfile } from '@/features/account/hooks/useOwnProfile'
 import { OrderDetails } from '@/features/merch/components/order-details'
 import {
   useOwnOrder,
@@ -43,7 +45,17 @@ function statusMessage(order: AccountOrderDto): string {
   }
 }
 
+/**
+ * An order this account cannot see: another account's, a guest order under
+ * another email, or none at all, alike (#7010). An order mail's link leads
+ * here when the shopper signed in with another email, so it names the email
+ * signed in and offers to switch (#7018). Signing out brings the sign-in back
+ * on this address, so the right email then opens the order.
+ */
 const NotInThisAccount = function NotInThisAccount(): JSX.Element {
+  const profile = useOwnProfile()
+  const session = useAccountSession()
+  const email = profile.data?.email
   return (
     <div
       role="status"
@@ -52,12 +64,26 @@ const NotInThisAccount = function NotInThisAccount(): JSX.Element {
     >
       <h1 className="text-lg font-bold text-fg">{copy.notFound.title}</h1>
       <p className="mt-1 text-sm text-fg-subtle">{copy.notFound.message}</p>
-      <Link
-        to={paths.accountOrders.getHref()}
-        className={buttonVariants({ variant: 'solid', className: 'mt-4' })}
-      >
-        {copy.backToOrders}
-      </Link>
+      {email !== undefined && email !== null && (
+        <p className="mt-2 text-sm text-fg">
+          {copy.notFound.signedInAs(email)}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap justify-center gap-3">
+        <Link
+          to={paths.accountOrders.getHref()}
+          className={buttonVariants({ variant: 'solid' })}
+        >
+          {copy.backToOrders}
+        </Link>
+        <Button
+          variant="outline"
+          onClick={() => void session.signOut()}
+          data-testid={OrderPageTestIds.OTHER_EMAIL}
+        >
+          {copy.notFound.otherEmail}
+        </Button>
+      </div>
     </div>
   )
 }

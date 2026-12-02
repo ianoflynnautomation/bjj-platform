@@ -191,6 +191,9 @@ export const merch = {
       title: 'Order not found',
       message:
         'This order is not in this account. Orders appear in the account signed in with the email they were placed with.',
+      signedInAs: (email: string): string =>
+        `You are signed in as ${email}. Sign in with the email the order was placed with to see it.`,
+      otherEmail: 'Sign in with another email',
     },
     backToOrders: 'All my orders',
     statuses: {

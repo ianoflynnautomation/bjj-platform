@@ -2,7 +2,7 @@
 
 Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 [specs/features/accounts.md](../../features/accounts.md). Only built issues
-have rows; `#7016`–`#7034` follow with their slices (`#7018` partly).
+have rows; `#7021`–`#7034` follow with their slices. `#7017` is the tenant's and is checked in preview.
 
 | Issue | Layer | Test path | Implementation path |
 | ----- | ----- | --------- | ------------------- |
@@ -49,7 +49,13 @@ have rows; `#7016`–`#7034` follow with their slices (`#7018` partly).
 | `#7013` | T0 | `src/bjjeire-app/src/contracts/pact/account.pact.test.ts` (`emailVerified`) | `account/AccountDto` |
 | `#7014` | T2 IT (owner) | `GuestOrderLinkIT.java` (`shouldMatchIgnoringLetterCaseAndSurroundingSpacesButNotDotsOrPlusTags`) | `account/AccountIdentity.from` (lower-cased, trimmed), `order/OrderServiceImpl.create` (order email lower-cased, trimmed) |
 | `#7015` | T2 IT (owner) | `GuestOrderLinkIT.java` (`shouldKeepOwnedOrdersAndFollowTheNewEmailForGuestOrdersAfterTheEmailChanges`) | `account/AccountServiceImpl.findRefreshed` |
-| `#7018` | T2 IT (mails, partly) | `AccountOrderIT.java` (`shouldLinkTheConfirmationMailToTheOrderInTheAccount`), `OrderWebhookIT.java`, `OrderAdminIT.java` (dispatch, cancellation, refund mails link to `/account/orders/{id}`) | `order/OrderMails.accountLink`, `viewYourOrder` |
+| `#7016` | T4 SPA (owner) | `src/bjjeire-app/src/pages/__tests__/account-page.integration.test.tsx` (`Sign-in by email code (#7016)`) | `features/account/components/account-sign-in-gate.tsx`, `config/content/account.ts` (`signIn.message`), `lib/account-auth.ts` (`signInAccount`: the account MSAL instance, not the organiser's; the tenant's user flow is the app registration's, checked in preview) |
+| `#7016` | T2 IT (guard, FR-009) | `src/bjjeire-api/src/test/java/com/bjjeire/api/web/OpenApiContractIT.java` (`shouldOfferNoPasswordRouteOrField`) | the served OpenAPI document |
+| `#7016` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned, local sign-in) | running images |
+| `#7017` | preview check | `docs/account-operations.md` § "Email-code sign-in" | account tenant (terraform, tasks.md T005) |
+| `#7018` | T4 SPA (owner, sign-in, "not in this account", and nothing of the first account after switching) | `src/bjjeire-app/src/pages/__tests__/account-orders-page.integration.test.tsx` (`Order mail links (#7018)`; the switch test renders with `productionCache`) | `pages/AccountOrderPage.tsx` (`NotInThisAccount`), `features/account/api/query-keys.ts` (`OWN_ORDERS_KEY` and `CHECKOUT_ACCOUNT_KEY` under `ACCOUNT_KEY`, cleared on sign-out), `features/merch/hooks/useOwnOrders.ts`, `features/merch/hooks/useCheckoutAccount.ts`, `testing/render-utils.tsx` (`productionCache`), `config/content/merch.ts` (`order.notFound.signedInAs`, `otherEmail`), `constants/merchDataTestIds.ts` (`OrderPageTestIds.OTHER_EMAIL`) |
+| `#7018` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7018` | T2 IT (mails) | `AccountOrderIT.java` (`shouldLinkTheConfirmationMailToTheOrderInTheAccount`), `OrderWebhookIT.java`, `OrderAdminIT.java` (dispatch, cancellation, refund mails link to `/account/orders/{id}`) | `order/OrderMails.accountLink`, `viewYourOrder` |
 
 Not a requirement issue: the start-up check of tasks.md T012 (ADR-0019, research R2) is
 `src/bjjeire-api/src/test/java/com/bjjeire/api/config/AccountIssuerGuardTest.java` → `config/AccountIssuerGuard`.

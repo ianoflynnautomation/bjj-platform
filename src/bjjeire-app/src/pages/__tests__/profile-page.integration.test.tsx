@@ -9,7 +9,9 @@ import {
   createCompetitorHistory,
   createCompetitionMedals,
 } from '@/testing/factories/account.factory'
-import { createGym } from '@/testing/factories/gym.factory'
+import { http, HttpResponse } from 'msw'
+import { server } from '@/testing/msw/server'
+import { createGym, createPaginatedGyms } from '@/testing/factories/gym.factory'
 import {
   renderProfilePage,
   seedDeleteAccount,
@@ -17,6 +19,7 @@ import {
   seedOwnHistory,
   seedOwnProfile,
   seedSaveProfile,
+  GYMS_API,
 } from '@/features/account/testing/account-test-helpers'
 
 interface MockMsal {
@@ -212,6 +215,46 @@ describe('ProfilePage', () => {
 
     await waitFor(() => expect(save.calls).toHaveLength(1))
     expect(save.calls[0].competitorDetails?.academy).toEqual({ gymId: 'gym-1' })
+  })
+
+  // #5008: the directory comes in pages; each gym is offered once, from every page.
+  it('given a gym directory over several pages, when the competitor searches, then every matching gym is offered exactly once', async () => {
+    signedIn()
+    seedOwnProfile(
+      createAccount({
+        competitorDetails: createCompetitorDetails({ academy: null }),
+      })
+    )
+    const matching = ['Alpha Grappling', 'Bravo Grappling', 'Charlie Grappling']
+    const pages = matching.map((name, index) => [
+      createGym({ id: `gym-match-${index}`, name }),
+      ...Array.from({ length: 99 }, (_, filler) =>
+        createGym({
+          id: `gym-${index}-${filler}`,
+          name: `Open Mat ${index}-${filler}`,
+        })
+      ),
+    ])
+    const requested: number[] = []
+    server.use(
+      http.get(GYMS_API, ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'))
+        requested.push(page)
+        return HttpResponse.json(
+          createPaginatedGyms(pages[page - 1] ?? [], page, pages.length)
+        )
+      })
+    )
+    const { user } = renderProfilePage()
+
+    await user.click(await screen.findByLabelText(form.academyDirectory))
+    await user.type(screen.getByLabelText(form.academySearch), 'grappling')
+
+    const options = await screen.findAllByTestId(
+      AccountProfileTestIds.ACADEMY_OPTION
+    )
+    expect(options.map(option => option.textContent)).toEqual(matching)
+    expect(requested).toEqual([1, 2, 3])
   })
 
   // #5008

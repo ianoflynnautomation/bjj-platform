@@ -75,7 +75,7 @@ A person who wants to compete registers for an account, confirms their email add
 3. **`#5008`**: **Given** a competitor choosing an academy, **When** they search, **Then** they can pick a gym from the BjjEire directory, or enter an academy name if theirs is not listed, or choose "no academy"; and they can separately name an affiliation or leave it empty
 4. **`#5009`**: **Given** a competitor's profile, **When** any other competitor or visitor tries to view or edit it, **Then** they are refused; there is no public profile page
 5. **`#5010`**: **Given** a registered email, **When** someone registers again with it, **Then** no second account is created
-6. **`#5011`**: **Given** a competitor who forgot their password, **When** they request a reset, **Then** they can regain access through their email
+6. **`#5011`**: _Withdrawn 2026-12-01 (specs/004, FR-009: sign-in is by email code only)._ **Given** a competitor who forgot their password, **When** they request a reset, **Then** they can regain access through their email
 7. **`#5012`**: **Given** a signed-in competitor, **When** they ask to delete their account, **Then** their personal details are removed and they can no longer sign in
 8. **`#5039`**: **Given** a competitor who has entered tournaments and won medals, **When** they open their own profile, **Then** they see their totals of gold, silver and bronze and a list of the tournaments they entered with the medals won at each
 

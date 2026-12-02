@@ -1,4 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react'
+import type { JSX } from 'react'
+import { Link, Route, Routes } from 'react-router'
+import AccountOrderPage from '@/pages/AccountOrderPage'
+import { useCheckoutAccount } from '@/features/merch/hooks/useCheckoutAccount'
+import { renderWithProviders } from '@/testing/render-utils'
+import { http, HttpResponse } from 'msw'
+import { server } from '@/testing/msw/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
@@ -10,6 +17,7 @@ import { OrderPageTestIds } from '@/constants/merchDataTestIds'
 import {
   captureResumeOwnCheckout,
   renderShopRoute,
+  ACCOUNT_ORDERS_API,
   seedOwnOrder,
   seedOwnOrders,
 } from '@/features/merch/testing/order-test-helpers'
@@ -253,5 +261,173 @@ describe('Account orders and the verified email (#7013)', () => {
     expect(
       screen.queryByTestId(AccountOrdersTestIds.UNVERIFIED_EMAIL)
     ).not.toBeInTheDocument()
+  })
+})
+
+describe('Order mail links (#7018)', () => {
+  // #7018: the mail's "View your order" link, opened signed out.
+  it('given a signed-out shopper, when they open an order link, then sign-in comes first and the order shows after it on the same address', async () => {
+    accountMsal.getAllAccounts.mockReturnValue([])
+    accountMsal.loginPopup.mockImplementationOnce(() => {
+      accountMsal.getAllAccounts.mockReturnValue([{ username: 'aoife' }])
+      return Promise.resolve({})
+    })
+    let reads = 0
+    server.use(
+      http.get(`${ACCOUNT_ORDERS_API}/${NEWER}`, () => {
+        reads += 1
+        return HttpResponse.json({
+          ...createOrder({ id: NEWER, number: 'BJE-20261123-MAILED' }),
+        })
+      })
+    )
+    const { user } = renderShopRoute(paths.accountOrder.getHref(NEWER))
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: uiContent.account.signIn.button,
+      })
+    )
+
+    expect(
+      await screen.findByRole('heading', {
+        name: orderCopy.title('BJE-20261123-MAILED'),
+      })
+    ).toBeInTheDocument()
+    expect(reads).toBe(1)
+  })
+
+  // #7018: signed in with another email than the order's.
+  it('given an order that is not in the account, when the holder opens its link, then they see which email they are signed in with and can sign in with another one', async () => {
+    accountMsal.logoutPopup.mockImplementationOnce(() => {
+      accountMsal.getAllAccounts.mockReturnValue([])
+      return Promise.resolve()
+    })
+    seedOwnProfile(createBasicAccount({ email: 'other@example.test' }))
+    seedOwnOrder(NEWER, null)
+    const { user } = renderShopRoute(paths.accountOrder.getHref(NEWER))
+
+    const notFound = await screen.findByTestId(OrderPageTestIds.NOT_FOUND)
+    expect(notFound).toHaveTextContent(orderCopy.notFound.message)
+    expect(
+      await within(notFound).findByText(
+        orderCopy.notFound.signedInAs('other@example.test')
+      )
+    ).toBeInTheDocument()
+
+    await user.click(
+      within(notFound).getByRole('button', {
+        name: orderCopy.notFound.otherEmail,
+      })
+    )
+
+    expect(accountMsal.logoutPopup).toHaveBeenCalled()
+    expect(
+      await screen.findByRole('button', {
+        name: uiContent.account.signIn.button,
+      })
+    ).toBeInTheDocument()
+  })
+
+  // #7018, FR-013: switching to another email leaves nothing of the first account on screen.
+  it("given a holder who switches to another email from an order link, when the new account opens its orders, then none of the first account's orders show, even for a moment", async () => {
+    accountMsal.logoutPopup.mockImplementationOnce(() => {
+      accountMsal.getAllAccounts.mockReturnValue([])
+      return Promise.resolve()
+    })
+    accountMsal.loginPopup.mockImplementationOnce(() => {
+      accountMsal.getAllAccounts.mockReturnValue([{ username: 'second' }])
+      return Promise.resolve({})
+    })
+    seedOwnOrders([
+      createOrderSummary({ id: NEWER, number: 'BJE-20261123-FIRST1' }),
+    ])
+    seedOwnOrder(NEWER, null)
+    const { user } = renderShopRoute(paths.accountOrders.getHref(), {
+      productionCache: true,
+    })
+    await user.click(
+      await screen.findByRole('link', {
+        name: copy.view('BJE-20261123-FIRST1'),
+      })
+    )
+    const notFound = await screen.findByTestId(OrderPageTestIds.NOT_FOUND)
+
+    seedOwnOrders([])
+    await user.click(
+      within(notFound).getByRole('button', {
+        name: orderCopy.notFound.otherEmail,
+      })
+    )
+    await user.click(
+      await screen.findByRole('button', {
+        name: uiContent.account.signIn.button,
+      })
+    )
+    await user.click(
+      await screen.findByRole('link', { name: orderCopy.backToOrders })
+    )
+
+    expect(screen.queryAllByTestId(AccountOrdersTestIds.ROW)).toHaveLength(0)
+    expect(screen.queryByText(/BJE-20261123-FIRST1/u)).toBeNull()
+    expect(
+      await screen.findByTestId(AccountOrdersTestIds.EMPTY)
+    ).toBeInTheDocument()
+  })
+
+  // #7018, #7006: checkout's signed-in details belong to the account signed in now.
+  it("given a holder who switches to another email from an order link, when checkout reads who is signed in, then it never shows the first account's email", async () => {
+    accountMsal.logoutPopup.mockImplementationOnce(() => {
+      accountMsal.getAllAccounts.mockReturnValue([])
+      return Promise.resolve()
+    })
+    accountMsal.loginPopup.mockImplementationOnce(() => {
+      accountMsal.getAllAccounts.mockReturnValue([{ username: 'second' }])
+      return Promise.resolve({})
+    })
+    seedOwnProfile(createBasicAccount({ email: 'first@example.test' }))
+    seedOwnOrder(NEWER, null)
+    // What CheckoutPage reads, on a page of its own, with a way to the order link.
+    const CheckoutReader = function CheckoutReader(): JSX.Element {
+      const { account, isLoading } = useCheckoutAccount()
+      return (
+        <div>
+          <p>{isLoading ? 'checking' : (account?.email ?? 'guest')}</p>
+          <Link to={paths.accountOrder.getHref(NEWER)}>order link</Link>
+        </div>
+      )
+    }
+    const { user } = renderWithProviders(
+      <Routes>
+        <Route path={paths.accountOrders.path} element={<CheckoutReader />} />
+        <Route path={paths.accountOrder.path} element={<AccountOrderPage />} />
+      </Routes>,
+      {
+        initialRoutes: [paths.accountOrders.getHref()],
+        featureFlags: { Merch: true },
+        productionCache: true,
+      }
+    )
+    expect(await screen.findByText('first@example.test')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'order link' }))
+    const notFound = await screen.findByTestId(OrderPageTestIds.NOT_FOUND)
+    seedOwnProfile(createBasicAccount({ email: 'second@example.test' }))
+    await user.click(
+      within(notFound).getByRole('button', {
+        name: orderCopy.notFound.otherEmail,
+      })
+    )
+    await user.click(
+      await screen.findByRole('button', {
+        name: uiContent.account.signIn.button,
+      })
+    )
+    await user.click(
+      await screen.findByRole('link', { name: orderCopy.backToOrders })
+    )
+
+    expect(screen.queryByText('first@example.test')).toBeNull()
+    expect(await screen.findByText('second@example.test')).toBeInTheDocument()
   })
 })

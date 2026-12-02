@@ -4,7 +4,7 @@ export const account = {
   signIn: {
     heading: 'Sign in to your account',
     message:
-      'Sign in to keep your details, your competition sign-ups and your orders in one place. New here? You can create an account in the same window.',
+      'Enter your email address and we send a code to it. Enter the code to sign in: there is no password. New here? Your account is created the first time you sign in, and your details, competition sign-ups and orders are kept in one place.',
     localMessage:
       'Local development: sign in by typing any email address. No Microsoft account is used.',
     localEmailLabel: 'Email (local sign-in)',

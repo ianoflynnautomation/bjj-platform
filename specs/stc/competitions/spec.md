@@ -225,7 +225,7 @@ And the division stays.
 
 Given a visitor with no account,
 When they choose to sign in or register on a competitor page,
-Then the competitor tenant's hosted pages register them and confirm their email,
+Then the account tenant's hosted pages ask for their email and the code sent to it, creating the account for a new address (`#7016`),
 And they return signed in to the page they were on.
 
 Registration and email confirmation are the identity provider's hosted pages (research R1), observable only end to end against the non-production competitor tenant. This repository proves the SPA side: the competitor tenant's popup is used, never the organiser's, and the page loads the profile after it.
@@ -269,15 +269,11 @@ And the API keeps one profile per (`issuer`, `subject`) however many saves race 
 
 **Owns**: T2 `AccountIT` (concurrent saves); T6 planned (needs T001).
 
-### `#5011` — A forgotten password can be reset (P1)
+### `#5011` — _Withdrawn 2026-12-01_ (P1)
 
-Given a competitor who forgot their password,
-When they ask to reset it on the competitor tenant's sign-in page,
-Then they regain access through their email.
+It let a competitor reset a forgotten password. Sign-in is by email code only (accounts FR-009, `#7016`), so there is no password to forget. The id is kept, not reused.
 
-Entirely the identity provider's hosted pages; nothing in this repository. Observable end to end only.
-
-**Owns**: T6 planned (needs T001).
+**Owns**: none. `OpenApiContractIT.shouldOfferNoPasswordRouteOrField` guards that no password route or field returns.
 
 ### `#5012` — A competitor can delete their account (P1)
 
