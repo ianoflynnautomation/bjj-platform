@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.41](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.40...api-v0.1.41) (2026-12-02)
+
+
+### Features
+
+* add account order history slice 2 ([#286](https://github.com/ianoflynnautomation/bjjeire/issues/286)) ([2c4c9e8](https://github.com/ianoflynnautomation/bjjeire/commit/2c4c9e82b4e243657ec6d7a61eeddc015b4c2ec5))
+
 ## [0.1.40](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.39...api-v0.1.40) (2026-12-01)
 
 
