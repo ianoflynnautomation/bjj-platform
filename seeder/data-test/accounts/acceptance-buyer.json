@@ -1,0 +1,15 @@
+[
+  {
+    "id": "acce66000000000000000003",
+    "issuer": "https://local-account-sign-in.bjjeire.invalid",
+    "subject": "local-account:63f561b06a3f387438ec42f5ca4e1d2db1ccaa7e2565b0ee3d90d2ece4392e69",
+    "email": "buyer@acceptance.bjjeire.test",
+    "firstName": "Niamh",
+    "lastName": "Ní Dhónaill",
+    "competitorDetails": null,
+    "createdBy": "acceptance-seed",
+    "createdAt": "2026-02-01T00:00:00Z",
+    "updatedBy": null,
+    "updatedAt": null
+  }
+]

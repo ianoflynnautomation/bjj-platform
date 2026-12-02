@@ -1,0 +1,392 @@
+[
+  {
+    "id": "acce77000000000000000003",
+    "number": "BJE-20261201-DSPTCH",
+    "status": "DISPATCHED",
+    "lines": [
+      {
+        "productId": "202611190000000000000003",
+        "productName": "Logo T-Shirt",
+        "kind": "T_SHIRT",
+        "sizeId": "M",
+        "quantity": 2,
+        "unitPriceCents": 2500,
+        "photo": "aabcaeacb8e1181da9ca44091dffd67b95efa8053788f797ccd7d4953ccdcbce"
+      },
+      {
+        "productId": "202611190000000000000002",
+        "productName": "Competition Shorts",
+        "kind": "SHORTS",
+        "sizeId": "M",
+        "quantity": 1,
+        "unitPriceCents": 3500,
+        "photo": "8f8e5cd813c34359e3bcb69fa4612cbb8916f82843c0c59fbc85db3e9a05521b"
+      }
+    ],
+    "itemsCents": 8500,
+    "deliveryCents": 650,
+    "totalCents": 9150,
+    "currency": "EUR",
+    "email": "buyer@acceptance.bjjeire.test",
+    "address": {
+      "name": "Niamh Ní Dhónaill",
+      "line1": "12 Quay Street",
+      "line2": null,
+      "town": "Galway",
+      "county": "Galway",
+      "postcode": "H91 X2C4",
+      "country": "IE",
+      "phone": "+353 91 555 0100"
+    },
+    "holdExpiresAt": null,
+    "payment": {
+      "status": "PAID",
+      "checkoutSessionId": null,
+      "checkoutUrl": null,
+      "paymentIntentId": null,
+      "paidAt": "now-6d"
+    },
+    "refund": null,
+    "dispatch": {
+      "dispatchedAt": "now-5d",
+      "trackingReference": "AN123456789IE",
+      "by": "organiser@acceptance.bjjeire.test"
+    },
+    "createdAt": "now-6d",
+    "expiredAt": null,
+    "refundedAt": null,
+    "clientIp": null,
+    "emailSlot": null,
+    "ipSlot": null,
+    "accountId": "acce66000000000000000003",
+    "releasedAt": null,
+    "retainUntil": "now+2190d"
+  },
+  {
+    "id": "acce77000000000000000004",
+    "number": "BJE-20261201-RFNDED",
+    "status": "REFUNDED",
+    "lines": [
+      {
+        "productId": "202611190000000000000001",
+        "productName": "Harp Rashguard",
+        "kind": "RASHGUARD",
+        "sizeId": "L",
+        "quantity": 1,
+        "unitPriceCents": 4500,
+        "photo": "29ae7a9e083cd3369d710e4938810b5bca4954d51d1afc7280da9b6a10b9632c"
+      }
+    ],
+    "itemsCents": 4500,
+    "deliveryCents": 650,
+    "totalCents": 5150,
+    "currency": "EUR",
+    "email": "buyer@acceptance.bjjeire.test",
+    "address": {
+      "name": "Niamh Ní Dhónaill",
+      "line1": "12 Quay Street",
+      "line2": null,
+      "town": "Galway",
+      "county": "Galway",
+      "postcode": "H91 X2C4",
+      "country": "IE",
+      "phone": "+353 91 555 0100"
+    },
+    "holdExpiresAt": null,
+    "payment": {
+      "status": "PAID",
+      "checkoutSessionId": null,
+      "checkoutUrl": null,
+      "paymentIntentId": null,
+      "paidAt": "now-4d"
+    },
+    "refund": {
+      "refundId": "re_acceptance_completed",
+      "attempts": 1,
+      "completedAt": "now-3d",
+      "failureReason": null,
+      "amountCents": 5150,
+      "status": "REFUNDED",
+      "requestedAt": "now-3d",
+      "requestedBy": "organiser@acceptance.bjjeire.test"
+    },
+    "dispatch": null,
+    "createdAt": "now-4d",
+    "expiredAt": null,
+    "refundedAt": "now-3d",
+    "clientIp": null,
+    "emailSlot": null,
+    "ipSlot": null,
+    "accountId": "acce66000000000000000003",
+    "releasedAt": null,
+    "retainUntil": "now+2190d"
+  },
+  {
+    "id": "acce77000000000000000005",
+    "number": "BJE-20261201-RFFAIL",
+    "status": "REFUNDED",
+    "lines": [
+      {
+        "productId": "202611190000000000000005",
+        "productName": "Grappling Shorts",
+        "kind": "SHORTS",
+        "sizeId": "S",
+        "quantity": 1,
+        "unitPriceCents": 4000,
+        "photo": "beb802e162c39469527f14ab4d39615c7528a8fda3e0c0b6e3b1a27dd8b042d7"
+      }
+    ],
+    "itemsCents": 4000,
+    "deliveryCents": 650,
+    "totalCents": 4650,
+    "currency": "EUR",
+    "email": "buyer@acceptance.bjjeire.test",
+    "address": {
+      "name": "Niamh Ní Dhónaill",
+      "line1": "4 Botanic Avenue",
+      "line2": "Flat 2",
+      "town": "Belfast",
+      "county": "Antrim",
+      "postcode": "BT7 1JQ",
+      "country": "GB",
+      "phone": null
+    },
+    "holdExpiresAt": null,
+    "payment": {
+      "status": "PAID",
+      "checkoutSessionId": null,
+      "checkoutUrl": null,
+      "paymentIntentId": null,
+      "paidAt": "now-2d"
+    },
+    "refund": {
+      "refundId": null,
+      "attempts": 1,
+      "completedAt": null,
+      "failureReason": "Seeded: the card the order was paid with was cancelled.",
+      "amountCents": 4650,
+      "status": "FAILED",
+      "requestedAt": "now-2d",
+      "requestedBy": "organiser@acceptance.bjjeire.test"
+    },
+    "dispatch": null,
+    "createdAt": "now-2d",
+    "expiredAt": null,
+    "refundedAt": null,
+    "clientIp": null,
+    "emailSlot": null,
+    "ipSlot": null,
+    "accountId": null,
+    "releasedAt": null,
+    "retainUntil": "now+2190d"
+  },
+  {
+    "id": "acce77000000000000000006",
+    "number": "BJE-20261201-SENDAA",
+    "status": "CONFIRMED",
+    "lines": [
+      {
+        "productId": "202611190000000000000003",
+        "productName": "Logo T-Shirt",
+        "kind": "T_SHIRT",
+        "sizeId": "S",
+        "quantity": 1,
+        "unitPriceCents": 2500,
+        "photo": "aabcaeacb8e1181da9ca44091dffd67b95efa8053788f797ccd7d4953ccdcbce"
+      }
+    ],
+    "itemsCents": 2500,
+    "deliveryCents": 650,
+    "totalCents": 3150,
+    "currency": "EUR",
+    "email": "buyer@acceptance.bjjeire.test",
+    "address": {
+      "name": "Niamh Ní Dhónaill",
+      "line1": "12 Quay Street",
+      "line2": null,
+      "town": "Galway",
+      "county": "Galway",
+      "postcode": "H91 X2C4",
+      "country": "IE",
+      "phone": "+353 91 555 0100"
+    },
+    "holdExpiresAt": null,
+    "payment": {
+      "status": "PAID",
+      "checkoutSessionId": null,
+      "checkoutUrl": null,
+      "paymentIntentId": null,
+      "paidAt": "now-2h"
+    },
+    "refund": null,
+    "dispatch": null,
+    "createdAt": "now-2h",
+    "expiredAt": null,
+    "refundedAt": null,
+    "clientIp": null,
+    "emailSlot": null,
+    "ipSlot": null,
+    "accountId": "acce66000000000000000003",
+    "releasedAt": null,
+    "retainUntil": "now+2190d"
+  },
+  {
+    "id": "acce77000000000000000007",
+    "number": "BJE-20261201-SENDBB",
+    "status": "CONFIRMED",
+    "lines": [
+      {
+        "productId": "202611190000000000000003",
+        "productName": "Logo T-Shirt",
+        "kind": "T_SHIRT",
+        "sizeId": "L",
+        "quantity": 1,
+        "unitPriceCents": 2500,
+        "photo": "aabcaeacb8e1181da9ca44091dffd67b95efa8053788f797ccd7d4953ccdcbce"
+      }
+    ],
+    "itemsCents": 2500,
+    "deliveryCents": 650,
+    "totalCents": 3150,
+    "currency": "EUR",
+    "email": "guest@acceptance.bjjeire.test",
+    "address": {
+      "name": "Niamh Ní Dhónaill",
+      "line1": "12 Quay Street",
+      "line2": null,
+      "town": "Galway",
+      "county": "Galway",
+      "postcode": "H91 X2C4",
+      "country": "IE",
+      "phone": "+353 91 555 0100"
+    },
+    "holdExpiresAt": null,
+    "payment": {
+      "status": "PAID",
+      "checkoutSessionId": null,
+      "checkoutUrl": null,
+      "paymentIntentId": null,
+      "paidAt": "now-1h"
+    },
+    "refund": null,
+    "dispatch": null,
+    "createdAt": "now-1h",
+    "expiredAt": null,
+    "refundedAt": null,
+    "clientIp": null,
+    "emailSlot": null,
+    "ipSlot": null,
+    "accountId": null,
+    "releasedAt": null,
+    "retainUntil": "now+2190d"
+  },
+  {
+    "id": "acce77000000000000000008",
+    "number": "BJE-20261201-LATEPD",
+    "status": "EXPIRED",
+    "lines": [
+      {
+        "productId": "202611190000000000000001",
+        "productName": "Harp Rashguard",
+        "kind": "RASHGUARD",
+        "sizeId": "XL",
+        "quantity": 1,
+        "unitPriceCents": 4500,
+        "photo": "29ae7a9e083cd3369d710e4938810b5bca4954d51d1afc7280da9b6a10b9632c"
+      }
+    ],
+    "itemsCents": 4500,
+    "deliveryCents": 650,
+    "totalCents": 5150,
+    "currency": "EUR",
+    "email": "late@acceptance.bjjeire.test",
+    "address": {
+      "name": "Niamh Ní Dhónaill",
+      "line1": "12 Quay Street",
+      "line2": null,
+      "town": "Galway",
+      "county": "Galway",
+      "postcode": "H91 X2C4",
+      "country": "IE",
+      "phone": "+353 91 555 0100"
+    },
+    "holdExpiresAt": null,
+    "payment": {
+      "status": "PAID",
+      "checkoutSessionId": null,
+      "checkoutUrl": null,
+      "paymentIntentId": null,
+      "paidAt": "now-1d"
+    },
+    "refund": {
+      "refundId": null,
+      "attempts": 1,
+      "completedAt": null,
+      "failureReason": "Seeded: Stripe could not refund the late payment.",
+      "amountCents": 5150,
+      "status": "FAILED",
+      "requestedAt": "now-1d",
+      "requestedBy": null
+    },
+    "dispatch": null,
+    "createdAt": "now-2d",
+    "expiredAt": "now-2d",
+    "refundedAt": null,
+    "clientIp": null,
+    "emailSlot": null,
+    "ipSlot": null,
+    "accountId": null,
+    "releasedAt": null,
+    "retainUntil": "now+2190d"
+  },
+  {
+    "id": "acce77000000000000000009",
+    "number": "BJE-20261201-ABNDND",
+    "status": "EXPIRED",
+    "lines": [
+      {
+        "productId": "202611190000000000000002",
+        "productName": "Competition Shorts",
+        "kind": "SHORTS",
+        "sizeId": "M",
+        "quantity": 1,
+        "unitPriceCents": 3500,
+        "photo": "8f8e5cd813c34359e3bcb69fa4612cbb8916f82843c0c59fbc85db3e9a05521b"
+      }
+    ],
+    "itemsCents": 3500,
+    "deliveryCents": 650,
+    "totalCents": 4150,
+    "currency": "EUR",
+    "email": "abandoned@acceptance.bjjeire.test",
+    "address": {
+      "name": "Niamh Ní Dhónaill",
+      "line1": "12 Quay Street",
+      "line2": null,
+      "town": "Galway",
+      "county": "Galway",
+      "postcode": "H91 X2C4",
+      "country": "IE",
+      "phone": "+353 91 555 0100"
+    },
+    "holdExpiresAt": null,
+    "payment": {
+      "status": "FAILED",
+      "checkoutSessionId": null,
+      "checkoutUrl": null,
+      "paymentIntentId": null,
+      "paidAt": null
+    },
+    "refund": null,
+    "dispatch": null,
+    "createdAt": "now-1d",
+    "expiredAt": "now-1d",
+    "refundedAt": null,
+    "clientIp": null,
+    "emailSlot": null,
+    "ipSlot": null,
+    "accountId": null,
+    "releasedAt": null,
+    "retainUntil": "now+29d"
+  }
+]

@@ -48,5 +48,77 @@
       { "id": "L", "stock": 20, "held": 0 }
     ],
     "status": "PUBLISHED"
+  },
+  {
+    "id": "202611190000000000000004",
+    "version": 0,
+    "slug": "founders-t-shirt",
+    "name": "Founders T-Shirt",
+    "kind": "T_SHIRT",
+    "description": "Limited first run of the BJJ Éire founders t-shirt. Every size is sold out.",
+    "priceCents": 3000,
+    "currency": "EUR",
+    "photos": ["aabcaeacb8e1181da9ca44091dffd67b95efa8053788f797ccd7d4953ccdcbce"],
+    "sizes": [
+      { "id": "S", "stock": 0, "held": 0 },
+      { "id": "M", "stock": 0, "held": 0 },
+      { "id": "L", "stock": 0, "held": 0 }
+    ],
+    "status": "PUBLISHED"
+  },
+  {
+    "id": "202611190000000000000005",
+    "version": 0,
+    "slug": "grappling-shorts",
+    "name": "Grappling Shorts",
+    "kind": "SHORTS",
+    "description": "Four-way stretch grappling shorts, shown from the front, the back and on the mat.",
+    "priceCents": 4000,
+    "currency": "EUR",
+    "photos": [
+      "beb802e162c39469527f14ab4d39615c7528a8fda3e0c0b6e3b1a27dd8b042d7",
+      "ff9085204dcbc3d3372b7a27c70b7593bd057dfd8c6e370bb9132c74696a5b90",
+      "8f8e5cd813c34359e3bcb69fa4612cbb8916f82843c0c59fbc85db3e9a05521b"
+    ],
+    "sizes": [
+      { "id": "XS", "stock": 1, "held": 0 },
+      { "id": "S", "stock": 8, "held": 0 },
+      { "id": "M", "stock": 15, "held": 0 },
+      { "id": "L", "stock": 15, "held": 0 },
+      { "id": "XL", "stock": 6, "held": 0 },
+      { "id": "XXL", "stock": 5, "held": 0 }
+    ],
+    "status": "PUBLISHED"
+  },
+  {
+    "id": "202611190000000000000006",
+    "version": 0,
+    "slug": "archived-rashguard",
+    "name": "Archived Rashguard",
+    "kind": "RASHGUARD",
+    "description": "Last season's rashguard, taken off sale. Visitors never see it; the organiser can show it again.",
+    "priceCents": 3500,
+    "currency": "EUR",
+    "photos": ["29ae7a9e083cd3369d710e4938810b5bca4954d51d1afc7280da9b6a10b9632c"],
+    "sizes": [
+      { "id": "M", "stock": 3, "held": 0 }
+    ],
+    "status": "HIDDEN"
+  },
+  {
+    "id": "202611190000000000000007",
+    "version": 0,
+    "slug": "womens-harp-rashguard",
+    "name": "Women's Harp Rashguard",
+    "kind": "RASHGUARD",
+    "description": "Coming soon. A draft with sizes and no photo, so it cannot be published yet.",
+    "priceCents": 4500,
+    "currency": "EUR",
+    "photos": [],
+    "sizes": [
+      { "id": "XS", "stock": 5, "held": 0 },
+      { "id": "S", "stock": 5, "held": 0 }
+    ],
+    "status": "DRAFT"
   }
 ]

@@ -203,6 +203,102 @@ class SeederIT extends MongoIntegrationTest {
                 .allSatisfy(signUp -> assertThat(signUp.getActive()).isNull());
     }
 
+    /**
+     * The states the acceptance suite reaches only through the seed: Stripe never pays or refunds in a test run, and a
+     * test must not depend on what another test created. One record per state, named in bjjeire-tests' seeded.ts.
+     */
+    @Test
+    @Tag("#4003")
+    @Tag("#6002")
+    @Tag("#6014")
+    @Tag("#6018")
+    @Tag("#6021")
+    @Tag("#6022")
+    @Tag("#6024")
+    void shouldSeedEveryShopStateTheAcceptanceSuiteCannotCreate() {
+        SeederRunner testRunner = testDatasetRunner();
+        testRunner.run("--force");
+        assertThat(testRunner.getExitCode()).isZero();
+        java.time.Instant now = clock.instant();
+
+        // #4003: more published stores than the directory's default page of 20, so there is a second page.
+        assertThat(mongoTemplate.count(Query.query(Criteria.where("isActive").is(true)), Store.class))
+                .isGreaterThan(20);
+
+        // #6002, #6024: a product sold out in every size, one with several photos, one hidden and a draft with none.
+        Product foundersTee = mongoTemplate.findById("202611190000000000000004", Product.class);
+        assertThat(foundersTee.getStatus()).isEqualTo(ProductStatus.PUBLISHED);
+        assertThat(foundersTee.getSizes())
+                .allSatisfy(size -> assertThat(size.getStock()).isZero());
+        Product grapplingShorts = mongoTemplate.findById("202611190000000000000005", Product.class);
+        assertThat(grapplingShorts.getPhotos()).hasSizeGreaterThan(1).doesNotHaveDuplicates();
+        // Either side of the low-stock line: 6 is not low, 5 is, 1 is.
+        assertThat(grapplingShorts.getSizes())
+                .extracting(size -> size.getId() + "=" + size.getStock())
+                .contains("XS=1", "XL=6", "XXL=5");
+        assertThat(mongoTemplate
+                        .findById("202611190000000000000006", Product.class)
+                        .getStatus())
+                .isEqualTo(ProductStatus.HIDDEN);
+        Product draft = mongoTemplate.findById("202611190000000000000007", Product.class);
+        assertThat(draft.getStatus()).isEqualTo(ProductStatus.DRAFT);
+        assertThat(draft.getPhotos()).isEmpty();
+
+        // #6018–#6021: one order in each state the organiser and the account see.
+        java.util.Map<String, com.bjjeire.api.order.MerchOrder> orders = mongoTemplate
+                .find(
+                        Query.query(Criteria.where("_id")
+                                .in(
+                                        "acce77000000000000000003",
+                                        "acce77000000000000000004",
+                                        "acce77000000000000000005",
+                                        "acce77000000000000000006",
+                                        "acce77000000000000000007",
+                                        "acce77000000000000000008",
+                                        "acce77000000000000000009")),
+                        com.bjjeire.api.order.MerchOrder.class)
+                .stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        com.bjjeire.api.order.MerchOrder::getNumber, java.util.function.Function.identity()));
+        assertThat(orders).hasSize(7);
+        assertThat(orders.get("BJE-20261201-DSPTCH").getDispatch().getTrackingReference())
+                .isEqualTo("AN123456789IE");
+        com.bjjeire.api.order.MerchOrder refunded = orders.get("BJE-20261201-RFNDED");
+        assertThat(refunded.getRefund().getStatus()).isEqualTo(com.bjjeire.api.order.OrderRefundStatus.REFUNDED);
+        assertThat(refunded.getRefundedAt()).isEqualTo(refunded.getRefund().getCompletedAt());
+        assertThat(orders.get("BJE-20261201-RFFAIL").getRefund().getStatus())
+                .isEqualTo(com.bjjeire.api.order.OrderRefundStatus.FAILED);
+        com.bjjeire.api.order.MerchOrder late = orders.get("BJE-20261201-LATEPD");
+        assertThat(late.getStatus()).isEqualTo(com.bjjeire.api.order.OrderStatus.EXPIRED);
+        assertThat(late.getPayment().getPaidAt()).isNotNull();
+        assertThat(late.getRefund().getRequestedBy()).isNull();
+        assertThat(orders.get("BJE-20261201-ABNDND").getPayment().getPaidAt()).isNull();
+        // #6022: times are relative to the seed run, so today's and this week's dashboard always have sales and
+        // refunds. Two paid orders, one in the buyer's account and one a guest's, wait to be sent.
+        assertThat(orders.values())
+                .filteredOn(order -> order.getStatus() == com.bjjeire.api.order.OrderStatus.CONFIRMED)
+                .hasSize(2)
+                .allSatisfy(order -> assertThat(order.getPayment().getPaidAt())
+                        .isBetween(now.minus(java.time.Duration.ofHours(3)), now));
+        assertThat(refunded.getRefundedAt()).isBetween(now.minus(java.time.Duration.ofDays(7)), now);
+        // Every amount adds up, as an order the API made would.
+        assertThat(orders.values()).allSatisfy(order -> {
+            assertThat(order.getItemsCents())
+                    .isEqualTo(order.getLines().stream()
+                            .mapToInt(com.bjjeire.api.order.OrderLine::lineCents)
+                            .sum());
+            assertThat(order.getTotalCents()).isEqualTo(order.getItemsCents() + order.getDeliveryCents());
+            assertThat(order.getRetainUntil()).isAfter(now);
+        });
+
+        // A second account, so these orders never change what the shopper's account shows.
+        Account buyer = mongoTemplate.findById("acce66000000000000000003", Account.class);
+        assertThat(buyer.getSubject())
+                .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("buyer@acceptance.bjjeire.test"));
+        assertThat(orders.get("BJE-20261201-RFFAIL").getAccountId()).isNull();
+        assertThat(orders.get("BJE-20261201-RFFAIL").getEmail()).isEqualTo(buyer.getEmail());
+    }
+
     /** The seeded finished competition's public leaderboard, worked out by hand from the seed files. */
     @Test
     void shouldServeTheSeededFinishedCompetitionsLeaderboardAndWinners() {
@@ -293,17 +389,19 @@ class SeederIT extends MongoIntegrationTest {
         assertThat(testRunner.getExitCode()).isZero();
         List<Product> seeded = mongoTemplate.findAll(Product.class);
         assertThat(seeded)
+                .filteredOn(product -> product.getStatus() == ProductStatus.PUBLISHED)
                 .extracting(Product::getKind)
-                .containsExactlyInAnyOrder(ProductKind.RASHGUARD, ProductKind.SHORTS, ProductKind.T_SHIRT);
+                .contains(ProductKind.RASHGUARD, ProductKind.SHORTS, ProductKind.T_SHIRT);
         ProductPhotoStore photos = new ProductPhotoStore(mongoTemplate);
-        assertThat(seeded).allSatisfy(product -> {
-            assertThat(product.getStatus()).isEqualTo(ProductStatus.PUBLISHED);
-            assertThat(product.getPhotos())
-                    .isNotEmpty()
-                    .allSatisfy(photo -> assertThat(photos.load(photo))
-                            .hasValueSatisfying(
-                                    stored -> assertThat(stored.contentType()).isEqualTo("image/png")));
-        });
+        // Every photo a product names is stored, so no seeded product shows a broken image.
+        assertThat(seeded)
+                .flatExtracting(Product::getPhotos)
+                .allSatisfy(photo -> assertThat(photos.load(photo))
+                        .hasValueSatisfying(
+                                stored -> assertThat(stored.contentType()).isEqualTo("image/png")));
+        assertThat(seeded)
+                .filteredOn(product -> product.getStatus() == ProductStatus.PUBLISHED)
+                .allSatisfy(product -> assertThat(product.getPhotos()).isNotEmpty());
         Product rashguard = seeded.stream()
                 .filter(product -> product.getKind() == ProductKind.RASHGUARD)
                 .findFirst()
