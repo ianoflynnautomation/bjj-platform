@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-query'
 import { useState } from 'react'
 import { uiContent } from '@/config/ui-content'
+import { OWN_ORDERS_KEY } from '@/features/account/api/query-keys'
 import { goToCheckout } from '@/lib/checkout-redirect'
 import type { AccountOrderDto, AccountOrderSummaryDto } from '@/types/orders'
 import { getOwnOrder, getOwnOrders, resumeOwnCheckout } from '../api/orders'
@@ -15,7 +16,7 @@ const { order: copy } = uiContent.merch
 /** Every order linked to the signed-in holder, newest first (#7008). */
 export function useOwnOrders(): UseQueryResult<AccountOrderSummaryDto[]> {
   return useQuery({
-    queryKey: ['account', 'orders'],
+    queryKey: OWN_ORDERS_KEY,
     queryFn: () => getOwnOrders(),
   })
 }
@@ -23,7 +24,7 @@ export function useOwnOrders(): UseQueryResult<AccountOrderSummaryDto[]> {
 /** One order linked to the account; a 404 means it is not in this account (#7010). */
 export function useOwnOrder(id: string): UseQueryResult<AccountOrderDto> {
   return useQuery({
-    queryKey: ['account', 'orders', id],
+    queryKey: [...OWN_ORDERS_KEY, id],
     queryFn: () => getOwnOrder(id),
     enabled: /^[0-9a-f]{24}$/u.test(id),
     retry: false,

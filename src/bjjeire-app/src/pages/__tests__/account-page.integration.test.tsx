@@ -116,3 +116,45 @@ describe('The account (#7002)', () => {
     expect(document.body.textContent?.toLowerCase()).not.toContain('competitor')
   })
 })
+
+describe('Sign-in by email code (#7016)', () => {
+  // #7016, FR-009
+  it('given a signed-out visitor, when they open their account, then the sign-in explains the email code and never asks for a password', async () => {
+    accountMsal.getAllAccounts.mockReturnValue([])
+    renderProfilePage({ Merch: true })
+
+    const button = await screen.findByRole('button', {
+      name: uiContent.account.signIn.button,
+    })
+    expect(
+      screen.getByText(uiContent.account.signIn.message)
+    ).toBeInTheDocument()
+    expect(uiContent.account.signIn.message.toLowerCase()).toContain('code')
+    expect(document.querySelector('input[type="password"]')).toBeNull()
+    expect(button).toBeEnabled()
+  })
+
+  // #7016: one step signs in or creates the account, in the account tenant.
+  it('given a visitor with no account, when they sign in, then the account tenant is asked and they are asked for their name to finish the account', async () => {
+    accountMsal.getAllAccounts.mockReturnValue([])
+    accountMsal.loginPopup.mockImplementationOnce(() => {
+      accountMsal.getAllAccounts.mockReturnValue([{ username: 'new' }])
+      return Promise.resolve({})
+    })
+    seedOwnProfile(null)
+    const { user } = renderProfilePage({ Merch: true })
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: uiContent.account.signIn.button,
+      })
+    )
+
+    expect(accountMsal.loginPopup).toHaveBeenCalledWith({
+      scopes: ['access_as_account'],
+    })
+    expect(
+      await screen.findByRole('heading', { name: profile.createHeading })
+    ).toBeInTheDocument()
+  })
+})

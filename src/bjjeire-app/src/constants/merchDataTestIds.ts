@@ -111,6 +111,7 @@ export const OrderPageTestIds = {
   RESUME: 'order-resume',
   ERROR: 'order-error',
   NOT_FOUND: 'order-not-found',
+  OTHER_EMAIL: 'order-not-found-other-email',
 } as const
 
 /** The page Stripe returns to (#7011). */

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getOwnProfile } from '@/features/account/api/account-api'
+import { CHECKOUT_ACCOUNT_KEY } from '@/features/account/api/query-keys'
 
 /** Who is checking out when someone is signed in: their name and verified email (#7006). */
 export interface CheckoutAccount {
@@ -22,7 +23,7 @@ export function useCheckoutAccount(): {
   isLoading: boolean
 } {
   const { data, isLoading } = useQuery({
-    queryKey: ['merch', 'checkout-account'],
+    queryKey: CHECKOUT_ACCOUNT_KEY,
     queryFn: async (): Promise<CheckoutAccount | null> => {
       try {
         const { hasAccountSession } = await import('@/lib/account-auth')

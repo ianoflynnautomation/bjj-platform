@@ -1,6 +1,6 @@
 # Feature: Accounts and order history
 
-**Status**: In progress. User Stories 1 (one account for competitions and the shop), 2 (orders placed while signed in) and 3 (guest orders by verified email) are shipped. User Stories 4–7 (email-code sign-in, deletion and inactivity, organiser tools, data export) are designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
+**Status**: In progress. User Stories 1 (one account for competitions and the shop), 2 (orders placed while signed in) 3 (guest orders by verified email) and 4 (email-code sign-in; the code checks themselves, `#7017`, wait for the account tenant and a preview check) are shipped. User Stories 5–7 (deletion and inactivity, organiser tools, data export) are designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
 **Design record**: [../004-accounts-order-history/](../004-accounts-order-history/spec.md)
 **Decision**: [ADR-0019](../../docs/adr/0019-one-account-orders-read-through-it.md) (amends ADR-0012 and ADR-0016, supersedes ADR-0018)
 **Database**: [account.md](../database-contracts/account.md), [merch-order.md](../database-contracts/merch-order.md)
@@ -101,7 +101,33 @@ How it behaves:
 - **Index.** `ix_order_guest_email_created` (`email`, `createdAt` descending) serves the guest half of the rule. It is not partial: MongoDB's partial filters cannot say "field absent", so the query checks `accountId` and `releasedAt` on the few orders one email holds.
 - **Test data.** `shopper@acceptance.bjjeire.test` also has one paid guest order, `BJE-20260110-GUEST1`, placed before the account existed, with no `accountId`. It appears in the shopper's orders.
 
-## User Stories 4–7
+## User Story 4 — Sign in with a code sent to your email, and every order mail leads back to the order (P1)
+
+A person signs in by entering their email address and the one-time code sent
+to it. There are no passwords anywhere. A guest who has never made an account
+uses the same step to see their orders: the code proves the email, and the
+account is created as they sign in.
+
+**Independent Test**: in a fresh browser, open the "View your order" link of an
+order mail, sign in with the order's email, and see that order. Sign in with
+another email instead: the page says the order is not in this account and
+offers to sign in with another email.
+
+**Acceptance Scenarios**:
+
+1. Given a visitor with or without an account, when they choose to sign in, enter their email address and then the code sent to it, then they are signed in; if no account existed for that address, one is created with that verified email and they are asked for their name (`#7016`)
+2. Given a code was sent, when it is wrong, expired (after 10 minutes) or already used, then sign-in is refused with a message saying so and a way to send a new code; repeated wrong codes are slowed down so a code cannot be guessed (`#7017`)
+3. Given an order mail of any kind, when the shopper follows its "View your order" link, then after signing in with the order's email they see that order; if they sign in with a different email, they are told the order is not in this account and how to sign in with the right one (`#7018`)
+
+How it behaves:
+
+- **Sign-in.** Signed out, every account page shows "Sign in to your account" with "Enter your email address and we send a code to it. Enter the code to sign in: there is no password. New here? Your account is created the first time you sign in, and your details, competition sign-ups and orders are kept in one place." and the button "Sign in or create an account". The button opens the account tenant's hosted pages (Entra External ID) in a popup, where the person enters the email and the code. The page stays where it was and loads once they are signed in. A new address lands on Details with "Create your account", which asks for a name only (`#7003`).
+- **Codes.** Code length, the 10-minute expiry, single use and the slowing of wrong codes are the tenant's email one-time passcode (research R2). BJJ Éire makes and checks no code. The tenant and its email-code-only user flow are created in `bjjeire-terraform-azurerm-aks` (design record task T005, open), and checked in a preview environment before the flags are switched on in a cluster, as [docs/account-operations.md](../../docs/account-operations.md) describes.
+- **No password.** No page, route or schema offers a password, a reset or a "forgot password" link (FR-009; competitions `#5011` withdrawn). The served OpenAPI document mentions no password.
+- **Local stack.** The local sign-in (ADR-0014) takes a typed email and no code, and its token carries that email, so every other story can be tested without the tenant.
+- **Order links.** Every order mail ends with "View your order: <site>/account/orders/{id}" (User Story 2). Opened signed out, that page shows the sign-in first, and after it the order on the same address. Opened while signed in with an email the order is not linked to, it says "This order is not in this account. Orders appear in the account signed in with the email they were placed with.", then "You are signed in as <email>. Sign in with the email the order was placed with to see it.", with "All my orders" and "Sign in with another email". The latter signs out of the tenant and shows the sign-in again on the same address. An unknown order reads the same, so the page never says whether an order exists (`#7010`). Signing out, or switching email this way, clears everything cached for the account, its orders and checkout's signed-in name and email included, so the next person to sign in on the page sees nothing of the previous one.
+
+## User Stories 5–7
 
 Not built. See [specs/004-accounts-order-history/spec.md](../004-accounts-order-history/spec.md).
 
@@ -116,7 +142,9 @@ Not built. See [specs/004-accounts-order-history/spec.md](../004-accounts-order-
 - **FR-013**: The holder sees any linked order without a link or key, and learns nothing about any other order. Built.
 - **FR-025**: Linking, listing and reading orders rely only on the token's identity and email claim, never on what the browser sends. Built.
 - **FR-014**, **FR-014a**: No route or mail opens an order without sign-in; the return page shows the number and payment state only. Built.
-- **FR-015**: Every order mail links to the order in the account. Built (the released-order case comes with User Story 5).
+- **FR-007**: Sign-in and account creation by email and a one-time code. Built in the SPA; the code's rules are the account tenant's, checked in preview (`#7017`).
+- **FR-009**: Email code is the only sign-in; no password to create, reset or forget. Built.
+- **FR-015**: Every order mail links to the order in the account, which opens after sign-in. Built (the released-order case comes with User Story 5).
 - **FR-005**: Competition sign-up rules are unchanged. Built.
 - **FR-006**: An account grants nothing the organiser's sign-in grants. Unchanged from ADR-0012.
 - The rest of the design record's requirements are not built.
