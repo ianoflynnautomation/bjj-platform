@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn'
 
 const { tabs: copy } = uiContent.merchAdmin
 
-const SHOP_ADMIN_TABS = ['products', 'orders', 'settings'] as const
+const SHOP_ADMIN_TABS = ['products', 'orders', 'dashboard', 'settings'] as const
 type ShopAdminTab = (typeof SHOP_ADMIN_TABS)[number]
 
 interface ShopAdminTabsProps {
@@ -58,7 +58,7 @@ export const ShopAdminTabs = function ShopAdminTabs({
       <div
         role="tablist"
         aria-label={copy.ariaLabel}
-        className="flex gap-1 border-b border-hairline"
+        className="flex flex-wrap gap-x-1 border-b border-hairline"
         data-testid={MerchAdminOrderTestIds.TABS}
       >
         {SHOP_ADMIN_TABS.map(tab => {
@@ -78,7 +78,7 @@ export const ShopAdminTabs = function ShopAdminTabs({
               onClick={() => open(tab)}
               onKeyDown={handleKey}
               className={cn(
-                '-mb-px border-b-2 px-4 py-2 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus',
+                '-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap sm:px-4 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus',
                 selected
                   ? 'border-primary-600 text-fg'
                   : 'border-transparent text-fg-subtle hover:text-fg'

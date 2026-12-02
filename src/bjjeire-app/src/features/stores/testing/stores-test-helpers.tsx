@@ -22,10 +22,13 @@ export const seedStoresPaged = seeds.seedPaged
 export const seedStoresError = seeds.seedError
 export const seedStoresPending = seeds.seedPending
 
+/** `initialRoutes` opens Shop at an address, such as a reloaded `/shop?page=2`. */
 export function renderShopPage(
-  flags: Partial<Record<FeatureFlagName, boolean>> = {}
+  flags: Partial<Record<FeatureFlagName, boolean>> = {},
+  initialRoutes?: string[]
 ): ReturnType<typeof renderWithProviders> {
   return renderWithProviders(<ShopPage />, {
+    initialRoutes,
     featureFlags: {
       BjjEvents: true,
       Gyms: true,

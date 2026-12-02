@@ -14,6 +14,7 @@ import type {
 } from '@/types/products'
 import type {
   AdminOrderDto,
+  DashboardDto,
   DispatchCommand,
   RefundCommand,
   ShopSettingsCommand,
@@ -165,8 +166,10 @@ export function seedProductProblem(
 
 const FLAGS = { Merch: true }
 
+/** `productionCache` keeps answers as the app does (five minutes), for a test about what a revisit shows. */
 export function renderAdminShopPage(
-  initialRoute: string = paths.adminShop.path
+  initialRoute: string = paths.adminShop.path,
+  options: { productionCache?: boolean } = {}
 ): ReturnType<typeof renderWithProviders> {
   return renderWithProviders(
     <Routes>
@@ -176,7 +179,11 @@ export function renderAdminShopPage(
         element={<p data-testid={ADMIN_PRODUCT_PROBE} />}
       />
     </Routes>,
-    { initialRoutes: [initialRoute], featureFlags: FLAGS }
+    {
+      initialRoutes: [initialRoute],
+      featureFlags: FLAGS,
+      productionCache: options.productionCache,
+    }
   )
 }
 
@@ -325,5 +332,34 @@ export function renderAdminShopProductPage(
       />
     </Routes>,
     { initialRoutes: [paths.adminShopProduct.getHref(id)], featureFlags: FLAGS }
+  )
+}
+
+// ---- Dashboard (User Story 6) --------------------------------------------------------------------------------------
+
+/** Answers the dashboard with what `respond` builds from the period asked for; records each request's parameters. */
+export function seedDashboard(
+  respond: (params: URLSearchParams) => DashboardDto
+): Captured<URLSearchParams> {
+  const captured = capture<URLSearchParams>()
+  server.use(
+    http.get(`${ORDERS_ADMIN_API}/dashboard`, ({ request }) => {
+      const params = new URL(request.url).searchParams
+      captured.calls.push(params)
+      captured.authorization.push(request.headers.get('Authorization'))
+      return HttpResponse.json(respond(params))
+    })
+  )
+  return captured
+}
+
+export function seedDashboardError(): void {
+  server.use(
+    http.get(`${ORDERS_ADMIN_API}/dashboard`, () =>
+      HttpResponse.json(
+        { type: 'urn:bjjeire:internal-error', status: 500 },
+        { status: 500 }
+      )
+    )
   )
 }

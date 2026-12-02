@@ -2,6 +2,11 @@ import type { components } from '@/types/generated/api'
 import type {
   AdminOrderDto,
   AdminOrderRefundDto,
+  DashboardDto,
+  DashboardPeriod,
+  DashboardProductDto,
+  DashboardSizeDto,
+  DashboardStockDto,
   OrderAdminSummaryDto,
   CreateOrderCommand,
   DeliveryAddressDto,
@@ -117,7 +122,34 @@ type AdminRefundValues =
     ? true
     : never
 
+// The dashboard (User Story 6).
+type DashboardKeys = KeysArePublished<DashboardDto, Schemas['DashboardDto']>
+type DashboardProductKeys = KeysArePublished<
+  DashboardProductDto,
+  Schemas['DashboardProductDto']
+>
+type DashboardSizeKeys = KeysArePublished<
+  DashboardSizeDto,
+  Schemas['DashboardSizeDto']
+>
+type DashboardStockKeys = KeysArePublished<
+  DashboardStockDto,
+  Schemas['DashboardStockDto']
+>
+type DashboardPeriodValues =
+  DashboardPeriod extends NonNullable<Schemas['DashboardDto']['period']>
+    ? true
+    : never
+
 // Separate checks. An intersection of `true` is redundant, and the lint fixer deletes it.
+export const ordersDashboardContractOk = [
+  true satisfies DashboardKeys,
+  true satisfies DashboardProductKeys,
+  true satisfies DashboardSizeKeys,
+  true satisfies DashboardStockKeys,
+  true satisfies DashboardPeriodValues,
+]
+
 export const ordersAdminContractOk = [
   true satisfies AdminOrderKeys,
   true satisfies OrderSummaryKeys,

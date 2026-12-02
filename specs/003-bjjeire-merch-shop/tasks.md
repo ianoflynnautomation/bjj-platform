@@ -518,22 +518,30 @@ description: "Task list for the BJJ Éire Merch Shop"
 
 ### Tests first
 
-- [ ] T070 [P] [US6] Write `order/SalesDashboardTest`:
+- [x] T070 [P] [US6] Write `order/SalesDashboardTest`:
   - periods `TODAY`, `LAST_7_DAYS`, `LAST_30_DAYS`, `THIS_YEAR` and `CUSTOM` count Irish calendar days, across the summer-time change;
   - orders, taken, refunded and net (`#6022`);
   - per product and per size units and money, best sellers by units then money (`#6023`);
   - stock low when "available ≤ 5", and sold out at 0 (`#6024`);
   - a refund in the period of an order paid before it counts as refunded, not as taken.
-- [ ] T071 [P] [US6] Write `order/DashboardIT`:
+- [x] T071 [P] [US6] Write `order/DashboardIT`:
   - over seeded orders, the dashboard totals equal a sum over the admin orders list for the same period (FR-026, SC-005);
   - `CUSTOM` without dates, or with `from` after `to`, is 400;
   - competitor and anonymous callers are refused (`#6025`).
-- [ ] T072 [P] [US6] Write `pages/__tests__/admin-shop-dashboard.integration.test.tsx`: the period picker, the totals tiles, the best sellers table, and the stock table with low and sold-out marks (`#6022`–`#6024`).
+- [x] T072 [P] [US6] Write `pages/__tests__/admin-shop-dashboard.integration.test.tsx`: the period picker, the totals tiles, the best sellers table, and the stock table with low and sold-out marks (`#6022`–`#6024`).
 
 ### Implementation
 
-- [ ] T073 [US6] Write `order/SalesDashboard` (pure, research R10), `DashboardService` and `GET /api/v1/order/admin/dashboard`. Makes T070 and T071 pass.
-- [ ] T074 [US6] Write the SPA `features/merch-admin/` dashboard tab, using tables and stat tiles in the existing card styles in all three themes. Makes T072 pass. List `#6022` and `#6024` in `bjjeire-tests/specs/features/shop.md`.
+- [x] T073 [US6] Write `order/SalesDashboard` (pure, research R10), `DashboardService` and `GET /api/v1/order/admin/dashboard`. Makes T070 and T071 pass.
+- [x] T074 [US6] Write the SPA `features/merch-admin/` dashboard tab, using tables and stat tiles in the existing card styles in all three themes. Makes T072 pass. List `#6022` and `#6024` in `bjjeire-tests/specs/features/shop.md`.
+
+- As built:
+  - `period` defaults to `TODAY`, so a request without it is answered rather than refused; `CUSTOM` without both dates, `from` after `to`, an unknown period or an unreadable date is 400.
+  - The stock rows carry the product name and the response carries `lowStockLevel` (5) and `currency`, additions to the planned `DashboardDto`, so the SPA needs no second request.
+  - Stock covers every product in any status, read fresh through `ProductService.getAllOffers`.
+  - Money per product is line prices, delivery excluded; money taken is order totals, delivery included.
+  - An order counts by `payment.paidAt` and its refund by `refundedAt`, whatever its status, so a late payment refunded automatically shows as taken and refunded, netting zero.
+  - `bjjeire-tests/specs/features/shop.md` lists `#6022`–`#6025` (dashboard half).
 
 **Checkpoint**: Quickstart § 6 passes.
 
@@ -546,7 +554,7 @@ description: "Task list for the BJJ Éire Merch Shop"
   - the `order.*` metrics and alerts (refund failures, unconfirmed payments, webhook rejected, mail failures, active holds high);
   - the second webhook endpoint and secret;
   - the switch-on checklist for `FEATURE_MERCH`.
-- [ ] T077 [P] Mark `specs/features/shop.md` as Living. Set this spec's status to "Implemented — living spec: specs/features/shop.md".
+- [x] T077 [P] Mark `specs/features/shop.md` as Living. Set this spec's status to "Implemented — living spec: specs/features/shop.md".
 - [ ] T078 Cluster wiring, in research order:
   - terraform: the real `bjj-api-stripe-shop-webhook-secret`;
   - `bjjeire-deploy`: map `STRIPE_SHOP_WEBHOOK_SECRET` from the secret;

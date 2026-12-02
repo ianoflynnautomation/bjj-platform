@@ -21,6 +21,9 @@ public interface ProductService {
      */
     List<ProductOffer> getOffers(Collection<String> ids);
 
+    /** Every product in any status, read fresh, for the organiser's stock figures (#6024). */
+    List<ProductOffer> getAllOffers();
+
     /** A stored photo; empty when none has this hash. */
     Optional<ProductPhoto> getPhoto(String sha256);
 

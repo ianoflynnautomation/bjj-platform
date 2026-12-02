@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -30,7 +31,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The organiser's orders (User Story 5). Every route needs the writer scope; {@code SecurityConfig} enforces it. */
+/**
+ * The organiser's orders (User Story 5) and the sales dashboard (User Story 6). Every route needs the writer scope;
+ * {@code SecurityConfig} enforces it.
+ */
 @Tag(name = "BJJ Éire merch order administration")
 @SecurityRequirement(name = "BearerAuth")
 @RestController
@@ -43,6 +47,7 @@ public class OrderAdminController {
     private static final MediaType CSV = new MediaType("text", "csv", StandardCharsets.UTF_8);
 
     private final OrderAdminService orderAdminService;
+    private final DashboardService dashboardService;
     private final Clock clock;
 
     @GetMapping
@@ -114,6 +119,22 @@ public class OrderAdminController {
     public ResponseEntity<AdminOrderDto> refundOrder(
             @PathVariable @ValidObjectId String id, @RequestBody(required = false) RefundCommand command) {
         return orderAdminService.refund(id, command).map(ResponseEntity::ok).orElseThrow(ApiProblems::notFound);
+    }
+
+    @GetMapping("/dashboard")
+    @Operation(
+            summary = "Sales and stock for a period",
+            description = "Orders paid in the period, the money they took (delivery included), refunds completed in it"
+                    + " and the net; units and money per product and size, best sellers first; and the stock left of"
+                    + " every product size, with sizes at or below lowStockLevel marked low and none left marked"
+                    + " soldOut. Periods are whole Irish days ending today; TODAY when none is given. CUSTOM needs from and to (ISO dates, to"
+                    + " included); without both, with from after to, or outside 2000-01-01 to today, it is 400. An order counts when it was paid"
+                    + " and its refund when the refund completed, as the orders list shows them.")
+    public ResponseEntity<DashboardDto> getDashboard(
+            @RequestParam(defaultValue = "TODAY") DashboardPeriod period,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return ResponseEntity.ok(dashboardService.dashboard(period, from, to));
     }
 
     @GetMapping("/settings")

@@ -188,6 +188,63 @@ export interface BasketChangeDto {
   nowPriceCents?: number | null
 }
 
+/** The periods the organiser's dashboard covers, in Irish days ending today (#6022). */
+export const DASHBOARD_PERIODS = [
+  'TODAY',
+  'LAST_7_DAYS',
+  'LAST_30_DAYS',
+  'THIS_YEAR',
+  'CUSTOM',
+] as const
+export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number]
+
+/** Units of one size sold in the period, and the money they took (#6023). */
+export interface DashboardSizeDto {
+  sizeId: SizeId
+  units: number
+  cents: number
+}
+
+/** One product's sales in the period, sizes in size order (#6023). */
+export interface DashboardProductDto {
+  productId: string
+  name: string
+  kind: ProductKind
+  units: number
+  cents: number
+  bySize: DashboardSizeDto[]
+}
+
+/** What is left to sell of one product size now (#6024). */
+export interface DashboardStockDto {
+  productId: string
+  name: string
+  sizeId: SizeId
+  available: number
+  low: boolean
+  soldOut: boolean
+}
+
+/** `GET /order/admin/dashboard`: sales and refunds in a period, and the stock left (User Story 6). */
+export interface DashboardDto {
+  period: DashboardPeriod
+  /** The first Irish day, YYYY-MM-DD. */
+  from: string
+  /** The last Irish day, included. */
+  to: string
+  orders: number
+  /** Delivery included. */
+  takenCents: number
+  refundedCents: number
+  netCents: number
+  currency: string
+  lowStockLevel: number
+  /** Best sellers first. */
+  byProduct: DashboardProductDto[]
+  /** By product name, then size. */
+  stock: DashboardStockDto[]
+}
+
 /** What the shop has waiting for the organiser (#8003). */
 export interface OrderAdminSummaryDto {
   /** Paid orders not yet dispatched. */

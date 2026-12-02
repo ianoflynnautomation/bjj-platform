@@ -80,6 +80,43 @@ describe('StoreCard', () => {
     expect(websiteButton).toHaveTextContent(card.noWebsiteButton)
   })
 
+  // #4006: the card never links a website value that is not a web address.
+  it.each([
+    ['a javascript: link', 'javascript:alert(1)'],
+    ['a data: link', 'data:text/html,<script>alert(1)</script>'],
+  ])(
+    'given a store whose website is %s, when the card renders, then it offers no link and says the website is unavailable',
+    (_case, websiteUrl) => {
+      render(
+        <StoreCard
+          store={createStore({ name: 'Unsafe Link Store', websiteUrl })}
+        />
+      )
+
+      const websiteButton = screen.getByTestId(StoresCardTestIds.WEBSITE_BUTTON)
+      expect(websiteButton.tagName).toBe('BUTTON')
+      expect(websiteButton).toBeDisabled()
+      expect(websiteButton).toHaveTextContent(card.noWebsiteButton)
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    }
+  )
+
+  // #4006
+  it('given a store whose website is a bare domain, when the card renders, then the link opens it over https', () => {
+    render(
+      <StoreCard
+        store={createStore({
+          name: 'Bare Domain Store',
+          websiteUrl: 'aranfightgear.ie',
+        })}
+      />
+    )
+
+    expect(
+      screen.getByRole('link', { name: new RegExp(card.visitWebsiteButton) })
+    ).toHaveAttribute('href', 'https://aranfightgear.ie')
+  })
+
   it('given an empty store name, when the card renders, then a fallback name is shown', () => {
     render(
       <StoreCard

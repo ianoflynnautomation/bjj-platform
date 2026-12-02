@@ -5,7 +5,7 @@ BJJ Éire merch (ADR-0016). Built in slice 2 of [specs/003-bjjeire-merch-shop/](
 **Collection**: `Product`
 **GridFS bucket**: `productPhotos` (`productPhotos.files`, `productPhotos.chunks`)
 **Java**: `com.bjjeire.api.product.Product` (embedded `ProductSize`), `com.bjjeire.api.product.ProductPhotoStore`
-**Seeder**: test dataset only, `seeder/data-test/products/` (`_template.json` documents the shape), with the photos they name in `seeder/data-test/product-photos/`, loaded into GridFS under their SHA-256. There is no production seed: the organiser adds products through the shop admin, and a production seeder run neither writes nor prunes this collection.
+**Seeder**: test dataset only, `seeder/data-test/products/` (`_template.json` documents the shape), with the photos they name in `seeder/data-test/product-photos/`, loaded into GridFS under their SHA-256. Beside the three on sale, it holds a product sold out in every size (`founders-t-shirt`), one with three photos and sizes either side of the low-stock line (`grappling-shorts`), a hidden one (`archived-rashguard`) and a draft with no photo (`womens-harp-rashguard`). There is no production seed: the organiser adds products through the shop admin, and a production seeder run neither writes nor prunes this collection.
 **API contract**: [../stc/shop/contract.yaml](../stc/shop/contract.yaml)
 **Design record**: [../003-bjjeire-merch-shop/data-model.md](../003-bjjeire-merch-shop/data-model.md)
 

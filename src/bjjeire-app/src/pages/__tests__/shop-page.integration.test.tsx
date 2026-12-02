@@ -127,6 +127,25 @@ describe('ShopPage Integration (API + Query + UI)', () => {
     })
   })
 
+  // #4003: the page number lives in the address, so a reload or a shared link keeps the visitor on it.
+  it('given an address on page 2, when Shop opens or reloads there, then page 2 of the stores is fetched and shown', async () => {
+    const { getLastUrl } = seedStoresPaged({
+      1: createPaginatedStores(
+        [createStore({ name: 'Tatami Fightwear' })],
+        1,
+        2
+      ),
+      2: createPaginatedStores([createStore({ name: 'Scramble Brand' })], 2, 2),
+    })
+
+    renderShopPage({}, ['/shop?page=2'])
+
+    expect(await screen.findByText('Scramble Brand')).toBeInTheDocument()
+    expect(screen.getByText('2 / 2')).toBeInTheDocument()
+    expect(screen.queryByText('Tatami Fightwear')).not.toBeInTheDocument()
+    expect(getLastUrl()?.searchParams.get('page')).toBe('2')
+  })
+
   // #4005
   it('given the page opens, when it renders, then Shop is the main heading', async () => {
     seedStores([createStore({ name: 'Tatami Fightwear' })])

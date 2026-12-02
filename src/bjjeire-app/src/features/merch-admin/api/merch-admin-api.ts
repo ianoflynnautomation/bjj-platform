@@ -10,6 +10,8 @@ import type {
 } from '@/types/products'
 import type {
   AdminOrderDto,
+  DashboardDto,
+  DashboardPeriod,
   DispatchCommand,
   OrderAdminSummaryDto,
   OrderRefundStatus,
@@ -147,3 +149,16 @@ export const uploadProductPhoto = (
     },
   })
 }
+
+/**
+ * Sales and refunds in a period of Irish days, and the stock left now (#6022–#6024). `from` and `to` are sent for
+ * `CUSTOM` only.
+ */
+export const getDashboard = (
+  period: DashboardPeriod,
+  from: string,
+  to: string
+): Promise<DashboardDto> =>
+  api.get(`${ordersAdmin}/dashboard`, {
+    params: period === 'CUSTOM' ? { period, from, to } : { period },
+  })

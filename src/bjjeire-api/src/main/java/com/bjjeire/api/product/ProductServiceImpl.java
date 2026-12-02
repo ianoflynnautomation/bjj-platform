@@ -81,6 +81,13 @@ public class ProductServiceImpl implements ProductService {
                 .toList();
     }
 
+    @Override
+    public List<ProductOffer> getAllOffers() {
+        return mongoTemplate.findAll(Product.class).stream()
+                .map(ProductServiceImpl::toOffer)
+                .toList();
+    }
+
     private static ProductOffer toOffer(Product product) {
         Map<SizeId, Integer> available = new EnumMap<>(SizeId.class);
         sizesOf(product).forEach(size -> available.put(size.getId(), ProductRules.available(size)));
