@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.42](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.41...api-v0.1.42) (2026-12-02)
+
+
+### Features
+
+* add admin shop dashboard ([#288](https://github.com/ianoflynnautomation/bjjeire/issues/288)) ([57bdeb3](https://github.com/ianoflynnautomation/bjjeire/commit/57bdeb32b8b2a37ea0c58883e9e5f3479e9df3f4))
+
 ## [0.1.41](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.40...api-v0.1.41) (2026-12-02)
 
 
