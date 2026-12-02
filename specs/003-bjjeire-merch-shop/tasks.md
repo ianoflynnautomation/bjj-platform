@@ -542,6 +542,7 @@ description: "Task list for the BJJ Éire Merch Shop"
   - Money per product is line prices, delivery excluded; money taken is order totals, delivery included.
   - An order counts by `payment.paidAt` and its refund by `refundedAt`, whatever its status, so a late payment refunded automatically shows as taken and refunded, netting zero.
   - `bjjeire-tests/specs/features/shop.md` lists `#6022`–`#6025` (dashboard half).
+  - The dashboard is the admin area's Dashboard tab, `/admin/dashboard` (`pages/AdminDashboardPage.tsx`), as the admin spec's `#8005` and its decision 3 require, not a tab of `/admin/shop` as `contracts/contract.yaml` planned.
 
 **Checkpoint**: Quickstart § 6 passes.
 

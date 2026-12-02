@@ -197,7 +197,10 @@ spa:
       component: BasketBadge
     - path: /admin/shop
       flag: Merch
-      page: AdminShopPage # inside the admin area's frame (specs/stc/admin/contract.yaml); ?tab=orders&status=CONFIRMED and ?tab=orders&refund=unsettled open the orders filtered, from the overview; ?tab=dashboard opens the sales and stock dashboard (#6022–#6024)
+      page: AdminShopPage # inside the admin area's frame (specs/stc/admin/contract.yaml); ?tab=orders&status=CONFIRMED and ?tab=orders&refund=unsettled open the orders filtered, from the overview
+    - path: /admin/dashboard
+      flag: Merch
+      page: AdminDashboardPage # the admin area's Dashboard tab (specs/stc/admin, #8005): the sales and stock dashboard (#6022–#6025)
     - path: /admin/shop/products/:id
       flag: Merch
       page: AdminShopProductPage

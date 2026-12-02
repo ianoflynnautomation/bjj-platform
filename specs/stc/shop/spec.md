@@ -338,7 +338,7 @@ The dashboard half is below.
 ### `#6022` — Sales totals for a period (P2)
 
 Given orders over time,
-When the organiser opens the Dashboard tab of `/admin/shop` and picks a period (`GET /api/v1/order/admin/dashboard?period=`): today, last 7 days, last 30 days, this year, or two dates,
+When the organiser opens the admin area's Dashboard tab (`/admin/dashboard`) and picks a period (`GET /api/v1/order/admin/dashboard?period=`): today, last 7 days, last 30 days, this year, or two dates,
 Then the dashboard shows the number of orders paid in the period, the money they took (delivery included), the refunds completed in the period and the net (taken less refunded),
 And every period is whole Irish calendar days ending today, midnight to midnight in `Europe/Dublin`, summer time included,
 And an order counts in the period it was paid in, and its refund in the period the refund completed in, so a refund this week of an order paid last week counts as refunded this week and not as taken,

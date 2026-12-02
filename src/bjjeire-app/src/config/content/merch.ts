@@ -342,10 +342,10 @@ export const merchAdmin = {
     ariaLabel: 'Shop admin',
     products: 'Products',
     orders: 'Orders',
-    dashboard: 'Dashboard',
     settings: 'Settings',
   },
   dashboard: {
+    documentTitle: 'Sales dashboard | BJJ Éire',
     heading: 'Sales and stock',
     intro:
       'Sales count on the day they were paid, and refunds on the day they completed, in Irish time, as the orders list shows them. Stock is what is left to sell now.',

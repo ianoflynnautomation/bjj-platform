@@ -6,7 +6,8 @@ import { cn } from '@/lib/cn'
 
 const { tabs: copy } = uiContent.merchAdmin
 
-const SHOP_ADMIN_TABS = ['products', 'orders', 'dashboard', 'settings'] as const
+// The sales dashboard is the admin area's own tab (#8005), not one of these.
+const SHOP_ADMIN_TABS = ['products', 'orders', 'settings'] as const
 type ShopAdminTab = (typeof SHOP_ADMIN_TABS)[number]
 
 interface ShopAdminTabsProps {

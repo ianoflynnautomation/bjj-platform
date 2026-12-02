@@ -176,7 +176,7 @@ placeholder, as `#6003` asks.
 
 User Story 6 in the design record and the STC overlay.
 
-The organiser opens the Dashboard tab of `/admin/shop` (`?tab=dashboard`) with the organiser sign-in.
+The organiser opens the admin area's Dashboard tab, `/admin/dashboard`, with the organiser sign-in. It is its own tab beside Shop, shown while merch is on ([admin.md](admin.md), `#8005`).
 
 1. `#6022`: Given orders over time, when the organiser picks a period (today, last 7 days, last 30 days, this year, or two dates), then the dashboard shows the number of paid orders, money taken, money refunded and net sales for that period, matching the orders list
 2. `#6023`: Given orders in a period, when the organiser views the dashboard, then they see units sold and money taken per product and per size, best sellers first

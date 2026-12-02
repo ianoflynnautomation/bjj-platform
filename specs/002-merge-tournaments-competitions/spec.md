@@ -4,7 +4,14 @@
 
 **Created**: 2026-11-16
 
-**Status**: Draft
+**Status**: Implemented — living spec: [specs/features/competitions.md](../features/competitions.md). Built in commit `eb47618` ("feat: add bjjeire competition feature"); ADR-0015 records the decisions. The checkboxes in `tasks.md` were never ticked, so they do not show progress. Checked against the code on 2026-12-02:
+- the `bjjeirecompetition` package and `/api/v1/bjjeire-competition` route;
+- the `BjjEireCompetitions` flag (`FEATURE_BJJEIRE_COMPETITIONS`), in the API and the SPA;
+- the SPA paths `/competitions/:slug` and `/competitions/:slug/signup`;
+- the one-off drop of the old `Tournament` and `TournamentRegistration` collections in `MongoIndexInitializer`;
+- `specs/features/tournaments.md` folded into `competitions.md`, with no `features/tournaments` or `stc/tournaments` left.
+
+"Tournament" remains only where it is deliberate: the retired-name guard (`src/bjjeire-app/src/testing/retired-name.ts`) and that collection drop.
 
 **Input**: User description: "merge tournaments into competitions — in-house "tournaments" become BjjEire competitions inside the Competitions feature. Internal name BjjEireCompetition everywhere (package bjjeirecompetition, route /api/v1/bjjeire-competition, collections BjjEireCompetition and BjjEireCompetitionRegistration). No data migration: the app is not live in prod, so the old Tournament/TournamentRegistration dev data is deleted and reseeded. /api/v1/competitor, /api/v1/registration and the Stripe webhook path keep their names. Flag Tournaments → BjjEireCompetitions (FEATURE_BJJEIRE_COMPETITIONS), separate from Competitions, fail-closed. SPA: /competitions shows a featured section of upcoming (published, not finished) BjjEire competitions above the listing; search filters only the listing; finished/cancelled ones are reachable only by detail page, My sign-ups and medal history. Detail at /competitions/:slug (+ /signup, /signup/complete), admin at /admin/competitions[/:id]; no /tournaments redirects. The header "Tournaments" nav entry disappears. The competition theme applies to BjjEire competition pages. Rename all user-visible "tournament" text, error URNs (e.g. urn:bjjeire:tournament-full), mail and Stripe Checkout text. Re-point the slice 5 tasks in specs/001-tournament-registration/ to the new names. Needs an ADR for the naming and a constitution amendment (principles II and V). New criteria go under epic &3 as #3006+; #5001–#5042 keep their numbers and move into the Competitions spec. bjjeire-tests specs/features/tournaments.md folds into competitions.md."
 
