@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.52](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.51...frontend-v0.1.52) (2026-12-02)
+
+
+### Features
+
+* add account order history slice 2 ([#286](https://github.com/ianoflynnautomation/bjjeire/issues/286)) ([2c4c9e8](https://github.com/ianoflynnautomation/bjjeire/commit/2c4c9e82b4e243657ec6d7a61eeddc015b4c2ec5))
+
 ## [0.1.51](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.50...frontend-v0.1.51) (2026-12-01)
 
 
