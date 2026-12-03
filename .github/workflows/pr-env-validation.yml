@@ -455,7 +455,7 @@ jobs:
 
       - name: Post PR env link
         if: steps.comment_body.outputs.skip != 'true'
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/sticky-comment@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjjeire-ci-templates/actions/sticky-comment@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           marker: "<!-- pr-env-validation -->"
           body: ${{ steps.comment_body.outputs.body }}
@@ -476,7 +476,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Post removal comment
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/sticky-comment@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjjeire-ci-templates/actions/sticky-comment@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           marker: "<!-- pr-env-validation -->"
           issue-number: ${{ github.event.pull_request.number }}
