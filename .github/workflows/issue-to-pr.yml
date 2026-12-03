@@ -138,7 +138,7 @@ jobs:
 
       - name: Comment back on issue (idempotent, success or failure)
         if: always() && steps.kind.outputs.kind != ''
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/sticky-comment@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjjeire-ci-templates/actions/sticky-comment@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           marker: "<!-- bjjeire-bot:issue-to-pr -->"
           body: ${{ steps.comment_body.outputs.body }}
