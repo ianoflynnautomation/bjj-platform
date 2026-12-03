@@ -169,6 +169,7 @@ describe('AdminPage: one admin area', () => {
       copy.tabs.overview,
       copy.tabs.competitions,
       copy.tabs.shop,
+      copy.tabs.accounts,
       copy.tabs.dashboard,
     ])
     expect(
@@ -741,16 +742,22 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.overview,
         copy.tabs.competitions,
         copy.tabs.shop,
+        copy.tabs.accounts,
         copy.tabs.dashboard,
       ],
     },
     {
       flags: { ...ALL_OFF, BjjEireCompetitions: true },
-      tabs: [copy.tabs.overview, copy.tabs.competitions],
+      tabs: [copy.tabs.overview, copy.tabs.competitions, copy.tabs.accounts],
     },
     {
       flags: { ...ALL_OFF, Merch: true },
-      tabs: [copy.tabs.overview, copy.tabs.shop, copy.tabs.dashboard],
+      tabs: [
+        copy.tabs.overview,
+        copy.tabs.shop,
+        copy.tabs.accounts,
+        copy.tabs.dashboard,
+      ],
     },
   ])(
     'given $flags, when the admin area shows, then its tabs are $tabs',

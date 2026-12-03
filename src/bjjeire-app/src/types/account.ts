@@ -1,4 +1,6 @@
 import type { Belt, Gender } from './bjjeire-competitions'
+import type { OrderStatus } from './orders'
+import type { RegistrationStatus } from './registrations'
 
 /** A directory gym (`gymId`) or a name the holder typed (`gymId` absent). */
 export interface AcademyDto {
@@ -98,4 +100,42 @@ export interface CompetitorHistoryDto {
   silver: number
   bronze: number
   competitions: CompetitionMedalsDto[]
+}
+
+/** One sign-up in the organiser's account view (#7030). */
+export interface AdminAccountSignUpDto {
+  id?: string | null
+  competitionId?: string | null
+  /** Absent when the competition can no longer be found. */
+  competitionName?: string | null
+  /** `YYYY-MM-DD`. */
+  competitionDate?: string | null
+  status?: RegistrationStatus | null
+}
+
+/** One linked merch order in the organiser's account view (#7030). */
+export interface AdminAccountOrderDto {
+  id?: string | null
+  number?: string | null
+  createdAt?: string | null
+  status?: OrderStatus | null
+  totalCents: number
+  currency?: string | null
+}
+
+/**
+ * What the organiser sees of an account found by its exact email
+ * (`GET /account/admin?email=`, #7030). Read-only: there is no route that
+ * changes it (#7032).
+ */
+export interface AdminAccountDto {
+  id?: string | null
+  email?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  competitorDetails?: CompetitorDetailsDto | null
+  createdAt?: string | null
+  lastSignInAt?: string | null
+  signUps?: AdminAccountSignUpDto[] | null
+  orders?: AdminAccountOrderDto[] | null
 }

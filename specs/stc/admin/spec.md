@@ -16,7 +16,7 @@ status: living
 
 The organiser has one admin area at `/admin`: one organiser sign-in, an
 overview of what needs doing, and a tab for each part they manage
-(Competitions, Shop, Dashboard, and later Accounts), each only while its
+(Competitions, Shop, Accounts, Dashboard), each only while its
 feature flag is on. It exists while `BjjEireCompetitions` or `Merch` is on.
 Account holders and visitors never see it. No API rule changes.
 
@@ -75,7 +75,7 @@ The token stays in memory (`.claude/rules/security-frontend.md`); the silent che
 
 Given the admin area,
 When the organiser looks at its tabs,
-Then Competitions shows only with `BjjEireCompetitions`, Shop only with `Merch`, Accounts only with either once the account tools exist, and Dashboard only with `Merch`,
+Then Competitions shows only with `BjjEireCompetitions`, Shop only with `Merch`, Accounts only with either, and Dashboard only with `Merch`,
 And an absent tab's address lands on the default page.
 
 **Owns**: T4 SPA integration test (each flag combination).

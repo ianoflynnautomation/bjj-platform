@@ -57,6 +57,24 @@ openapi:
       conflicts: [hold-expired, payment-received]
       errors: [404 as above]
       covers: ["#7008", "#7010"]
+    # ---- The organiser's account tools (US7, research R8) ----
+    - method: GET
+      path: /api/v1/account/admin
+      auth: admin   # writer scope; the rule sits above the account holder's /account/** rule
+      query: email (required; 400 FIELD_REQUIRED field Email when absent)
+      response: AdminAccountDto   # id, email, firstName, lastName, competitorDetails|null, createdAt, lastSignInAt, signUps[] (AdminAccountSignUpDto: id, competitionId, competitionName|null, competitionDate, status), orders[] (AdminAccountOrderDto: id, number, createdAt, status, totalCents, currency)
+      errors: [404 no account whose email equals the trimmed, lower-cased query]
+      notes: equality only, never a pattern; a partial email or a name finds nothing. Should two identities share an email, the one signed in most recently answers. Orders are the linked orders, as for /account/orders. Read-only; not audited
+      covers: ["#7030", "#7032"]
+    - method: DELETE
+      path: /api/v1/account/admin/{id}
+      auth: admin
+      response: 204
+      conflicts: [account-deletion-blocked]
+      errors: [400 id not an ObjectId, 404 no such account]
+      notes: the self-service deletion path with deletedBy ORGANISER; an open sign-up refuses it, an undispatched paid order does not. Audited as AccountDeleted and AccountOrdersReleased, actor ORGANISER, ids and counts only
+      covers: ["#7031", "#7032"]
+    # No PUT, PATCH or POST exists under /api/v1/account/admin: the organiser's token gets 405 ("#7032", FR-030)
 organiser:
   GET /api/v1/order/admin: AdminOrderDto.releasedAt marks a released order; dispatch and refund work on it as on any other ("#7023", "#7025")
 mails:
@@ -66,6 +84,7 @@ scheduled:
   AccountInactivitySweep: daily (bjjeire.account.inactivity-sweep-cron, default "0 30 3 * * *" UTC); warns, then deletes as INACTIVITY; skips an account with an open sign-up or a CONFIRMED linked order ("#7033", "#7034")
 auth:
   account: token from the account issuer (local issuer under the local profile, ADR-0014) -> ROLE_ACCOUNT and nothing else; the organiser token is refused (403)
+  admin: workforce token with the writer scope, on /api/v1/account/admin/** only; an account token (whatever scope it carries) or a reader token is 403, no token 401 ("#7032")
 startup:
   - outside the local profile the API refuses to start while BjjEireCompetitions or Merch is on and bjjeire.account-auth.issuer-uri is blank or the all-zero placeholder (config.AccountIssuerGuard)
 spa_routes:
@@ -77,6 +96,7 @@ spa_routes:
   /shop/checkout/complete: Merch; order number and payment state by ?session_id= ("#7011")
   /shop/basket: Merch; "Return to payment" from the tab's session storage while the hold lasts ("#7011")
   /competitions/:slug/signup: asks for competitor details first when profile-incomplete ("#7004")
+  /admin/accounts: BjjEireCompetitions OR Merch; organiser sign-in first; the admin area's Accounts tab: search by whole email, view, delete with confirmation, no edit control ("#7030", "#7031", "#7032")
 pointers:
   database: specs/database-contracts/account.md
   feature: specs/features/accounts.md

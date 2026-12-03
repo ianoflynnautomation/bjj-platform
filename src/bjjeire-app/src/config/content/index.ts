@@ -14,6 +14,7 @@ import {
 import { account } from './account'
 import { registrations } from './registrations'
 import { admin } from './admin'
+import { accountAdmin } from './account-admin'
 
 export const uiContent = {
   shared,
@@ -33,4 +34,5 @@ export const uiContent = {
   account,
   registrations,
   admin,
+  accountAdmin,
 } as const

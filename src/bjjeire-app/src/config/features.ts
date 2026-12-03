@@ -70,6 +70,12 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/AdminPage')),
   },
   {
+    // The organiser's account tools serve the one account, so they stay while either part is on (#7030, ADR-0019).
+    flag: ['BjjEireCompetitions', 'Merch'],
+    path: paths.adminAccounts.path,
+    Component: lazyWithPreload(() => import('@/pages/AdminAccountsPage')),
+  },
+  {
     flag: 'Merch',
     path: paths.adminShop.path,
     Component: lazyWithPreload(() => import('@/pages/AdminShopPage')),

@@ -298,11 +298,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     /** Sign-ups store the link as a string; an ObjectId is matched too, so a lookup never misses one. */
-    private static List<Object> accountIds(String accountId) {
+    static List<Object> accountIds(String accountId) {
         return ObjectId.isValid(accountId) ? List.of(accountId, new ObjectId(accountId)) : List.of(accountId);
     }
 
-    private static String hex(Object id) {
+    static String hex(Object id) {
         return id instanceof ObjectId objectId ? objectId.toHexString() : String.valueOf(id);
     }
 

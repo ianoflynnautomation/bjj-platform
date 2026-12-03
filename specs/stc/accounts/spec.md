@@ -5,7 +5,7 @@ database: specs/database-contracts/account.md, specs/database-contracts/merch-or
 api_package: com.bjjeire.api.account, com.bjjeire.api.order, com.bjjeire.api.registration
 spa: src/bjjeire-app/src/features/account, src/bjjeire-app/src/features/merch, src/bjjeire-app/src/features/account-admin
 acceptance: bjjeire-tests/tests/features/accounts/
-status: living (US1–US5; #7017 checked in preview only); draft (US6–US7, not built)
+status: living (US1–US5, US7; #7017 checked in preview only); draft (US6, not built)
 ---
 
 # STC: Accounts and order history
@@ -238,19 +238,34 @@ Kept secret links in mails sent before this feature; none were sent.
 
 **Owns**: T2 export IT. Planned.
 
-### User Story 7 — Organiser account tools (not built)
+### User Story 7 — Organiser account tools (built)
 
 ### `#7030` — The organiser finds an account by exact email (P2)
 
-**Owns**: T2 `AccountAdminIT`. Planned.
+Given the organiser is signed in,
+When they search `/admin/accounts` by an email address,
+Then they see the account with that verified email, if any: its basic details, competitor details, competition sign-ups and linked orders,
+And a partial email or a name lists no account.
+
+**Owns**: T2 `AccountAdminIT` (lookup, normalisation, partial email). T4 `admin-accounts.integration.test.tsx` for the page. T6 planned.
 
 ### `#7031` — The organiser deletes an account with the self-service rules (P2)
 
-**Owns**: T2 `AccountAdminIT`. Planned.
+Given the organiser has found an account,
+When they delete it and confirm,
+Then the result is that of self-service deletion (`#7022`–`#7027`), including the refusal while a sign-up is open,
+And the deletion is recorded with the actor `ORGANISER`.
+
+**Owns**: T2 `AccountAdminIT`. T4 `admin-accounts.integration.test.tsx` for the confirmation and the blocked message. T6 planned.
 
 ### `#7032` — Only the organiser reaches the account tools (P2)
 
-**Owns**: T2 `AccountAdminIT`. Planned.
+Given an account holder, a visitor, or anyone without the organiser's sign-in,
+When they try the account search or delete an account,
+Then they are refused (403 with a token, 401 without),
+And the organiser's screen and routes offer no way to change an account's details.
+
+**Owns**: T2 `AccountAdminIT` (refusals, no PUT, PATCH or POST). T4 `admin-accounts.integration.test.tsx` (sign-in first, no edit control).
 
 ## Executable contract
 

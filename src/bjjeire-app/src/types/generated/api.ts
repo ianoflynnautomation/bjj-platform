@@ -1139,6 +1139,46 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/account/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Find an account by its email
+     * @description The whole email only: letter case and surrounding spaces are ignored, nothing else. A partial email or a name finds nothing (404). Returns the basic details, competitor details, competition sign-ups and linked merch orders.
+     */
+    get: operations['findAccount']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/account/admin/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Delete an account on its holder's request
+     * @description The same rules and results as the holder's own deletion: the account, its details and its sign-in are erased, its merch orders released, and the deletion recorded as made by the organiser. Returns 409 account-deletion-blocked while a competition sign-up is awaiting payment or confirmed in a competition that has not finished. A second delete is 404.
+     */
+    delete: operations['deleteAccount']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -2164,6 +2204,37 @@ export interface components {
       available?: number
       low?: boolean
       soldOut?: boolean
+    }
+    AdminAccountDto: {
+      id?: string
+      email?: string
+      firstName?: string
+      lastName?: string
+      competitorDetails?: components['schemas']['CompetitorDetailsDto']
+      /** Format: date-time */
+      createdAt?: string
+      /** Format: date-time */
+      lastSignInAt?: string
+      signUps?: components['schemas']['AdminAccountSignUpDto'][]
+      orders?: components['schemas']['AdminAccountOrderDto'][]
+    }
+    AdminAccountOrderDto: {
+      id?: string
+      number?: string
+      /** Format: date-time */
+      createdAt?: string
+      status?: string
+      /** Format: int32 */
+      totalCents?: number
+      currency?: string
+    }
+    AdminAccountSignUpDto: {
+      id?: string
+      competitionId?: string
+      competitionName?: string
+      /** Format: date */
+      competitionDate?: string
+      status?: string
     }
   }
   responses: never
@@ -4190,6 +4261,75 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['DashboardDto']
+        }
+      }
+    }
+  }
+  findAccount: {
+    parameters: {
+      query: {
+        email: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The account */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AdminAccountDto']
+        }
+      }
+      /** @description No account has that email */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  deleteAccount: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The account is deleted */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description No such account */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+      /** @description account-deletion-blocked: the holder has an open sign-up */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
         }
       }
     }

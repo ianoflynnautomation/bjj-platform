@@ -77,18 +77,24 @@ class AccountPrivacyIT extends MongoIntegrationTest {
     @Test
     @Tag("#5009")
     void shouldOfferNoRouteThatNamesACompetitor() {
-        assertThat(handlerMapping.getHandlerMethods().keySet().stream()
-                        .map(RequestMappingInfo::getPatternValues)
-                        .flatMap(java.util.Set::stream)
-                        .filter(pattern -> pattern.startsWith(ApiRoutes.ACCOUNT))
-                        .distinct())
-                // The account's orders take an order id, never an account id (#7010).
+        java.util.List<String> accountRoutes = handlerMapping.getHandlerMethods().keySet().stream()
+                .map(RequestMappingInfo::getPatternValues)
+                .flatMap(java.util.Set::stream)
+                .filter(pattern -> pattern.startsWith(ApiRoutes.ACCOUNT))
+                .distinct()
+                .toList();
+        String admin = ApiRoutes.ACCOUNT + "/admin";
+        // The holder's routes: the account's orders take an order id, never an account id (#7010).
+        assertThat(accountRoutes.stream().filter(pattern -> !pattern.startsWith(admin)))
                 .containsExactlyInAnyOrder(
                         ME,
                         ME + "/competitions",
                         ApiRoutes.ACCOUNT_ORDERS,
                         ApiRoutes.ACCOUNT_ORDERS + "/{id}",
                         ApiRoutes.ACCOUNT_ORDERS + "/{id}/checkout");
+        // The only route that takes an account id is the organiser's deletion, behind the writer scope (#7031, #7032).
+        assertThat(accountRoutes.stream().filter(pattern -> pattern.startsWith(admin)))
+                .containsExactlyInAnyOrder(admin, admin + "/{id}");
     }
 
     private void put(String body, String token) {

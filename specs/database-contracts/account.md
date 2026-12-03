@@ -97,6 +97,7 @@ Declared in `config/MongoIndexInitializer`.
 | `ix_deletedAccount_issuer_subject_unique` | `DeletedAccount` | `issuer`, `subject` | unique | the revocation check on every account token |
 | `ix_account_lastSignInAt` | `Account` | `lastSignInAt` | | the inactivity sweep: accounts not signed in to for 3 years (`#7033`) |
 | `ix_account_inactivityWarnedAt` | `Account` | `inactivityWarnedAt` | sparse | the inactivity sweep: warned accounts whose 30 days have passed (`#7034`) |
+| `ix_account_email` | `Account` | `email` | sparse, not unique | the organiser's lookup by exact email (`#7030`, research R8) |
 
 ## Account deletion
 

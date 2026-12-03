@@ -1,5 +1,8 @@
 import type {
   AccountDto,
+  AdminAccountDto,
+  AdminAccountOrderDto,
+  AdminAccountSignUpDto,
   CompetitorDetailsDto,
   CompetitorHistoryDto,
   CompetitionMedalsDto,
@@ -71,6 +74,53 @@ export function createCompetitionMedals(
     gold: 1,
     silver: 0,
     bronze: 0,
+    ...overrides,
+  }
+}
+
+/** A sign-up as the organiser's account view lists it (#7030). */
+export function createAdminAccountSignUp(
+  overrides: Partial<AdminAccountSignUpDto> = {}
+): AdminAccountSignUpDto {
+  return {
+    id: '665624c1ad01ce465c6cf500',
+    competitionId: '665624c1ad01ce465c6cf490',
+    competitionName: 'Summer Open',
+    competitionDate: '2026-06-27',
+    status: 'CONFIRMED',
+    ...overrides,
+  }
+}
+
+/** A linked order as the organiser's account view lists it (#7030). */
+export function createAdminAccountOrder(
+  overrides: Partial<AdminAccountOrderDto> = {}
+): AdminAccountOrderDto {
+  return {
+    id: '665624c1ad01ce465c6cf510',
+    number: 'BJE-20260530-0001',
+    createdAt: '2026-05-30T10:00:00Z',
+    status: 'DISPATCHED',
+    totalCents: 4500,
+    currency: 'EUR',
+    ...overrides,
+  }
+}
+
+/** An account as the organiser finds it by email (#7030). */
+export function createAdminAccount(
+  overrides: Partial<AdminAccountDto> = {}
+): AdminAccountDto {
+  return {
+    id: '665624c1ad01ce465c6cf4aa',
+    email: 'aoife@example.test',
+    firstName: 'Aoife',
+    lastName: 'Byrne',
+    competitorDetails: createCompetitorDetails(),
+    createdAt: '2026-01-10T09:00:00Z',
+    lastSignInAt: '2026-05-30T09:00:00Z',
+    signUps: [createAdminAccountSignUp()],
+    orders: [createAdminAccountOrder()],
     ...overrides,
   }
 }

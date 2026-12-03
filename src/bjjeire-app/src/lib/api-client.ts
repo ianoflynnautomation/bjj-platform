@@ -8,7 +8,8 @@ import { logger } from '@/lib/logger'
  * Reads are public and carry no token, except the organiser's reads, which
  * list drafts, stock or private details and answer 401 without one:
  * `/bjjeire-competition/admin…`, `/bjjeire-competition/{id}/registration`,
- * and the shop's `/product/admin…` and `/order/admin…` (ADR-0016).
+ * the shop's `/product/admin…` and `/order/admin…` (ADR-0016), and the
+ * account tools' `/account/admin…` (#7030).
  */
 function isAdminRead(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`
@@ -20,6 +21,7 @@ function isAdminRead(url: string | undefined): boolean {
     ordersAdmin,
   } = API_RESOURCE_ROUTES
   return (
+    isAccountAdminRoute(route) ||
     [bjjEireCompetitionsAdmin, productsAdmin, ordersAdmin].some(
       admin => route === admin || route.startsWith(`${admin}/`)
     ) ||
@@ -31,6 +33,15 @@ function isAdminRead(url: string | undefined): boolean {
 }
 
 /**
+ * The organiser's account tools (#7030–#7032). They sit under `/account` but
+ * take the organiser token, never the account holder's.
+ */
+function isAccountAdminRoute(route: string): boolean {
+  const { accountAdmin } = API_RESOURCE_ROUTES
+  return route === accountAdmin || route.startsWith(`${accountAdmin}/`)
+}
+
+/**
  * Routes that act for the signed-in account holder and carry the account
  * token, whatever the method (ADR-0012, ADR-0019). The organiser token is
  * never sent on them. The account token is sent nowhere else, except on a
@@ -39,6 +50,9 @@ function isAdminRead(url: string | undefined): boolean {
 function isAccountRoute(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`.split('?')[0]
   const { account, registration, bjjEireCompetitions } = API_RESOURCE_ROUTES
+  if (isAccountAdminRoute(path)) {
+    return false
+  }
   return (
     [account, registration].some(
       prefix => path === prefix || path.startsWith(`${prefix}/`)
