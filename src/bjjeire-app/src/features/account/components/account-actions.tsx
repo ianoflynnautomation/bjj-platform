@@ -65,6 +65,13 @@ export const AccountActions = function AccountActions(): JSX.Element {
           <p id="competitor-delete-warning" className="text-sm text-fg">
             {account.deleteWarning}
           </p>
+          {/* #7021: what is erased, what is kept and why, before the holder confirms. */}
+          <ul className="list-disc space-y-1 pl-5 text-sm text-fg">
+            <li>{account.deleteErased}</li>
+            <li>{account.deleteOrdersKept}</li>
+            <li>{account.deleteOrdersNeverReturn}</li>
+            <li>{account.deleteOrdersStillSent}</li>
+          </ul>
           <div className="flex flex-wrap gap-3">
             <Button
               type="button"

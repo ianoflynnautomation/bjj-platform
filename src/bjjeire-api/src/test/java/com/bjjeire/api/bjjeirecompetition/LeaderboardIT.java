@@ -281,7 +281,7 @@ class LeaderboardIT extends ResultsIntegrationTest {
         String accountId = mongoTemplate
                 .findById(aoife, BjjEireCompetitionRegistration.class)
                 .getAccountId();
-        events.publishEvent(new AccountDeleting(accountId));
+        events.publishEvent(new AccountDeleting(accountId, com.bjjeire.api.account.AccountDeletedBy.SELF));
 
         JsonNode body = objectMapper.readTree(leaderboard(competition.getId()).getBody());
         assertThat(body.at("/podiums/0/gold/displayName").asString())

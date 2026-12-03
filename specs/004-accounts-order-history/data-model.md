@@ -17,6 +17,7 @@ One per sign-in identity. Private to its holder and the organiser.
 | `competitorDetails` | `competitorDetails` | `CompetitorDetails` \| null | null until the first competition sign-up asks for it |
 | `lastSignInAt` | `lastSignInAt` | instant | written when more than a day old (R9) |
 | `inactivityWarnedAt` | `inactivityWarnedAt` | instant \| null | set by the warning mail, cleared on sign-in |
+| `directoryObjectId` | `directoryObjectId` | string \| null | as built (slice 5): the token's `oid`, refreshed like `email`, so the sweep and the organiser can remove the tenant identity without the holder's token |
 | audit | `createdAt` / `createdBy` / `updatedAt` / `updatedBy` | | `createdBy` / `updatedBy` are the holder's `sub` |
 
 ### CompetitorDetails (embedded)
@@ -66,9 +67,9 @@ For every linked order: set `releasedAt = now` and remove `accountId`. An order 
 
 ## AuditLog (existing collection)
 
-New actions:
+New actions (as built, in the enum's PascalCase: `AccountDeleted`, `AccountOrdersReleased`, `AccountInactivityWarned`; the export's follows with slice 6):
 - `ACCOUNT_DELETED` (actor `SELF`, `ORGANISER` or `INACTIVITY`);
-- `ACCOUNT_ORDERS_RELEASED` (count only);
+- `ACCOUNT_ORDERS_RELEASED` (the account id, the released order ids and the count);
 - `ACCOUNT_DATA_EXPORTED`;
 - `ACCOUNT_INACTIVITY_WARNED`.
 

@@ -71,7 +71,7 @@ export function seedDeleteAccount(status: 204 | 409 = 204): Captured<null> {
         ? new HttpResponse(null, { status: 204 })
         : HttpResponse.json(
             {
-              type: 'urn:bjjeire:has-active-registration',
+              type: 'urn:bjjeire:account-deletion-blocked',
               status: 409,
               detail:
                 'You have a sign-up that is awaiting payment or confirmed. Cancel it before deleting your account.',

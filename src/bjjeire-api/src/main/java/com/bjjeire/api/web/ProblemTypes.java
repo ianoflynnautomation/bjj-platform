@@ -21,8 +21,11 @@ public final class ProblemTypes {
     /** Removing a division that still has active sign-ups. */
     public static final URI DIVISION_HAS_SIGNUPS = URI.create("urn:bjjeire:division-has-signups");
 
-    /** Deleting an account that still has a sign-up awaiting payment or confirmed. */
-    public static final URI HAS_ACTIVE_REGISTRATION = URI.create("urn:bjjeire:has-active-registration");
+    /**
+     * Deleting an account that still has a sign-up awaiting payment or confirmed in a competition that has not finished
+     * (#7027). An open merch order never blocks it (FR-021).
+     */
+    public static final URI ACCOUNT_DELETION_BLOCKED = URI.create("urn:bjjeire:account-deletion-blocked");
 
     /** Sign-up outside the registration window, or in a competition that is not published. */
     public static final URI REGISTRATION_NOT_OPEN = URI.create("urn:bjjeire:registration-not-open");

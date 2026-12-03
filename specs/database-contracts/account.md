@@ -24,6 +24,9 @@ holder and the organiser.
 | `firstName` | `firstName` | string | required, ≤ 60, stored trimmed |
 | `lastName` | `lastName` | string | required, ≤ 60, stored trimmed |
 | `competitorDetails` | `competitorDetails` | `CompetitorDetails` \| null | null until the holder gives them, at their first competition sign-up (`#7003`, `#7004`). A save without them keeps the stored ones |
+| `directoryObjectId` | `directoryObjectId` | string \| null | the token's `oid` claim: the person's id in the account tenant. Written on every save and brought up to the claim on every read, like `email`. Kept so the account can be removed from the tenant without the holder's token: by the inactivity sweep (`#7034`) or the organiser (`#7031`) |
+| `lastSignInAt` | `lastSignInAt` | Instant | set on every save; on any other account request written only when the stored value is more than a day old (research R9) |
+| `inactivityWarnedAt` | `inactivityWarnedAt` | Instant \| null | set when the inactivity warning is mailed (`#7033`); removed by the next save or account request |
 | audit | `createdAt` / `createdBy` / `updatedAt` / `updatedBy` | | `createdBy` / `updatedBy` are the holder's `sub` |
 
 The account is **complete** (`profileComplete` in the API) when first name,
@@ -79,6 +82,7 @@ the email is the identity.
 | `issuer` | `issuer` | string | |
 | `subject` | `subject` | string | (`issuer`, `subject`) is **unique**. A pseudonymous id: the tenant never reuses it for another person, and a new account for the same email gets a new one |
 | `deletedAt` | `deletedAt` | Instant | the latest deletion: set again each time the identity deletes an account |
+| `deletedBy` | `deletedBy` | enum | who made the latest deletion: `SELF`, `ORGANISER` or `INACTIVITY` (FR-026) |
 | `directoryDeleted` | `directoryDeleted` | boolean | reset to false on each deletion; true once Graph confirmed the user was removed. False means the identity must be removed from the tenant by hand (the API also logs it and counts `account.identity.deletion.failures`) |
 
 No name, email or other personal detail is kept. Records are not expired.
@@ -91,18 +95,27 @@ Declared in `config/MongoIndexInitializer`.
 |---|---|---|---|---|
 | `ux_account_identity` | `Account` | `issuer`, `subject` | unique, critical | every `/account/me` route; one account per identity however many saves race (`#5010`) |
 | `ix_deletedAccount_issuer_subject_unique` | `DeletedAccount` | `issuer`, `subject` | unique | the revocation check on every account token |
+| `ix_account_lastSignInAt` | `Account` | `lastSignInAt` | | the inactivity sweep: accounts not signed in to for 3 years (`#7033`) |
+| `ix_account_inactivityWarnedAt` | `Account` | `inactivityWarnedAt` | sparse | the inactivity sweep: warned accounts whose 30 days have passed (`#7034`) |
 
 ## Account deletion
 
-`DELETE /api/v1/account/me`, in order:
+One path, whoever deletes (research R6): the holder (`DELETE /api/v1/account/me`, `SELF`, `#7022`), the
+organiser (`ORGANISER`, User Story 7) or the inactivity sweep (`INACTIVITY`, `#7034`). In order:
 
-1. Refused with 409 `urn:bjjeire:has-active-registration` while the caller has a `BjjEireCompetitionRegistration` with `accountId` = their account id (as a string or an ObjectId) and `active: true` in a competition that is not `FINISHED` or `CANCELLED`. A confirmed sign-up stays active after its competition finishes, and one a result names cannot be cancelled (FR-026), so a finished competition never keeps a medallist from deleting their account (FR-013). A sign-up with no `competitionId`, or whose competition cannot be found, still blocks.
-2. `DeletedAccount` is upserted, so the identity's tokens stop working.
-3. The `Account` document is removed by (`issuer`, `subject`) and the delete audited. Removing by identity after step 2 catches a first save that raced the delete; a save that lands later finds the tombstone, removes its own document and answers 401.
-4. Graph deletes the user by the token's `oid` claim (not `sub`: Entra issues a different `sub` per application). A failure is logged and counted; the response is still 204.
+1. **Blockers.** Each feature may keep the account for now (`AccountDeletionBlocker`):
+   - `registration`: a `BjjEireCompetitionRegistration` with `accountId` = the account id (as a string or an ObjectId) and `active: true` in a competition that is not `FINISHED` or `CANCELLED` blocks every deletion. The holder gets 409 `urn:bjjeire:account-deletion-blocked`, telling them to cancel it first (`#7027`). A confirmed sign-up stays active after its competition finishes, and one a result names cannot be cancelled (FR-026), so a finished competition never keeps a medallist from deleting their account (FR-013). A sign-up with no `competitionId`, or whose competition cannot be found, still blocks.
+   - `order`: a linked order that is `CONFIRMED` (paid, not dispatched or refunded) blocks the inactivity sweep only. It never blocks the holder or the organiser (FR-021): the order is released and still fulfilled.
+2. **`AccountDeleting(accountId, deletedBy)`** is published synchronously, before anything is erased, while the account and its email can still be read. `registration` anonymises the snapshot on the holder's sign-ups (FR-022, [bjjeire-competition-registration.md](bjjeire-competition-registration.md)); `order` releases its linked orders ([merch-order.md](merch-order.md) § Release). A listener that fails stops the deletion, which can be retried; both are idempotent.
+3. `DeletedAccount` is upserted with `deletedAt` and `deletedBy`, so the identity's tokens stop working.
+4. The `Account` document is removed by (`issuer`, `subject`). Removing by identity after step 3 catches a first save that raced the delete; a save that lands later finds the tombstone, removes its own document and answers 401. `AuditLog` gets `AccountDeleted` with the account id, count 1 and the actor `SELF`, `ORGANISER` or `INACTIVITY`: never the subject, email or name (FR-026).
+5. Graph deletes the user by `oid`: the holder's token claim, or `directoryObjectId` when there is no token (not `sub`: Entra issues a different `sub` per application). A failure is logged and counted; the response is still 204.
 
-Between steps 1 and 2, `AccountDeleting(accountId)` is published
-synchronously, so `registration` anonymises the snapshot on the holder's
-earlier sign-ups before anything else changes (FR-013,
-[bjjeire-competition-registration.md](bjjeire-competition-registration.md)). A
-listener that fails stops the deletion, which can be retried.
+## Inactivity
+
+`AccountInactivitySweep` runs daily (`bjjeire.account.inactivity-sweep-cron`, default 03:30 UTC; research R9, FR-031):
+
+- **Warning (`#7033`).** An account with no `inactivityWarnedAt` whose `lastSignInAt` (or, with none, `createdAt`) is more than 3 calendar years old, and that no blocker keeps, is claimed by a guarded update that sets `inactivityWarnedAt`, so only one pod mails it. The warning goes to `email`; an account with no email is still marked, and logged. `AuditLog` gets `AccountInactivityWarned`, actor `INACTIVITY`.
+- **Deletion (`#7034`).** An account whose `inactivityWarnedAt` is 30 days old or more, and that no blocker keeps, is claimed by a guarded update that removes `inactivityWarnedAt` while it is still due, so only one pod deletes it and a sign-in that cleared it first wins; it is then deleted through the path above as `INACTIVITY`. If that deletion fails, the account is warned again on a later run rather than deleted without notice.
+- **Switched off.** While both `BjjEireCompetitions` and `Merch` are off the account cannot be reached (`#7001`), so the sweep does nothing: no holder is warned or deleted while they could not sign in to keep the account.
+- **A sign-in** (any save or account request) clears `inactivityWarnedAt` and restarts the 3 years.

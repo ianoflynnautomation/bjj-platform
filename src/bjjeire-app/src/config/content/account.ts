@@ -99,6 +99,14 @@ export const account = {
     delete: 'Delete my account',
     deleteWarning:
       'This removes your account and your sign-in. It cannot be undone. Results you have won stay on past podiums without your name.',
+    deleteErased:
+      'Your account, your details and your competitor details are erased now.',
+    deleteOrdersKept:
+      'Your merch orders are kept for six years after payment, because the law requires us to keep accounting records. They will no longer be linked to you.',
+    deleteOrdersNeverReturn:
+      'Kept orders will not come back if you make a new account, even with the same email address.',
+    deleteOrdersStillSent:
+      'Any order not yet dispatched will still be sent to you, and we will still email you about it.',
     deleteConfirm: 'Yes, delete my account',
     deleteCancel: 'Keep my account',
     deleting: 'Deleting...',

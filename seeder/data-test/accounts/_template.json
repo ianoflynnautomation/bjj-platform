@@ -20,6 +20,9 @@
       "phone": null,
       "address": null
     },
+    "directoryObjectId": null,
+    "lastSignInAt": null,
+    "inactivityWarnedAt": null,
     "createdBy": "acceptance-seed",
     "createdAt": "2026-01-20T00:00:00Z",
     "updatedBy": null,

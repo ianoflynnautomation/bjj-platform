@@ -2,7 +2,7 @@
 
 Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 [specs/features/accounts.md](../../features/accounts.md). Only built issues
-have rows; `#7021`–`#7034` follow with their slices. `#7017` is the tenant's and is checked in preview.
+have rows; `#7028`–`#7032` follow with their slices. `#7017` is the tenant's and is checked in preview.
 
 | Issue | Layer | Test path | Implementation path |
 | ----- | ----- | --------- | ------------------- |
@@ -56,6 +56,22 @@ have rows; `#7021`–`#7034` follow with their slices. `#7017` is the tenant's a
 | `#7018` | T4 SPA (owner, sign-in, "not in this account", and nothing of the first account after switching) | `src/bjjeire-app/src/pages/__tests__/account-orders-page.integration.test.tsx` (`Order mail links (#7018)`; the switch test renders with `productionCache`) | `pages/AccountOrderPage.tsx` (`NotInThisAccount`), `features/account/api/query-keys.ts` (`OWN_ORDERS_KEY` and `CHECKOUT_ACCOUNT_KEY` under `ACCOUNT_KEY`, cleared on sign-out), `features/merch/hooks/useOwnOrders.ts`, `features/merch/hooks/useCheckoutAccount.ts`, `testing/render-utils.tsx` (`productionCache`), `config/content/merch.ts` (`order.notFound.signedInAs`, `otherEmail`), `constants/merchDataTestIds.ts` (`OrderPageTestIds.OTHER_EMAIL`) |
 | `#7018` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
 | `#7018` | T2 IT (mails) | `AccountOrderIT.java` (`shouldLinkTheConfirmationMailToTheOrderInTheAccount`), `OrderWebhookIT.java`, `OrderAdminIT.java` (dispatch, cancellation, refund mails link to `/account/orders/{id}`) | `order/OrderMails.accountLink`, `viewYourOrder` |
+| `#7021` | T4 SPA (owner) | `src/bjjeire-app/src/pages/__tests__/profile-page.integration.test.tsx` (`given a signed-in account holder, when they choose to delete their account…`) | `features/account/components/account-actions.tsx`, `config/content/account.ts` (`deleteErased`, `deleteOrdersKept`, `deleteOrdersNeverReturn`, `deleteOrdersStillSent`) |
+| `#7021` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7022` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/account/AccountDeletionIT.java` (`shouldEraseTheAccountRefuseEarlierSessionsAndRecordTheDeletionAsTheHoldersOwn`, and the `#5012` cases) | `account/AccountServiceImpl.deleteOwn`, `account/AccountEraser`, `account/DeletedAccount.deletedBy`, `audit/AuditRecorder.recordAs` |
+| `#7022` | T1 unit | `src/bjjeire-api/src/test/java/com/bjjeire/api/account/AccountServiceTest.java` (`shouldRemoveByIdentityAfterRevokingSoARacingFirstSaveIsNotLeftBehind`) | `account/AccountEraser` |
+| `#7022` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7023` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/order/OrderReleaseIT.java` (`shouldReleaseOwnedAndEmailMatchedOrdersAndLeaveEverythingElseAsItWas`, `shouldAuditTheReleaseAndTheDeletionWithIdsAndCountsOnly`, `shouldLeaveAnAlreadyReleasedOrderAsItWasWhenReleasedAgain`) | `order/OrderRelease`, `order/LinkedOrders`, `account/AccountDeleting` |
+| `#7024` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/order/OrderReleaseIT.java` (`shouldNeverShowAReleasedOrderToANewAccountWithTheSameEmailButShowALaterGuestOrder`) | `order/LinkedOrders` |
+| `#7024` | T6 | `bjjeire-tests/specs/features/accounts.md` (planned) | running images |
+| `#7025` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/order/OrderReleaseIT.java` (`shouldLetTheOrganiserDispatchAReleasedOrder…`, `shouldLetTheOrganiserRefundAReleasedOrder…`, `shouldMarkAReleasedOrderInTheOrganisersList`) | `order/OrderMails.accountLink`, `order/AdminOrderDto.releasedAt` |
+| `#7025` | T4 SPA | `src/bjjeire-app/src/pages/__tests__/admin-shop-orders.integration.test.tsx` (`given an order released by an account deletion…`) | `features/merch-admin/components/admin-order-list.tsx`, `config/content/merch.ts` (`released`) |
+| `#7026` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/order/OrderReleaseIT.java` (`shouldKeepAReleasedOrdersRetentionSoTheTtlIndexRemovesItAtRetainUntil`) | `config/MongoIndexInitializer` (`ttl_order_retainUntil`) |
+| `#7027` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/account/AccountDeletionIT.java` (`shouldRefuseWhileTheCompetitorHasAnActiveSignUp`), `src/bjjeire-api/src/test/java/com/bjjeire/api/order/OrderReleaseIT.java` (`shouldNotLetAnUndispatchedPaidOrderBlockTheHoldersOwnDeletion`) | `registration/RegistrationDeletionBlocker`, `order/OrderDeletionBlocker`, `web/ProblemTypes.ACCOUNT_DELETION_BLOCKED` |
+| `#7027` | T4 SPA | `src/bjjeire-app/src/pages/__tests__/profile-page.integration.test.tsx` (`given an active sign-up, when the competitor tries to delete their account…`) | `features/account/utils/problem-message.ts` (`isActiveRegistrationConflict`) |
+| `#7033` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/account/AccountInactivitySweepIT.java` (`shouldWarnAnAccountOnceAfterThreeYearsWithoutSignIn`, `shouldLeaveAnAccountSignedInToWithinThreeYearsAlone`, `shouldKeepTheAccountAndRestartTheThreeYearsWhenTheHolderSignsInAfterTheWarning`, `shouldWriteTheLastSignInAtMostOnceADay`, `shouldStampTheFirstSignInWhenTheAccountIsCreated`) | `account/AccountInactivitySweep`, `account/AccountMails`, `account/AccountServiceImpl.findRefreshed` |
+| `#7034` | T2 IT (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/account/AccountInactivitySweepIT.java` (`shouldDeleteAWarnedAccountThirtyDaysLater…`, `shouldDeleteAWarnedAccountOnlyOnceWhenTwoSweepsRun`, `shouldNotDeleteAWarnedAccountBeforeThirtyDaysHavePassed`, `shouldSkipAnAccountWithAnOpenCompetitionSignUp`, `shouldSkipAnAccountWithAPaidOrderStillToDispatch…`) | `account/AccountInactivitySweep`, `account/AccountDeletionBlockers`, `order/OrderDeletionBlocker`, `registration/RegistrationDeletionBlocker` |
+| `#7033`, `#7034` | T1 unit | `src/bjjeire-api/src/test/java/com/bjjeire/api/account/AccountInactivitySweepTest.java` (`shouldNeitherWarnNorDeleteWhileBothAccountFeaturesAreOff`) | `account/AccountInactivitySweep.sweep` |
 
 Not a requirement issue: the start-up check of tasks.md T012 (ADR-0019, research R2) is
 `src/bjjeire-api/src/test/java/com/bjjeire/api/config/AccountIssuerGuardTest.java` → `config/AccountIssuerGuard`.

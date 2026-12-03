@@ -282,7 +282,7 @@ When they confirm deleting their account,
 Then their profile is removed, their identity is deleted from the competitor tenant by its `oid`,
 And every token of that identity issued before the deletion is refused with 401, even if the tenant could not be reached,
 And signing up or in again afterwards with the same email starts a new, empty account (owner's defect report 2026-11-15).
-Given an active sign-up (awaiting payment or confirmed) in a competition that has not finished or been cancelled, the delete is refused with 409 `urn:bjjeire:has-active-registration`.
+Given an active sign-up (awaiting payment or confirmed) in a competition that has not finished or been cancelled, the delete is refused with 409 `urn:bjjeire:account-deletion-blocked` (renamed by accounts `#7027`, 2026-12-02; was `has-active-registration`).
 Given a medallist whose competition has finished, the delete succeeds and the medal and its points stay under "Former competitor" (spec edge case; FR-013).
 
 **Owns**: T1 `RevocationCheckingJwtDecoderTest`, `GraphIdentityDirectoryTest`; T2 `AccountDeletionIT`; T4 `profile-page.integration.test.tsx`.

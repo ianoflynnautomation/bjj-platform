@@ -15,7 +15,7 @@ BJJ Éire merch orders, by guests and account holders (ADR-0016, ADR-0019). Buil
 | `id` | `_id` | ObjectId string | |
 | `number` | `number` | string | **unique** (`ux_order_number`); `BJE-<yyyymmdd>-<6 base32>`, the Irish calendar day it was made |
 | `accountId` | `accountId` | ObjectId string? | The account that placed the order while signed in (`#7007`, ADR-0019); absent for a guest order. Set at creation only, from the validated account token. Never returned by any route. Removed when the account is deleted |
-| `releasedAt` | `releasedAt` | instant? | Set when the account the order belonged to was deleted (accounts User Story 5, not built yet). A released order never links to an account again, and its mails carry no account link |
+| `releasedAt` | `releasedAt` | instant? | Set when the account the order belonged to, by `accountId` or by email, was deleted (accounts User Story 5, § Release). A released order never links to an account again, and its mails carry no account link. Served to the organiser as `AdminOrderDto.releasedAt` |
 | `status` | `status` | enum | `AWAITING_PAYMENT`, `CONFIRMED`, `DISPATCHED`, `EXPIRED`, `REFUNDED` |
 | `lines` | `lines` | `OrderLine[]` | 1–20 lines, at most 10 units each and 20 in all (research R7) |
 | `itemsCents` | `itemsCents` | int | sum of the lines |
@@ -119,4 +119,14 @@ An account sees, when the orders are read (`#7007`, `#7008`, `#7012`):
 - the orders with `accountId` equal to its id and no `releasedAt`; and
 - while the account has an email, the guest orders (`accountId` and `releasedAt` absent or null) whose `email` equals it. Both emails are stored lower-cased and trimmed, so this ignores letter case and surrounding spaces and nothing else (`#7014`). An account with no email sees no guest orders (`#7013`).
 
-The list and the single-order read use the same rule. Nothing is written to a guest order when it links.
+The list, the single-order read, the release and the inactivity blocker use the same rule (`order.LinkedOrders`). Nothing is written to a guest order when it links.
+
+## Release (on account deletion)
+
+When an account is deleted (`AccountDeleting`, [account.md](account.md) § Account deletion), every order linked to it by the rule above gets `releasedAt` = now and loses `accountId` (`#7023`). An order already released is left as it is, so releasing twice changes nothing. Status, payment, refund, lines, delivery, `email` and `retainUntil` are untouched:
+
+- a released order never links again, whatever account later has its email; a guest order placed with that email after the deletion links as usual (`#7024`);
+- the organiser still dispatches, cancels and refunds it, and its mails go to its `email` with no account link (`#7025`); the organiser's list shows `releasedAt`;
+- `ttl_order_retainUntil` removes it at `retainUntil` like any other order (`#7026`).
+
+`AuditLog` gets `AccountOrdersReleased`: the account id, the released order ids and their count, with the deletion's actor. No email or name (FR-026). An undispatched paid order never blocks the holder's own deletion (FR-021).

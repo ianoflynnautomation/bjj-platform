@@ -224,7 +224,7 @@ export interface paths {
     post?: never
     /**
      * Delete your account
-     * @description Removes your profile and your sign-in. Returns 409 has-active-registration while a sign-up is awaiting payment or confirmed. Afterwards this account's sign-in is refused.
+     * @description Erases your account, details and competitor details, and your sign-in; earlier sessions are refused from then on. Your merch orders are released: kept for accounting until their retention ends, linked to no account, never linked again, and still fulfilled. Returns 409 account-deletion-blocked while a competition sign-up is awaiting payment or confirmed in a competition that has not finished; an open merch order never blocks it.
      */
     delete: operations['deleteOwnAccount']
     options?: never
@@ -1742,6 +1742,8 @@ export interface components {
       paymentUnconfirmed?: boolean
       refund?: components['schemas']['AdminOrderRefundDto']
       dispatch?: components['schemas']['OrderDispatchDto']
+      /** Format: date-time */
+      releasedAt?: string
     }
     AdminOrderRefundDto: {
       /** @enum {string} */
@@ -2705,7 +2707,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description has-active-registration: cancel your sign-ups first */
+      /** @description account-deletion-blocked: cancel your sign-ups first */
       409: {
         headers: {
           [name: string]: unknown

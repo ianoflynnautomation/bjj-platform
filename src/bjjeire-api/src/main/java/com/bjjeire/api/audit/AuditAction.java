@@ -7,5 +7,11 @@ public enum AuditAction {
     UpdateMany,
     Create,
     Update,
-    Publish
+    Publish,
+    /** An account was deleted; the actor is who deleted it: SELF, ORGANISER or INACTIVITY (FR-026). */
+    AccountDeleted,
+    /** A deleted account's orders were released: the account id, the order ids and their count (FR-026). */
+    AccountOrdersReleased,
+    /** An inactive account was warned it will be deleted (FR-031). */
+    AccountInactivityWarned
 }

@@ -429,6 +429,8 @@ export const merchAdmin = {
     delivery: (cents: string): string => `incl. ${cents} delivery`,
     paymentUnconfirmed:
       'Paid at Stripe, but no confirmation arrived. Check the Stripe dashboard.',
+    released:
+      'Released: the account was deleted. Kept for accounting; mails carry no account link.',
     tracking: (reference: string): string => `Tracking: ${reference}`,
     refundStatuses: {
       PENDING: 'Refund with Stripe',

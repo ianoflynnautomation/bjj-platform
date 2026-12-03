@@ -3,21 +3,17 @@ package com.bjjeire.api.account;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
 import com.bjjeire.api.bjjeirecompetition.CompetitionMedals;
 import com.bjjeire.api.bjjeirecompetition.ResultService;
 import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.gym.GymStatus;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Duration;
 import java.time.Instant;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -44,38 +40,35 @@ public class AccountServiceImpl implements AccountService {
      */
     static final String REGISTRATION_COLLECTION = "BjjEireCompetitionRegistration";
 
-    /** Competitions whose sign-ups no longer hold an account. */
-    private static final Set<BjjEireCompetitionStatus> OVER =
-            Set.of(BjjEireCompetitionStatus.FINISHED, BjjEireCompetitionStatus.CANCELLED);
+    /** How old the stored last sign-in may be before a request writes it again (research R9). */
+    static final Duration SIGN_IN_RESOLUTION = Duration.ofDays(1);
 
     private final MongoTemplate mongoTemplate;
     private final AuditInfoProvider auditInfoProvider;
     private final AuditRecorder auditRecorder;
-    private final IdentityDirectory identityDirectory;
-    private final Counter directoryFailures;
     private final ApplicationEventPublisher events;
     private final ResultService resultService;
     private final TransactionOperations transactions;
+    private final AccountDeletionBlockers deletionBlockers;
+    private final AccountEraser eraser;
 
-    public AccountServiceImpl(
+    AccountServiceImpl(
             MongoTemplate mongoTemplate,
             AuditInfoProvider auditInfoProvider,
             AuditRecorder auditRecorder,
-            IdentityDirectory identityDirectory,
-            MeterRegistry meterRegistry,
             ApplicationEventPublisher events,
             ResultService resultService,
-            TransactionOperations transactions) {
+            TransactionOperations transactions,
+            AccountDeletionBlockers deletionBlockers,
+            AccountEraser eraser) {
         this.mongoTemplate = mongoTemplate;
         this.auditInfoProvider = auditInfoProvider;
         this.auditRecorder = auditRecorder;
-        this.identityDirectory = identityDirectory;
         this.events = events;
         this.resultService = resultService;
         this.transactions = transactions;
-        this.directoryFailures = Counter.builder("account.identity.deletion.failures")
-                .description("Account deletions whose sign-in identity is still in the external tenant")
-                .register(meterRegistry);
+        this.deletionBlockers = deletionBlockers;
+        this.eraser = eraser;
     }
 
     @Override
@@ -94,6 +87,10 @@ public class AccountServiceImpl implements AccountService {
                 .set("lastName", command.lastName().trim())
                 .set("updatedAt", now)
                 .set("updatedBy", user)
+                .set("directoryObjectId", caller.objectId())
+                // A save is a sign-in (research R9).
+                .set("lastSignInAt", now)
+                .unset("inactivityWarnedAt")
                 .setOnInsert("issuer", caller.issuer())
                 .setOnInsert("subject", caller.subject())
                 .setOnInsert("createdAt", now)
@@ -131,7 +128,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public Optional<SignUpProfile> findSignUpProfile(AccountIdentity caller) {
-        return Optional.ofNullable(find(caller)).map(SignUpProfile::of);
+        return Optional.ofNullable(findRefreshed(caller)).map(SignUpProfile::of);
     }
 
     @Override
@@ -179,7 +176,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public CompetitorHistoryDto getOwnHistory(AccountIdentity caller) {
-        Account account = find(caller);
+        Account account = findRefreshed(caller);
         if (account == null) {
             return CompetitorHistoryDto.empty();
         }
@@ -213,58 +210,19 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public void deleteOwn(AccountIdentity caller) {
-        Account account = find(caller);
-        if (account != null && hasActiveRegistration(account.getId())) {
+        // Refreshed first, so the orders released are those under the email the sign-in vouches for now (#7023).
+        Account account = findRefreshed(caller);
+        if (account != null && deletionBlockers.blocked(account.getId(), AccountDeletedBy.SELF)) {
             throw ApiProblems.conflict(
-                    ProblemTypes.HAS_ACTIVE_REGISTRATION,
+                    ProblemTypes.ACCOUNT_DELETION_BLOCKED,
                     "You have a sign-up that is awaiting payment or confirmed. Cancel it before deleting your account.");
         }
-
-        if (account != null) {
-            // Before anything else changes: if anonymising the sign-ups fails, the account is untouched and the
-            // deletion can be retried.
-            events.publishEvent(new AccountDeleting(account.getId()));
-        }
-
-        // First stop the identity at the API, so nothing it sends from here on is accepted.
-        DeletedAccount tombstone = revoke(caller);
-        // By identity, not the copy read above: a first save that raced this delete is removed too. Any save
-        // after this point finds the tombstone and undoes itself.
-        mongoTemplate.remove(identityQuery(caller), Account.class);
-        auditRecorder.record(AuditAction.Delete, Account.ENTITY_NAME, account == null ? null : account.getId(), 1);
-
-        try {
-            identityDirectory.deleteUser(caller.objectId());
-            mongoTemplate.updateFirst(
-                    Query.query(Criteria.where("_id").is(tombstone.getId())),
-                    Update.update("directoryDeleted", true),
-                    DeletedAccount.class);
-        } catch (IdentityDirectory.IdentityDirectoryException failed) {
-            // The account is gone and its tokens are refused; the identity has to be removed from the tenant by hand.
-            directoryFailures.increment();
-            log.error(
-                    "Account {} deleted, but its sign-in identity is still in the external tenant: {}",
-                    tombstone.getId(),
-                    failed.getMessage());
-        }
-    }
-
-    private DeletedAccount revoke(AccountIdentity caller) {
-        Query query = Query.query(
-                Criteria.where("issuer").is(caller.issuer()).and("subject").is(caller.subject()));
-        Update update = new Update()
-                .setOnInsert("issuer", caller.issuer())
-                .setOnInsert("subject", caller.subject())
-                // Set on every deletion: someone who signed up again and deletes again ends the new sessions too.
-                .set("deletedAt", auditInfoProvider.currentInstant())
-                .set("directoryDeleted", false);
-        FindAndModifyOptions options =
-                FindAndModifyOptions.options().upsert(true).returnNew(true);
-        try {
-            return mongoTemplate.findAndModify(query, update, options, DeletedAccount.class);
-        } catch (DuplicateKeyException raced) {
-            return mongoTemplate.findAndModify(query, update, options, DeletedAccount.class);
-        }
+        eraser.erase(
+                caller.issuer(),
+                caller.subject(),
+                account == null ? null : account.getId(),
+                caller.objectId(),
+                AccountDeletedBy.SELF);
     }
 
     private boolean isRevoked(AccountIdentity caller) {
@@ -312,44 +270,31 @@ public class AccountServiceImpl implements AccountService {
      */
     private Account findRefreshed(AccountIdentity caller) {
         Account account = find(caller);
-        if (account != null && !java.util.Objects.equals(account.getEmail(), caller.email())) {
-            mongoTemplate.updateFirst(
-                    Query.query(Criteria.where("_id").is(account.getId())),
-                    Update.update("email", caller.email()),
-                    Account.class);
+        if (account == null) {
+            return null;
+        }
+        Update update = new Update();
+        if (!Objects.equals(account.getEmail(), caller.email())) {
+            update.set("email", caller.email());
             account.setEmail(caller.email());
         }
+        if (caller.objectId() != null && !caller.objectId().equals(account.getDirectoryObjectId())) {
+            update.set("directoryObjectId", caller.objectId());
+            account.setDirectoryObjectId(caller.objectId());
+        }
+        // A sign-in: written at most once a day, and it cancels an inactivity warning (research R9, #7033).
+        Instant now = auditInfoProvider.currentInstant();
+        if (account.getLastSignInAt() == null
+                || account.getLastSignInAt().isBefore(now.minus(SIGN_IN_RESOLUTION))
+                || account.getInactivityWarnedAt() != null) {
+            update.set("lastSignInAt", now).unset("inactivityWarnedAt");
+            account.setLastSignInAt(now);
+            account.setInactivityWarnedAt(null);
+        }
+        if (!update.getUpdateObject().isEmpty()) {
+            mongoTemplate.updateFirst(Query.query(Criteria.where("_id").is(account.getId())), update, Account.class);
+        }
         return account;
-    }
-
-    /**
-     * Whether a sign-up still holds the account: awaiting payment or confirmed, in a competition that has not finished
-     * or been cancelled. A confirmed sign-up stays active after its competition finishes, and one a result names can no
-     * longer be cancelled (FR-026), so a finished competition must not keep a medallist from deleting their account
-     * (FR-013). A sign-up whose competition cannot be found still blocks: the guard never fails open.
-     */
-    private boolean hasActiveRegistration(String accountId) {
-        Query active = Query.query(Criteria.where("accountId")
-                .in(accountIds(accountId))
-                .and("active")
-                .is(true));
-        active.fields().include("competitionId");
-        Set<String> competitionIds = new HashSet<>();
-        for (Document signUp : mongoTemplate.find(active, Document.class, REGISTRATION_COLLECTION)) {
-            Object competitionId = signUp.get("competitionId");
-            if (competitionId == null) {
-                return true;
-            }
-            competitionIds.add(String.valueOf(competitionId));
-        }
-        if (competitionIds.isEmpty()) {
-            return false;
-        }
-        long over = mongoTemplate.count(
-                Query.query(
-                        Criteria.where("_id").in(competitionIds).and("status").in(OVER)),
-                BjjEireCompetition.class);
-        return over < competitionIds.size();
     }
 
     /** Sign-ups store the link as a string; an ObjectId is matched too, so a lookup never misses one. */

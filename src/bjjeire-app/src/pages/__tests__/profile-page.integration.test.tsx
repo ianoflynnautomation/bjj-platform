@@ -380,6 +380,27 @@ describe('ProfilePage', () => {
     ).toBeInTheDocument()
   })
 
+  // #7021
+  it('given a signed-in account holder, when they choose to delete their account, then before confirming they are told what is erased, what is kept for six years and why, that kept orders never return, and that undispatched orders are still sent', async () => {
+    signedIn()
+    seedOwnProfile(createAccount())
+    const remove = seedDeleteAccount()
+    const { user } = renderProfilePage()
+
+    await user.click(
+      await screen.findByRole('button', { name: account.delete })
+    )
+
+    const dialog = screen.getByRole('alertdialog')
+    expect(dialog).toHaveTextContent(account.deleteErased)
+    expect(dialog).toHaveTextContent(account.deleteOrdersKept)
+    expect(dialog).toHaveTextContent(account.deleteOrdersNeverReturn)
+    expect(dialog).toHaveTextContent(account.deleteOrdersStillSent)
+    expect(account.deleteOrdersKept).toMatch(/six years/)
+    expect(remove.calls).toHaveLength(0)
+  })
+
+  // #5012, #7027
   it('given an active sign-up, when the competitor tries to delete their account, then they are told to cancel it first and stay signed in', async () => {
     signedIn()
     seedOwnProfile(createAccount())

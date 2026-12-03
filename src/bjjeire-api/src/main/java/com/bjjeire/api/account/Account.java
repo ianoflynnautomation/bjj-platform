@@ -40,6 +40,19 @@ public class Account {
     /** Null until the holder first gives them, at a competition sign-up (research R11). */
     private CompetitorDetails competitorDetails;
 
+    /**
+     * The token's {@code oid} claim: the person's id in the account tenant, refreshed like {@link #email}. Kept so an
+     * account can be removed from the tenant without its holder's token, by the inactivity sweep (#7034) or the
+     * organiser (#7031). Not personal data on its own; erased with the account.
+     */
+    private String directoryObjectId;
+
+    /** The last request the holder made signed in, written at most once a day (research R9). */
+    private Instant lastSignInAt;
+
+    /** When the inactivity warning was mailed; cleared by the next sign-in (#7033). */
+    private Instant inactivityWarnedAt;
+
     @Field("createdAt")
     private Instant createdOnUtc;
 
