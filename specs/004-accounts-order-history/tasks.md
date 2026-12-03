@@ -388,19 +388,19 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
 
 **Purpose**: the owner asked for old acceptance tests to be removed and replaced from the refactor, not patched. The scenario blocks come from T016, T023, T030, T036, T044, T050 and T056, and this phase finishes them. The tests themselves are written in that repo with `/cover-feature accounts`, in its own dev container.
 
-- [ ] T060 Finish `/workspaces/bjjeire-tests/specs/features/accounts.md`:
+- [x] T060 _(2026-12-03: every listed issue has a block, a Held entry or, for `#7016`, a Rejected line; Coverage rows added for slices 5–7 and the moved `#5006`, `#5010`, `#5011`.)_ Finish `/workspaces/bjjeire-tests/specs/features/accounts.md`:
   - every T6 issue of spec § Acceptance Coverage: `#7001`–`#7004`, `#7006`, `#7008`, `#7009`, `#7011`, `#7012`, `#7016`, `#7018`, `#7021`, `#7022`, `#7024`, `#7028`, `#7030`, `#7031`;
   - flags and seeds named per scenario;
   - paid-order scenarios held, as in `shop.md`.
 
   Follow that repo's `AGENTS.md` and `playwright-bdd` skill for titles.
-- [ ] T061 [P] In `/workspaces/bjjeire-tests/specs/features/competitions.md`:
+- [x] T061 [P] _(2026-12-03: the blocks moved 2026-11-30; the Held `#5006`/`#5010` entry moved to `accounts.md`; `#5011` stays withdrawn; the "saved a profile" sign-in steps renamed, with the matching `test.step` titles.)_ In `/workspaces/bjjeire-tests/specs/features/competitions.md`:
   - move the account and profile scenarios (`#5006`, `#5010`, `#5012`, `#5039`) to `accounts.md`, reworded for the account;
   - retire `#5011` (password reset) with a note that keeps its id;
   - rename sign-in steps from competitor to account.
 
   Sign-up, results and leaderboard scenarios keep their behaviour.
-- [ ] T062 [P] In `/workspaces/bjjeire-tests/specs/features/shop.md`: retire the scenarios that read an order through its emailed link or `X-Order-Key` (`#6011`'s key path), with a note that keeps their ids, and replace them with pointers to `accounts.md`.
+- [x] T062 [P] _(2026-12-03: `#6011` was withdrawn 2026-11-29; no key scenario remains; the note now points to the `#7018` order-link blocks.)_ In `/workspaces/bjjeire-tests/specs/features/shop.md`: retire the scenarios that read an order through its emailed link or `X-Order-Key` (`#6011`'s key path), with a note that keeps their ids, and replace them with pointers to `accounts.md`.
 - [ ] T063 List for `/cover-feature accounts` the code that this refactor removes or replaces. It lands with the tests, in one bjjeire-tests pull request:
   - `tests/features/competitions/competitions-account.ui`, `competitions-profile.api` and `competitions-competitor-access.api` (moved to `tests/features/accounts/`);
   - `src/ui/pages/competitions/competitor-sign-in.page.ts` and `competitor-profile.page.ts` (become `src/ui/pages/account/*`);
@@ -410,7 +410,7 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
   - every order-key helper.
 
   Also regenerate `src/api/generated/zod.gen.ts` from the new OpenAPI document.
-- [ ] T064 Switch the test-id **values** from competitor to account names in `constants/accountDataTestIds.ts` in this repo, in the same release as T063, so neither suite breaks between the two pull requests.
+- [x] T064 _(2026-12-03, branch `004-accounts-acceptance-refactor`: every `competitor-*` value in `AccountNavTestIds`, `AccountSignInTestIds` and `AccountProfileTestIds` is now `account-*`; `competitor-details-step` keeps its name. bjjeire-tests reads the old values in `src/ui/pages/sections/header.constants.ts`, `competitions/competitions.constants.ts` and `accounts/accounts.constants.ts`: T063 must switch them, and this must not be released before it.)_ Switch the test-id **values** from competitor to account names in `constants/accountDataTestIds.ts` in this repo, in the same release as T063, so neither suite breaks between the two pull requests.
 
 **Checkpoint**: `bjjeire-tests` has no competitor or order-key test left, and `accounts.md` lists every T6 issue.
 
