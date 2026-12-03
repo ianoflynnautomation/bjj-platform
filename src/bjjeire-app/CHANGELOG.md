@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.56](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.55...frontend-v0.1.56) (2026-12-03)
+
+
+### Features
+
+* add export account data for users feature ([#305](https://github.com/ianoflynnautomation/bjjeire/issues/305)) ([e56fd0b](https://github.com/ianoflynnautomation/bjjeire/commit/e56fd0b729c63aa590bef1c6f3cea0fced6d4ad5))
+
 ## [0.1.55](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.54...frontend-v0.1.55) (2026-12-03)
 
 
