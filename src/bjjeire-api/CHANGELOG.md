@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.43](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.42...api-v0.1.43) (2026-12-03)
+
+
+### Features
+
+* add account order deletion logic ([#301](https://github.com/ianoflynnautomation/bjjeire/issues/301)) ([f12be32](https://github.com/ianoflynnautomation/bjjeire/commit/f12be32f630fec652829be9d7f005062ecda39ef))
+
 ## [0.1.42](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.41...api-v0.1.42) (2026-12-02)
 
 
