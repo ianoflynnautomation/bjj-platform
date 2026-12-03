@@ -35,6 +35,13 @@ openapi:
       conflicts: [account-deletion-blocked]
       notes: account-deletion-blocked counts only sign-ups in a competition that is not FINISHED or CANCELLED, so a medallist can leave once it finished; an open merch order never blocks. Publishes AccountDeleting (sign-ups anonymised, linked orders released with releasedAt and no accountId), then removes the account and deletes the tenant user by the oid claim; tokens of that (iss, sub) issued before the deletion are 401 (DeletedAccount.deletedAt, deletedBy SELF), a later sign-in starts a new empty account that never sees the released orders. Audited as AccountDeleted and AccountOrdersReleased, actor SELF, ids and counts only
       covers: ["#5012", "#7022", "#7023", "#7024", "#7027"]
+    - method: GET
+      path: /api/v1/account/me/export
+      auth: account
+      response: AccountDataExportDto   # application/json, Content-Disposition attachment; filename="bjjeire-account-data.json", Cache-Control no-store. exportedAt; account (email, firstName, lastName, createdAt, lastSignInAt, inactivityWarnedAt); competitorDetails|absent; competitionSignUps[] (competition, division, status, displayName, academy, affiliation, consents, cancellation, payment, refund, medal) newest first; orders[] (number, status, lines, amounts, email, address, paidAt, dispatch, refund) newest first. Null fields are omitted
+      errors: [429 rate-limit-exceeded with Retry-After after 5 exports in the last hour]
+      notes: sections come from AccountDataContributor (registration, order). Linked orders by the LinkedOrders rule, so no released, other account's or other email's order. Never an account id, issuer, subject, oid, Stripe id or page, client address, organiser name, failure note, or another sign-up of the division. Before the first save, the token's email and empty lists, not recorded. Audited as AccountDataExported, actor SELF, the account id only; the limit counts those records (ix_auditLog_action_entityId_timestampUtc)
+      covers: ["#7028", "#7029"]
     # ---- The account's orders (Merch as well as the account gate; US2, ADR-0019) ----
     - method: GET
       path: /api/v1/account/orders

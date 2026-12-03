@@ -123,6 +123,41 @@ public final class ApiProblems {
         return problem(HttpStatus.CONTENT_TOO_LARGE, ProblemTypes.PAYLOAD_TOO_LARGE, "Content Too Large", detail);
     }
 
+    /**
+     * A 429 for a per-caller limit a route keeps itself, with the same type and {@code Retry-After} header as the
+     * request-rate limit.
+     *
+     * @param detail what was limited
+     * @param retryAfterSeconds when the caller may try again, at least 1
+     * @return the exception to throw
+     */
+    public static ResponseStatusException tooManyRequests(String detail, long retryAfterSeconds) {
+        RetryAfterException exception = new RetryAfterException(Math.max(1, retryAfterSeconds), detail);
+        exception.setType(ProblemTypes.RATE_LIMIT);
+        exception.setTitle("API Rate Limit Exceeded");
+        exception.getBody().setProperty("retryAfterSeconds", exception.retryAfterSeconds);
+        return exception;
+    }
+
+    /** A 429 carrying {@code Retry-After}. */
+    private static final class RetryAfterException extends ResponseStatusException {
+        private static final long serialVersionUID = 1L;
+
+        private final long retryAfterSeconds;
+
+        RetryAfterException(long retryAfterSeconds, String detail) {
+            super(HttpStatus.TOO_MANY_REQUESTS, detail);
+            this.retryAfterSeconds = retryAfterSeconds;
+        }
+
+        @Override
+        public org.springframework.http.HttpHeaders getHeaders() {
+            org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+            headers.set(org.springframework.http.HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds));
+            return headers;
+        }
+    }
+
     private static ResponseStatusException problem(HttpStatus status, URI type, String title, String detail) {
         ResponseStatusException exception = new ResponseStatusException(status, detail);
         exception.setType(type);

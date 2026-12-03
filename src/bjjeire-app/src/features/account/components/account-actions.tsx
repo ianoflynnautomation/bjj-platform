@@ -1,22 +1,47 @@
 import { useState, type JSX } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import { Button } from '@/components/ui/button/button'
 import { uiContent } from '@/config/ui-content'
 import { AccountProfileTestIds } from '@/constants/accountDataTestIds'
-import { deleteOwnAccount } from '../api/account-api'
+import {
+  ACCOUNT_DATA_FILE_NAME,
+  deleteOwnAccount,
+  exportOwnData,
+} from '../api/account-api'
 import {
   accountProblemMessage,
   isActiveRegistrationConflict,
 } from '../utils/problem-message'
 import { useAccountSession } from '../hooks/useAccountSession'
+import { saveFile } from '../utils/save-file'
 
 const { account } = uiContent.account
 
-/** Sign out, and delete the account after a confirmation (#5012). */
+/** The export answers in text, so its problem document is not parsed: the status decides. */
+function exportProblemMessage(failure: unknown): string {
+  if (isAxiosError(failure) && failure.response?.status === 429) {
+    return account.exportTooMany
+  }
+  if (isAxiosError(failure) && failure.response?.status === 401) {
+    return accountProblemMessage(failure)
+  }
+  return account.exportFailed
+}
+
+/** Sign out, download the account's data (#7028), and delete the account after a confirmation (#5012). */
 export const AccountActions = function AccountActions(): JSX.Element {
   const { signOut, forget } = useAccountSession()
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [exportError, setExportError] = useState<string | null>(null)
+  const download = useMutation({
+    mutationFn: exportOwnData,
+    onMutate: () => setExportError(null),
+    onSuccess: text =>
+      saveFile(text, ACCOUNT_DATA_FILE_NAME, 'application/json'),
+    onError: failure => setExportError(exportProblemMessage(failure)),
+  })
   const remove = useMutation({
     mutationFn: deleteOwnAccount,
     onSuccess: () => forget(),
@@ -41,6 +66,15 @@ export const AccountActions = function AccountActions(): JSX.Element {
           data-testid={AccountProfileTestIds.SIGN_OUT}
         >
           {account.signOut}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={download.isPending}
+          onClick={() => download.mutate()}
+          data-testid={AccountProfileTestIds.EXPORT}
+        >
+          {download.isPending ? account.exporting : account.exportData}
         </Button>
         {!confirming && (
           <Button
@@ -93,6 +127,15 @@ export const AccountActions = function AccountActions(): JSX.Element {
             </Button>
           </div>
         </div>
+      )}
+      {exportError && (
+        <p
+          role="alert"
+          className="text-sm text-danger-600 dark:text-danger-400"
+          data-testid={AccountProfileTestIds.EXPORT_ERROR}
+        >
+          {exportError}
+        </p>
       )}
       {error && (
         <p

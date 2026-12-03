@@ -14,6 +14,7 @@ import { server } from '@/testing/msw/server'
 import { createGym, createPaginatedGyms } from '@/testing/factories/gym.factory'
 import {
   renderProfilePage,
+  seedAccountDataExport,
   seedDeleteAccount,
   seedDirectoryGyms,
   seedOwnHistory,
@@ -418,6 +419,73 @@ describe('ProfilePage', () => {
       await screen.findByTestId(AccountProfileTestIds.DELETE_ERROR)
     ).toHaveTextContent(account.hasActiveRegistration)
     expect(accountMsal.logoutPopup).not.toHaveBeenCalled()
+  })
+
+  // #7028
+  it('given a signed-in account holder, when they choose "Download my data", then the export is fetched with their token and saved as bjjeire-account-data.json unchanged', async () => {
+    signedIn()
+    seedOwnProfile(createAccount())
+    const file = '{"account":{"email":"aoife@example.test"},"orders":[]}'
+    const exported = seedAccountDataExport(file)
+    const blobs: Blob[] = []
+    const createObjectURL = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockImplementation((blob: Blob | MediaSource) => {
+        if (blob instanceof Blob) {
+          blobs.push(blob)
+        }
+        return 'blob:account-data'
+      })
+    const revokeObjectURL = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => undefined)
+    const fileNames: string[] = []
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function record(this: HTMLAnchorElement) {
+        fileNames.push(this.download)
+      })
+    const { user } = renderProfilePage()
+
+    await user.click(
+      await screen.findByRole('button', { name: account.exportData })
+    )
+
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1))
+    expect(exported.authorization).toEqual(['Bearer competitor-token'])
+    // The file name matches the API's Content-Disposition.
+    expect(fileNames).toEqual(['bjjeire-account-data.json'])
+    expect(blobs).toHaveLength(1)
+    expect(blobs[0]?.type).toBe('application/json')
+    expect(await blobs[0]?.text()).toBe(file)
+    expect(
+      screen.queryByTestId(AccountProfileTestIds.EXPORT_ERROR)
+    ).not.toBeInTheDocument()
+    expect(createObjectURL).toHaveBeenCalledTimes(1)
+    click.mockRestore()
+    createObjectURL.mockRestore()
+    revokeObjectURL.mockRestore()
+  })
+
+  // #7028
+  it('given too many downloads in the last hour, when the account holder asks again, then they are told to try later and no file is saved', async () => {
+    signedIn()
+    seedOwnProfile(createAccount())
+    seedAccountDataExport(429)
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined)
+    const { user } = renderProfilePage()
+
+    await user.click(
+      await screen.findByRole('button', { name: account.exportData })
+    )
+
+    expect(
+      await screen.findByTestId(AccountProfileTestIds.EXPORT_ERROR)
+    ).toHaveTextContent(account.exportTooMany)
+    expect(click).not.toHaveBeenCalled()
+    click.mockRestore()
   })
 
   it('given a signed-in competitor, when they sign out, then the sign-in is offered again', async () => {

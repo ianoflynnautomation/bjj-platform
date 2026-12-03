@@ -228,15 +228,23 @@ Kept secret links in mails sent before this feature; none were sent.
 
 **Owns**: T2 `AccountInactivitySweepIT` with the fixed clock.
 
-### User Story 6 — Data export (not built)
+### User Story 6 — Data export (built)
 
 ### `#7028` — Download my data (P3)
 
-**Owns**: T2 export IT. Planned.
+Given a signed-in account holder,
+When they choose "Download my data",
+Then they receive one JSON file, `bjjeire-account-data.json`, with their basic details, competitor details, every competition sign-up with its payment, refund and medal, and every linked order with its items, amounts, delivery details and status.
+
+**Owns**: T2 `AccountExportIT` (content, headers, audit, hourly limit, before the first save, refusals). T4 `profile-page.integration.test.tsx` owns the button saving the file and the limit message. T6 smoke planned in `bjjeire-tests/specs/features/accounts.md`.
 
 ### `#7029` — The export holds nobody else's data (P3)
 
-**Owns**: T2 export IT. Planned.
+Given the export,
+When it is produced,
+Then it contains no other competitor's name or sign-up, no other account's, released or other email's order, no organiser name or note, and no payment provider id; BJJ Éire holds no card details.
+
+**Owns**: T2 `AccountExportIT`.
 
 ### User Story 7 — Organiser account tools (built)
 

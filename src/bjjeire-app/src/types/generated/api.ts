@@ -1179,6 +1179,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/account/me/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Download your data
+     * @description Everything BJJ Éire holds about you, as one JSON file named bjjeire-account-data.json: your details, competitor details, every competition sign-up with its payment, refund and medal, and every merch order linked to your account. Nothing about anyone else, and no payment provider ids; BJJ Éire never holds card details. Each download is recorded. Five downloads an hour; past that 429 rate-limit-exceeded with Retry-After.
+     */
+    get: operations['exportOwnData']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -2235,6 +2255,128 @@ export interface components {
       /** Format: date */
       competitionDate?: string
       status?: string
+    }
+    AccountDataExportDto: {
+      /** Format: date-time */
+      exportedAt?: string
+      account?: components['schemas']['ExportedAccountDto']
+      competitorDetails?: components['schemas']['CompetitorDetailsDto']
+      competitionSignUps?: components['schemas']['ExportedSignUpDto'][]
+      orders?: components['schemas']['ExportedOrderDto'][]
+    }
+    ExportedAccountDto: {
+      email?: string
+      firstName?: string
+      lastName?: string
+      /** Format: date-time */
+      createdAt?: string
+      /** Format: date-time */
+      lastSignInAt?: string
+      /** Format: date-time */
+      inactivityWarnedAt?: string
+    }
+    ExportedAddressDto: {
+      name?: string
+      line1?: string
+      line2?: string
+      town?: string
+      county?: string
+      postcode?: string
+      country?: string
+      phone?: string
+    }
+    ExportedDispatchDto: {
+      /** Format: date-time */
+      dispatchedAt?: string
+      trackingReference?: string
+    }
+    ExportedDivisionDto: {
+      /** @enum {string} */
+      discipline?: 'GI' | 'NO_GI'
+      /** @enum {string} */
+      gender?: 'MALE' | 'FEMALE'
+      /** @enum {string} */
+      ageCategory?:
+        'ADULT' | 'MASTER_1' | 'MASTER_2' | 'MASTER_3' | 'MASTER_4' | 'MASTER_5'
+      /** @enum {string} */
+      belt?: 'WHITE' | 'BLUE' | 'PURPLE' | 'BROWN' | 'BLACK'
+      weightClass?: string
+    }
+    ExportedOrderDto: {
+      id?: string
+      number?: string
+      status?: string
+      /** Format: date-time */
+      createdAt?: string
+      lines?: components['schemas']['ExportedOrderLineDto'][]
+      /** Format: int32 */
+      itemsCents?: number
+      /** Format: int32 */
+      deliveryCents?: number
+      /** Format: int32 */
+      totalCents?: number
+      currency?: string
+      email?: string
+      address?: components['schemas']['ExportedAddressDto']
+      /** Format: date-time */
+      paidAt?: string
+      /** Format: date-time */
+      expiredAt?: string
+      dispatch?: components['schemas']['ExportedDispatchDto']
+      refund?: components['schemas']['ExportedRefundDto']
+      /** Format: date-time */
+      refundedAt?: string
+    }
+    ExportedOrderLineDto: {
+      productName?: string
+      kind?: string
+      size?: string
+      /** Format: int32 */
+      quantity?: number
+      /** Format: int32 */
+      unitPriceCents?: number
+    }
+    ExportedPaymentDto: {
+      /** Format: int32 */
+      amountCents?: number
+      currency?: string
+      status?: string
+      /** Format: date-time */
+      paidAt?: string
+    }
+    ExportedRefundDto: {
+      /** Format: int32 */
+      amountCents?: number
+      status?: string
+      /** Format: date-time */
+      requestedAt?: string
+      /** Format: date-time */
+      completedAt?: string
+    }
+    ExportedSignUpDto: {
+      id?: string
+      competitionId?: string
+      competitionName?: string
+      /** Format: date */
+      competitionDate?: string
+      division?: components['schemas']['ExportedDivisionDto']
+      status?: string
+      displayName?: string
+      academy?: components['schemas']['Academy']
+      affiliation?: string
+      /** Format: date-time */
+      createdAt?: string
+      /** Format: date-time */
+      acceptedPublicListingAt?: string
+      /** Format: date-time */
+      acceptedTermsAt?: string
+      /** Format: date-time */
+      cancelledAt?: string
+      cancelledBy?: string
+      payment?: components['schemas']['ExportedPaymentDto']
+      refund?: components['schemas']['ExportedRefundDto']
+      /** @enum {string} */
+      medal?: 'GOLD' | 'SILVER' | 'BRONZE'
     }
   }
   responses: never
@@ -4325,6 +4467,35 @@ export interface operations {
       }
       /** @description account-deletion-blocked: the holder has an open sign-up */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  exportOwnData: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The file */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccountDataExportDto']
+        }
+      }
+      /** @description rate-limit-exceeded: too many downloads in the last hour */
+      429: {
         headers: {
           [name: string]: unknown
         }

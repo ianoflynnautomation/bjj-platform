@@ -67,7 +67,7 @@ For every linked order: set `releasedAt = now` and remove `accountId`. An order 
 
 ## AuditLog (existing collection)
 
-New actions (as built, in the enum's PascalCase: `AccountDeleted`, `AccountOrdersReleased`, `AccountInactivityWarned`; the export's follows with slice 6):
+New actions (as built, in the enum's PascalCase: `AccountDeleted`, `AccountOrdersReleased`, `AccountInactivityWarned`, `AccountDataExported`):
 - `ACCOUNT_DELETED` (actor `SELF`, `ORGANISER` or `INACTIVITY`);
 - `ACCOUNT_ORDERS_RELEASED` (the account id, the released order ids and the count);
 - `ACCOUNT_DATA_EXPORTED`;
