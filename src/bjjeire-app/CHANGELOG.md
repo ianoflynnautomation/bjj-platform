@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.54](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.53...frontend-v0.1.54) (2026-12-03)
+
+
+### Features
+
+* add account order deletion logic ([#301](https://github.com/ianoflynnautomation/bjjeire/issues/301)) ([f12be32](https://github.com/ianoflynnautomation/bjjeire/commit/f12be32f630fec652829be9d7f005062ecda39ef))
+* add merch shop slice 6 ([#291](https://github.com/ianoflynnautomation/bjjeire/issues/291)) ([66c0872](https://github.com/ianoflynnautomation/bjjeire/commit/66c08722f2934eceef0fef566d369cc10f16740d))
+
 ## [0.1.53](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.52...frontend-v0.1.53) (2026-12-02)
 
 
