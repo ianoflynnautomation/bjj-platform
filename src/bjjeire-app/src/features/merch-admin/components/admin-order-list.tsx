@@ -261,6 +261,11 @@ export const AdminOrderList = function AdminOrderList(): JSX.Element {
                       {copy.paymentUnconfirmed}
                     </span>
                   )}
+                  {order.releasedAt && (
+                    <span className="mt-1 block text-xs text-fg-subtle">
+                      {copy.released}
+                    </span>
+                  )}
                 </td>
                 <td className={cellClass}>
                   <OrderRowActions

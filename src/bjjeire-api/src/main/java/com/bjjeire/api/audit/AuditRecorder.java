@@ -28,6 +28,22 @@ public class AuditRecorder {
 
     public void record(
             AuditAction action, String entityType, String entityId, List<String> entityIds, long affectedCount) {
+        recordAs(auditInfoProvider.currentUser(), action, entityType, entityId, entityIds, affectedCount);
+    }
+
+    /**
+     * Records an action under a named actor instead of the caller's identity: for work about a person whose identifier
+     * must not be kept, such as an account deletion (FR-026), or done by no caller at all.
+     *
+     * @param actor who acted, for example {@code SELF} or {@code INACTIVITY}
+     */
+    public void recordAs(
+            String actor,
+            AuditAction action,
+            String entityType,
+            String entityId,
+            List<String> entityIds,
+            long affectedCount) {
         try {
             auditLogRepository.save(AuditLogEntry.builder()
                     .action(action)
@@ -35,7 +51,7 @@ public class AuditRecorder {
                     .entityId(entityId)
                     .entityIds(entityIds)
                     .affectedCount(affectedCount)
-                    .actor(auditInfoProvider.currentUser())
+                    .actor(actor)
                     .correlationId(auditInfoProvider.correlationId())
                     .timestampUtc(auditInfoProvider.currentInstant())
                     .build());

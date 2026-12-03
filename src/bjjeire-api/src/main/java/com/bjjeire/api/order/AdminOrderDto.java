@@ -9,6 +9,8 @@ import java.util.List;
  *
  * @param paymentUnconfirmed Stripe reports the payment but no webhook confirmed it; resolve it by hand
  * @param refund set once a refund was asked for; {@code FAILED} means Stripe could not complete it (#6021)
+ * @param releasedAt when the account the order belonged to was deleted; null while it belongs to an account or never
+ *     did. A released order is fulfilled as any other, and its mails carry no account link (#7023, #7025)
  */
 public record AdminOrderDto(
         String id,
@@ -26,4 +28,5 @@ public record AdminOrderDto(
         OrderPaymentStatus paymentStatus,
         boolean paymentUnconfirmed,
         AdminOrderRefundDto refund,
-        OrderDispatchDto dispatch) {}
+        OrderDispatchDto dispatch,
+        Instant releasedAt) {}

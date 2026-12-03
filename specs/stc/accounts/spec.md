@@ -5,7 +5,7 @@ database: specs/database-contracts/account.md, specs/database-contracts/merch-or
 api_package: com.bjjeire.api.account, com.bjjeire.api.order, com.bjjeire.api.registration
 spa: src/bjjeire-app/src/features/account, src/bjjeire-app/src/features/merch, src/bjjeire-app/src/features/account-admin
 acceptance: bjjeire-tests/tests/features/accounts/
-status: living (US1–US4; #7017 checked in preview only); draft (US5–US7, not built)
+status: living (US1–US5; #7017 checked in preview only); draft (US6–US7, not built)
 ---
 
 # STC: Accounts and order history
@@ -190,43 +190,43 @@ Kept password sign-in for existing accounts; none exist.
 
 Kept secret links in mails sent before this feature; none were sent.
 
-### User Story 5 — Deletion and inactivity (not built)
+### User Story 5 — Deletion and inactivity
 
 ### `#7021` — The holder is told what deletion erases and keeps (P1)
 
-**Owns**: T4 delete dialog test. Planned.
+**Owns**: T4 `src/bjjeire-app/src/pages/__tests__/profile-page.integration.test.tsx` (`given a signed-in account holder, when they choose to delete their account…`). T6 planned.
 
 ### `#7022` — Deletion erases the account and refuses earlier sessions (P1)
 
-**Owns**: T2 `AccountDeletionIT`. Planned (today's behaviour is covered under `#5012`).
+**Owns**: T2 `AccountDeletionIT` (`shouldEraseTheAccountRefuseEarlierSessionsAndRecordTheDeletionAsTheHoldersOwn`). T6 planned.
 
 ### `#7023` — Deletion releases every linked order (P1)
 
-**Owns**: T2. Planned.
+**Owns**: T2 `order/OrderReleaseIT`.
 
 ### `#7024` — A released order never appears in an account again (P1)
 
-**Owns**: T2. Planned.
+**Owns**: T2 `order/OrderReleaseIT`. T6 planned.
 
 ### `#7025` — A released order is still fulfilled by the organiser (P1)
 
-**Owns**: T2. Planned.
+**Owns**: T2 `order/OrderReleaseIT`.
 
 ### `#7026` — A released order keeps its retention (P1)
 
-**Owns**: T2. Planned.
+**Owns**: T2 `order/OrderReleaseIT`.
 
 ### `#7027` — An open sign-up blocks deletion; an open order does not (P1)
 
-**Owns**: T2. Planned.
+**Owns**: T2 `AccountDeletionIT` (the open sign-up) and `order/OrderReleaseIT` (the open order).
 
 ### `#7033` — Inactive accounts are warned after 3 years (P1)
 
-**Owns**: T2 `AccountInactivitySweepIT` with the fixed clock. Planned.
+**Owns**: T2 `AccountInactivitySweepIT` with the fixed clock.
 
 ### `#7034` — Warned accounts are deleted 30 days later (P1)
 
-**Owns**: T2 `AccountInactivitySweepIT`. Planned.
+**Owns**: T2 `AccountInactivitySweepIT` with the fixed clock.
 
 ### User Story 6 — Data export (not built)
 

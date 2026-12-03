@@ -123,7 +123,7 @@ openapi:
       path: /api/v1/order/admin
       auth: admin
       query: status? (OrderStatus), refundStatus? (OrderRefundStatus, repeatable; refundStatus=PENDING&refundStatus=FAILED is the overview's unsettled refunds, #8003), page, pageSize
-      response: PagedResponse<AdminOrderDto> # newest first; lines, amounts, email, address, paymentStatus, paymentUnconfirmed, refund{status, amountCents, attempts, requestedAt, completedAt, failureReason}, dispatch
+      response: PagedResponse<AdminOrderDto> # newest first; lines, amounts, email, address, paymentStatus, paymentUnconfirmed, refund{status, amountCents, attempts, requestedAt, completedAt, failureReason}, dispatch, releasedAt (set when the account it belonged to was deleted; accounts #7023)
       notes: never accessKey, accessKeyHash or clientIp; an unknown status is 400
       covers: ["#6018", "#6025"]
     - method: GET

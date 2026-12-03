@@ -18,11 +18,11 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Component;
 
 /**
- * Anonymises a deleting competitor's sign-ups (research R11, FR-013): the name becomes a fixed placeholder, the link to
- * the profile is removed and the sign-up no longer counts as active. The division, academy, affiliation and any medal
- * stay, so team points are kept. Payment and refund records stay for {@link #FINANCIAL_RETENTION}, then
- * {@link FinancialRecordsSweep} removes them. Runs inside the deletion: a failure here stops it before anything else
- * changed.
+ * Anonymises a deleting account's sign-ups (research R11, FR-013, accounts FR-022): the name becomes a fixed
+ * placeholder, the link to the profile is removed and the sign-up no longer counts as active. The division, academy,
+ * affiliation and any medal stay, so team points are kept. Payment and refund records stay for
+ * {@link #FINANCIAL_RETENTION}, then {@link FinancialRecordsSweep} removes them. Runs inside the deletion: a failure
+ * here stops it before anything else changed.
  */
 @Slf4j
 @Component

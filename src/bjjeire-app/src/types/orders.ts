@@ -144,6 +144,8 @@ export interface AdminOrderDto {
   paymentUnconfirmed: boolean
   refund?: AdminOrderRefundDto | null
   dispatch?: OrderDispatchDto | null
+  /** Set once the account it belonged to was deleted: it belongs to no account and is still fulfilled (#7023, #7025). */
+  releasedAt?: string | null
 }
 
 export interface DispatchCommand {

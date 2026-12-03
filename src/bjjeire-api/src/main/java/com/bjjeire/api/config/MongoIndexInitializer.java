@@ -245,6 +245,19 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .named("ux_account_identity")
                         .unique());
 
+        // The daily inactivity sweep (specs/004-accounts-order-history research R9): accounts not signed in to for 3
+        // years, then warned accounts whose 30 days have passed.
+        ensure(
+                Account.ENTITY_NAME,
+                new Index().on("lastSignInAt", Sort.Direction.ASC).named("ix_account_lastSignInAt"));
+
+        ensure(
+                Account.ENTITY_NAME,
+                new Index()
+                        .on("inactivityWarnedAt", Sort.Direction.ASC)
+                        .named("ix_account_inactivityWarnedAt")
+                        .sparse());
+
         ensure(
                 DeletedAccount.ENTITY_NAME,
                 new Index()

@@ -40,7 +40,40 @@ class AccountDeletionIT extends MongoIntegrationTest {
         assertThat(identityDirectory.deleted()).containsExactly(accountObjectId("aoife"));
         assertThat(mongoTemplate.findAll(AuditLogEntry.class))
                 .extracting(AuditLogEntry::getAction)
-                .containsExactly(AuditAction.Create, AuditAction.Delete);
+                .containsExactly(AuditAction.Create, AuditAction.AccountDeleted);
+    }
+
+    /**
+     * #7022: the account and every detail go at once, earlier sessions are refused, the tenant identity removal is
+     * requested, and the deletion is recorded as the holder's own (FR-026) with no personal data in the record.
+     */
+    @Test
+    @Tag("#7022")
+    void shouldEraseTheAccountRefuseEarlierSessionsAndRecordTheDeletionAsTheHoldersOwn() {
+        put(profileJson("Aoife"), AOIFE);
+        String accountId = mongoTemplate.findAll(Account.class).getFirst().getId();
+
+        assertThat(exchange(HttpMethod.DELETE, AOIFE).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        assertThat(mongoTemplate.findAll(Document.class, Account.ENTITY_NAME)).isEmpty();
+        assertThat(exchange(HttpMethod.GET, AOIFE).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(exchange(HttpMethod.GET, ME + "/competitions", AOIFE).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(identityDirectory.deleted()).containsExactly(accountObjectId("aoife"));
+        assertThat(mongoTemplate.findAll(DeletedAccount.class)).singleElement().satisfies(tombstone -> {
+            assertThat(tombstone.getDeletedBy()).isEqualTo(AccountDeletedBy.SELF);
+            assertThat(tombstone.isDirectoryDeleted()).isTrue();
+        });
+        assertThat(mongoTemplate.findAll(AuditLogEntry.class))
+                .filteredOn(entry -> entry.getAction() == AuditAction.AccountDeleted)
+                .singleElement()
+                .satisfies(entry -> {
+                    assertThat(entry.getActor()).isEqualTo("SELF");
+                    assertThat(entry.getEntityId()).isEqualTo(accountId);
+                    assertThat(entry.getAffectedCount()).isOne();
+                });
+        assertThat(mongoTemplate.findAll(Document.class, "AuditLog"))
+                .allSatisfy(entry -> assertThat(entry.toJson()).doesNotContain(accountEmail("aoife"), "Aoife"));
     }
 
     @Test
@@ -136,9 +169,13 @@ class AccountDeletionIT extends MongoIntegrationTest {
         assertThat(exchange(HttpMethod.GET, second).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
-    /** Spec edge case: a competitor with an unpaid or confirmed sign-up is told to cancel it first. */
+    /**
+     * #7027: a holder with a sign-up awaiting payment or confirmed, in a competition that has not finished, is told to
+     * cancel it first, and nothing is erased or released.
+     */
     @Test
     @Tag("#5012")
+    @Tag("#7027")
     void shouldRefuseWhileTheCompetitorHasAnActiveSignUp() throws Exception {
         put(profileJson("Aoife"), AOIFE);
         String accountId = mongoTemplate.findAll(Account.class).getFirst().getId();
@@ -155,8 +192,11 @@ class AccountDeletionIT extends MongoIntegrationTest {
 
         assertThat(refused.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(objectMapper.readTree(refused.getBody()).at("/type").asString())
-                .isEqualTo("urn:bjjeire:has-active-registration");
+                .isEqualTo("urn:bjjeire:account-deletion-blocked");
+        assertThat(objectMapper.readTree(refused.getBody()).at("/detail").asString())
+                .contains("Cancel");
         assertThat(mongoTemplate.count(new Query(), Account.class)).isOne();
+        assertThat(mongoTemplate.count(new Query(), DeletedAccount.class)).isZero();
         assertThat(identityDirectory.deleted()).isEmpty();
         assertThat(exchange(HttpMethod.GET, AOIFE).getStatusCode()).isEqualTo(HttpStatus.OK);
     }

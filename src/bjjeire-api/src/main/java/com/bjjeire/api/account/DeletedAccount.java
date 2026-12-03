@@ -28,6 +28,9 @@ public class DeletedAccount {
     private String subject;
     private Instant deletedAt;
 
+    /** Who deleted it, at the latest deletion (FR-026). */
+    private AccountDeletedBy deletedBy;
+
     /** Whether the external tenant confirmed the identity was removed. False means it must be removed by hand. */
     private boolean directoryDeleted;
 }

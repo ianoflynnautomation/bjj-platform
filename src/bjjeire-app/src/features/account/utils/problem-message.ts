@@ -57,12 +57,15 @@ export function accountProblemMessage(error: unknown): string {
   return typeof detail === 'string' && detail !== '' ? detail : errors.generic
 }
 
-/** Whether the API refused because the caller still has an active sign-up. */
+/**
+ * Whether the API refused the deletion because the caller still has an open sign-up (#7027). An open merch order
+ * never blocks it.
+ */
 export function isActiveRegistrationConflict(error: unknown): boolean {
   if (!isAxiosError(error)) {
     return false
   }
   const type: unknown = (error.response?.data as { type?: unknown } | undefined)
     ?.type
-  return type === 'urn:bjjeire:has-active-registration'
+  return type === 'urn:bjjeire:account-deletion-blocked'
 }

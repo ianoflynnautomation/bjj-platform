@@ -49,15 +49,7 @@ class AccountServiceTest {
     @Test
     @Tag("#5012")
     void shouldRemoveAProfileSavedWhileTheAccountWasBeingDeleted() {
-        AccountServiceImpl service = new AccountServiceImpl(
-                mongoTemplate,
-                auditInfoProvider,
-                auditRecorder,
-                identityDirectory,
-                new SimpleMeterRegistry(),
-                event -> {},
-                org.mockito.Mockito.mock(com.bjjeire.api.bjjeirecompetition.ResultService.class),
-                org.springframework.transaction.support.TransactionOperations.withoutTransaction());
+        AccountServiceImpl service = service();
         given(auditInfoProvider.currentInstant()).willReturn(Instant.parse("2026-05-31T00:00:00Z"));
         given(mongoTemplate.exists(any(Query.class), eq(DeletedAccount.class))).willReturn(true);
 
@@ -82,15 +74,7 @@ class AccountServiceTest {
     @Test
     @Tag("#5012")
     void shouldRefuseRatherThanFailWhenTheProfileVanishedAfterTheSave() {
-        AccountServiceImpl service = new AccountServiceImpl(
-                mongoTemplate,
-                auditInfoProvider,
-                auditRecorder,
-                identityDirectory,
-                new SimpleMeterRegistry(),
-                event -> {},
-                org.mockito.Mockito.mock(com.bjjeire.api.bjjeirecompetition.ResultService.class),
-                org.springframework.transaction.support.TransactionOperations.withoutTransaction());
+        AccountServiceImpl service = service();
         given(auditInfoProvider.currentInstant()).willReturn(Instant.parse("2026-05-31T00:00:00Z"));
 
         assertThatThrownBy(() -> service.saveOwn(CALLER, command()))
@@ -108,15 +92,7 @@ class AccountServiceTest {
     @Test
     @Tag("#5012")
     void shouldRemoveByIdentityAfterRevokingSoARacingFirstSaveIsNotLeftBehind() {
-        AccountServiceImpl service = new AccountServiceImpl(
-                mongoTemplate,
-                auditInfoProvider,
-                auditRecorder,
-                identityDirectory,
-                new SimpleMeterRegistry(),
-                event -> {},
-                org.mockito.Mockito.mock(com.bjjeire.api.bjjeirecompetition.ResultService.class),
-                org.springframework.transaction.support.TransactionOperations.withoutTransaction());
+        AccountServiceImpl service = service();
         given(mongoTemplate.findAndModify(
                         any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(DeletedAccount.class)))
                 .willReturn(DeletedAccount.builder().id("tombstone").build());
@@ -128,6 +104,25 @@ class AccountServiceTest {
                 .findAndModify(
                         any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(DeletedAccount.class));
         order.verify(mongoTemplate).remove(any(Query.class), eq(Account.class));
+    }
+
+    private AccountServiceImpl service() {
+        return new AccountServiceImpl(
+                mongoTemplate,
+                auditInfoProvider,
+                auditRecorder,
+                event -> {},
+                org.mockito.Mockito.mock(com.bjjeire.api.bjjeirecompetition.ResultService.class),
+                org.springframework.transaction.support.TransactionOperations.withoutTransaction(),
+                new AccountDeletionBlockers(new org.springframework.beans.factory.support.StaticListableBeanFactory()
+                        .getBeanProvider(AccountDeletionBlocker.class)),
+                new AccountEraser(
+                        mongoTemplate,
+                        auditInfoProvider,
+                        auditRecorder,
+                        identityDirectory,
+                        event -> {},
+                        new SimpleMeterRegistry()));
     }
 
     private static SaveAccountCommand command() {

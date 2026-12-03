@@ -284,7 +284,7 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
 
 ### Tests first
 
-- [ ] T041 [P] [US5] API ITs (T2):
+- [x] T041 [P] [US5] API ITs (T2):
   - `#7022`: after `DELETE /api/v1/account/me`, the account is gone, earlier sessions answer 401, and the tenant identity removal is requested.
   - `#7023`: owned and email-matched orders get `releasedAt` and lose `accountId`; status, payment, lines and `retainUntil` are unchanged; releasing twice changes nothing.
   - `#7024`: a new account with the same email lists no released order, but does list a guest order placed after the deletion.
@@ -292,17 +292,17 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
   - `#7026`: a released order is removed by the existing TTL at `retainUntil`.
   - `#7027`: deletion with an open competition sign-up answers 409 `account-deletion-blocked`; an undispatched paid order does not block it.
   - FR-026: the audit log gets `ACCOUNT_DELETED` (actor `SELF`) and `ACCOUNT_ORDERS_RELEASED` with ids and counts only.
-- [ ] T042 [P] [US5] API IT (T2), `AccountInactivitySweepIT` with the fixed clock:
+- [x] T042 [P] [US5] API IT (T2), `AccountInactivitySweepIT` with the fixed clock:
   - `#7033`: at 3 years without sign-in, one warning mail is sent and `inactivityWarnedAt` is set; signing in clears it.
   - `#7034`: at warning + 30 days, the account is deleted through the same path (actor `INACTIVITY`).
   - Accounts with an open sign-up or an undispatched paid order are skipped.
   - `lastSignInAt` is written at most once a day.
-- [ ] T043 [P] [US5] SPA test, `features/account/**/__tests__`: the delete dialog states what is erased, what is kept for six years, that kept orders never return, and that undispatched orders are still sent (`#7021`). The blocked state shows the cancel-sign-up message (`#7027`).
-- [ ] T044 [US5] List the T6 scenarios `#7021`, `#7022` and `#7024` for `bjjeire-tests/specs/features/accounts.md`. Deletion scenarios use a fresh account per test, never the shared seed.
+- [x] T043 [P] [US5] SPA test, `features/account/**/__tests__`: the delete dialog states what is erased, what is kept for six years, that kept orders never return, and that undispatched orders are still sent (`#7021`). The blocked state shows the cancel-sign-up message (`#7027`).
+- [x] T044 [US5] _(listed 2026-12-02; tests not written)_ List the T6 scenarios `#7021`, `#7022` and `#7024` for `bjjeire-tests/specs/features/accounts.md`. Deletion scenarios use a fresh account per test, never the shared seed.
 
 ### Implementation
 
-- [ ] T045 [US5] API:
+- [x] T045 [US5] _(as built 2026-12-02: `AccountDeleting` carries `deletedBy` too, for the release's audit actor; `Account.directoryObjectId` stores the `oid` so a deletion without the holder's token can still remove the tenant identity; audit actions follow the enum's PascalCase: `AccountDeleted`, `AccountOrdersReleased`, `AccountInactivityWarned`; the organiser's order list shows `releasedAt`)_ API:
   - **`account`:**
     - `AccountDeleting(accountId)` is published synchronously before erasure;
     - the published lookup gives the verified email while the account exists;
@@ -315,8 +315,8 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
   - **Audit:** the new `AuditLog` actions.
 
   Makes T041 and T042 pass.
-- [ ] T046 [US5] SPA: the delete dialog copy and the blocked state, in `config/content/account.ts`. Makes T043 pass.
-- [ ] T047 [US5] Living specs:
+- [x] T046 [US5] SPA: the delete dialog copy and the blocked state, in `config/content/account.ts`. Makes T043 pass.
+- [x] T047 [US5] Living specs:
   - `specs/features/accounts.md` US5;
   - `specs/features/competitions.md` "Account deletion": the event is renamed, and the anonymisation is unchanged;
   - traceability rows `#7021`–`#7027`, `#7033` and `#7034`;

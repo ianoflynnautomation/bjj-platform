@@ -411,6 +411,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
                         ? null
                         : new OrderDispatchDto(
                                 order.getDispatch().getDispatchedAt(),
-                                order.getDispatch().getTrackingReference()));
+                                order.getDispatch().getTrackingReference()),
+                order.getReleasedAt());
     }
 }

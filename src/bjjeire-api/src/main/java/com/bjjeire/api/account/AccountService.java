@@ -32,12 +32,13 @@ public interface AccountService {
     CompetitorHistoryDto getOwnHistory(AccountIdentity caller);
 
     /**
-     * Deletes the caller's account: the profile, then the sign-in identity. From then on the identity's tokens are
-     * refused, even if the directory could not be reached.
+     * Deletes the caller's account (#7022): its sign-ups are anonymised and its orders released (#7023), then the
+     * account and the sign-in identity are erased. From then on the identity's tokens are refused, even if the
+     * directory could not be reached.
      *
      * @param caller the identity from the token
-     * @throws org.springframework.web.server.ResponseStatusException 409 {@code has-active-registration} while a
-     *     sign-up is awaiting payment or confirmed
+     * @throws org.springframework.web.server.ResponseStatusException 409 {@code account-deletion-blocked} while a
+     *     sign-up is awaiting payment or confirmed in a competition that has not finished (#7027)
      */
     void deleteOwn(AccountIdentity caller);
 

@@ -1,6 +1,6 @@
 # Feature: Accounts and order history
 
-**Status**: In progress. User Stories 1 (one account for competitions and the shop), 2 (orders placed while signed in) 3 (guest orders by verified email) and 4 (email-code sign-in; the code checks themselves, `#7017`, wait for the account tenant and a preview check) are shipped. User Stories 5–7 (deletion and inactivity, organiser tools, data export) are designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
+**Status**: In progress. User Stories 1 (one account for competitions and the shop), 2 (orders placed while signed in) 3 (guest orders by verified email), 4 (email-code sign-in; the code checks themselves, `#7017`, wait for the account tenant and a preview check) and 5 (deletion, released orders and inactivity) are shipped. User Stories 6 and 7 (data export, organiser tools) are designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
 **Design record**: [../004-accounts-order-history/](../004-accounts-order-history/spec.md)
 **Decision**: [ADR-0019](../../docs/adr/0019-one-account-orders-read-through-it.md) (amends ADR-0012 and ADR-0016, supersedes ADR-0018)
 **Database**: [account.md](../database-contracts/account.md), [merch-order.md](../database-contracts/merch-order.md)
@@ -127,7 +127,42 @@ How it behaves:
 - **Local stack.** The local sign-in (ADR-0014) takes a typed email and no code, and its token carries that email, so every other story can be tested without the tenant.
 - **Order links.** Every order mail ends with "View your order: <site>/account/orders/{id}" (User Story 2). Opened signed out, that page shows the sign-in first, and after it the order on the same address. Opened while signed in with an email the order is not linked to, it says "This order is not in this account. Orders appear in the account signed in with the email they were placed with.", then "You are signed in as <email>. Sign in with the email the order was placed with to see it.", with "All my orders" and "Sign in with another email". The latter signs out of the tenant and shows the sign-in again on the same address. An unknown order reads the same, so the page never says whether an order exists (`#7010`). Signing out, or switching email this way, clears everything cached for the account, its orders and checkout's signed-in name and email included, so the next person to sign in on the page sees nothing of the previous one.
 
-## User Stories 5–7
+## User Story 5 — Deleting an account erases the person, keeps the accounting records, and never brings orders back (P1)
+
+An account holder deletes their account. Their account and personal details
+are erased at once. The orders the law requires BJJ Éire to keep are kept,
+belong to nobody, and are seen only by the organiser until their retention
+ends. An account nobody signs in to for 3 years is warned, then deleted the
+same way.
+
+**Independent Test**: with an account that has a paid, undispatched order and
+an older dispatched one, delete the account. The account is gone and sign-in
+starts a new account. The organiser still sees both orders, marked released,
+and can dispatch the open one, which mails the shopper. Create a new account
+with the same email: no order appears.
+
+**Acceptance Scenarios**:
+
+1. Given a signed-in account holder, when they choose to delete their account, then before confirming they are told that their account, details and competitor details are erased now; that their orders are kept for six years after payment because the law requires accounting records, are no longer linked to them, and will not reappear if they sign up again; and that any order not yet dispatched will still be sent to them (`#7021`)
+2. Given an account holder confirms deletion, when it completes, then their account, basic details and competitor details are erased, they are signed out, and earlier sessions are refused (`#7022`)
+3. Given an account with linked orders, guest orders under its verified email, or both, when it is deleted, then every one of those orders becomes a released order: kept with its accounting and delivery records, belonging to no account, and visible only to the organiser (`#7023`)
+4. Given released orders placed with an email address, when anyone later creates an account or signs in with that address, then none of the released orders appear in that account; guest orders placed with that address after the deletion do (`#7024`)
+5. Given a released order that was paid but not dispatched, when the organiser dispatches, cancels or refunds it, then it is handled as any other order, and the shopper is emailed at the order's email address, with no account link (`#7025`)
+6. Given a released order, when its retention period ends (six years after payment), then it is deleted with the rest of its personal data, as any other order (`#7026`)
+7. Given a competition sign-up awaiting payment or confirmed in a competition that has not finished, when its holder asks to delete their account, then deletion is refused and they are told to cancel the sign-up first; an open merch order never blocks deletion (`#7027`)
+8. Given an account nobody has signed in to for 3 years, with no open competition sign-up and no paid order still to dispatch, when that point is reached, then its holder is mailed that the account will be deleted in 30 days unless they sign in; signing in at any time before then keeps the account and restarts the 3 years (`#7033`)
+9. Given the 30 days have passed with no sign-in, when the account is deleted, then the result is the same as self-service deletion, recorded as automatic; an account with an open competition sign-up or an undispatched paid order is not warned or deleted until that closes (`#7034`)
+
+How it behaves:
+
+- **The dialog.** "Delete my account" on Details opens a confirmation that lists: "Your account, your details and your competitor details are erased now.", "Your merch orders are kept for six years after payment, because the law requires us to keep accounting records. They will no longer be linked to you.", "Kept orders will not come back if you make a new account, even with the same email address." and "Any order not yet dispatched will still be sent to you, and we will still email you about it.", after the competition line about podiums. "Yes, delete my account" deletes; "Keep my account" closes it.
+- **Refused.** With an open sign-up, `DELETE /api/v1/account/me` answers 409 `urn:bjjeire:account-deletion-blocked` and the page says "You have a sign-up that is awaiting payment or confirmed. Cancel it before deleting your account." The holder stays signed in and nothing is erased or released.
+- **One path.** The holder, the organiser (User Story 7) and the inactivity sweep delete the same way ([account.md](../database-contracts/account.md) § Account deletion): each feature's blocker is asked, `AccountDeleting` anonymises sign-ups and releases orders while the account can still be read, then the identity is revoked, the account removed and the tenant identity deleted. Without the holder's token, the tenant identity is found by the `oid` stored at the last sign-in.
+- **Released orders.** Linked orders, by owner or by the email the sign-in last vouched for, get `releasedAt` and lose `accountId` ([merch-order.md](../database-contracts/merch-order.md) § Release). Everything else on the order stays, retention included. The organiser's orders list marks them "Released: the account was deleted. Kept for accounting; mails carry no account link." Their mails end without "View your order".
+- **Records.** The audit log gets `AccountDeleted` (actor `SELF`, `ORGANISER` or `INACTIVITY`) and `AccountOrdersReleased` (the account id, the order ids, the count). Neither holds the email, name or sign-in subject (FR-026). `DeletedAccount.deletedBy` says who deleted.
+- **Inactivity.** Every account request, and every save, counts as a sign-in: `lastSignInAt` is written at most once a day, and a sign-in clears a warning. A daily sweep (03:30 UTC) mails "Your BJJ Éire account will be deleted in 30 days" to an account not signed in to for 3 calendar years, naming the date and linking to `<site>/account`, then deletes it as `INACTIVITY` once the warning is 30 days old. An open sign-up blocks both steps; a paid order not yet dispatched (status `CONFIRMED`, owned or under the email) blocks the sweep only. An account with no verified email is marked warned without a mail, and logged. While both features are off the sweep does nothing, because the holder could not sign in to keep the account.
+
+## User Stories 6 and 7
 
 Not built. See [specs/004-accounts-order-history/spec.md](../004-accounts-order-history/spec.md).
 
@@ -144,7 +179,16 @@ Not built. See [specs/004-accounts-order-history/spec.md](../004-accounts-order-
 - **FR-014**, **FR-014a**: No route or mail opens an order without sign-in; the return page shows the number and payment state only. Built.
 - **FR-007**: Sign-in and account creation by email and a one-time code. Built in the SPA; the code's rules are the account tenant's, checked in preview (`#7017`).
 - **FR-009**: Email code is the only sign-in; no password to create, reset or forget. Built.
-- **FR-015**: Every order mail links to the order in the account, which opens after sign-in. Built (the released-order case comes with User Story 5).
+- **FR-015**: Every order mail links to the order in the account, which opens after sign-in, except mails about a released order. Built.
+- **FR-016**: The holder is told before deletion what is erased, what is kept, why, for how long, and that kept orders never return. Built.
+- **FR-017**: Deletion erases the account and its details at once, signs the holder out and refuses earlier sessions. Built.
+- **FR-018**, **FR-019**: Deletion releases every linked order, by owner or verified email; a released order never links again. Built.
+- **FR-020**: A released order stays dispatchable, cancellable and refundable, mailed to its email. Built.
+- **FR-021**: An open merch order never blocks deletion; an open sign-up still does. Built.
+- **FR-022**: Deletion keeps the competitions anonymisation. Built (unchanged).
+- **FR-026**: Each deletion and release is audited with ids and counts only. Built (the export's record comes with User Story 6).
+- **FR-027**: Order retention is unchanged, released orders included. Built.
+- **FR-031**: Inactive accounts are warned after 3 years and deleted 30 days later, skipping open sign-ups and undispatched paid orders. Built.
 - **FR-005**: Competition sign-up rules are unchanged. Built.
 - **FR-006**: An account grants nothing the organiser's sign-in grants. Unchanged from ADR-0012.
 - The rest of the design record's requirements are not built.

@@ -292,6 +292,23 @@ describe('AdminShopPage: orders', () => {
     expect(await screen.findByText(copy.paymentUnconfirmed)).toBeInTheDocument()
   })
 
+  // #7023, #7025: a released order belongs to no account; the organiser still fulfils it.
+  it('given an order released by an account deletion, then the list marks it released and only that one', async () => {
+    signedIn()
+    seedAdminOrders([
+      createAdminOrder({
+        number: 'BJE-RELEASED',
+        releasedAt: '2026-05-31T00:00:00Z',
+      }),
+      createAdminOrder({ number: 'BJE-LINKED' }),
+    ])
+    renderAdminShopPage(ORDERS)
+
+    expect(await screen.findAllByText(copy.released)).toHaveLength(1)
+    const releasedRow = screen.getByText('BJE-RELEASED').closest('tr')
+    expect(releasedRow).toHaveTextContent(copy.released)
+  })
+
   // #6018
   it('given no orders, then the tab says so', async () => {
     signedIn()
