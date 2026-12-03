@@ -25,6 +25,16 @@ export const getOwnHistory = (): Promise<CompetitorHistoryDto> =>
 
 export const deleteOwnAccount = (): Promise<void> => api.delete(ME)
 
+/** The API's file name for the data export, from its Content-Disposition (#7028). */
+export const ACCOUNT_DATA_FILE_NAME = 'bjjeire-account-data.json'
+
+/**
+ * Everything BJJ Éire holds about the holder, as the JSON text the API sends
+ * (#7028). Kept as text so the saved file is exactly what the API wrote.
+ */
+export const exportOwnData = (): Promise<string> =>
+  api.get(`${ME}/export`, { responseType: 'text' })
+
 /**
  * Every gym in the directory, for the academy picker to search. The directory
  * has no name search, and is small enough to filter in the browser.

@@ -9,6 +9,10 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -30,8 +34,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(ApiRoutes.ACCOUNT + "/me")
 public class AccountController {
     private static final String PROBLEM = "application/problem+json";
+    private static final String EXPORT_FILENAME = "bjjeire-account-data.json";
 
     private final AccountService accountService;
+    private final AccountExportService exportService;
 
     @GetMapping
     @Operation(
@@ -69,6 +75,34 @@ public class AccountController {
     public ResponseEntity<CompetitorHistoryDto> getOwnHistory(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok(accountService.getOwnHistory(AccountIdentity.from(jwt)));
+    }
+
+    @GetMapping(value = "/export", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            summary = "Download your data",
+            description = "Everything BJJ Éire holds about you, as one JSON file named bjjeire-account-data.json: your"
+                    + " details, competitor details, every competition sign-up with its payment, refund and medal, and"
+                    + " every merch order linked to your account. Nothing about anyone else, and no payment provider"
+                    + " ids; BJJ Éire never holds card details. Each download is recorded. Five downloads an hour;"
+                    + " past that 429 rate-limit-exceeded with Retry-After.")
+    @ApiResponse(responseCode = "200", description = "The file")
+    @ApiResponse(
+            responseCode = "429",
+            description = "rate-limit-exceeded: too many downloads in the last hour",
+            content = @Content(mediaType = PROBLEM))
+    public ResponseEntity<AccountDataExportDto> exportOwnData(
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(EXPORT_FILENAME)
+                                .build()
+                                .toString())
+                // Personal data: never kept by a browser or proxy cache.
+                .cacheControl(CacheControl.noStore())
+                .body(exportService.exportOwn(AccountIdentity.from(jwt)));
     }
 
     @DeleteMapping

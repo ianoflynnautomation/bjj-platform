@@ -89,6 +89,7 @@ class AccountPrivacyIT extends MongoIntegrationTest {
                 .containsExactlyInAnyOrder(
                         ME,
                         ME + "/competitions",
+                        ME + "/export",
                         ApiRoutes.ACCOUNT_ORDERS,
                         ApiRoutes.ACCOUNT_ORDERS + "/{id}",
                         ApiRoutes.ACCOUNT_ORDERS + "/{id}/checkout");

@@ -1,6 +1,6 @@
 # Feature: Accounts and order history
 
-**Status**: In progress. User Stories 1 (one account for competitions and the shop), 2 (orders placed while signed in) 3 (guest orders by verified email), 4 (email-code sign-in; the code checks themselves, `#7017`, wait for the account tenant and a preview check), 5 (deletion, released orders and inactivity) and 7 (organiser account tools) are shipped. User Story 6 (data export) is designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
+**Status**: In progress. User Stories 1 (one account for competitions and the shop), 2 (orders placed while signed in) 3 (guest orders by verified email), 4 (email-code sign-in; the code checks themselves, `#7017`, wait for the account tenant and a preview check), 5 (deletion, released orders and inactivity), 6 (data export) and 7 (organiser account tools) are shipped.
 **Design record**: [../004-accounts-order-history/](../004-accounts-order-history/spec.md)
 **Decision**: [ADR-0019](../../docs/adr/0019-one-account-orders-read-through-it.md) (amends ADR-0012 and ADR-0016, supersedes ADR-0018)
 **Database**: [account.md](../database-contracts/account.md), [merch-order.md](../database-contracts/merch-order.md)
@@ -162,9 +162,28 @@ How it behaves:
 - **Records.** The audit log gets `AccountDeleted` (actor `SELF`, `ORGANISER` or `INACTIVITY`) and `AccountOrdersReleased` (the account id, the order ids, the count). Neither holds the email, name or sign-in subject (FR-026). `DeletedAccount.deletedBy` says who deleted.
 - **Inactivity.** Every account request, and every save, counts as a sign-in: `lastSignInAt` is written at most once a day, and a sign-in clears a warning. A daily sweep (03:30 UTC) mails "Your BJJ Éire account will be deleted in 30 days" to an account not signed in to for 3 calendar years, naming the date and linking to `<site>/account`, then deletes it as `INACTIVITY` once the warning is 30 days old. An open sign-up blocks both steps; a paid order not yet dispatched (status `CONFIRMED`, owned or under the email) blocks the sweep only. An account with no verified email is marked warned without a mail, and logged. While both features are off the sweep does nothing, because the holder could not sign in to keep the account.
 
-## User Story 6
+## User Story 6 — Download everything BJJ Éire holds about you (P3)
 
-Not built. See [specs/004-accounts-order-history/spec.md](../004-accounts-order-history/spec.md).
+An account holder downloads a copy of their data: their details, competitor
+details, competition sign-ups and results, and their orders.
+
+**Independent Test**: with an account that has sign-ups and orders, choose
+"Download my data". The file holds every item the account shows, in a common
+machine-readable format, and nothing about anyone else.
+
+**Acceptance Scenarios**:
+
+1. Given a signed-in account holder, when they choose "Download my data", then they receive one file in a common machine-readable format, with their basic details, competitor details, every competition sign-up with its payment, refund and medal, and every linked order with its items, amounts, delivery details and status (`#7028`)
+2. Given the export, when it is produced, then it contains nothing about any other person: no other competitor's name in a division, no organiser notes, and no payment card details, which BJJ Éire never holds (`#7029`)
+
+How it behaves:
+
+- **Where.** "Download my data" sits in the account's Account section, beside "Sign out" and "Delete my account", while the account is reachable (either flag on). While the file is prepared the button reads "Preparing your data...". The browser saves `bjjeire-account-data.json` exactly as the API sent it.
+- **The file.** `GET /api/v1/account/me/export` answers JSON as an attachment named `bjjeire-account-data.json`, never cached (`Cache-Control: no-store`). It holds `exportedAt`; `account` (email, names, created, last signed in, and a pending inactivity warning); `competitorDetails`; `competitionSignUps`, newest first, each with competition name and date, division, status, the public display name, academy and affiliation, consent times, cancellation time and who cancelled, payment (amount, currency, status, paid at), refund (amount, status, asked and completed) and the medal it won; and `orders`, newest first, each with number, status, created, lines (product, kind, size, quantity, unit price), items, delivery and total, currency, email, delivery address, paid, expired, dispatch (when and tracking reference) and refund. A field with no value is left out. Every section is exported whatever the flags, because the data is held either way.
+- **Which orders.** The linked orders, by the same rule as the orders section: placed signed in, or guest orders under the email the sign-in vouches for now; never a released order, another account's, or another email's.
+- **Nothing about anyone else.** No other sign-up of the division or its podium, no account id, sign-in issuer, subject or tenant id, no Stripe session, payment, refund id or checkout page, no client address, no organiser name on a dispatch, refund or result, and no refund failure note. BJJ Éire holds no card details.
+- **Before the first save.** Nothing is stored yet: the file holds the sign-in email and empty lists, and nothing is recorded.
+- **Records and limit.** Each export is recorded as `AccountDataExported`, actor `SELF`, with the account id only (FR-026). Five exports an hour per account (requests sent at the same moment may pass a few more): past that the API answers 429 `urn:bjjeire:rate-limit-exceeded` with `Retry-After`, and the page says "You have downloaded your data several times in the last hour. Please try again later." Any other failure says "Your data could not be downloaded. Please try again."
 
 ## User Story 7 — The organiser handles account requests that arrive by email (P2)
 
@@ -214,7 +233,7 @@ How it behaves:
 - **FR-020**: A released order stays dispatchable, cancellable and refundable, mailed to its email. Built.
 - **FR-021**: An open merch order never blocks deletion; an open sign-up still does. Built.
 - **FR-022**: Deletion keeps the competitions anonymisation. Built (unchanged).
-- **FR-026**: Each deletion and release is audited with ids and counts only. Built (the export's record comes with User Story 6).
+- **FR-026**: Each deletion, release and data export is audited with ids and counts only. Built.
 - **FR-027**: Order retention is unchanged, released orders included. Built.
 - **FR-031**: Inactive accounts are warned after 3 years and deleted 30 days later, skipping open sign-ups and undispatched paid orders. Built.
 - **FR-005**: Competition sign-up rules are unchanged. Built.
@@ -222,4 +241,6 @@ How it behaves:
 - **FR-028**: The organiser finds an account by its exact email and sees its details, competitor details, sign-ups and linked orders. Built.
 - **FR-029**: The organiser deletes an account on request with the self-service rules, recorded as the organiser's. Built.
 - **FR-030**: The organiser cannot change an account's details, and only the organiser may search accounts. Built.
+- **FR-023**: The holder downloads, at any time, one JSON file with all the personal data the account area shows. Built.
+- **FR-024**: The export contains nothing about any other person. Built.
 - The rest of the design record's requirements are not built.

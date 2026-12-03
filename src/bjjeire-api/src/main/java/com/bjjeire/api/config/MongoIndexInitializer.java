@@ -266,6 +266,15 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .named("ix_account_email")
                         .sparse());
 
+        // The export's per-account limit counts the holder's exports in the last hour (research R7).
+        ensure(
+                "AuditLog",
+                new Index()
+                        .on("action", Sort.Direction.ASC)
+                        .on("entityId", Sort.Direction.ASC)
+                        .on("timestampUtc", Sort.Direction.ASC)
+                        .named("ix_auditLog_action_entityId_timestampUtc"));
+
         ensure(
                 DeletedAccount.ENTITY_NAME,
                 new Index()

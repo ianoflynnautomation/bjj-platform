@@ -96,6 +96,11 @@ export const account = {
   account: {
     heading: 'Account',
     signOut: 'Sign out',
+    exportData: 'Download my data',
+    exporting: 'Preparing your data...',
+    exportFailed: 'Your data could not be downloaded. Please try again.',
+    exportTooMany:
+      'You have downloaded your data several times in the last hour. Please try again later.',
     delete: 'Delete my account',
     deleteWarning:
       'This removes your account and your sign-in. It cannot be undone. Results you have won stay on past podiums without your name.',

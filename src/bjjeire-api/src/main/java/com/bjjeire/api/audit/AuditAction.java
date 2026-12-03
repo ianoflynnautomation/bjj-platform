@@ -13,5 +13,7 @@ public enum AuditAction {
     /** A deleted account's orders were released: the account id, the order ids and their count (FR-026). */
     AccountOrdersReleased,
     /** An inactive account was warned it will be deleted (FR-031). */
-    AccountInactivityWarned
+    AccountInactivityWarned,
+    /** An account holder downloaded their data; the actor is SELF and the entity the account id (FR-026). */
+    AccountDataExported
 }

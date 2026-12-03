@@ -98,6 +98,7 @@ Declared in `config/MongoIndexInitializer`.
 | `ix_account_lastSignInAt` | `Account` | `lastSignInAt` | | the inactivity sweep: accounts not signed in to for 3 years (`#7033`) |
 | `ix_account_inactivityWarnedAt` | `Account` | `inactivityWarnedAt` | sparse | the inactivity sweep: warned accounts whose 30 days have passed (`#7034`) |
 | `ix_account_email` | `Account` | `email` | sparse, not unique | the organiser's lookup by exact email (`#7030`, research R8) |
+| `ix_auditLog_action_entityId_timestampUtc` | `AuditLog` | `action`, `entityId`, `timestampUtc` | | the data export's limit: the account's `AccountDataExported` records in the last hour (`#7028`, research R7) |
 
 ## Account deletion
 
@@ -111,6 +112,10 @@ organiser (`ORGANISER`, User Story 7) or the inactivity sweep (`INACTIVITY`, `#7
 3. `DeletedAccount` is upserted with `deletedAt` and `deletedBy`, so the identity's tokens stop working.
 4. The `Account` document is removed by (`issuer`, `subject`). Removing by identity after step 3 catches a first save that raced the delete; a save that lands later finds the tombstone, removes its own document and answers 401. `AuditLog` gets `AccountDeleted` with the account id, count 1 and the actor `SELF`, `ORGANISER` or `INACTIVITY`: never the subject, email or name (FR-026).
 5. Graph deletes the user by `oid`: the holder's token claim, or `directoryObjectId` when there is no token (not `sub`: Entra issues a different `sub` per application). A failure is logged and counted; the response is still 204.
+
+## Data export
+
+`GET /api/v1/account/me/export` (User Story 6, research R7) reads the account and asks each feature for its part: `registration` adds the account's sign-ups, `order` its linked orders ([merch-order.md](merch-order.md) § Linked orders). The export writes nothing to the account itself; like every account request it counts as a sign-in (§ Inactivity). `AuditLog` gets `AccountDataExported` with the account id, count 1 and the actor `SELF` (FR-026). Five such records in the last hour refuse the next export with 429. The count and the record are separate steps, so requests sent at the same moment can pass a few more; the request-rate limit bounds them. Before the first save there is no `Account` and nothing is recorded.
 
 ## Inactivity
 

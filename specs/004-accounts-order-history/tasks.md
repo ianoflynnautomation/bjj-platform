@@ -363,22 +363,22 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
 
 ### Tests first
 
-- [ ] T054 [P] [US6] API ITs (T2):
+- [x] T054 [P] [US6] API ITs (T2):
   - `#7028`: `GET /api/v1/account/me/export` returns `application/json` with `Content-Disposition: attachment; filename=bjjeire-account-data.json`. It holds the basic details, competitor details, every sign-up with payment, refund and medal, and every linked order.
   - `#7029`: it holds no other competitor's name, no organiser-only field and no payment provider id.
   - FR-026: each export is audited (`ACCOUNT_DATA_EXPORTED`), and the route is rate-limited per account.
-- [ ] T055 [P] [US6] SPA test, `features/account/**/__tests__`: "Download my data" requests the export and saves the file (`#7028`).
-- [ ] T056 [US6] List the T6 scenario `#7028` for `bjjeire-tests/specs/features/accounts.md`, as the seeded medallist.
+- [x] T055 [P] [US6] SPA test, `features/account/**/__tests__`: "Download my data" requests the export and saves the file (`#7028`).
+- [x] T056 [US6] List the T6 scenario `#7028` for `bjjeire-tests/specs/features/accounts.md`, as the seeded medallist.
 
 ### Implementation
 
-- [ ] T057 [US6] API:
+- [x] T057 [US6] API:
   - **`account`:** the `AccountDataContributor` interface and the export route.
   - **`registration` and `order`:** their contributors.
 
   Makes T054 pass.
-- [ ] T058 [US6] SPA: the export button, with copy in `config/content/account.ts`. Makes T055 pass.
-- [ ] T059 [US6] Living specs: `specs/features/accounts.md` US6, and traceability rows `#7028` and `#7029`.
+- [x] T058 [US6] SPA: the export button, with copy in `config/content/account.ts`. Makes T055 pass.
+- [x] T059 [US6] Living specs: `specs/features/accounts.md` US6, and traceability rows `#7028` and `#7029`.
 
 **Checkpoint**: quickstart § 6 passes.
 

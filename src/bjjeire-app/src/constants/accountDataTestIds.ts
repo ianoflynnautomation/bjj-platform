@@ -31,6 +31,8 @@ export const AccountProfileTestIds = {
   DELETE_CONFIRM: 'competitor-delete-account-confirm',
   DELETE_CANCEL: 'competitor-delete-account-cancel',
   DELETE_ERROR: 'competitor-delete-account-error',
+  EXPORT: 'account-export-data',
+  EXPORT_ERROR: 'account-export-data-error',
 }
 
 /** The account's sections (#7002). New ids use account names; older ones keep theirs until bjjeire-tests moves (T064). */

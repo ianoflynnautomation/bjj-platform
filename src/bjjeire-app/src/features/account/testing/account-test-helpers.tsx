@@ -83,6 +83,35 @@ export function seedDeleteAccount(status: 204 | 409 = 204): Captured<null> {
   return captured
 }
 
+/** The data export (#7028): the file's JSON text, or the 429 sent past the hourly limit. */
+export function seedAccountDataExport(body: string | 429): Captured<null> {
+  const captured: Captured<null> = { calls: [], authorization: [] }
+  server.use(
+    http.get(`${ACCOUNT_ME_API}/export`, ({ request }) => {
+      captured.calls.push(null)
+      captured.authorization.push(request.headers.get('Authorization'))
+      return body === 429
+        ? HttpResponse.json(
+            {
+              type: 'urn:bjjeire:rate-limit-exceeded',
+              status: 429,
+              detail:
+                'You have downloaded your data 5 times in the last hour. Try again later.',
+            },
+            { status: 429, headers: { 'Retry-After': '1200' } }
+          )
+        : new HttpResponse(body, {
+            headers: {
+              'Content-Type': 'application/json',
+              'Content-Disposition':
+                'attachment; filename="bjjeire-account-data.json"',
+            },
+          })
+    })
+  )
+  return captured
+}
+
 export function seedDirectoryGyms(gyms: GymDto[]): void {
   server.use(
     http.get(GYMS_API, () => HttpResponse.json(createPaginatedGyms(gyms, 1, 1)))
