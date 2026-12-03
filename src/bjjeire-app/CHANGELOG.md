@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.55](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.54...frontend-v0.1.55) (2026-12-03)
+
+
+### Features
+
+* admin users search feature ([#303](https://github.com/ianoflynnautomation/bjjeire/issues/303)) ([39bc293](https://github.com/ianoflynnautomation/bjjeire/commit/39bc2933f5bbbbc08222eead19a6fcd6f2c38644))
+
 ## [0.1.54](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.53...frontend-v0.1.54) (2026-12-03)
 
 

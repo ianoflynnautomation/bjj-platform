@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.44](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.43...api-v0.1.44) (2026-12-03)
+
+
+### Features
+
+* admin users search feature ([#303](https://github.com/ianoflynnautomation/bjjeire/issues/303)) ([39bc293](https://github.com/ianoflynnautomation/bjjeire/commit/39bc2933f5bbbbc08222eead19a6fcd6f2c38644))
+
 ## [0.1.43](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.42...api-v0.1.43) (2026-12-03)
 
 
