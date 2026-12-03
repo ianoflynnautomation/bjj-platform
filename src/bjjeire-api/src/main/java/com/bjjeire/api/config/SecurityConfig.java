@@ -131,30 +131,8 @@ public class SecurityConfig {
                                     ApiRoutes.DONATE + "/**",
                                     ApiRoutes.GYM + "/**",
                                     ApiRoutes.STORE + "/**")
-                            .permitAll()
-                            // BJJ Éire competition feature (ADR-0012, ADR-0013). Order matters: the first match wins,
-                            // and
-                            // everything not named here falls through to the writer-only rules below.
-                            // Every method, so a method the route lacks answers 405, not 401. Only POST is mapped,
-                            // and its controller verifies the Stripe signature.
-                            .requestMatchers(ApiRoutes.STRIPE_WEBHOOK)
-                            .permitAll()
-                            .requestMatchers(ApiRoutes.ACCOUNT + "/**", ApiRoutes.REGISTRATION + "/**")
-                            .access(accountHolder)
-                            // No method restriction on these: Spring MVC serves HEAD through the GET handler.
-                            .requestMatchers(ApiRoutes.BJJEIRE_COMPETITION + "/*/eligible-division")
-                            .access(accountHolder)
-                            .requestMatchers(
-                                    ApiRoutes.BJJEIRE_COMPETITION + "/admin",
-                                    ApiRoutes.BJJEIRE_COMPETITION + "/admin/**",
-                                    ApiRoutes.BJJEIRE_COMPETITION + "/*/registration",
-                                    ApiRoutes.BJJEIRE_COMPETITION + "/*/registration/**")
-                            .hasAuthority(writerAuthority)
-                            .requestMatchers(
-                                    HttpMethod.GET,
-                                    ApiRoutes.BJJEIRE_COMPETITION,
-                                    ApiRoutes.BJJEIRE_COMPETITION + "/**")
                             .permitAll();
+                    accountAndCompetitionRules(authorize, writerAuthority, accountHolder);
                     // Ahead of the writer-only catch-all below.
                     merchRules(authorize, writerAuthority, guestOrAccountHolder(accountHolder));
                     writerCatchAll(authorize, writerAuthority, workforceAccount);
@@ -163,6 +141,38 @@ public class SecurityConfig {
                         .accessDeniedHandler(problemHandlers)
                         .jwt(jwt -> jwt.decoder(routingDecoder).jwtAuthenticationConverter(jwtAuthenticationConverter)))
                 .build();
+    }
+
+    /**
+     * The account (ADR-0019) and the BJJ Éire competition feature (ADR-0012, ADR-0013). Order matters: the first match
+     * wins, and everything not named here falls through to the writer-only rules.
+     */
+    private static void accountAndCompetitionRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
+            String writerAuthority,
+            AuthorizationManager<RequestAuthorizationContext> accountHolder) {
+        authorize
+                // Every method, so a method the route lacks answers 405, not 401. Only POST is mapped, and its
+                // controller verifies the Stripe signature.
+                .requestMatchers(ApiRoutes.STRIPE_WEBHOOK)
+                .permitAll()
+                // The organiser's account tools (research R8), above the account holder's rule, which would otherwise
+                // match /account/admin. Every method, so PUT and PATCH answer 405 to the organiser (#7032).
+                .requestMatchers(ApiRoutes.ACCOUNT + "/admin", ApiRoutes.ACCOUNT + "/admin/**")
+                .hasAuthority(writerAuthority)
+                .requestMatchers(ApiRoutes.ACCOUNT + "/**", ApiRoutes.REGISTRATION + "/**")
+                .access(accountHolder)
+                // No method restriction on these: Spring MVC serves HEAD through the GET handler.
+                .requestMatchers(ApiRoutes.BJJEIRE_COMPETITION + "/*/eligible-division")
+                .access(accountHolder)
+                .requestMatchers(
+                        ApiRoutes.BJJEIRE_COMPETITION + "/admin",
+                        ApiRoutes.BJJEIRE_COMPETITION + "/admin/**",
+                        ApiRoutes.BJJEIRE_COMPETITION + "/*/registration",
+                        ApiRoutes.BJJEIRE_COMPETITION + "/*/registration/**")
+                .hasAuthority(writerAuthority)
+                .requestMatchers(HttpMethod.GET, ApiRoutes.BJJEIRE_COMPETITION, ApiRoutes.BJJEIRE_COMPETITION + "/**")
+                .permitAll();
     }
 
     /**

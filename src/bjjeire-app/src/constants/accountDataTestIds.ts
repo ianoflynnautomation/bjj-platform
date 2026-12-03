@@ -55,3 +55,20 @@ export const AccountOrdersTestIds = {
 export const CompetitorDetailsStepTestIds = {
   ROOT: 'competitor-details-step',
 }
+
+/** The organiser's account tools at /admin/accounts (#7030–#7032). */
+export const AccountAdminTestIds = {
+  ROOT: 'account-admin-page',
+  SEARCH: 'account-admin-search',
+  SEARCH_SUBMIT: 'account-admin-search-submit',
+  NOT_FOUND: 'account-admin-not-found',
+  ERROR: 'account-admin-error',
+  ACCOUNT: 'account-admin-account',
+  SIGN_UP_ROW: 'account-admin-sign-up-row',
+  ORDER_ROW: 'account-admin-order-row',
+  DELETE: 'account-admin-delete',
+  DELETE_CONFIRM: 'account-admin-delete-confirm',
+  DELETE_CANCEL: 'account-admin-delete-cancel',
+  DELETE_ERROR: 'account-admin-delete-error',
+  DELETED: 'account-admin-deleted',
+}

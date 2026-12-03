@@ -334,22 +334,22 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
 
 ### Tests first
 
-- [ ] T048 [P] [US7] API ITs (T2):
+- [x] T048 [P] [US7] _(as built 2026-12-03: `AccountAdminIT`; `AccountPrivacyIT` now pins the holder's routes and the two admin routes separately)_ API ITs (T2):
   - `#7030`: `GET /api/v1/account/admin?email=` with the exact, normalised email returns basic details, competitor details, a sign-ups summary and a linked-orders summary; a partial email answers 404.
   - `#7031`: `DELETE /api/v1/account/admin/{id}` has the same results as self-service, including the 409 refusal and audit actor `ORGANISER`.
   - `#7032`: an account token, an anonymous caller and a competitor-tenant token are refused; no PUT or PATCH route exists under `/api/v1/account/admin`.
-- [ ] T049 [P] [US7] SPA test, `pages/__tests__/admin-accounts.integration.test.tsx`: organiser sign-in comes first; search shows the account; delete confirms; there are no edit controls (`#7030`–`#7032`).
-- [ ] T050 [US7] List the T6 scenarios `#7030` and `#7031` for `bjjeire-tests/specs/features/accounts.md`, signed in as the local organiser (ADR-0014).
+- [x] T049 [P] [US7] SPA test, `pages/__tests__/admin-accounts.integration.test.tsx`: organiser sign-in comes first; search shows the account; delete confirms; there are no edit controls (`#7030`–`#7032`).
+- [x] T050 [US7] _(listed 2026-12-03; tests not written)_ List the T6 scenarios `#7030` and `#7031` for `bjjeire-tests/specs/features/accounts.md`, signed in as the local organiser (ADR-0014).
 
 ### Implementation
 
-- [ ] T051 [US7] API: `AccountAdminController` in `account`. Put its `SecurityConfig` rule (writer authority) above every account and public pattern. It reuses the deletion path of T045. Makes T048 pass.
-- [ ] T052 [US7] SPA:
+- [x] T051 [US7] _(as built 2026-12-03: `AccountAdminService`; linked orders come through the published `AccountLinkedOrders`, implemented by `order/OrderAccountLinks`; index `ix_account_email`; a missing required query parameter is now 400 in `ApiExceptionHandler`)_ API: `AccountAdminController` in `account`. Put its `SecurityConfig` rule (writer authority) above every account and public pattern. It reuses the deletion path of T045. Makes T048 pass.
+- [x] T052 [US7] _(as built 2026-12-03: the Accounts admin tab, shown while either flag is on (`#8005`); `lib/api-client.ts` sends the organiser token, never the account token, on `/account/admin`)_ SPA:
   - **Feature:** `features/account-admin`, with `pages/AdminAccountsPage.tsx` at `/admin/accounts`, behind organiser sign-in, gated by `['BjjEireCompetitions', 'Merch']` and outside the navigation.
   - **Copy:** in `config/content/account-admin.ts`.
 
   Makes T049 pass.
-- [ ] T053 [US7] Living specs: `specs/features/accounts.md` US7, and traceability rows `#7030`–`#7032`.
+- [x] T053 [US7] Living specs: `specs/features/accounts.md` US7, and traceability rows `#7030`–`#7032`.
 
 **Checkpoint**: quickstart § 7 passes.
 

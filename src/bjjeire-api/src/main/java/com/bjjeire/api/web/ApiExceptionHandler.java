@@ -25,6 +25,7 @@ import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -79,6 +80,17 @@ public class ApiExceptionHandler {
                 .flatMap(result -> result.getResolvableErrors().stream().map(error -> toValidationError(result, error)))
                 .toList();
 
+        return ResponseEntity.badRequest().body(validationProblem(errors, request));
+    }
+
+    /** A required query parameter left out, such as {@code email} on the organiser's account lookup. Was a 500. */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ProblemDetail> handleMissingParameter(
+            MissingServletRequestParameterException exception, HttpServletRequest request) {
+        List<ValidationErrorDetail> errors = List.of(new ValidationErrorDetail(
+                pascalCasePath(exception.getParameterName()),
+                "The " + exception.getParameterName() + " query parameter is required.",
+                "FIELD_REQUIRED"));
         return ResponseEntity.badRequest().body(validationProblem(errors, request));
     }
 

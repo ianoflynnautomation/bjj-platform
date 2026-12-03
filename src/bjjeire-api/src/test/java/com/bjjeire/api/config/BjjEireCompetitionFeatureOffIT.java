@@ -107,7 +107,13 @@ class BjjEireCompetitionFeatureOffIT extends MongoIntegrationTest {
     /** #7001: with both features that use accounts off, the account is absent too, before any token is read. */
     @ParameterizedTest
     @Tag("#7001")
-    @ValueSource(strings = {ApiRoutes.ACCOUNT + "/me", ApiRoutes.ACCOUNT + "/me/competitions", "/api/v1/%61ccount/me"})
+    @ValueSource(
+            strings = {
+                ApiRoutes.ACCOUNT + "/me",
+                ApiRoutes.ACCOUNT + "/me/competitions",
+                ApiRoutes.ACCOUNT + "/admin",
+                "/api/v1/%61ccount/me"
+            })
     void shouldAnswerNotFoundBeforeAuthenticationOnEveryAccountRouteWhileBothFeaturesAreOff(String path) {
         for (String token : new String[] {null, ACCOUNT_TOKEN, "integration-test-token"}) {
             for (HttpMethod method : new HttpMethod[] {HttpMethod.GET, HttpMethod.PUT, HttpMethod.DELETE}) {

@@ -56,6 +56,12 @@ export const paths = {
     label: 'Sales dashboard',
     getHref: () => '/admin/dashboard',
   },
+  /** The organiser's account tools, its own admin tab while either competitions or merch is on (#7030, #8005). */
+  adminAccounts: {
+    path: '/admin/accounts',
+    label: 'Accounts',
+    getHref: () => '/admin/accounts',
+  },
   adminShop: {
     path: '/admin/shop',
     label: 'Manage shop',

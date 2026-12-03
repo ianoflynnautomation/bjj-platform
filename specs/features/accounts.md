@@ -1,11 +1,11 @@
 # Feature: Accounts and order history
 
-**Status**: In progress. User Stories 1 (one account for competitions and the shop), 2 (orders placed while signed in) 3 (guest orders by verified email), 4 (email-code sign-in; the code checks themselves, `#7017`, wait for the account tenant and a preview check) and 5 (deletion, released orders and inactivity) are shipped. User Stories 6 and 7 (data export, organiser tools) are designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
+**Status**: In progress. User Stories 1 (one account for competitions and the shop), 2 (orders placed while signed in) 3 (guest orders by verified email), 4 (email-code sign-in; the code checks themselves, `#7017`, wait for the account tenant and a preview check), 5 (deletion, released orders and inactivity) and 7 (organiser account tools) are shipped. User Story 6 (data export) is designed in [specs/004-accounts-order-history/](../004-accounts-order-history/spec.md) and not built.
 **Design record**: [../004-accounts-order-history/](../004-accounts-order-history/spec.md)
 **Decision**: [ADR-0019](../../docs/adr/0019-one-account-orders-read-through-it.md) (amends ADR-0012 and ADR-0016, supersedes ADR-0018)
 **Database**: [account.md](../database-contracts/account.md), [merch-order.md](../database-contracts/merch-order.md)
 **API package**: `com.bjjeire.api.account` (eligibility moved to `com.bjjeire.api.registration`)
-**API**: `/api/v1/account/me` (`GET`, `PUT`, `DELETE`), `/api/v1/account/me/competitions`, `/api/v1/account/orders` (`GET`, `/{id}`, `POST /{id}/checkout`); checkout `POST /api/v1/order` takes an account token; `GET /api/v1/order/checkout-status`; local development only, `POST /api/v1/local-sign-in/account` (ADR-0014)
+**API**: `/api/v1/account/me` (`GET`, `PUT`, `DELETE`), `/api/v1/account/me/competitions`, `/api/v1/account/orders` (`GET`, `/{id}`, `POST /{id}/checkout`); checkout `POST /api/v1/order` takes an account token; `GET /api/v1/order/checkout-status`; local development only, `POST /api/v1/local-sign-in/account` (ADR-0014); the organiser's `GET /api/v1/account/admin?email=` and `DELETE /api/v1/account/admin/{id}` (writer scope)
 **SPA**: `src/bjjeire-app/src/features/account`, `src/bjjeire-app/src/features/merch`; routes `/account/profile`, `/account/signups`, `/account/orders`, `/account/orders/:id`, `/shop/checkout/complete`
 **Feature flags**: none of its own. The account exists while `BjjEireCompetitions` **or** `Merch` is on, both fail-closed. Its Sign-ups section follows `BjjEireCompetitions`, its Orders section `Merch`.
 **Acceptance**: `bjjeire-tests/specs/features/accounts.md` (planned), `bjjeire-tests/tests/features/accounts/` (not written yet)
@@ -162,9 +162,37 @@ How it behaves:
 - **Records.** The audit log gets `AccountDeleted` (actor `SELF`, `ORGANISER` or `INACTIVITY`) and `AccountOrdersReleased` (the account id, the order ids, the count). Neither holds the email, name or sign-in subject (FR-026). `DeletedAccount.deletedBy` says who deleted.
 - **Inactivity.** Every account request, and every save, counts as a sign-in: `lastSignInAt` is written at most once a day, and a sign-in clears a warning. A daily sweep (03:30 UTC) mails "Your BJJ Éire account will be deleted in 30 days" to an account not signed in to for 3 calendar years, naming the date and linking to `<site>/account`, then deletes it as `INACTIVITY` once the warning is 30 days old. An open sign-up blocks both steps; a paid order not yet dispatched (status `CONFIRMED`, owned or under the email) blocks the sweep only. An account with no verified email is marked warned without a mail, and logged. While both features are off the sweep does nothing, because the holder could not sign in to keep the account.
 
-## User Stories 6 and 7
+## User Story 6
 
 Not built. See [specs/004-accounts-order-history/spec.md](../004-accounts-order-history/spec.md).
+
+## User Story 7 — The organiser handles account requests that arrive by email (P2)
+
+A person writes to BJJ Éire asking what it holds about them, or asking to be
+deleted. The organiser finds their account by email, sees what it holds, and
+deletes it if asked, with exactly the same result as if the person had done it
+themselves. The organiser can look, and delete; they cannot change an account's
+details, which belong to its holder.
+
+**Independent Test**: as the organiser, search `/admin/accounts` for an
+account's email. Its details, sign-ups and linked orders show. Delete it: the
+account is gone, and its orders are released exactly as in User Story 5. Sign
+in as an account holder: there is no way into this screen.
+
+**Acceptance Scenarios**:
+
+1. Given the organiser is signed in, when they search by an email address, then they see the account with that verified email, if any: its basic details, competitor details, competition sign-ups and linked orders; and no search by partial email or name lists other accounts (`#7030`)
+2. Given the organiser has found an account, when they delete it and confirm, then the result is the same as self-service deletion (`#7022`–`#7027`), including the refusal while a competition sign-up is open; and the deletion is recorded as made by the organiser (`#7031`)
+3. Given an account holder, a visitor, or anyone without the organiser's sign-in, when they try to reach the account search or delete an account, then they are refused; and the organiser's screen offers no way to change an account's details (`#7032`)
+
+How it behaves:
+
+- **Where.** `/admin/accounts` is the admin area's Accounts tab ([admin.md](admin.md), `#8005`), shown while BJJ Éire competitions or merch is on, after the organiser's sign-in. It is not in the site navigation.
+- **Search.** One field, "Email address", and "Find account". The address is trimmed and lower-cased, then matched whole against the account's verified email (`GET /api/v1/account/admin?email=`): "aoife" or "example.test" finds nothing, and the page says "No account has this email address. Check the whole address: a part of one finds nothing." There is no list of accounts to browse. An empty search asks nothing and clears the last answer. Should two sign-in identities hold one email, the one signed in to most recently is shown.
+- **What shows.** Account: email, name, created, last signed in. Competitor details: date of birth, gender, belt, nationality, academy, affiliation, phone, address (a value never given reads "Not given"), or "No competitor details given." Competition sign-ups: competition, date and status (awaiting payment, confirmed, cancelled, expired). Merch orders: the linked orders as the holder's own list has them (placed signed in, or guest orders under the verified email; never released ones), with number, date, total and status. A line says "Only the account holder can change these details. You can delete the account on their request." There is no form field or save control for the account. Looking an account up is not audited; the answer is not kept once the page closes.
+- **Delete.** "Delete account" opens a confirmation, focused as it opens, that lists what is erased now, that merch orders are kept six years for accounting, linked to no account and seen only by the organiser, and that undispatched paid orders are still sent. "Delete the account" calls `DELETE /api/v1/account/admin/{id}`: the User Story 5 path with the actor `ORGANISER`, so `DeletedAccount.deletedBy` and the audit entries say `ORGANISER`. The page then says "The account is deleted. Its orders are kept for accounting." "Keep the account" closes it and puts focus back on "Delete account". An undispatched paid order does not block it.
+- **Refused.** With an open sign-up the API answers 409 `urn:bjjeire:account-deletion-blocked` and the page says "This account has a competition sign-up that is awaiting payment or confirmed. Cancel the sign-up before deleting the account." Nothing is erased or released.
+- **Who.** Both routes need the organiser's writer scope; their rule comes before the account holder's `/api/v1/account/**` rule. An account token, whatever it carries, and a workforce token without the writer scope get 403; no token gets 401. PUT, PATCH and POST under `/api/v1/account/admin` answer 405. A missing `email` answers 400 with the field `Email`.
 
 ## Requirements
 
@@ -191,4 +219,7 @@ Not built. See [specs/004-accounts-order-history/spec.md](../004-accounts-order-
 - **FR-031**: Inactive accounts are warned after 3 years and deleted 30 days later, skipping open sign-ups and undispatched paid orders. Built.
 - **FR-005**: Competition sign-up rules are unchanged. Built.
 - **FR-006**: An account grants nothing the organiser's sign-in grants. Unchanged from ADR-0012.
+- **FR-028**: The organiser finds an account by its exact email and sees its details, competitor details, sign-ups and linked orders. Built.
+- **FR-029**: The organiser deletes an account on request with the self-service rules, recorded as the organiser's. Built.
+- **FR-030**: The organiser cannot change an account's details, and only the organiser may search accounts. Built.
 - The rest of the design record's requirements are not built.

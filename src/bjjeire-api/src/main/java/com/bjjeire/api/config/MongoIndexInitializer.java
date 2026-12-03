@@ -258,6 +258,14 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .named("ix_account_inactivityWarnedAt")
                         .sparse());
 
+        // The organiser's lookup by exact email (research R8, #7030). Not unique: two issuers may hold one email.
+        ensure(
+                Account.ENTITY_NAME,
+                new Index()
+                        .on("email", Sort.Direction.ASC)
+                        .named("ix_account_email")
+                        .sparse());
+
         ensure(
                 DeletedAccount.ENTITY_NAME,
                 new Index()

@@ -16,8 +16,8 @@ const inactiveClass = 'text-fg-muted hover:bg-surface-solid hover:text-fg'
 
 /**
  * The admin area's parts (#8005): the overview always, Competitions while BJJ
- * Éire competitions are on, Shop and Dashboard while merch is on. A tab stays
- * marked on the detail pages under it. Accounts joins when it is built.
+ * Éire competitions are on, Shop and Dashboard while merch is on, Accounts
+ * while either is on. A tab stays marked on the detail pages under it.
  */
 export const AdminTabs = function AdminTabs(): JSX.Element {
   const competitions = useFeatureFlag('BjjEireCompetitions')
@@ -43,6 +43,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_SHOP,
       end: false,
       shown: shop,
+    },
+    {
+      // One account serves both parts, so its tools stay while either is on (#7030, ADR-0019).
+      to: paths.adminAccounts.getHref(),
+      label: tabs.accounts,
+      testId: AdminTestIds.TAB_ACCOUNTS,
+      end: false,
+      shown: competitions || shop,
     },
     {
       to: paths.adminDashboard.getHref(),
