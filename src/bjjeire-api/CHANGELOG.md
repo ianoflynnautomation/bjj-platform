@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.1.0...api-v2.2.0) (2026-12-04)
+
+
+### Features
+
+* make platform naming configurable ([#334](https://github.com/ianoflynnautomation/bjj-platform/issues/334)) ([b4fe943](https://github.com/ianoflynnautomation/bjj-platform/commit/b4fe943c2088fe6228e9b205fa2f66b843d5af63))
+
 ## [2.1.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.0.0...api-v2.1.0) (2026-12-04)
 
 
