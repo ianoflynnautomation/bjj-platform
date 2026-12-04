@@ -57,7 +57,7 @@ jobs:
       packages: read
       id-token: write
       pages: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/acceptance-gate.yml@65154148c72efec2bb09733f3540bdbafc23cd3e  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/acceptance-gate.yml@65154148c72efec2bb09733f3540bdbafc23cd3e  # v1.8.0
     with:
       mode: existing
       base-url: ${{ vars.STAGING_BASE_URL }}

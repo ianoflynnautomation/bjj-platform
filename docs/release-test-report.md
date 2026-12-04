@@ -1,6 +1,6 @@
 # Audit-ready compliance release report
 
-The pack lives in **bjjeire-ci-templates**:
+The pack lives in **bjj-platform-ci-templates**:
 
 - merge workflow: `audit-report.yml` (PR / main — does not re-run tests)
 - dedicated re-run: `audit-release.yml` (release / workflow_dispatch)
@@ -43,7 +43,7 @@ Pin the callers to a templates SHA after `audit-report.yml` is merged (`@v1` unt
 
 ## Preview the PDF locally
 
-From `bjjeire-ci-templates`:
+From `bjj-platform-ci-templates`:
 
 ```sh
 cd actions/generate-executive-test-report

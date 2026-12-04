@@ -5,7 +5,7 @@ Delivery** publishes contracts, builds images, and promotes them. Everything
 else is periodic or on-demand.
 
 Most jobs are thin callers of reusable workflows in
-[`bjjeire-ci-templates`](https://github.com/ianoflynnautomation/bjjeire-ci-templates),
+[`bjj-platform-ci-templates`](https://github.com/ianoflynnautomation/bjj-platform-ci-templates),
 SHA-pinned per workflow. `node-build-test.yml` is pinned to `f69cd6a…` so
 `npm ci` restores the npm download cache. The other callers in these pipelines
 stay on `513f5c1c…` (v1.6.2), except the OpenAPI breaking gate at v1.8.0.
@@ -361,8 +361,8 @@ each as an OCI artifact tagged `<sha>`, `main`, and `latest`:
 
 | Artifact | Image | Artifact type |
 |---|---|---|
-| OpenAPI spec | `ghcr.io/<owner>/bjjeire-openapi-contract` | `application/vnd.bjjeire.openapi.v1` |
-| Pact consumer contract | `ghcr.io/<owner>/bjjeire-web-pacts` | `application/vnd.pact.consumer-contract` |
+| OpenAPI spec | `ghcr.io/<owner>/bjj-platform-openapi-contract` | `application/vnd.bjjeire.openapi.v1` |
+| Pact consumer contract | `ghcr.io/<owner>/bjj-platform-web-pacts` | `application/vnd.pact.consumer-contract` |
 
 The gate runs on both pipelines on purpose: the PR check gives fast feedback,
 and the main check is the one that actually prevents a breaking spec from
@@ -379,7 +379,7 @@ docker buildx imagetools create --tag "${ref}:main" "${ref}@${digest}"
 
 An empty or `null` digest means that image was not built this run, and
 promotion skips it with a notice rather than failing. So a frontend-only change
-promotes only the frontend and leaves `bjjeire-api:main` pointing where it was.
+promotes only the frontend and leaves `bjj-platform-api:main` pointing where it was.
 
 `build_push` gates on `java_build_test` being `success` **or** `skipped`, so a
 seeder- or frontend-only change still builds while a red `mvn verify` never

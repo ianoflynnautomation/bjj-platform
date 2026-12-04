@@ -198,9 +198,9 @@ jobs:
             echo "::endgroup::"
           }
           if [ "${API_RELEASED}" = "true" ]; then
-            retag bjjeire-api "${API_VERSION}"
-            retag bjjeire-seeder "${API_VERSION}"
+            retag bjj-platform-api "${API_VERSION}"
+            retag bjj-platform-seeder "${API_VERSION}"
           fi
           if [ "${FRONTEND_RELEASED}" = "true" ]; then
-            retag bjjeire-frontend "${FRONTEND_VERSION}"
+            retag bjj-platform-frontend "${FRONTEND_VERSION}"
           fi
