@@ -4,11 +4,11 @@ import com.bjjeire.api.account.AccountDataContributor;
 import com.bjjeire.api.account.AccountDataExportDto;
 import com.bjjeire.api.account.AccountDataSections;
 import com.bjjeire.api.account.AccountOrderOwner;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.DivisionResult;
-import com.bjjeire.api.bjjeirecompetition.Medal;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.DivisionResult;
+import com.bjjeire.api.competition.Medal;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -40,31 +40,28 @@ class RegistrationDataContributor implements AccountDataContributor {
         List<Object> ids =
                 ObjectId.isValid(accountId) ? List.of(accountId, new ObjectId(accountId)) : List.of(accountId);
         Query query = Query.query(Criteria.where("accountId").in(ids)).with(Sort.by(Sort.Direction.DESC, "createdAt"));
-        List<BjjEireCompetitionRegistration> signUps =
-                mongoTemplate.find(query, Document.class, BjjEireCompetitionRegistration.ENTITY_NAME).stream()
-                        .map(document ->
-                                mongoTemplate.getConverter().read(BjjEireCompetitionRegistration.class, document))
+        List<CompetitionRegistration> signUps =
+                mongoTemplate.find(query, Document.class, CompetitionRegistration.ENTITY_NAME).stream()
+                        .map(document -> mongoTemplate.getConverter().read(CompetitionRegistration.class, document))
                         .toList();
         if (signUps.isEmpty()) {
             return;
         }
         List<String> competitionIds = signUps.stream()
-                .map(BjjEireCompetitionRegistration::getCompetitionId)
+                .map(CompetitionRegistration::getCompetitionId)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
-        Map<String, BjjEireCompetition> competitions =
-                mongoTemplate
-                        .find(Query.query(Criteria.where("_id").in(competitionIds)), BjjEireCompetition.class)
-                        .stream()
-                        .collect(Collectors.toMap(BjjEireCompetition::getId, Function.identity()));
+        Map<String, Competition> competitions =
+                mongoTemplate.find(Query.query(Criteria.where("_id").in(competitionIds)), Competition.class).stream()
+                        .collect(Collectors.toMap(Competition::getId, Function.identity()));
         sections.addSignUps(signUps.stream()
                 .map(signUp -> toExport(signUp, competitions.get(signUp.getCompetitionId())))
                 .toList());
     }
 
     private static AccountDataExportDto.ExportedSignUpDto toExport(
-            BjjEireCompetitionRegistration signUp, BjjEireCompetition competition) {
+            CompetitionRegistration signUp, Competition competition) {
         Division division = competition == null || competition.getDivisions() == null
                 ? null
                 : competition.getDivisions().stream()
@@ -117,11 +114,11 @@ class RegistrationDataContributor implements AccountDataContributor {
     }
 
     /** The medal a result names this sign-up for, counted only where the public sees it (FR-039). */
-    private static Medal medal(String signUpId, BjjEireCompetition competition, Division division) {
+    private static Medal medal(String signUpId, Competition competition, Division division) {
         if (competition == null
                 || division == null
                 || division.getResult() == null
-                || !BjjEireCompetitionStatus.PUBLIC.contains(competition.getStatus())) {
+                || !CompetitionStatus.PUBLIC.contains(competition.getStatus())) {
             return null;
         }
         DivisionResult result = division.getResult();

@@ -29,7 +29,7 @@ vi.mock('@/lib/admin-auth', async importOriginal => ({
 
 const EVERY_FLAG = resolveFlags([
   {
-    BjjEireCompetitions: true,
+    Competitions: true,
     Merch: true,
   },
 ])

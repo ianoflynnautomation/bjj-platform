@@ -1,4 +1,4 @@
-import { bjjEireCompetitions } from './bjjeire-competitions'
+import { competition } from './competition'
 
 export const registrations = {
   signUp: {
@@ -77,7 +77,7 @@ export const registrations = {
       'Your payment arrived after your place had been released and the competition had no place left. A full refund is on its way to your original payment method. You are not signed up.',
     unknown:
       'We could not find this sign-up on your account. Check My sign-ups.',
-    bjjEireCompetitionLink: 'Back to the competition',
+    competitionLink: 'Back to the competition',
     mySignUpsLink: 'My sign-ups',
   },
   mine: {
@@ -87,7 +87,7 @@ export const registrations = {
     loadFailed: 'Failed to load your sign-ups. Please try again.',
     empty: 'You have not signed up for a competition yet.',
     browseLink: 'See competitions',
-    bjjEireCompetitionColumn: 'Competition',
+    competitionColumn: 'Competition',
     divisionColumn: 'Division',
     amountColumn: 'Amount',
     statusColumn: 'Status',
@@ -143,8 +143,8 @@ export const registrations = {
     signUp: 'Sign up',
     mySignUps: 'My sign-ups',
   },
-  disciplines: bjjEireCompetitions.disciplines,
-  genders: bjjEireCompetitions.genders,
-  ageCategories: bjjEireCompetitions.ageCategories,
-  belts: bjjEireCompetitions.belts,
+  disciplines: competition.disciplines,
+  genders: competition.genders,
+  ageCategories: competition.ageCategories,
+  belts: competition.belts,
 } as const

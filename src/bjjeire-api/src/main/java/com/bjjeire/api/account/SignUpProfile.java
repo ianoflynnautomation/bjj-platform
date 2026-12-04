@@ -1,7 +1,7 @@
 package com.bjjeire.api.account;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.Gender;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Gender;
 import java.time.LocalDate;
 
 /**

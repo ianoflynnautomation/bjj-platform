@@ -6,7 +6,7 @@ import { NavigationTestIds } from '@/constants/commonDataTestIds'
 import { makeFeatureFlagWrapper } from '@/testing/render-utils'
 
 const wrapper = makeFeatureFlagWrapper({
-  BjjEireCompetitions: true,
+  Competitions: true,
   Merch: true,
 })
 

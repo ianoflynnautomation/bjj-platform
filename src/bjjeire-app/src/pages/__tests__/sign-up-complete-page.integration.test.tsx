@@ -88,7 +88,7 @@ describe('SignUpCompletePage', () => {
     ).toHaveTextContent(complete.failedMessage)
     expect(screen.getByTestId(SignUpCompleteTestIds.TRY_AGAIN)).toHaveAttribute(
       'href',
-      paths.bjjEireCompetitionSignUp.getHref('bjjeire')
+      paths.competitionSignUp.getHref('bjjeire')
     )
   })
 

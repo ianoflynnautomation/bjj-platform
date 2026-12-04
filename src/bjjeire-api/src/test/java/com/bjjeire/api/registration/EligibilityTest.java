@@ -2,11 +2,11 @@ package com.bjjeire.api.registration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.AgeCategory;
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.Discipline;
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
-import com.bjjeire.api.bjjeirecompetition.Gender;
+import com.bjjeire.api.competition.AgeCategory;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Discipline;
+import com.bjjeire.api.competition.DivisionDto;
+import com.bjjeire.api.competition.Gender;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -51,7 +51,7 @@ class EligibilityTest {
 
     @Test
     @Tag("#5014")
-    void shouldCountAnAgeCategoryFromItsMinimumBirthdayOnTheBjjEireCompetitionDay() {
+    void shouldCountAnAgeCategoryFromItsMinimumBirthdayOnTheCompetitionDay() {
         DivisionDto masterOne = division(Gender.MALE, Belt.WHITE, AgeCategory.MASTER_1);
 
         assertThat(Eligibility.isEligible(
@@ -68,7 +68,7 @@ class EligibilityTest {
 
     @Test
     @Tag("#5019")
-    void shouldRefuseSomeoneWhoseEighteenthBirthdayIsTheDayAfterTheBjjEireCompetition() {
+    void shouldRefuseSomeoneWhoseEighteenthBirthdayIsTheDayAfterTheCompetition() {
         LocalDate eighteenTomorrow = COMPETITION_DAY.minusYears(18).plusDays(1);
         DivisionDto adult = division(Gender.MALE, Belt.WHITE, AgeCategory.ADULT);
 
@@ -82,7 +82,7 @@ class EligibilityTest {
 
     @Test
     @Tag("#5019")
-    void shouldAcceptSomeoneWhoTurnsEighteenOnTheBjjEireCompetitionDay() {
+    void shouldAcceptSomeoneWhoTurnsEighteenOnTheCompetitionDay() {
         assertThat(Eligibility.isAdultOn(COMPETITION_DAY.minusYears(18), COMPETITION_DAY))
                 .isTrue();
     }

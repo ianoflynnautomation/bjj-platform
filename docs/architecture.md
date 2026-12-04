@@ -37,7 +37,7 @@ A detailed, editable version is
 ## End user flow
 
 A visitor reads BJJ Éire competitions and merch. `GET` of
-`/api/v1/featureflag`, `/api/v1/bjjeire-competition`, `/api/v1/product` and
+`/api/v1/featureflag`, `/api/v1/competition`, `/api/v1/product` and
 the donate resource needs no account. `/` redirects to Competitions or Shop,
 whichever comes first among those switched on, or to `/about` when neither is.
 Sign-ups and orders read through the account need an account token; the
@@ -57,7 +57,7 @@ sequenceDiagram
     API-->>SPA: Return the enabled sections
     SPA-->>User: Show Competitions, Shop or About
     User->>SPA: Open Competitions or Shop
-    SPA->>API: GET /api/v1/bjjeire-competition or /api/v1/product
+    SPA->>API: GET /api/v1/competition or /api/v1/product
     API->>DB: Read the page
     DB-->>API: Return documents
     API-->>SPA: Return JSON
@@ -95,7 +95,7 @@ and repository together:
 
 ```
 com/bjjeire/api/
-  bjjeirecompetition/   registration/   account/
+  competition/   registration/   account/
   product/              order/
   common/               audit/          web/      config/      seeder/
 ```
@@ -143,7 +143,7 @@ replicas can serve the previous page until that entry expires.
 
 ```
 src/bjjeire-app/src/
-  features/       bjjeire-competitions · registrations · account · merch · admin · feature-flags
+  features/       competitions · competition-admin · registrations · account · merch · admin · feature-flags
   pages/          one page component per route
   components/     shared UI
   hooks/          usePaginatedQuery and friends

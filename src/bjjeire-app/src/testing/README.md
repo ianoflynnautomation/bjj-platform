@@ -15,7 +15,7 @@ src/testing/
       index.ts              # composes all feature handlers
       shared.ts             # options passthrough
       feature-flags.ts
-      bjjeire-competitions.ts
+      competitions.ts
       account.ts
       registrations.ts
   factories/                # test data builders (createProductSummary, createAccount, ...)

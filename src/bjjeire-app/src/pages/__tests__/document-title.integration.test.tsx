@@ -5,8 +5,8 @@ import DirectoryClosedPage from '@/pages/DirectoryClosedPage'
 import { renderWithProviders } from '@/testing/render-utils'
 import {
   renderCompetitionsPage,
-  seedBjjEireCompetitions,
-} from '@/features/bjjeire-competitions/testing/bjjeire-competitions-test-helpers'
+  seedCompetitions,
+} from '@/features/competitions/testing/competitions-test-helpers'
 import {
   renderShopPage,
   seedProducts,
@@ -16,7 +16,7 @@ const PAGES: [string, () => void, string][] = [
   [
     'Competitions',
     (): void => {
-      seedBjjEireCompetitions([])
+      seedCompetitions([])
       renderCompetitionsPage()
     },
     'BJJ Competitions | BJJ Éire',

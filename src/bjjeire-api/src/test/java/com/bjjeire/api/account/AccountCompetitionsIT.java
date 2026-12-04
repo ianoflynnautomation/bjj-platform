@@ -2,16 +2,16 @@ package com.bjjeire.api.account;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.AgeCategory;
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.bjjeirecompetition.Discipline;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.DivisionResult;
-import com.bjjeire.api.bjjeirecompetition.Gender;
 import com.bjjeire.api.common.ApiRoutes;
-import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
+import com.bjjeire.api.competition.AgeCategory;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.competition.Discipline;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.DivisionResult;
+import com.bjjeire.api.competition.Gender;
+import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.RegistrationStatus;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import java.time.LocalDate;
@@ -47,7 +47,7 @@ class AccountCompetitionsIT extends MongoIntegrationTest {
         Division gi = division("-76 kg");
         Division noGi = division("-82 kg");
         Division empty = division("-88 kg");
-        BjjEireCompetition spring = competition("spring", LocalDate.of(2026, 3, 1), gi, noGi, empty);
+        Competition spring = competition("spring", LocalDate.of(2026, 3, 1), gi, noGi, empty);
         String aoifeGi = registration(spring, gi, aoife, RegistrationStatus.CONFIRMED);
         String ciaranGi = registration(spring, gi, ciaran, RegistrationStatus.CONFIRMED);
         String aoifeNoGi = registration(spring, noGi, aoife, RegistrationStatus.CONFIRMED);
@@ -56,12 +56,12 @@ class AccountCompetitionsIT extends MongoIntegrationTest {
         result(spring, noGi, ciaranNoGi, null, List.of(aoifeNoGi));
 
         Division summerDivision = division("-76 kg");
-        BjjEireCompetition summer = competition("summer", LocalDate.of(2026, 6, 27), summerDivision);
+        Competition summer = competition("summer", LocalDate.of(2026, 6, 27), summerDivision);
         registration(summer, summerDivision, aoife, RegistrationStatus.CONFIRMED);
 
         // Not entered: cancelled, or never paid.
         Division autumnDivision = division("-76 kg");
-        BjjEireCompetition autumn = competition("autumn", LocalDate.of(2026, 9, 5), autumnDivision);
+        Competition autumn = competition("autumn", LocalDate.of(2026, 9, 5), autumnDivision);
         registration(autumn, autumnDivision, aoife, RegistrationStatus.CANCELLED);
         registration(autumn, autumnDivision, aoife, RegistrationStatus.EXPIRED);
 
@@ -124,21 +124,21 @@ class AccountCompetitionsIT extends MongoIntegrationTest {
                 .build();
     }
 
-    private BjjEireCompetition competition(String slug, LocalDate date, Division... divisions) {
-        return mongoTemplate.insert(BjjEireCompetition.builder()
+    private Competition competition(String slug, LocalDate date, Division... divisions) {
+        return mongoTemplate.insert(Competition.builder()
                 .slug(slug)
                 .name("BjjEire " + slug)
                 .date(date)
-                .status(BjjEireCompetitionStatus.PUBLISHED)
+                .status(CompetitionStatus.PUBLISHED)
                 .version(0L)
                 .divisions(new ArrayList<>(List.of(divisions)))
                 .build());
     }
 
     private String registration(
-            BjjEireCompetition competition, Division division, String accountId, RegistrationStatus status) {
+            Competition competition, Division division, String accountId, RegistrationStatus status) {
         return mongoTemplate
-                .insert(BjjEireCompetitionRegistration.builder()
+                .insert(CompetitionRegistration.builder()
                         .id(new ObjectId().toHexString())
                         .competitionId(competition.getId())
                         .divisionId(division.getId())
@@ -151,9 +151,8 @@ class AccountCompetitionsIT extends MongoIntegrationTest {
                 .getId();
     }
 
-    private void result(
-            BjjEireCompetition competition, Division division, String gold, String silver, List<String> bronzes) {
-        BjjEireCompetition stored = mongoTemplate.findById(competition.getId(), BjjEireCompetition.class);
+    private void result(Competition competition, Division division, String gold, String silver, List<String> bronzes) {
+        Competition stored = mongoTemplate.findById(competition.getId(), Competition.class);
         for (Division candidate : stored.getDivisions()) {
             if (candidate.getId().equals(division.getId())) {
                 candidate.setResult(DivisionResult.builder()

@@ -8,10 +8,10 @@ Contracts: `specs/database-contracts/`.
 
 | Collection | Java type | Seeder dir |
 |---|---|---|
-| `BjjEireCompetition` | `bjjeirecompetition.BjjEireCompetition` | `seeder/data-test/bjjeire-competitions/` only |
+| `BjjEireCompetition` | `competition.Competition` | `seeder/data-test/bjjeire-competitions/` only |
 | `Account` | `account.Account` | `seeder/data-test/accounts/` only |
 | `DeletedAccount` | `account.DeletedAccount` | (runtime; no seed) |
-| `BjjEireCompetitionRegistration` | `registration.BjjEireCompetitionRegistration` | `seeder/data-test/bjjeire-competition-registrations/` only |
+| `BjjEireCompetitionRegistration` | `registration.CompetitionRegistration` | `seeder/data-test/bjjeire-competition-registrations/` only |
 | `StripeEvent` | `registration.StripeEvent` | (runtime; 30-day TTL) |
 | `Product` | `product.Product` | `seeder/data-test/products/` only |
 | `MerchOrder` | `order.MerchOrder` | `seeder/data-test/orders/` only |
@@ -33,7 +33,7 @@ Production has no seed: `seeder/data/` is empty. Test environments seed from `se
 - `ix_bjjeire_competition_slug_unique` keeps BJJ Éire competition slugs unique.
 - Sign-up `academyKey` is `name:<normalised>` and `affiliationKey` the bare
   normalised name (trim, collapse spaces, lower-case, strip accents;
-  `bjjeirecompetition.AcademyNames`).
+  `competition.AcademyNames`).
 
 ## Indexes (source of truth: `MongoIndexInitializer`)
 

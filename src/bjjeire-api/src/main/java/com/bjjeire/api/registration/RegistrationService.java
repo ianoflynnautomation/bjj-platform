@@ -14,7 +14,7 @@ public interface RegistrationService {
      * @throws org.springframework.web.server.ResponseStatusException 404 for an unknown or draft competition; 409
      *     {@code registration-not-open}, {@code profile-incomplete} or {@code under-18}
      */
-    java.util.List<com.bjjeire.api.bjjeirecompetition.DivisionDto> getEligibleDivisions(
+    java.util.List<com.bjjeire.api.competition.DivisionDto> getEligibleDivisions(
             AccountIdentity caller, String competitionId);
 
     /**

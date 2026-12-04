@@ -6,7 +6,7 @@ import { AppRoutes } from '@/App'
 import { API_ROUTES } from '@/config/api-routes'
 import { paths } from '@/config/paths'
 import { AccountTabsTestIds } from '@/constants/accountDataTestIds'
-import { BjjEireCompetitionPageTestIds } from '@/constants/bjjEireCompetitionDataTestIds'
+import { CompetitionPageTestIds } from '@/constants/competitionDataTestIds'
 import { MerchFeaturedTestIds } from '@/constants/merchDataTestIds'
 import {
   createPaginatedProducts,
@@ -37,24 +37,24 @@ function renderAppRoutes(
 }
 
 const ALL_OFF: FeatureFlagsMap = {
-  BjjEireCompetitions: false,
+  Competitions: false,
   Merch: false,
 }
 
-const BOTH_ON: FeatureFlagsMap = { BjjEireCompetitions: true, Merch: true }
+const BOTH_ON: FeatureFlagsMap = { Competitions: true, Merch: true }
 
 // The first render of a lazy page waits for its chunk, which can pass the 1 s default on a busy run.
 const LAZY_PAGE = { timeout: 5000 }
 
-const BJJEIRE_COMPETITION_ROUTES = [
-  paths.bjjEireCompetition.getHref('bjjeire'),
-  paths.bjjEireCompetitionSignUp.getHref('bjjeire'),
-  paths.bjjEireCompetitionSignUpComplete.getHref(
+const COMPETITION_ROUTES = [
+  paths.competition.getHref('bjjeire'),
+  paths.competitionSignUp.getHref('bjjeire'),
+  paths.competitionSignUpComplete.getHref(
     'bjjeire',
     '0123456789abcdef01234567'
   ),
-  paths.adminBjjEireCompetitions.path,
-  paths.adminBjjEireCompetition.getHref('0123456789abcdef01234567'),
+  paths.adminCompetitions.path,
+  paths.adminCompetition.getHref('0123456789abcdef01234567'),
   paths.accountProfile.path,
   paths.accountSignUps.path,
 ]
@@ -62,7 +62,7 @@ const BJJEIRE_COMPETITION_ROUTES = [
 describe('AppRoutes: the account', () => {
   // #7001: the account pages exist while either feature that uses accounts is on.
   it.each([paths.accountProfile.path, paths.accountOrders.path])(
-    'given BjjEireCompetitions and Merch both off, when a visitor opens %s, then they are redirected to About and no account request is made',
+    'given Competitions and Merch both off, when a visitor opens %s, then they are redirected to About and no account request is made',
     async route => {
       const requested = vi.fn()
       server.use(
@@ -100,7 +100,7 @@ describe('AppRoutes: the account', () => {
     }
   )
 
-  // #7002: sign-ups follow BjjEireCompetitions only. With merch on, the shop is the default page.
+  // #7002: sign-ups follow Competitions only. With merch on, the shop is the default page.
   it('given only Merch on, when a visitor opens My sign-ups, then they land on the default page instead', async () => {
     renderAppRoutes(paths.accountSignUps.path, { ...ALL_OFF, Merch: true })
 
@@ -120,10 +120,10 @@ describe('AppRoutes: the account', () => {
   })
 
   // #7002: orders follow Merch only. #9008: the default page is then Competitions.
-  it('given only BjjEireCompetitions on, when a visitor opens My orders, then they land on Competitions instead', async () => {
+  it('given only Competitions on, when a visitor opens My orders, then they land on Competitions instead', async () => {
     renderAppRoutes(paths.accountOrders.path, {
       ...ALL_OFF,
-      BjjEireCompetitions: true,
+      Competitions: true,
     })
 
     expect(
@@ -140,11 +140,11 @@ describe('AppRoutes: the admin area', () => {
   // #8001, #8005: no admin area while both parts it manages are off.
   it.each([
     paths.admin.path,
-    paths.adminBjjEireCompetitions.path,
+    paths.adminCompetitions.path,
     paths.adminSignUpsAwaitingPayment.path,
     paths.adminShop.path,
   ])(
-    'given BjjEireCompetitions and Merch both off, when anyone opens %s, then they land on About and nothing is requested from the API',
+    'given Competitions and Merch both off, when anyone opens %s, then they land on About and nothing is requested from the API',
     async route => {
       const requested = vi.fn()
       server.events.on('request:start', requested)
@@ -166,12 +166,12 @@ describe('AppRoutes: the admin area', () => {
 
 describe('AppRoutes: BJJ Éire competitions', () => {
   // #5038, #3014
-  it.each(BJJEIRE_COMPETITION_ROUTES)(
-    'given the BjjEireCompetitions flag is off, when a visitor opens %s, then they are redirected to About and no BJJ Éire competition request is made',
+  it.each(COMPETITION_ROUTES)(
+    'given the Competitions flag is off, when a visitor opens %s, then they are redirected to About and no BJJ Éire competition request is made',
     async route => {
       const requested = vi.fn()
       server.use(
-        http.get(`*${API_ROUTES.bjjEireCompetitions}*`, () => {
+        http.get(`*${API_ROUTES.competitions}*`, () => {
           requested()
           return HttpResponse.json(null, { status: 404 })
         }),
@@ -195,10 +195,10 @@ describe('AppRoutes: BJJ Éire competitions', () => {
   )
 
   // #9006: Competitions is BJJ Éire's own competitions, on its own switch.
-  it('given only BjjEireCompetitions on, when a visitor opens /competitions, then the Competitions page shows', async () => {
+  it('given only Competitions on, when a visitor opens /competitions, then the Competitions page shows', async () => {
     renderAppRoutes(paths.competitions.path, {
       ...ALL_OFF,
-      BjjEireCompetitions: true,
+      Competitions: true,
     })
 
     expect(
@@ -211,29 +211,25 @@ describe('AppRoutes: BJJ Éire competitions', () => {
   })
 
   // #3009
-  it('given the BjjEireCompetitions flag is on, when a visitor opens /competitions/{slug}, then that BJJ Éire competition is shown', async () => {
-    renderAppRoutes(paths.bjjEireCompetition.getHref('bjjeire'), {
+  it('given the Competitions flag is on, when a visitor opens /competitions/{slug}, then that BJJ Éire competition is shown', async () => {
+    renderAppRoutes(paths.competition.getHref('bjjeire'), {
       ...ALL_OFF,
-      BjjEireCompetitions: true,
+      Competitions: true,
     })
 
     expect(
-      await screen.findByTestId(
-        BjjEireCompetitionPageTestIds.NAME,
-        {},
-        LAZY_PAGE
-      )
+      await screen.findByTestId(CompetitionPageTestIds.NAME, {}, LAZY_PAGE)
     ).toBeInTheDocument()
   })
 
-  // #3015: the sign-up and organiser screens follow BjjEireCompetitions alone.
+  // #3015: the sign-up and organiser screens follow Competitions alone.
   it.each([
-    paths.bjjEireCompetitionSignUp.getHref('bjjeire'),
-    paths.adminBjjEireCompetitions.path,
+    paths.competitionSignUp.getHref('bjjeire'),
+    paths.adminCompetitions.path,
   ])(
-    'given BjjEireCompetitions on, when a visitor opens %s, then they are not sent to About',
+    'given Competitions on, when a visitor opens %s, then they are not sent to About',
     async route => {
-      renderAppRoutes(route, { ...ALL_OFF, BjjEireCompetitions: true })
+      renderAppRoutes(route, { ...ALL_OFF, Competitions: true })
 
       // Both pages render a level-1 heading of their own once their chunk loads.
       const heading = await screen.findByRole(
@@ -246,10 +242,10 @@ describe('AppRoutes: BJJ Éire competitions', () => {
   )
 
   // #3015
-  it('given BjjEireCompetitions on, when a visitor opens My sign-ups, then the page is shown', async () => {
+  it('given Competitions on, when a visitor opens My sign-ups, then the page is shown', async () => {
     renderAppRoutes(paths.accountSignUps.path, {
       ...ALL_OFF,
-      BjjEireCompetitions: true,
+      Competitions: true,
     })
 
     expect(
@@ -269,17 +265,17 @@ describe('AppRoutes: BJJ Éire competitions', () => {
     `/admin/${RETIRED_NAME}s`,
     `/admin/${RETIRED_NAME}s/0123456789abcdef01234567`,
   ])(
-    'given BjjEireCompetitions on, when a visitor opens the retired address %s, then they land on the default page, Competitions, with no BJJ Éire competition page request',
+    'given Competitions on, when a visitor opens the retired address %s, then they land on the default page, Competitions, with no BJJ Éire competition page request',
     async route => {
       const requested = vi.fn()
       server.use(
-        http.get(`*${API_ROUTES.bjjEireCompetitions}/*`, () => {
+        http.get(`*${API_ROUTES.competitions}/*`, () => {
           requested()
           return HttpResponse.json(null, { status: 404 })
         })
       )
 
-      renderAppRoutes(route, { ...ALL_OFF, BjjEireCompetitions: true })
+      renderAppRoutes(route, { ...ALL_OFF, Competitions: true })
 
       expect(
         await screen.findByRole(
@@ -302,7 +298,7 @@ describe('AppRoutes: the home address', () => {
   it.each([
     { flags: BOTH_ON, expected: paths.competitions.path },
     {
-      flags: { ...ALL_OFF, BjjEireCompetitions: true },
+      flags: { ...ALL_OFF, Competitions: true },
       expected: paths.competitions.path,
     },
     { flags: { ...ALL_OFF, Merch: true }, expected: paths.shop.path },

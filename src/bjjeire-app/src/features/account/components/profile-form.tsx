@@ -5,12 +5,7 @@ import { SelectField } from '@/components/ui/form/select-field'
 import { uiContent } from '@/config/ui-content'
 import { AccountProfileTestIds } from '@/constants/accountDataTestIds'
 import { ISO_COUNTRY_CODES } from '@/constants/countries'
-import {
-  BELTS,
-  GENDERS,
-  type Belt,
-  type Gender,
-} from '@/types/bjjeire-competitions'
+import { BELTS, GENDERS, type Belt, type Gender } from '@/types/competitions'
 import type { SaveAccountCommand } from '@/types/account'
 import { dublinToday } from '@/utils/dublin-time'
 import {
@@ -23,7 +18,7 @@ import {
 import { AcademyPicker } from './academy-picker'
 
 const { form, profile } = uiContent.account
-const { genders, belts } = uiContent.bjjEireCompetitions
+const { genders, belts } = uiContent.competition
 
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
 const COUNTRY_OPTIONS = ISO_COUNTRY_CODES.map(code => ({

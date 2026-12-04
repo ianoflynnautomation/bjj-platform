@@ -5,7 +5,7 @@ import type {
   PodiumDto,
   ResultCompetitorDto,
   TeamStandingDto,
-} from '@/types/bjjeire-competitions'
+} from '@/types/competitions'
 
 let _registrationId = 0
 

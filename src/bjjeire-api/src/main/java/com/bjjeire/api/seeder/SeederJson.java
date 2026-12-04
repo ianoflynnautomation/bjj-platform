@@ -1,9 +1,9 @@
 package com.bjjeire.api.seeder;
 
 import com.bjjeire.api.account.Account;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
+import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.order.MerchOrder;
-import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
+import com.bjjeire.api.registration.CompetitionRegistration;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
@@ -31,8 +31,7 @@ public final class SeederJson {
         }
 
         ObjectMapper mapper = builder.build();
-        for (Class<?> auditedType :
-                List.of(BjjEireCompetition.class, Account.class, BjjEireCompetitionRegistration.class)) {
+        for (Class<?> auditedType : List.of(Competition.class, Account.class, CompetitionRegistration.class)) {
             mapper.addMixIn(auditedType, AuditJsonMixin.class);
         }
         mapper.addMixIn(MerchOrder.class, CreatedAtJsonMixin.class);

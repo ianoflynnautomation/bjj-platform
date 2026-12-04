@@ -23,7 +23,7 @@ afterEach(() => {
 describe('DirectoryClosedPage', () => {
   // #9002, #9010
   it('given both features on, when a visitor opens the closure page, then it says the directory has closed and links to Competitions, Shop and About', async () => {
-    renderClosurePage({ BjjEireCompetitions: true, Merch: true })
+    renderClosurePage({ Competitions: true, Merch: true })
 
     expect(
       await screen.findByRole('heading', {
@@ -48,12 +48,12 @@ describe('DirectoryClosedPage', () => {
   // #9010: a link to a page that is switched off would be a dead end.
   it.each([
     {
-      flags: { BjjEireCompetitions: true, Merch: false },
+      flags: { Competitions: true, Merch: false },
       shown: DirectoryClosedTestIds.COMPETITIONS_LINK,
       hidden: DirectoryClosedTestIds.SHOP_LINK,
     },
     {
-      flags: { BjjEireCompetitions: false, Merch: true },
+      flags: { Competitions: false, Merch: true },
       shown: DirectoryClosedTestIds.SHOP_LINK,
       hidden: DirectoryClosedTestIds.COMPETITIONS_LINK,
     },
@@ -72,7 +72,7 @@ describe('DirectoryClosedPage', () => {
 
   // #9005: search engines are told not to index it.
   it('given the closure page, when it renders, then it is marked not to be indexed', async () => {
-    renderClosurePage({ BjjEireCompetitions: true, Merch: true })
+    renderClosurePage({ Competitions: true, Merch: true })
 
     await screen.findByTestId(DirectoryClosedTestIds.PAGE)
     expect(
@@ -89,7 +89,7 @@ describe('DirectoryClosedPage', () => {
       localStorage.setItem('bjjeire-theme', theme)
       const classes = document.documentElement.className
 
-      renderClosurePage({ BjjEireCompetitions: true, Merch: true })
+      renderClosurePage({ Competitions: true, Merch: true })
 
       expect(
         await screen.findByRole('heading', {

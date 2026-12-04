@@ -5,14 +5,14 @@ import com.bjjeire.api.account.AccountService;
 import com.bjjeire.api.account.CompetitorContact;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditRecorder;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
 import com.bjjeire.api.common.UriService;
+import com.bjjeire.api.competition.CompetitionDto;
+import com.bjjeire.api.competition.CompetitionService;
+import com.bjjeire.api.competition.DivisionDto;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.util.List;
@@ -39,7 +39,7 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
     private static final Sort OLDEST_FIRST = Sort.by(Sort.Order.asc("createdAt"), Sort.Order.asc("_id"));
 
     private final MongoTemplate mongoTemplate;
-    private final BjjEireCompetitionService bjjEireCompetitionService;
+    private final CompetitionService competitionService;
     private final AccountService accountService;
     private final RegistrationSupport support;
     private final AuditRecorder auditRecorder;
@@ -48,31 +48,28 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
 
     @Override
     public PagedResponse<AdminRegistrationDto> list(String competitionId, PaginationRequest paginationRequest) {
-        BjjEireCompetitionDto competition = competition(competitionId);
-        Query query = byBjjEireCompetition(competitionId);
-        long total = mongoTemplate.count(query, BjjEireCompetitionRegistration.class);
+        CompetitionDto competition = competition(competitionId);
+        Query query = byCompetition(competitionId);
+        long total = mongoTemplate.count(query, CompetitionRegistration.class);
         query.with(PageRequest.of(paginationRequest.page() - 1, paginationRequest.pageSize(), OLDEST_FIRST));
         return PagedResponses.of(
-                rows(competition, mongoTemplate.find(query, BjjEireCompetitionRegistration.class)),
-                paginationRequest,
-                total);
+                rows(competition, mongoTemplate.find(query, CompetitionRegistration.class)), paginationRequest, total);
     }
 
     @Override
     public PagedResponse<AdminRegistrationDto> listAll(
             RegistrationStatus status, PaginationRequest paginationRequest, String basePath) {
         Query query = byStatus(status);
-        long total = mongoTemplate.count(query, BjjEireCompetitionRegistration.class);
+        long total = mongoTemplate.count(query, CompetitionRegistration.class);
         query.with(PageRequest.of(paginationRequest.page() - 1, paginationRequest.pageSize(), OLDEST_FIRST));
-        List<BjjEireCompetitionRegistration> registrations =
-                mongoTemplate.find(query, BjjEireCompetitionRegistration.class);
+        List<CompetitionRegistration> registrations = mongoTemplate.find(query, CompetitionRegistration.class);
         Map<String, CompetitorContact> contacts = contacts(registrations);
-        Map<String, BjjEireCompetitionDto> competitions = registrations.stream()
-                .map(BjjEireCompetitionRegistration::getCompetitionId)
+        Map<String, CompetitionDto> competitions = registrations.stream()
+                .map(CompetitionRegistration::getCompetitionId)
                 .distinct()
-                .map(bjjEireCompetitionService::getForAdmin)
+                .map(competitionService::getForAdmin)
                 .flatMap(Optional::stream)
-                .collect(Collectors.toMap(BjjEireCompetitionDto::id, Function.identity()));
+                .collect(Collectors.toMap(CompetitionDto::id, Function.identity()));
         List<AdminRegistrationDto> rows = registrations.stream()
                 .map(registration -> row(
                         competitions.get(registration.getCompetitionId()),
@@ -85,7 +82,7 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
 
     @Override
     public long countAwaitingPayment() {
-        return mongoTemplate.count(byStatus(RegistrationStatus.AWAITING_PAYMENT), BjjEireCompetitionRegistration.class);
+        return mongoTemplate.count(byStatus(RegistrationStatus.AWAITING_PAYMENT), CompetitionRegistration.class);
     }
 
     /** The cross-competition list's filter; the overview's count uses the same one (FR-008). */
@@ -96,17 +93,16 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
 
     @Override
     public String exportCsv(String competitionId) {
-        BjjEireCompetitionDto competition = competition(competitionId);
-        List<BjjEireCompetitionRegistration> all = mongoTemplate.find(
-                byBjjEireCompetition(competitionId).with(OLDEST_FIRST), BjjEireCompetitionRegistration.class);
+        CompetitionDto competition = competition(competitionId);
+        List<CompetitionRegistration> all =
+                mongoTemplate.find(byCompetition(competitionId).with(OLDEST_FIRST), CompetitionRegistration.class);
         return RegistrationCsv.write(rows(competition, all));
     }
 
     @Override
     public AdminRegistrationDto move(String competitionId, String registrationId, ChangeDivisionCommand command) {
-        BjjEireCompetitionDto competition = competition(competitionId);
-        BjjEireCompetitionRegistration registration =
-                mongoTemplate.findById(registrationId, BjjEireCompetitionRegistration.class);
+        CompetitionDto competition = competition(competitionId);
+        CompetitionRegistration registration = mongoTemplate.findById(registrationId, CompetitionRegistration.class);
         if (registration == null || !competitionId.equals(registration.getCompetitionId())) {
             throw ApiProblems.notFound();
         }
@@ -122,7 +118,7 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
                         .findContacts(List.of(registration.getAccountId()))
                         .get(registration.getAccountId());
         boolean mismatch = contact != null && (contact.gender() != target.gender() || contact.belt() != target.belt());
-        BjjEireCompetitionRegistration moved = target.id().equals(registration.getDivisionId())
+        CompetitionRegistration moved = target.id().equals(registration.getDivisionId())
                 ? registration
                 : support.move(registration, target.id(), mismatch);
         log.info("Sign-up {} moved by the organiser to division {}", registrationId, target.id());
@@ -147,11 +143,10 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
             update.set("affiliation", affiliation).set("affiliationKey", TeamKeys.affiliationKey(affiliation));
         }
         long updated = mongoTemplate
-                .updateMulti(Query.query(matching), update, BjjEireCompetitionRegistration.class)
+                .updateMulti(Query.query(matching), update, CompetitionRegistration.class)
                 .getMatchedCount();
-        auditRecorder.record(
-                AuditAction.UpdateMany, BjjEireCompetitionRegistration.ENTITY_NAME, competitionId, updated);
-        cache.removeByTag(ApiCache.BJJEIRE_COMPETITIONS_TAG);
+        auditRecorder.record(AuditAction.UpdateMany, CompetitionRegistration.ENTITY_NAME, competitionId, updated);
+        cache.removeByTag(ApiCache.COMPETITIONS_TAG);
         log.info(
                 "{} names {} merged into \"{}\" on {} sign-up(s) of competition {}",
                 command.kind(),
@@ -162,37 +157,35 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
         return new TeamMergeDto((int) updated);
     }
 
-    private BjjEireCompetitionDto competition(String competitionId) {
-        return bjjEireCompetitionService.getForAdmin(competitionId).orElseThrow(ApiProblems::notFound);
+    private CompetitionDto competition(String competitionId) {
+        return competitionService.getForAdmin(competitionId).orElseThrow(ApiProblems::notFound);
     }
 
-    private static Query byBjjEireCompetition(String competitionId) {
+    private static Query byCompetition(String competitionId) {
         return Query.query(Criteria.where("competitionId").is(competitionId));
     }
 
-    private List<AdminRegistrationDto> rows(
-            BjjEireCompetitionDto competition, List<BjjEireCompetitionRegistration> registrations) {
+    private List<AdminRegistrationDto> rows(CompetitionDto competition, List<CompetitionRegistration> registrations) {
         Map<String, CompetitorContact> contacts = contacts(registrations);
         return registrations.stream()
                 .map(registration -> row(competition, registration, contacts.get(registration.getAccountId())))
                 .toList();
     }
 
-    private Map<String, CompetitorContact> contacts(List<BjjEireCompetitionRegistration> registrations) {
+    private Map<String, CompetitorContact> contacts(List<CompetitionRegistration> registrations) {
         return accountService.findContacts(registrations.stream()
-                .map(BjjEireCompetitionRegistration::getAccountId)
+                .map(CompetitionRegistration::getAccountId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
     }
 
     /** Null when the competition is gone. */
-    private static String competitionName(BjjEireCompetitionDto competition) {
+    private static String competitionName(CompetitionDto competition) {
         return competition == null ? null : competition.name();
     }
 
     /** Null when the competition is gone or the division was removed. */
-    private static DivisionDto division(
-            BjjEireCompetitionDto competition, BjjEireCompetitionRegistration registration) {
+    private static DivisionDto division(CompetitionDto competition, CompetitionRegistration registration) {
         return competition == null
                 ? null
                 : RegistrationSupport.division(competition, registration.getDivisionId())
@@ -200,7 +193,7 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
     }
 
     private static AdminRegistrationDto row(
-            BjjEireCompetitionDto competition, BjjEireCompetitionRegistration registration, CompetitorContact contact) {
+            CompetitionDto competition, CompetitionRegistration registration, CompetitorContact contact) {
         Payment payment = registration.getPayment();
         return new AdminRegistrationDto(
                 registration.getId(),

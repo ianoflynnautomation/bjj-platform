@@ -65,7 +65,7 @@ export function seedAccountDelete(
 
 /** Opens /admin/accounts with both parts it serves on, unless `flags` says otherwise. */
 export function renderAdminAccountsPage(
-  flags: Record<string, boolean> = { BjjEireCompetitions: true, Merch: true }
+  flags: Record<string, boolean> = { Competitions: true, Merch: true }
 ): ReturnType<typeof renderWithProviders> {
   return renderWithProviders(<AdminAccountsPage />, {
     initialRoutes: [paths.adminAccounts.path],

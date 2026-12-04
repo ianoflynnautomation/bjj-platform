@@ -1,6 +1,6 @@
 # BJJ Éire accounts: sign-in checks before switching on
 
-What must be true of account sign-in before `BjjEireCompetitions` or `Merch` is
+What must be true of account sign-in before `Competitions` or `Merch` is
 switched on in a cluster. The behaviour is in
 [specs/features/accounts.md](../specs/features/accounts.md) (User Story 4). The
 decision is [ADR-0019](adr/0019-one-account-orders-read-through-it.md), which

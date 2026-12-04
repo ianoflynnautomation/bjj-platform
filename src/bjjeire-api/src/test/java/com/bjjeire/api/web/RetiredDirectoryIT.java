@@ -15,7 +15,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * The retired Irish directory's API routes are gone (spec 006, #9004, tasks.md T055): after answering 410 for one
- * release they answer as any address that never existed, so `/api/v1/competition` is free for sub-record 007.
+ * release they answer as any address that never existed, and `/api/v1/competition` was freed for the competition
+ * feature (spec 007, #9161).
  */
 class RetiredDirectoryIT extends MongoIntegrationTest {
     private static final String NEVER_EXISTED = "/api/v1/no-such-route";
@@ -35,9 +36,7 @@ class RetiredDirectoryIT extends MongoIntegrationTest {
                 "/api/v1/bjjevent",
                 "/api/v1/bjjevent/665f1c2b9b1e8a0012345678",
                 "/api/v1/store",
-                "/api/v1/store/665f1c2b9b1e8a0012345678",
-                "/api/v1/competition",
-                "/api/v1/competition/some-slug/more"
+                "/api/v1/store/665f1c2b9b1e8a0012345678"
             })
     void shouldAnswerLikeAnAddressThatNeverExisted(String path) {
         for (String token : new String[] {null, "integration-test-token", ACCOUNT_TOKEN}) {
@@ -69,9 +68,7 @@ class RetiredDirectoryIT extends MongoIntegrationTest {
         assertThat(paths.propertyNames())
                 .noneMatch(path -> path.startsWith("/api/v1/gym")
                         || path.startsWith("/api/v1/bjjevent")
-                        || path.startsWith("/api/v1/store")
-                        || path.startsWith("/api/v1/competition/")
-                        || path.equals("/api/v1/competition"));
+                        || path.startsWith("/api/v1/store"));
     }
 
     private String problemType(ResponseEntity<String> response) {

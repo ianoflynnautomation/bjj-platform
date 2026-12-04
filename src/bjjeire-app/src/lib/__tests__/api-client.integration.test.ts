@@ -153,10 +153,10 @@ describe('request interceptor — auth', () => {
   })
 
   it.each([
-    'bjjeire-competition/admin',
-    '/bjjeire-competition/admin/0123456789abcdef01234567',
-    'bjjeire-competition/0123456789abcdef01234567/registration',
-    'bjjeire-competition/0123456789abcdef01234567/registration?format=csv',
+    'competition/admin',
+    '/competition/admin/0123456789abcdef01234567',
+    'competition/0123456789abcdef01234567/registration',
+    'competition/0123456789abcdef01234567/registration?format=csv',
   ])(
     'given a signed-in organiser, when the admin read %s is sent, then the Bearer token is attached',
     async path => {
@@ -169,7 +169,7 @@ describe('request interceptor — auth', () => {
 
       let authHeader: string | null = null
       server.use(
-        http.get(`${BASE}/bjjeire-competition/*`, ({ request }) => {
+        http.get(`${BASE}/competition/*`, ({ request }) => {
           authHeader = request.headers.get('Authorization')
           return HttpResponse.json({ ok: true })
         })
@@ -236,10 +236,10 @@ describe('request interceptor — auth', () => {
   )
 
   it.each([
-    'bjjeire-competition',
-    'bjjeire-competition/administrators-cup',
-    'bjjeire-competition/bjjeire',
-    'bjjeire-competition/0123456789abcdef01234567/competitor',
+    'competition',
+    'competition/administrators-cup',
+    'competition/bjjeire',
+    'competition/0123456789abcdef01234567/competitor',
   ])(
     'given a signed-in organiser, when the public read %s is sent, then no token is attached',
     async path => {

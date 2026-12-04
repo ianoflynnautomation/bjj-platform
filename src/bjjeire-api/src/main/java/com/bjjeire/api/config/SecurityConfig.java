@@ -2,7 +2,7 @@ package com.bjjeire.api.config;
 
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.web.AccountFeatureGateFilter;
-import com.bjjeire.api.web.BjjEireCompetitionFeatureGateFilter;
+import com.bjjeire.api.web.CompetitionFeatureGateFilter;
 import com.bjjeire.api.web.FeatureFlag;
 import com.bjjeire.api.web.FeatureFlagContext;
 import com.bjjeire.api.web.FeatureFlagService;
@@ -98,7 +98,7 @@ public class SecurityConfig {
         return http.cors(cors -> {})
                 // Ahead of authentication: a switched-off feature answers 404, not 401 (ADR-0013).
                 .addFilterBefore(
-                        new BjjEireCompetitionFeatureGateFilter(featureFlags, objectMapper),
+                        new CompetitionFeatureGateFilter(featureFlags, objectMapper),
                         BearerTokenAuthenticationFilter.class)
                 .addFilterBefore(
                         new MerchFeatureGateFilter(featureFlags, objectMapper), BearerTokenAuthenticationFilter.class)
@@ -138,8 +138,8 @@ public class SecurityConfig {
     }
 
     /**
-     * The account (ADR-0019) and the BJJ Éire competition feature (ADR-0012, ADR-0013). Order matters: the first match
-     * wins, and everything not named here falls through to the writer-only rules.
+     * The account (ADR-0019) and the competition feature (ADR-0012, ADR-0013). Order matters: the first match wins, and
+     * everything not named here falls through to the writer-only rules.
      */
     private static void accountAndCompetitionRules(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
@@ -157,15 +157,15 @@ public class SecurityConfig {
                 .requestMatchers(ApiRoutes.ACCOUNT + "/**", ApiRoutes.REGISTRATION + "/**")
                 .access(accountHolder)
                 // No method restriction on these: Spring MVC serves HEAD through the GET handler.
-                .requestMatchers(ApiRoutes.BJJEIRE_COMPETITION + "/*/eligible-division")
+                .requestMatchers(ApiRoutes.COMPETITION + "/*/eligible-division")
                 .access(accountHolder)
                 .requestMatchers(
-                        ApiRoutes.BJJEIRE_COMPETITION + "/admin",
-                        ApiRoutes.BJJEIRE_COMPETITION + "/admin/**",
-                        ApiRoutes.BJJEIRE_COMPETITION + "/*/registration",
-                        ApiRoutes.BJJEIRE_COMPETITION + "/*/registration/**")
+                        ApiRoutes.COMPETITION + "/admin",
+                        ApiRoutes.COMPETITION + "/admin/**",
+                        ApiRoutes.COMPETITION + "/*/registration",
+                        ApiRoutes.COMPETITION + "/*/registration/**")
                 .hasAuthority(writerAuthority)
-                .requestMatchers(HttpMethod.GET, ApiRoutes.BJJEIRE_COMPETITION, ApiRoutes.BJJEIRE_COMPETITION + "/**")
+                .requestMatchers(HttpMethod.GET, ApiRoutes.COMPETITION, ApiRoutes.COMPETITION + "/**")
                 .permitAll();
     }
 
@@ -263,11 +263,11 @@ public class SecurityConfig {
     }
 
     /**
-     * The account serves BJJ Éire competitions and merch: either on sends account tokens to the account tenant (#7001,
+     * The account serves competitions and merch: either on sends account tokens to the account tenant (#7001,
      * ADR-0019). With both off they go to the workforce decoder, which refuses their issuer.
      */
     static boolean accountsEnabled(FeatureFlagService featureFlags) {
-        return featureFlags.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous())
+        return featureFlags.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous())
                 || featureFlags.isEnabled(FeatureFlag.MERCH, FeatureFlagContext.anonymous());
     }
 

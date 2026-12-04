@@ -3,7 +3,9 @@
 Named by [ADR-0015](../../docs/adr/0015-bjjeire-competitions-inside-competitions.md). The pre-rename collection is dropped at API startup, not migrated (`MongoIndexInitializer.dropLegacyCollections`).
 
 **Collections**: `BjjEireCompetitionRegistration`, `StripeEvent`
-**Java**: `com.bjjeire.api.registration.BjjEireCompetitionRegistration` (embedded `Payment`, `Refund`, and `competitor.Academy`), `com.bjjeire.api.registration.StripeEvent`
+**Java**: `com.bjjeire.api.registration.CompetitionRegistration` (embedded `Payment`, `Refund`, and `competitor.Academy`), `com.bjjeire.api.registration.StripeEvent`
+
+The collection name stays `BjjEireCompetitionRegistration`, and this file keeps its name, for the same reason as the competition document: the directory's archived `Competition` collection (spec 006 T056) still occupies the unprefixed name. Spec 007 slice 1 renames the Java type; it does not rename the stored collection. A `divisionId` still points at a `BjjEireCompetition.divisions[].id`.
 **Seeder**: none yet. Sign-ups are created only through `POST /api/v1/registration`; a test seed for results waits for slice 5.
 **API contract**: [../stc/competitions/contract.yaml](../stc/competitions/contract.yaml), [../001-tournament-registration/contracts/stripe-webhook.md](../001-tournament-registration/contracts/stripe-webhook.md)
 **Design record**: [../001-tournament-registration/data-model.md](../001-tournament-registration/data-model.md) § BjjEireCompetitionRegistration, research R4, R5, R8
@@ -27,7 +29,7 @@ rankings are built from the snapshot fields here, never from `Account`
 | `displayName` | `displayName` | string | first and last name, copied from the profile; `Former competitor` after account deletion |
 | `academy` | `academy` | `Academy` \| null | `name`, copied from the profile. A `gymId` from before spec 006 stays as history; nothing reads it |
 | `affiliation` | `affiliation` | string \| null | copied from the profile |
-| `academyKey` | `academyKey` | string \| null | Always `name:<normalised name>`. Normalisation: trim; collapse whitespace; lower-case; strip accents (spec 006; `bjjeirecompetition.AcademyNames`). Start-up rewrites any stored key that differs, including the former `gym:<gymId>` keys, from the stored name (`#9012`) |
+| `academyKey` | `academyKey` | string \| null | Always `name:<normalised name>`. Normalisation: trim; collapse whitespace; lower-case; strip accents (spec 006; `competition.AcademyNames`). Start-up rewrites any stored key that differs, including the former `gym:<gymId>` keys, from the stored name (`#9012`) |
 | `affiliationKey` | `affiliationKey` | string \| null | The affiliation normalised the same way, with no prefix. Rewritten at start-up the same way |
 | `profileMismatch` | `profileMismatch` | boolean | true when the profile's belt or gender no longer matches the division |
 | `acceptedPublicListingAt` | `acceptedPublicListingAt` | Instant | FR-012 |
@@ -67,8 +69,8 @@ a failed refund `refund-<id>-<attempts>`).
   place can be taken again; otherwise `EXPIRED → CANCELLED` with a full refund.
 - `CONFIRMED → CANCELLED` by `POST /api/v1/registration/{id}/cancel` (the
   owner; refund only before `registrationClosesAt`), the organiser's
-  `POST /api/v1/bjjeire-competition/{id}/registration/{registrationId}/cancel` (refund
-  as chosen), or `POST /api/v1/bjjeire-competition/{id}/cancel` (always refunded).
+  `POST /api/v1/competition/{id}/registration/{registrationId}/cancel` (refund
+  as chosen), or `POST /api/v1/competition/{id}/cancel` (always refunded).
   Guarded on `status`; unsets `active`, sets `cancelledAt` and `cancelledBy`
   and, when refunded, `refund` with status `PENDING`; the place is given back.
   Stripe is then asked for the refund with the key `refund-<id>`, and
@@ -96,7 +98,7 @@ a failed refund `refund-<id>-<attempts>`).
 - A profile save copies `displayName`, `academy`, `affiliation` and both keys
   to the competitor's active sign-ups in competitions that are not finished or
   cancelled, and sets `profileMismatch`.
-- Every write evicts `ApiCache.BJJEIRE_COMPETITIONS_TAG`.
+- Every write evicts `ApiCache.COMPETITIONS_TAG`.
 
 ### Test seed
 
@@ -104,10 +106,10 @@ a failed refund `refund-<id>-<attempts>`).
 
 ### Read by other packages
 
-`bjjeirecompetition` and `account` read this collection by name, so they do not depend on `registration`, which depends on them. Keep these fields and their meaning:
+`competition` and `account` read this collection by name, so they do not depend on `registration`, which depends on them. Keep these fields and their meaning:
 
-- `bjjeirecompetition.AcademySuggestionServiceImpl`: `status` and `academy.name` of `CONFIRMED` sign-ups, for academy suggestions (`#9013`).
-- `bjjeirecompetition.MongoDivisionSignUps`: `competitionId`, `divisionId`, `active` (division removal, `#5005`); `_id`, `status`, `displayName`, `academy.name`, `affiliation`, `academyKey`, `affiliationKey` (results and leaderboard).
+- `competition.AcademySuggestionServiceImpl`: `status` and `academy.name` of `CONFIRMED` sign-ups, for academy suggestions (`#9013`).
+- `competition.MongoDivisionSignUps`: `competitionId`, `divisionId`, `active` (division removal, `#5005`); `_id`, `status`, `displayName`, `academy.name`, `affiliation`, `academyKey`, `affiliationKey` (results and leaderboard).
 - `account.AccountServiceImpl`: `accountId` (string or ObjectId), `active` (account deletion guard); `_id`, `competitionId`, `status` (medal history, `#5039`: only `CONFIRMED` sign-ups count as entered).
 
 ### Indexes (`config/MongoIndexInitializer`)

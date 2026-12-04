@@ -8,15 +8,15 @@ import au.com.dius.pact.provider.junitsupport.loader.PactFolder;
 import au.com.dius.pact.provider.spring.junit5.PactVerificationSpringProvider;
 import com.bjjeire.api.account.Academy;
 import com.bjjeire.api.account.Account;
-import com.bjjeire.api.bjjeirecompetition.AgeCategory;
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.bjjeirecompetition.Discipline;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
 import com.bjjeire.api.common.GeoCoordinates;
 import com.bjjeire.api.common.Location;
+import com.bjjeire.api.competition.AgeCategory;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.competition.Discipline;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import com.bjjeire.api.order.DeliveryAddress;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderLine;
@@ -29,7 +29,7 @@ import com.bjjeire.api.product.ProductKind;
 import com.bjjeire.api.product.ProductSize;
 import com.bjjeire.api.product.ProductStatus;
 import com.bjjeire.api.product.SizeId;
-import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
+import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.Payment;
 import com.bjjeire.api.registration.PaymentStatus;
 import com.bjjeire.api.registration.RegistrationStatus;
@@ -80,7 +80,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                         .append("status", "CONFIRMED")
                         .append("displayName", "Pact Competitor")
                         .append("academy", new org.bson.Document("name", "Gym X")),
-                BjjEireCompetitionRegistration.ENTITY_NAME);
+                CompetitionRegistration.ENTITY_NAME);
     }
 
     @State("a published product exists")
@@ -151,8 +151,8 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
     }
 
     @State("a published competition exists")
-    void aPublishedBjjEireCompetitionExists() {
-        mongoTemplate.insert(BjjEireCompetition.builder()
+    void aPublishedCompetitionExists() {
+        mongoTemplate.insert(Competition.builder()
                 .slug("pact-competition")
                 .name("Pact Competition")
                 .date(LocalDate.parse("2026-06-27"))
@@ -160,7 +160,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                 .entryFeeCents(2500)
                 .registrationOpensAt(Instant.parse("2026-05-01T09:00:00Z"))
                 .registrationClosesAt(Instant.parse("2026-06-20T20:00:00Z"))
-                .status(BjjEireCompetitionStatus.PUBLISHED)
+                .status(CompetitionStatus.PUBLISHED)
                 .divisions(List.of(Division.builder()
                         .id("0123456789abcdef01234567")
                         .discipline(Discipline.GI)
@@ -199,15 +199,15 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
     }
 
     @State("a competitor with a profile and a competition open for sign-up")
-    void aCompetitorWithAProfileAndABjjEireCompetitionOpenForSignUp() {
+    void aCompetitorWithAProfileAndACompetitionOpenForSignUp() {
         aCompetitorWithAProfileIsSignedIn();
-        insertSignUpBjjEireCompetition();
+        insertSignUpCompetition();
     }
 
     @State("a competitor with an unpaid sign-up")
     void aCompetitorWithAnUnpaidSignUp() {
         aCompetitorWithAProfileIsSignedIn();
-        insertSignUpBjjEireCompetition();
+        insertSignUpCompetition();
         Account competitor =
                 mongoTemplate.findOne(new org.springframework.data.mongodb.core.query.Query(), Account.class);
         insertRegistration(competitor.getId(), RegistrationStatus.AWAITING_PAYMENT);
@@ -216,7 +216,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
     @State("a competitor with a confirmed sign-up and another division open")
     void aCompetitorWithAConfirmedSignUpAndAnotherDivisionOpen() {
         aCompetitorWithAProfileIsSignedIn();
-        insertSignUpBjjEireCompetition();
+        insertSignUpCompetition();
         mongoTemplate.updateFirst(
                 org.springframework.data.mongodb.core.query.Query.query(
                         org.springframework.data.mongodb.core.query.Criteria.where("_id")
@@ -232,25 +232,25 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                                         .belt(Belt.BLUE)
                                         .weightClass("-70 kg")
                                         .build()),
-                BjjEireCompetition.class);
+                Competition.class);
         Account competitor =
                 mongoTemplate.findOne(new org.springframework.data.mongodb.core.query.Query(), Account.class);
         insertRegistration(competitor.getId(), RegistrationStatus.CONFIRMED);
     }
 
     @State("a competition with a confirmed competitor")
-    void aBjjEireCompetitionWithAConfirmedCompetitor() {
-        insertSignUpBjjEireCompetition();
+    void aCompetitionWithAConfirmedCompetitor() {
+        insertSignUpCompetition();
         insertRegistration("0123456789abcdef0123dddd", RegistrationStatus.CONFIRMED);
     }
 
     @State("a finished competition with a recorded podium")
-    void aFinishedBjjEireCompetitionWithARecordedPodium() {
+    void aFinishedCompetitionWithARecordedPodium() {
         String competitionId = "0123456789abcdef0123ffff";
         String divisionId = "0123456789abcdef01230001";
         String gold = "0123456789abcdef01230002";
         String silver = "0123456789abcdef01230003";
-        mongoTemplate.insert(BjjEireCompetition.builder()
+        mongoTemplate.insert(Competition.builder()
                 .id(competitionId)
                 .slug("pact-finished")
                 .name("Pact Finished Competition")
@@ -259,7 +259,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                 .entryFeeCents(2500)
                 .registrationOpensAt(Instant.parse("2026-05-01T09:00:00Z"))
                 .registrationClosesAt(Instant.parse("2026-06-20T20:00:00Z"))
-                .status(BjjEireCompetitionStatus.FINISHED)
+                .status(CompetitionStatus.FINISHED)
                 .version(0L)
                 .divisions(List.of(Division.builder()
                         .id(divisionId)
@@ -268,7 +268,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                         .ageCategory(AgeCategory.ADULT)
                         .belt(Belt.BLUE)
                         .weightClass("-64 kg")
-                        .result(com.bjjeire.api.bjjeirecompetition.DivisionResult.builder()
+                        .result(com.bjjeire.api.competition.DivisionResult.builder()
                                 .goldRegistrationId(gold)
                                 .silverRegistrationId(silver)
                                 .confirmedCompetitors(2)
@@ -288,7 +288,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
             String name,
             String academy,
             String affiliation) {
-        mongoTemplate.insert(BjjEireCompetitionRegistration.builder()
+        mongoTemplate.insert(CompetitionRegistration.builder()
                 .id(registrationId)
                 .competitionId(competitionId)
                 .divisionId(divisionId)
@@ -305,8 +305,8 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                 .build());
     }
 
-    private void insertSignUpBjjEireCompetition() {
-        mongoTemplate.insert(BjjEireCompetition.builder()
+    private void insertSignUpCompetition() {
+        mongoTemplate.insert(Competition.builder()
                 .id(SIGN_UP_COMPETITION_ID)
                 .slug("pact-sign-up")
                 .name("Pact Sign-Up Competition")
@@ -315,7 +315,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                 .entryFeeCents(2500)
                 .registrationOpensAt(Instant.parse("2026-05-01T09:00:00Z"))
                 .registrationClosesAt(Instant.parse("2026-06-20T20:00:00Z"))
-                .status(BjjEireCompetitionStatus.PUBLISHED)
+                .status(CompetitionStatus.PUBLISHED)
                 .version(0L)
                 .divisions(List.of(Division.builder()
                         .id(SIGN_UP_DIVISION_ID)
@@ -329,7 +329,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
     }
 
     private void insertRegistration(String accountId, RegistrationStatus status) {
-        mongoTemplate.insert(BjjEireCompetitionRegistration.builder()
+        mongoTemplate.insert(CompetitionRegistration.builder()
                 .id(SIGN_UP_REGISTRATION_ID)
                 .competitionId(SIGN_UP_COMPETITION_ID)
                 .divisionId(SIGN_UP_DIVISION_ID)

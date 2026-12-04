@@ -3,12 +3,12 @@ package com.bjjeire.api.registration;
 import static com.bjjeire.api.testsupport.RetiredNames.OLD_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
 import com.bjjeire.api.common.MailMessage;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
@@ -26,7 +26,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
 
     @Test
     void shouldRefuseAMissingOrBadSignatureAndChangeNothing() {
-        BjjEireCompetitionRegistration registration = startSignUp("bad-signature", null);
+        CompetitionRegistration registration = startSignUp("bad-signature", null);
         String payload = checkoutEvent("evt_1", "checkout.session.completed", registration);
 
         ResponseEntity<String> unsigned = postWebhook(payload, null);
@@ -46,13 +46,13 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5015")
     void shouldConfirmTheSignUpAndSendOneMailWhenThePaymentSucceeds() {
-        BjjEireCompetitionRegistration registration = startSignUp("paid", null);
+        CompetitionRegistration registration = startSignUp("paid", null);
 
         ResponseEntity<String> response =
                 postSignedWebhook(checkoutEvent("evt_paid", "checkout.session.completed", registration));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        BjjEireCompetitionRegistration confirmed = onlyRegistration();
+        CompetitionRegistration confirmed = onlyRegistration();
         assertThat(confirmed.getStatus()).isEqualTo(RegistrationStatus.CONFIRMED);
         assertThat(confirmed.getActive()).isTrue();
         assertThat(confirmed.getHoldExpiresAt()).isNull();
@@ -74,7 +74,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5015")
     void shouldChangeNothingWhenTheSameEventArrivesTwice() {
-        BjjEireCompetitionRegistration registration = startSignUp("twice", null);
+        CompetitionRegistration registration = startSignUp("twice", null);
         String payload = checkoutEvent("evt_twice", "checkout.session.completed", registration);
 
         postSignedWebhook(payload);
@@ -92,7 +92,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5015")
     void shouldNotConfirmTwiceWhenStripeSendsADifferentEventForTheSamePayment() {
-        BjjEireCompetitionRegistration registration = startSignUp("two-events", null);
+        CompetitionRegistration registration = startSignUp("two-events", null);
 
         postSignedWebhook(checkoutEvent("evt_a", "checkout.session.completed", registration));
         postSignedWebhook(checkoutEvent("evt_b", "checkout.session.completed", registration));
@@ -105,13 +105,13 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5016")
     void shouldExpireTheSignUpAndGiveThePlaceBackWhenTheCheckoutExpires() {
-        BjjEireCompetitionRegistration registration = startSignUp("expired", 1);
+        CompetitionRegistration registration = startSignUp("expired", 1);
 
         ResponseEntity<String> response =
                 postSignedWebhook(checkoutEvent("evt_expired", "checkout.session.expired", registration));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        BjjEireCompetitionRegistration expired = onlyRegistration();
+        CompetitionRegistration expired = onlyRegistration();
         assertThat(expired.getStatus()).isEqualTo(RegistrationStatus.EXPIRED);
         assertThat(expired.getActive()).isNull();
         assertThat(expired.getPayment().getStatus()).isEqualTo(PaymentStatus.FAILED);
@@ -128,11 +128,11 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5015")
     void shouldConfirmAPaymentStartedWhileRegistrationWasOpenEvenAfterItCloses() {
-        BjjEireCompetitionRegistration registration = startSignUp("late-close", null);
+        CompetitionRegistration registration = startSignUp("late-close", null);
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getCompetitionId())),
                 Update.update("registrationClosesAt", FIXED_NOW.minusSeconds(60)),
-                BjjEireCompetition.class);
+                Competition.class);
 
         postSignedWebhook(checkoutEvent("evt_after_close", "checkout.session.completed", registration));
 
@@ -142,12 +142,12 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5015")
     void shouldConfirmALatePaymentWhenAPlaceIsStillFree() {
-        BjjEireCompetitionRegistration registration = startSignUp("late-free", 2);
+        CompetitionRegistration registration = startSignUp("late-free", 2);
         expireByHand(registration);
 
         postSignedWebhook(checkoutEvent("evt_late_free", "checkout.session.completed", registration));
 
-        BjjEireCompetitionRegistration confirmed = onlyRegistration();
+        CompetitionRegistration confirmed = onlyRegistration();
         assertThat(confirmed.getStatus()).isEqualTo(RegistrationStatus.CONFIRMED);
         assertThat(confirmed.getActive()).isTrue();
         assertThat(placesTaken(registration.getCompetitionId())).isEqualTo(1);
@@ -157,7 +157,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5020")
     void shouldRefundALatePaymentInFullWhenNoPlaceIsLeft() {
-        BjjEireCompetitionRegistration registration = startSignUp("late-full", 1);
+        CompetitionRegistration registration = startSignUp("late-full", 1);
         expireByHand(registration);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         assertThat(signUp(CIARAN, registration.getCompetitionId(), registration.getDivisionId())
@@ -168,8 +168,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
                 postSignedWebhook(checkoutEvent("evt_late_full", "checkout.session.completed", registration));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        BjjEireCompetitionRegistration refunded =
-                mongoTemplate.findById(registration.getId(), BjjEireCompetitionRegistration.class);
+        CompetitionRegistration refunded = mongoTemplate.findById(registration.getId(), CompetitionRegistration.class);
         assertThat(refunded.getStatus()).isEqualTo(RegistrationStatus.CANCELLED);
         assertThat(refunded.getActive()).isNull();
         assertThat(refunded.getPayment().getStatus()).isEqualTo(PaymentStatus.PAID);
@@ -195,7 +194,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#6027")
     void shouldAcknowledgeAndIgnoreCheckoutEventsTheShopMade() {
-        BjjEireCompetitionRegistration registration = startSignUp("shop-event", null);
+        CompetitionRegistration registration = startSignUp("shop-event", null);
         String payload = checkoutEvent("evt_shop_paid", "checkout.session.completed", registration)
                 .replace("\"metadata\": {", "\"metadata\": { \"bjjeireKind\": \"order\",");
 
@@ -237,7 +236,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#6027")
     void shouldConfirmASignUpWhoseSessionSaysItIsARegistration() {
-        BjjEireCompetitionRegistration registration = startSignUp("kind-registration", null);
+        CompetitionRegistration registration = startSignUp("kind-registration", null);
         String payload = checkoutEvent("evt_kind_registration", "checkout.session.completed", registration)
                 .replace("\"metadata\": {", "\"metadata\": { \"bjjeireKind\": \"registration\",");
 
@@ -250,7 +249,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
 
     @Test
     void shouldAcknowledgeEventTypesItDoesNotHandle() {
-        BjjEireCompetitionRegistration registration = startSignUp("unknown-type", null);
+        CompetitionRegistration registration = startSignUp("unknown-type", null);
 
         ResponseEntity<String> response =
                 postSignedWebhook(checkoutEvent("evt_other", "customer.created", registration));
@@ -261,8 +260,8 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
 
     @Test
     void shouldAcknowledgeAPaymentForASignUpItDoesNotKnow() {
-        BjjEireCompetitionRegistration registration = startSignUp("unknown-registration", null);
-        mongoTemplate.remove(new Query(), BjjEireCompetitionRegistration.class);
+        CompetitionRegistration registration = startSignUp("unknown-registration", null);
+        mongoTemplate.remove(new Query(), CompetitionRegistration.class);
 
         ResponseEntity<String> response =
                 postSignedWebhook(checkoutEvent("evt_unknown", "checkout.session.completed", registration));
@@ -271,17 +270,17 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     }
 
     @Test
-    void shouldLeaveACancelledBjjEireCompetitionsSignUpForTheOrganiserWhenAPlaceCannotBeRetaken() {
-        BjjEireCompetitionRegistration registration = startSignUp("late-cancelled", null);
+    void shouldLeaveACancelledCompetitionsSignUpForTheOrganiserWhenAPlaceCannotBeRetaken() {
+        CompetitionRegistration registration = startSignUp("late-cancelled", null);
         expireByHand(registration);
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getCompetitionId())),
-                Update.update("status", BjjEireCompetitionStatus.CANCELLED),
-                BjjEireCompetition.class);
+                Update.update("status", CompetitionStatus.CANCELLED),
+                Competition.class);
 
         postSignedWebhook(checkoutEvent("evt_late_cancelled", "checkout.session.completed", registration));
 
-        BjjEireCompetitionRegistration refunded = onlyRegistration();
+        CompetitionRegistration refunded = onlyRegistration();
         assertThat(refunded.getStatus()).isEqualTo(RegistrationStatus.CANCELLED);
         assertThat(paymentGateway.refunds()).hasSize(1);
     }
@@ -289,7 +288,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5015")
     void shouldApplyStripesRetryWhenTheFirstDeliveryFailed() {
-        BjjEireCompetitionRegistration registration = startSignUp("retry", 1);
+        CompetitionRegistration registration = startSignUp("retry", 1);
         expireByHand(registration);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(CIARAN, registration.getCompetitionId(), registration.getDivisionId());
@@ -299,8 +298,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
         ResponseEntity<String> failed = postSignedWebhook(payload);
 
         assertThat(failed.getStatusCode().is5xxServerError()).isTrue();
-        BjjEireCompetitionRegistration recorded =
-                mongoTemplate.findById(registration.getId(), BjjEireCompetitionRegistration.class);
+        CompetitionRegistration recorded = mongoTemplate.findById(registration.getId(), CompetitionRegistration.class);
         // The money is held: the payment is recorded and the refund marked failed for the organiser to see.
         assertThat(recorded.getPayment().getStatus()).isEqualTo(PaymentStatus.PAID);
         assertThat(recorded.getRefund().getStatus()).isEqualTo(RefundStatus.FAILED);
@@ -309,8 +307,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
         ResponseEntity<String> retried = postSignedWebhook(payload);
 
         assertThat(retried.getStatusCode()).isEqualTo(HttpStatus.OK);
-        BjjEireCompetitionRegistration refunded =
-                mongoTemplate.findById(registration.getId(), BjjEireCompetitionRegistration.class);
+        CompetitionRegistration refunded = mongoTemplate.findById(registration.getId(), CompetitionRegistration.class);
         assertThat(refunded.getStatus()).isEqualTo(RegistrationStatus.CANCELLED);
         assertThat(refunded.getRefund().getStatus()).isEqualTo(RefundStatus.REFUNDED);
         assertThat(paymentGateway.refunds()).hasSize(1);
@@ -319,7 +316,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5020")
     void shouldStayOnTheRefundOnceARefundWasTriedEvenIfAPlaceComesFree() {
-        BjjEireCompetitionRegistration registration = startSignUp("refund-then-free", 1);
+        CompetitionRegistration registration = startSignUp("refund-then-free", 1);
         expireByHand(registration);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(CIARAN, registration.getCompetitionId(), registration.getDivisionId());
@@ -338,18 +335,17 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
                         .unset("active")
                         .unset("unpaidSlot")
                         .unset("holdExpiresAt"),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getCompetitionId())),
                 new Update().inc("placesTaken", -1),
-                BjjEireCompetition.class);
+                Competition.class);
         paymentGateway.failNextRefunds(false);
 
         ResponseEntity<String> retried = postSignedWebhook(payload);
 
         assertThat(retried.getStatusCode()).isEqualTo(HttpStatus.OK);
-        BjjEireCompetitionRegistration refunded =
-                mongoTemplate.findById(registration.getId(), BjjEireCompetitionRegistration.class);
+        CompetitionRegistration refunded = mongoTemplate.findById(registration.getId(), CompetitionRegistration.class);
         assertThat(refunded.getStatus()).isEqualTo(RegistrationStatus.CANCELLED);
         assertThat(refunded.getRefund().getStatus()).isEqualTo(RefundStatus.REFUNDED);
         assertThat(placesTaken(registration.getCompetitionId())).isZero();
@@ -358,7 +354,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5015")
     void shouldApplyAnEventWhoseEarlierDeliveryWasRecordedButNeverFinished() {
-        BjjEireCompetitionRegistration registration = startSignUp("crashed", null);
+        CompetitionRegistration registration = startSignUp("crashed", null);
         // What a pod that died between recording the event and applying it leaves behind.
         mongoTemplate.insert(StripeEvent.builder()
                 .id("evt_crashed")
@@ -380,7 +376,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5015")
     void shouldConfirmWhenADelayedPaymentSucceedsAndNotBefore() {
-        BjjEireCompetitionRegistration registration = startSignUp("async", null);
+        CompetitionRegistration registration = startSignUp("async", null);
         String completedUnpaid = checkoutEvent("evt_async_completed", "checkout.session.completed", registration)
                 .replace("\"payment_status\": \"paid\"", "\"payment_status\": \"unpaid\"");
 
@@ -394,7 +390,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5016")
     void shouldExpireTheSignUpWhenADelayedPaymentFails() {
-        BjjEireCompetitionRegistration registration = startSignUp("async-failed", null);
+        CompetitionRegistration registration = startSignUp("async-failed", null);
 
         postSignedWebhook(checkoutEvent("evt_async_failed", "checkout.session.async_payment_failed", registration));
 
@@ -413,9 +409,9 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
     }
 
-    private BjjEireCompetitionRegistration startSignUp(String slug, Integer limit) {
+    private CompetitionRegistration startSignUp(String slug, Integer limit) {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition(slug, limit, division);
+        Competition competition = publishedCompetition(slug, limit, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         assertThat(signUp(AOIFE, competition.getId(), division.getId()).getStatusCode())
                 .isEqualTo(HttpStatus.CREATED);
@@ -423,7 +419,7 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
     }
 
     /** What the hold sweep does when the expiry webhook never came. */
-    private void expireByHand(BjjEireCompetitionRegistration registration) {
+    private void expireByHand(CompetitionRegistration registration) {
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getId())),
                 new Update()
@@ -431,10 +427,10 @@ class StripeWebhookIT extends RegistrationIntegrationTest {
                         .unset("active")
                         .unset("unpaidSlot")
                         .unset("holdExpiresAt"),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getCompetitionId())),
                 new Update().inc("placesTaken", -1),
-                BjjEireCompetition.class);
+                Competition.class);
     }
 }

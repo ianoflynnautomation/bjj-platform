@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** What was returned for a sign-up. Embedded in {@link BjjEireCompetitionRegistration}. */
+/** What was returned for a sign-up. Embedded in {@link CompetitionRegistration}. */
 @Getter
 @Setter
 @Builder

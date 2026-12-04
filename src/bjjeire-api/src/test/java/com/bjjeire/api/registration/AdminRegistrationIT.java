@@ -2,13 +2,13 @@ package com.bjjeire.api.registration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.AgeCategory;
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.Discipline;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
 import com.bjjeire.api.common.ApiRoutes;
+import com.bjjeire.api.competition.AgeCategory;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.Discipline;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -59,7 +59,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldListEverySignUpWithExactlyTheAdminFields() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-list", null, division);
+        Competition competition = publishedCompetition("admin-list", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         confirmedSignUp(AOIFE, competition, division);
@@ -102,13 +102,11 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldFlagAPaymentStripeTookThatNoWebhookConfirmed() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-unconfirmed", null, division);
+        Competition competition = publishedCompetition("admin-unconfirmed", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
         mongoTemplate.updateFirst(
-                new Query(),
-                Update.update("payment.unconfirmedAlertedAt", FIXED_NOW),
-                BjjEireCompetitionRegistration.class);
+                new Query(), Update.update("payment.unconfirmedAlertedAt", FIXED_NOW), CompetitionRegistration.class);
 
         JsonNode rows = objectMapper
                 .readTree(get(competition.getId(), "", ADMIN).getBody())
@@ -120,7 +118,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldExportEveryRowAsCsvWithTheSameColumns() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-csv", null, division);
+        Competition competition = publishedCompetition("admin-csv", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         saveProfile(
                 CIARAN,
@@ -154,7 +152,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldNotLetASpreadsheetRunAFormulaFromACompetitorsName() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-csv-formula", null, division);
+        Competition competition = publishedCompetition("admin-csv-formula", null, division);
         saveProfile(AOIFE, "=SUM(1)", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         confirmedSignUp(AOIFE, competition, division);
 
@@ -167,14 +165,13 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
     void shouldLetTheOrganiserMoveASignUpAfterRegistrationHasClosedWithoutAnEligibilityCheck() {
         Division white = maleWhiteAdult("-76 kg");
         Division blue = division(Discipline.GI, Gender.MALE, AgeCategory.ADULT, Belt.BLUE, "-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-move", null, white, blue);
+        Competition competition = publishedCompetition("admin-move", null, white, blue);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
-        BjjEireCompetitionRegistration confirmed = confirmedSignUp(AOIFE, competition, white);
+        CompetitionRegistration confirmed = confirmedSignUp(AOIFE, competition, white);
         closeRegistration(competition.getId());
 
         ResponseEntity<String> response = restTemplate.exchange(
-                ApiRoutes.BJJEIRE_COMPETITION + "/" + competition.getId() + "/registration/" + confirmed.getId()
-                        + "/division",
+                ApiRoutes.COMPETITION + "/" + competition.getId() + "/registration/" + confirmed.getId() + "/division",
                 HttpMethod.PUT,
                 jsonEntity("{ \"divisionId\": \"" + blue.getId() + "\" }", ADMIN),
                 String.class);
@@ -192,11 +189,11 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldCancelWithOrWithoutARefundAsTheOrganiserChooses() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-cancel", null, division);
+        Competition competition = publishedCompetition("admin-cancel", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
-        BjjEireCompetitionRegistration refunded = confirmedSignUp(AOIFE, competition, division);
-        BjjEireCompetitionRegistration kept = confirmedSignUp(CIARAN, competition, division);
+        CompetitionRegistration refunded = confirmedSignUp(AOIFE, competition, division);
+        CompetitionRegistration kept = confirmedSignUp(CIARAN, competition, division);
         // After the window: a competitor would get nothing back, the organiser may still refund.
         closeRegistration(competition.getId());
 
@@ -213,19 +210,19 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
                 .isFalse();
         assertThat(paymentGateway.refunds()).hasSize(1);
         assertThat(paymentGateway.refunds().getFirst().idempotencyKey()).isEqualTo("refund-" + refunded.getId());
-        assertThat(reload(refunded).getCancelledBy()).isEqualTo(BjjEireCompetitionRegistration.CANCELLED_BY_ADMIN);
+        assertThat(reload(refunded).getCancelledBy()).isEqualTo(CompetitionRegistration.CANCELLED_BY_ADMIN);
         assertThat(reload(kept).getStatus()).isEqualTo(RegistrationStatus.CANCELLED);
         assertThat(reload(kept).getRefund()).isNull();
         assertThat(placesTaken(competition.getId())).isZero();
     }
 
     @Test
-    void shouldRefuseASignUpFromAnotherBjjEireCompetition() {
+    void shouldRefuseASignUpFromAnotherCompetition() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-own", null, division);
-        BjjEireCompetition other = publishedBjjEireCompetition("admin-other", null, maleWhiteAdult("-76 kg"));
+        Competition competition = publishedCompetition("admin-own", null, division);
+        Competition other = publishedCompetition("admin-other", null, maleWhiteAdult("-76 kg"));
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
-        BjjEireCompetitionRegistration confirmed = confirmedSignUp(AOIFE, competition, division);
+        CompetitionRegistration confirmed = confirmedSignUp(AOIFE, competition, division);
 
         assertThat(adminCancel(other.getId(), confirmed.getId(), true).getStatusCode())
                 .isEqualTo(HttpStatus.NOT_FOUND);
@@ -233,10 +230,10 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
     }
 
     @Test
-    void shouldMergeTeamNamesWithinOneBjjEireCompetitionOnly() {
+    void shouldMergeTeamNamesWithinOneCompetitionOnly() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-merge", null, division);
-        BjjEireCompetition other = publishedBjjEireCompetition("admin-merge-other", null, maleWhiteAdult("-76 kg"));
+        Competition competition = publishedCompetition("admin-merge", null, division);
+        Competition other = publishedCompetition("admin-merge-other", null, maleWhiteAdult("-76 kg"));
         saveProfile(
                 AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE, "{ \"name\": \"Team X\" }", "\"Alliance\"");
         saveProfile(
@@ -247,9 +244,9 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
                 ADULT_BIRTH_DATE,
                 "{ \"name\": \"team x BJJ\" }",
                 "\"alliance bjj\"");
-        BjjEireCompetitionRegistration aoife = confirmedSignUp(AOIFE, competition, division);
-        BjjEireCompetitionRegistration ciaran = confirmedSignUp(CIARAN, competition, division);
-        BjjEireCompetitionRegistration elsewhere =
+        CompetitionRegistration aoife = confirmedSignUp(AOIFE, competition, division);
+        CompetitionRegistration ciaran = confirmedSignUp(CIARAN, competition, division);
+        CompetitionRegistration elsewhere =
                 confirmedSignUp(CIARAN, other, other.getDivisions().getFirst());
 
         ResponseEntity<String> academies = merge(
@@ -264,7 +261,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
                 .isEqualTo(2);
         assertThat(objectMapper.readTree(affiliations.getBody()).at("/updated").asInt())
                 .isEqualTo(1);
-        for (BjjEireCompetitionRegistration registration : List.of(reload(aoife), reload(ciaran))) {
+        for (CompetitionRegistration registration : List.of(reload(aoife), reload(ciaran))) {
             assertThat(registration.getAcademy().name()).isEqualTo("Team X");
             assertThat(registration.getAcademyKey()).isEqualTo("name:team x");
             assertThat(registration.getAffiliation()).isEqualTo("Alliance");
@@ -279,10 +276,10 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
     @Tag("#9014")
     void shouldRefuseAMergeTargetThatNamesADirectoryGym() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-merge-gym", null, division);
+        Competition competition = publishedCompetition("admin-merge-gym", null, division);
         saveProfile(
                 AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE, "{ \"name\": \"Gym X\" }", "\"Alliance\"");
-        BjjEireCompetitionRegistration aoife = confirmedSignUp(AOIFE, competition, division);
+        CompetitionRegistration aoife = confirmedSignUp(AOIFE, competition, division);
 
         for (String kind : new String[] {"ACADEMY", "AFFILIATION"}) {
             ResponseEntity<String> refused = merge(
@@ -310,10 +307,10 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldRefuseEveryAdminSignUpToolToCompetitorsAndVisitors() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("admin-refused", null, division);
+        Competition competition = publishedCompetition("admin-refused", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
-        BjjEireCompetitionRegistration confirmed = confirmedSignUp(AOIFE, competition, division);
-        String base = ApiRoutes.BJJEIRE_COMPETITION + "/" + competition.getId();
+        CompetitionRegistration confirmed = confirmedSignUp(AOIFE, competition, division);
+        String base = ApiRoutes.COMPETITION + "/" + competition.getId();
 
         for (String token : new String[] {AOIFE, null}) {
             List<ResponseEntity<String>> responses = List.of(
@@ -342,7 +339,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
 
     private ResponseEntity<String> get(String competitionId, String query, String token) {
         return restTemplate.exchange(
-                ApiRoutes.BJJEIRE_COMPETITION + "/" + competitionId + "/registration" + query,
+                ApiRoutes.COMPETITION + "/" + competitionId + "/registration" + query,
                 HttpMethod.GET,
                 jsonEntity("", token),
                 String.class);
@@ -350,7 +347,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
 
     private ResponseEntity<String> adminCancel(String competitionId, String registrationId, boolean refund) {
         return restTemplate.exchange(
-                ApiRoutes.BJJEIRE_COMPETITION + "/" + competitionId + "/registration/" + registrationId + "/cancel",
+                ApiRoutes.COMPETITION + "/" + competitionId + "/registration/" + registrationId + "/cancel",
                 HttpMethod.POST,
                 jsonEntity("{ \"refund\": " + refund + " }", ADMIN),
                 String.class);
@@ -358,7 +355,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
 
     private ResponseEntity<String> merge(String competitionId, String body) {
         return restTemplate.exchange(
-                ApiRoutes.BJJEIRE_COMPETITION + "/" + competitionId + "/team-merge",
+                ApiRoutes.COMPETITION + "/" + competitionId + "/team-merge",
                 HttpMethod.POST,
                 jsonEntity(body, ADMIN),
                 String.class);

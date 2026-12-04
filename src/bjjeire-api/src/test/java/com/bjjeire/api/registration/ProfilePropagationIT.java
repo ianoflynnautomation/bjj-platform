@@ -3,11 +3,11 @@ package com.bjjeire.api.registration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import com.bjjeire.api.config.EventPublicationSweep;
 import java.time.Duration;
 import java.util.List;
@@ -44,7 +44,7 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
     @Test
     void shouldCopyANewNameAcademyAndAffiliationToActiveSignUps() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("propagate", null, division);
+        Competition competition = publishedCompetition("propagate", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
 
@@ -58,7 +58,7 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
                 "\"Checkmat\"");
         awaitProfileChangesProcessed();
 
-        BjjEireCompetitionRegistration updated = onlyRegistration();
+        CompetitionRegistration updated = onlyRegistration();
         assertThat(updated.getDisplayName()).isEqualTo("Aoibhe Byrne");
         assertThat(updated.getAcademy().name()).isEqualTo("New   Gym");
         assertThat(updated.getAcademyKey()).isEqualTo("name:new gym");
@@ -68,20 +68,20 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
     }
 
     @Test
-    void shouldLeaveSignUpsInFinishedBjjEireCompetitionsAlone() {
+    void shouldLeaveSignUpsInFinishedCompetitionsAlone() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("finished", null, division);
+        Competition competition = publishedCompetition("finished", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(competition.getId())),
-                Update.update("status", BjjEireCompetitionStatus.FINISHED),
-                BjjEireCompetition.class);
+                Update.update("status", CompetitionStatus.FINISHED),
+                Competition.class);
 
         saveProfile(AOIFE, "Aoibhe", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE, "null", "null");
         awaitProfileChangesProcessed();
 
-        BjjEireCompetitionRegistration untouched = onlyRegistration();
+        CompetitionRegistration untouched = onlyRegistration();
         assertThat(untouched.getDisplayName()).isEqualTo("Aoife Byrne");
         assertThat(untouched.getAcademy().name()).isEqualTo("Team X");
         assertThat(untouched.getAffiliation()).isEqualTo("Alliance");
@@ -90,14 +90,14 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
     @Test
     void shouldKeepTheDivisionButFlagAMismatchWhenBeltOrGenderChanges() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("mismatch", null, division);
+        Competition competition = publishedCompetition("mismatch", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
 
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.BLUE, ADULT_BIRTH_DATE);
         awaitProfileChangesProcessed();
 
-        BjjEireCompetitionRegistration flagged = onlyRegistration();
+        CompetitionRegistration flagged = onlyRegistration();
         assertThat(flagged.getDivisionId()).isEqualTo(division.getId());
         assertThat(flagged.isProfileMismatch()).isTrue();
 
@@ -110,7 +110,7 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
     @Test
     void shouldCopyAProfileChangeThatFailedOnceWhenItIsResubmitted() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("retry", null, division);
+        Competition competition = publishedCompetition("retry", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
         awaitProfileChangesProcessed();
@@ -137,7 +137,7 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
     @Test
     void shouldKeepOnlyTheCompetitorIdWhileAProfileChangeIsOutstanding() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("outstanding", null, division);
+        Competition competition = publishedCompetition("outstanding", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
         awaitProfileChangesProcessed();
@@ -179,7 +179,7 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
     private void rejectSignUpsNamed(String displayName) {
         mongoTemplate
                 .getDb()
-                .runCommand(new Document("collMod", BjjEireCompetitionRegistration.ENTITY_NAME)
+                .runCommand(new Document("collMod", CompetitionRegistration.ENTITY_NAME)
                         .append("validator", new Document("displayName", new Document("$ne", displayName)))
                         .append("validationLevel", "strict")
                         .append("validationAction", "error"));
@@ -188,7 +188,7 @@ class ProfilePropagationIT extends RegistrationIntegrationTest {
     private void acceptAllSignUps() {
         mongoTemplate
                 .getDb()
-                .runCommand(new Document("collMod", BjjEireCompetitionRegistration.ENTITY_NAME)
+                .runCommand(new Document("collMod", CompetitionRegistration.ENTITY_NAME)
                         .append("validator", new Document())
                         .append("validationLevel", "off"));
     }

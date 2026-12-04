@@ -1,6 +1,6 @@
 package com.bjjeire.api.registration;
 
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
+import com.bjjeire.api.competition.DivisionDto;
 import java.time.Instant;
 import java.time.LocalDate;
 

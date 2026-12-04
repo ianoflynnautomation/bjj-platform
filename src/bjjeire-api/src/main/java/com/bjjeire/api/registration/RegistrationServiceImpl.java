@@ -5,11 +5,11 @@ import com.bjjeire.api.account.AccountService;
 import com.bjjeire.api.account.SignUpProfile;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditInfoProvider;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
-import com.bjjeire.api.bjjeirecompetition.RegistrationState;
 import com.bjjeire.api.common.ApiCache;
+import com.bjjeire.api.competition.CompetitionDto;
+import com.bjjeire.api.competition.CompetitionService;
+import com.bjjeire.api.competition.DivisionDto;
+import com.bjjeire.api.competition.RegistrationState;
 import com.bjjeire.api.config.BjjEireProperties;
 import com.bjjeire.api.registration.PaymentGateway.CheckoutRequest;
 import com.bjjeire.api.registration.PaymentGateway.CheckoutSession;
@@ -55,7 +55,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     private static final String UNPAID_SLOT_INDEX = "ux_registration_account_unpaid_slot";
 
     private final MongoTemplate mongoTemplate;
-    private final BjjEireCompetitionService bjjEireCompetitionService;
+    private final CompetitionService competitionService;
     private final AccountService accountService;
     private final PaymentGateway paymentGateway;
     private final RegistrationSupport support;
@@ -68,7 +68,7 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     public RegistrationServiceImpl(
             MongoTemplate mongoTemplate,
-            BjjEireCompetitionService bjjEireCompetitionService,
+            CompetitionService competitionService,
             AccountService accountService,
             PaymentGateway paymentGateway,
             RegistrationSupport support,
@@ -78,7 +78,7 @@ public class RegistrationServiceImpl implements RegistrationService {
             BjjEireProperties properties,
             RegistrationMetrics metrics) {
         this.mongoTemplate = mongoTemplate;
-        this.bjjEireCompetitionService = bjjEireCompetitionService;
+        this.competitionService = competitionService;
         this.accountService = accountService;
         this.paymentGateway = paymentGateway;
         this.support = support;
@@ -94,8 +94,8 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     @Override
     public List<DivisionDto> getEligibleDivisions(AccountIdentity caller, String competitionId) {
-        BjjEireCompetitionDto competition =
-                bjjEireCompetitionService.getPublicById(competitionId).orElseThrow(ApiProblems::notFound);
+        CompetitionDto competition =
+                competitionService.getPublicById(competitionId).orElseThrow(ApiProblems::notFound);
         RegistrationState state = competition.registrationState();
         if (state != RegistrationState.OPEN && state != RegistrationState.FULL) {
             // A closed competition, or one not open yet, offers no division at all.
@@ -115,8 +115,8 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     @Override
     public RegistrationCheckoutDto create(AccountIdentity caller, CreateRegistrationCommand command) {
-        BjjEireCompetitionDto competition =
-                bjjEireCompetitionService.getPublicById(command.competitionId()).orElseThrow(ApiProblems::notFound);
+        CompetitionDto competition =
+                competitionService.getPublicById(command.competitionId()).orElseThrow(ApiProblems::notFound);
         DivisionDto division =
                 RegistrationSupport.division(competition, command.divisionId()).orElseThrow(ApiProblems::notFound);
         RegistrationState state = competition.registrationState();
@@ -148,11 +148,10 @@ public class RegistrationServiceImpl implements RegistrationService {
             throw tooManyUnpaid();
         }
 
-        if (!bjjEireCompetitionService.takePlace(competition.id())) {
+        if (!competitionService.takePlace(competition.id())) {
             throw full();
         }
-        BjjEireCompetitionRegistration registration =
-                insertHoldingASlot(newRegistration(competition, division, profile));
+        CompetitionRegistration registration = insertHoldingASlot(newRegistration(competition, division, profile));
 
         CheckoutSession session;
         try {
@@ -160,8 +159,8 @@ public class RegistrationServiceImpl implements RegistrationService {
         } catch (PaymentGatewayException failed) {
             // Nothing reached Stripe that can be paid: forget the sign-up and give the place back.
             mongoTemplate.remove(
-                    Query.query(Criteria.where("_id").is(registration.getId())), BjjEireCompetitionRegistration.class);
-            bjjEireCompetitionService.releasePlace(competition.id());
+                    Query.query(Criteria.where("_id").is(registration.getId())), CompetitionRegistration.class);
+            competitionService.releasePlace(competition.id());
             log.error(
                     "Checkout for registration {} could not be created: {}", registration.getId(), failed.getMessage());
             throw ApiProblems.badGateway(
@@ -171,7 +170,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getId())),
                 new Update().set("payment.checkoutSessionId", session.id()).set("payment.checkoutUrl", session.url()),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         support.afterWrite(AuditAction.Create, registration.getId());
         metrics.signUpStarted();
         log.info(
@@ -187,7 +186,7 @@ public class RegistrationServiceImpl implements RegistrationService {
      * concurrency: one active sign-up per division (FR-020) and two unpaid per competition (FR-041). Gives the place
      * back when neither is free.
      */
-    private BjjEireCompetitionRegistration insertHoldingASlot(BjjEireCompetitionRegistration registration) {
+    private CompetitionRegistration insertHoldingASlot(CompetitionRegistration registration) {
         for (int slot = 0; slot < RegistrationRules.MAX_UNPAID_PER_COMPETITION; slot++) {
             try {
                 return mongoTemplate.insert(
@@ -195,18 +194,18 @@ public class RegistrationServiceImpl implements RegistrationService {
             } catch (DuplicateKeyException taken) {
                 if (!String.valueOf(taken.getMessage()).contains(UNPAID_SLOT_INDEX)) {
                     // The same competitor started this division at the same moment.
-                    bjjEireCompetitionService.releasePlace(registration.getCompetitionId());
+                    competitionService.releasePlace(registration.getCompetitionId());
                     throw alreadyRegistered();
                 }
             }
         }
-        bjjEireCompetitionService.releasePlace(registration.getCompetitionId());
+        competitionService.releasePlace(registration.getCompetitionId());
         throw tooManyUnpaid();
     }
 
     @Override
     public RegistrationCheckoutDto resumeCheckout(AccountIdentity caller, String registrationId) {
-        BjjEireCompetitionRegistration registration = support.owned(caller, registrationId);
+        CompetitionRegistration registration = support.owned(caller, registrationId);
         Instant now = clock.instant();
         boolean awaiting = registration.getStatus() == RegistrationStatus.AWAITING_PAYMENT
                 && registration.getPayment() != null
@@ -241,13 +240,12 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
         Query query = Query.query(Criteria.where("accountId").is(profile.get().accountId()))
                 .with(Sort.by(Sort.Order.desc("createdAt")));
-        List<BjjEireCompetitionRegistration> registrations =
-                mongoTemplate.find(query, BjjEireCompetitionRegistration.class);
-        Map<String, Optional<BjjEireCompetitionDto>> competitions = new HashMap<>();
+        List<CompetitionRegistration> registrations = mongoTemplate.find(query, CompetitionRegistration.class);
+        Map<String, Optional<CompetitionDto>> competitions = new HashMap<>();
         List<RegistrationDto> result = new ArrayList<>();
-        for (BjjEireCompetitionRegistration registration : registrations) {
-            Optional<BjjEireCompetitionDto> competition = competitions.computeIfAbsent(
-                    registration.getCompetitionId(), bjjEireCompetitionService::getForAdmin);
+        for (CompetitionRegistration registration : registrations) {
+            Optional<CompetitionDto> competition =
+                    competitions.computeIfAbsent(registration.getCompetitionId(), competitionService::getForAdmin);
             result.add(support.toDto(registration, competition.orElse(null)));
         }
         return result;
@@ -255,25 +253,22 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     @Override
     public List<DivisionCompetitorsDto> getListedCompetitors(String competitionId) {
-        BjjEireCompetitionDto competition =
-                bjjEireCompetitionService.getPublicById(competitionId).orElseThrow(ApiProblems::notFound);
+        CompetitionDto competition =
+                competitionService.getPublicById(competitionId).orElseThrow(ApiProblems::notFound);
         return cache.getOrCreate(
-                ApiCache.BJJEIRE_COMPETITIONS_TAG,
-                "BjjEireCompetition_Competitors_" + competitionId,
-                () -> listed(competition));
+                ApiCache.COMPETITIONS_TAG, "Competition_Competitors_" + competitionId, () -> listed(competition));
     }
 
-    private List<DivisionCompetitorsDto> listed(BjjEireCompetitionDto competition) {
+    private List<DivisionCompetitorsDto> listed(CompetitionDto competition) {
         Query query = Query.query(Criteria.where("competitionId")
                 .is(competition.id())
                 .and("status")
                 .is(RegistrationStatus.CONFIRMED));
         Map<String, List<ListedCompetitorDto>> byDivision = new LinkedHashMap<>();
         competition.divisions().forEach(division -> byDivision.put(division.id(), new ArrayList<>()));
-        mongoTemplate.find(query, BjjEireCompetitionRegistration.class).stream()
+        mongoTemplate.find(query, CompetitionRegistration.class).stream()
                 .sorted(Comparator.comparing(
-                        BjjEireCompetitionRegistration::getDisplayName,
-                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                        CompetitionRegistration::getDisplayName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
                 .forEach(registration -> {
                     List<ListedCompetitorDto> list = byDivision.get(registration.getDivisionId());
                     if (list != null) {
@@ -294,14 +289,14 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     @Override
     public void onCheckoutPaid(String registrationId, String checkoutSessionId, String paymentIntentId) {
-        BjjEireCompetitionRegistration registration = findForSession(registrationId, checkoutSessionId);
+        CompetitionRegistration registration = findForSession(registrationId, checkoutSessionId);
         if (registration == null) {
             return;
         }
         switch (registration.getStatus()) {
             case CONFIRMED, CANCELLED -> log.info("Payment for registration {} already handled", registrationId);
             case AWAITING_PAYMENT -> {
-                BjjEireCompetitionRegistration confirmed =
+                CompetitionRegistration confirmed =
                         confirm(registrationId, RegistrationStatus.AWAITING_PAYMENT, paymentIntentId);
                 if (confirmed == null) {
                     // The sweep or the expiry event ended the hold a moment ago; treat it as a late payment.
@@ -315,15 +310,15 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
     }
 
-    private void lateConfirmOrRefund(BjjEireCompetitionRegistration registration, String paymentIntentId) {
+    private void lateConfirmOrRefund(CompetitionRegistration registration, String paymentIntentId) {
         if (registration.getRefund() != null) {
             // A refund was already tried and may have gone through at Stripe even if we saw it fail. Never confirm
             // after that: finish the refund with the same idempotency key (FR-020, SC-004).
             refundLatePayment(registration, paymentIntentId);
             return;
         }
-        if (bjjEireCompetitionService.takePlace(registration.getCompetitionId())) {
-            BjjEireCompetitionRegistration confirmed;
+        if (competitionService.takePlace(registration.getCompetitionId())) {
+            CompetitionRegistration confirmed;
             try {
                 confirmed = confirm(registration.getId(), RegistrationStatus.EXPIRED, paymentIntentId);
             } catch (DuplicateKeyException alreadyEntered) {
@@ -335,9 +330,9 @@ public class RegistrationServiceImpl implements RegistrationService {
                 afterConfirmed(confirmed);
                 return;
             }
-            bjjEireCompetitionService.releasePlace(registration.getCompetitionId());
-            BjjEireCompetitionRegistration current =
-                    mongoTemplate.findById(registration.getId(), BjjEireCompetitionRegistration.class);
+            competitionService.releasePlace(registration.getCompetitionId());
+            CompetitionRegistration current =
+                    mongoTemplate.findById(registration.getId(), CompetitionRegistration.class);
             if (current == null || current.getStatus() != RegistrationStatus.EXPIRED) {
                 return;
             }
@@ -345,7 +340,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         refundLatePayment(registration, paymentIntentId);
     }
 
-    private void refundLatePayment(BjjEireCompetitionRegistration registration, String paymentIntentId) {
+    private void refundLatePayment(CompetitionRegistration registration, String paymentIntentId) {
         int amount = registration.getPayment().getAmountCents();
         // Throws on failure: the webhook answers 5xx and Stripe retries; the idempotency key prevents a second refund.
         RefundResult refund;
@@ -367,7 +362,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                 .set("payment.paymentIntentId", paymentIntentId)
                 .set("payment.paidAt", now)
                 .set("cancelledAt", now)
-                .set("cancelledBy", BjjEireCompetitionRegistration.CANCELLED_BY_SYSTEM)
+                .set("cancelledBy", CompetitionRegistration.CANCELLED_BY_SYSTEM)
                 .set(
                         "refund",
                         Refund.builder()
@@ -378,14 +373,14 @@ public class RegistrationServiceImpl implements RegistrationService {
                                 .requestedAt(now)
                                 .completedAt(refund.succeeded() ? now : null)
                                 .build()));
-        BjjEireCompetitionRegistration cancelled = mongoTemplate.findAndModify(
+        CompetitionRegistration cancelled = mongoTemplate.findAndModify(
                 Query.query(Criteria.where("_id")
                         .is(registration.getId())
                         .and("status")
                         .is(RegistrationStatus.EXPIRED)),
                 update,
                 FindAndModifyOptions.options().returnNew(true),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         if (cancelled == null) {
             return;
         }
@@ -407,7 +402,7 @@ public class RegistrationServiceImpl implements RegistrationService {
      * pending", organiser alerted). The webhook then answers 5xx and Stripe's retry tries the same refund again.
      */
     private void recordFailedRefund(
-            BjjEireCompetitionRegistration registration, String paymentIntentId, int amount, RuntimeException failed) {
+            CompetitionRegistration registration, String paymentIntentId, int amount, RuntimeException failed) {
         Instant now = clock.instant();
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id")
@@ -427,7 +422,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                                         .requestedAt(now)
                                         .failureReason(failed.getMessage())
                                         .build())),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         metrics.refundFailed();
         log.error(
                 "ALERT refund of registration {} ({} cents) failed and must be resolved by hand if Stripe's retries also"
@@ -439,7 +434,7 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     @Override
     public void onCheckoutExpired(String registrationId, String checkoutSessionId) {
-        BjjEireCompetitionRegistration registration = findForSession(registrationId, checkoutSessionId);
+        CompetitionRegistration registration = findForSession(registrationId, checkoutSessionId);
         if (registration != null) {
             expire(Criteria.where("_id").is(registrationId));
         }
@@ -457,8 +452,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                         .exists(false))
                 .limit(SWEEP_BATCH);
         int expired = 0;
-        for (BjjEireCompetitionRegistration registration :
-                mongoTemplate.find(lapsed, BjjEireCompetitionRegistration.class)) {
+        for (CompetitionRegistration registration : mongoTemplate.find(lapsed, CompetitionRegistration.class)) {
             String sessionId = registration.getPayment() == null
                     ? null
                     : registration.getPayment().getCheckoutSessionId();
@@ -498,8 +492,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                 .and("status")
                 .is(RegistrationStatus.AWAITING_PAYMENT));
         int ended = 0;
-        for (BjjEireCompetitionRegistration registration :
-                mongoTemplate.find(holds, BjjEireCompetitionRegistration.class)) {
+        for (CompetitionRegistration registration : mongoTemplate.find(holds, CompetitionRegistration.class)) {
             if (expire(Criteria.where("_id").is(registration.getId()))) {
                 ended++;
             }
@@ -512,10 +505,9 @@ public class RegistrationServiceImpl implements RegistrationService {
     @Override
     public RegistrationDto changeOwnDivision(
             AccountIdentity caller, String registrationId, ChangeDivisionCommand command) {
-        BjjEireCompetitionRegistration registration = support.owned(caller, registrationId);
-        BjjEireCompetitionDto competition = bjjEireCompetitionService
-                .getForAdmin(registration.getCompetitionId())
-                .orElseThrow(ApiProblems::notFound);
+        CompetitionRegistration registration = support.owned(caller, registrationId);
+        CompetitionDto competition =
+                competitionService.getForAdmin(registration.getCompetitionId()).orElseThrow(ApiProblems::notFound);
         DivisionDto target =
                 RegistrationSupport.division(competition, command.divisionId()).orElseThrow(ApiProblems::notFound);
         if (registration.getStatus() != RegistrationStatus.CONFIRMED) {
@@ -542,13 +534,13 @@ public class RegistrationServiceImpl implements RegistrationService {
                     ProblemTypes.NOT_ELIGIBLE,
                     "This division is not open to you: it is for another gender or belt, or an older age category.");
         }
-        BjjEireCompetitionRegistration moved = support.move(registration, target.id(), false);
+        CompetitionRegistration moved = support.move(registration, target.id(), false);
         log.info("Sign-up {} moved by its competitor to division {}", moved.getId(), target.id());
         return support.toDto(moved, competition);
     }
 
     /** A paid session with no webhook: keep the place, record it once, and raise it for the organiser. */
-    private void alertUnconfirmedPayment(BjjEireCompetitionRegistration registration, Object atStripe) {
+    private void alertUnconfirmedPayment(CompetitionRegistration registration, Object atStripe) {
         boolean first = mongoTemplate
                         .updateFirst(
                                 Query.query(Criteria.where("_id")
@@ -556,7 +548,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                                         .and("payment.unconfirmedAlertedAt")
                                         .exists(false)),
                                 Update.update("payment.unconfirmedAlertedAt", clock.instant()),
-                                BjjEireCompetitionRegistration.class)
+                                CompetitionRegistration.class)
                         .getModifiedCount()
                 == 1;
         if (first) {
@@ -570,7 +562,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     }
 
     /** Whether Stripe already took the money for this sign-up's session; false when it cannot say. */
-    private boolean alreadyPaid(BjjEireCompetitionRegistration registration) {
+    private boolean alreadyPaid(CompetitionRegistration registration) {
         try {
             CheckoutStatus atStripe =
                     paymentGateway.checkoutStatus(registration.getPayment().getCheckoutSessionId());
@@ -584,7 +576,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     /** Ends one unpaid hold; the guard on its status makes the place go back exactly once. */
     private boolean expire(Criteria which) {
         Query query = Query.query(which.and("status").is(RegistrationStatus.AWAITING_PAYMENT));
-        BjjEireCompetitionRegistration expired = mongoTemplate.findAndModify(
+        CompetitionRegistration expired = mongoTemplate.findAndModify(
                 query,
                 support.audited(new Update()
                         .set("status", RegistrationStatus.EXPIRED)
@@ -593,19 +585,18 @@ public class RegistrationServiceImpl implements RegistrationService {
                         .unset("unpaidSlot")
                         .set("payment.status", PaymentStatus.FAILED)),
                 FindAndModifyOptions.options().returnNew(true),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         if (expired == null) {
             return false;
         }
-        bjjEireCompetitionService.releasePlace(expired.getCompetitionId());
+        competitionService.releasePlace(expired.getCompetitionId());
         support.afterWrite(AuditAction.Update, expired.getId());
         metrics.signUpExpired();
         log.info("Sign-up {} expired unpaid; its place is released", expired.getId());
         return true;
     }
 
-    private BjjEireCompetitionRegistration confirm(
-            String registrationId, RegistrationStatus from, String paymentIntentId) {
+    private CompetitionRegistration confirm(String registrationId, RegistrationStatus from, String paymentIntentId) {
         Update update = support.audited(new Update()
                 .set("status", RegistrationStatus.CONFIRMED)
                 .set("active", Boolean.TRUE)
@@ -619,10 +610,10 @@ public class RegistrationServiceImpl implements RegistrationService {
                         Criteria.where("_id").is(registrationId).and("status").is(from)),
                 update,
                 FindAndModifyOptions.options().returnNew(true),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
     }
 
-    private void afterConfirmed(BjjEireCompetitionRegistration confirmed) {
+    private void afterConfirmed(CompetitionRegistration confirmed) {
         support.afterWrite(AuditAction.Update, confirmed.getId());
         metrics.signUpConfirmed();
         log.info("Sign-up {} confirmed", confirmed.getId());
@@ -633,10 +624,9 @@ public class RegistrationServiceImpl implements RegistrationService {
     }
 
     /** The sign-up a Stripe event names, or null when it is unknown or the event is for another session. */
-    private BjjEireCompetitionRegistration findForSession(String registrationId, String checkoutSessionId) {
-        BjjEireCompetitionRegistration registration = registrationId == null
-                ? null
-                : mongoTemplate.findById(registrationId, BjjEireCompetitionRegistration.class);
+    private CompetitionRegistration findForSession(String registrationId, String checkoutSessionId) {
+        CompetitionRegistration registration =
+                registrationId == null ? null : mongoTemplate.findById(registrationId, CompetitionRegistration.class);
         if (registration == null) {
             log.warn("Stripe event names registration {}, which does not exist", registrationId);
             return null;
@@ -656,10 +646,10 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     // ---- Helpers --------------------------------------------------------------------------------------------------
 
-    private BjjEireCompetitionRegistration newRegistration(
-            BjjEireCompetitionDto competition, DivisionDto division, SignUpProfile profile) {
+    private CompetitionRegistration newRegistration(
+            CompetitionDto competition, DivisionDto division, SignUpProfile profile) {
         Instant now = clock.instant();
-        return BjjEireCompetitionRegistration.builder()
+        return CompetitionRegistration.builder()
                 .competitionId(competition.id())
                 .divisionId(division.id())
                 .accountId(profile.accountId())
@@ -684,10 +674,10 @@ public class RegistrationServiceImpl implements RegistrationService {
     }
 
     private CheckoutRequest checkoutRequest(
-            BjjEireCompetitionDto competition,
+            CompetitionDto competition,
             DivisionDto division,
             SignUpProfile profile,
-            BjjEireCompetitionRegistration registration) {
+            CompetitionRegistration registration) {
         String id = registration.getId();
         String signUpPage =
                 siteUrl + "/competitions/" + URLEncoder.encode(competition.slug(), StandardCharsets.UTF_8) + "/signup";
@@ -715,7 +705,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                         .is(divisionId)
                         .and("active")
                         .is(true)),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
     }
 
     private long unpaidCount(String accountId, String competitionId) {
@@ -726,7 +716,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                         .is(competitionId)
                         .and("status")
                         .is(RegistrationStatus.AWAITING_PAYMENT)),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
     }
 
     private static ResponseStatusException full() {

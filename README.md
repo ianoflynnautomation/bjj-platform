@@ -68,7 +68,7 @@ docker compose --profile app -f docker-compose.yml -f docker-compose.override.ja
 docker compose --profile seed -f docker-compose.yml -f docker-compose.override.java-local.yml run --rm --build seeder
 ```
 
-BJJ Éire competitions are off by default. Put `FEATURE_BJJEIRE_COMPETITIONS=true` in front of the `up` command to turn them on,
+Competitions are off by default. Put `FEATURE_COMPETITIONS=true` in front of the `up` command to turn them on,
 then seed and restart the API (it caches lists). The local stack signs the organiser in without Entra
 ([ADR-0014](docs/adr/0014-local-organiser-sign-in.md)): open `/admin/competitions` and choose **Sign in**.
 
@@ -144,7 +144,7 @@ sequenceDiagram
     API-->>SPA: Return the enabled sections
     SPA-->>User: Show Competitions, Shop or About
     User->>SPA: Open Competitions or Shop
-    SPA->>API: GET /api/v1/bjjeire-competition or /api/v1/product
+    SPA->>API: GET /api/v1/competition or /api/v1/product
     API->>DB: Read the page
     DB-->>API: Return documents
     API-->>SPA: Return JSON

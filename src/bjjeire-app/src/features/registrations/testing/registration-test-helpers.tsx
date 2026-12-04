@@ -5,7 +5,7 @@ import { paths } from '@/config/paths'
 import { server } from '@/testing/msw/server'
 import { renderWithProviders } from '@/testing/render-utils'
 import { testApiUrl } from '@/testing/seed-helpers'
-import type { DivisionDto } from '@/types/bjjeire-competitions'
+import type { DivisionDto } from '@/types/competitions'
 import type {
   CancellationDto,
   ChangeDivisionCommand,
@@ -18,9 +18,7 @@ import SignUpPage from '@/pages/SignUpPage'
 import SignUpCompletePage from '@/pages/SignUpCompletePage'
 import MySignUpsPage from '@/pages/MySignUpsPage'
 
-export const BJJEIRE_COMPETITIONS_API = testApiUrl(
-  API_ROUTES.bjjEireCompetitions
-)
+export const COMPETITIONS_API = testApiUrl(API_ROUTES.competitions)
 export const REGISTRATION_API = testApiUrl(API_ROUTES.registration)
 
 export interface Captured<T> {
@@ -46,7 +44,7 @@ export function seedEligibleDivisions(
   const seen = captured<null>()
   server.use(
     http.get(
-      `${BJJEIRE_COMPETITIONS_API}/${competitionId}/eligible-division`,
+      `${COMPETITIONS_API}/${competitionId}/eligible-division`,
       ({ request }) => {
         seen.calls.push(null)
         seen.authorization.push(request.headers.get('Authorization'))
@@ -65,7 +63,7 @@ export function seedEligibleDivisionsProblem(
 ): void {
   server.use(
     http.get(
-      `${BJJEIRE_COMPETITIONS_API}/${competitionId}/eligible-division`,
+      `${COMPETITIONS_API}/${competitionId}/eligible-division`,
       () => problem(type),
       { once }
     )
@@ -157,18 +155,18 @@ export function seedChangeDivision(
   return seen
 }
 
-export function seedBjjEireCompetitionCompetitors(
+export function seedCompetitionCompetitors(
   competitionId: string,
   lists: DivisionCompetitorsDto[]
 ): void {
   server.use(
-    http.get(`${BJJEIRE_COMPETITIONS_API}/${competitionId}/competitor`, () =>
+    http.get(`${COMPETITIONS_API}/${competitionId}/competitor`, () =>
       HttpResponse.json(lists)
     )
   )
 }
 
-const FLAGS = { BjjEireCompetitions: true }
+const FLAGS = { Competitions: true }
 
 export function renderSignUpPage(
   slug: string,
@@ -176,15 +174,10 @@ export function renderSignUpPage(
 ): ReturnType<typeof renderWithProviders> {
   return renderWithProviders(
     <Routes>
-      <Route
-        path={paths.bjjEireCompetitionSignUp.path}
-        element={<SignUpPage />}
-      />
+      <Route path={paths.competitionSignUp.path} element={<SignUpPage />} />
     </Routes>,
     {
-      initialRoutes: [
-        paths.bjjEireCompetitionSignUp.getHref(slug, registrationId),
-      ],
+      initialRoutes: [paths.competitionSignUp.getHref(slug, registrationId)],
       featureFlags: FLAGS,
     }
   )
@@ -197,13 +190,13 @@ export function renderSignUpCompletePage(
   return renderWithProviders(
     <Routes>
       <Route
-        path={paths.bjjEireCompetitionSignUpComplete.path}
+        path={paths.competitionSignUpComplete.path}
         element={<SignUpCompletePage />}
       />
     </Routes>,
     {
       initialRoutes: [
-        paths.bjjEireCompetitionSignUpComplete.getHref(slug, registrationId),
+        paths.competitionSignUpComplete.getHref(slug, registrationId),
       ],
       featureFlags: FLAGS,
     }

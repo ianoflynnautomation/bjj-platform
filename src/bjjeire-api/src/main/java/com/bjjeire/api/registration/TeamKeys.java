@@ -1,7 +1,7 @@
 package com.bjjeire.api.registration;
 
 import com.bjjeire.api.account.Academy;
-import com.bjjeire.api.bjjeirecompetition.AcademyNames;
+import com.bjjeire.api.competition.AcademyNames;
 
 /**
  * Grouping keys for academy and affiliation points (research R8; spec 006 research R3): the name trimmed, case-folded,

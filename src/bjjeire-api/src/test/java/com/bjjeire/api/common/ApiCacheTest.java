@@ -20,17 +20,15 @@ class ApiCacheTest {
     @Tag("#6016")
     void merchRegionExpiresWithinTheShopsOneMinuteBound() {
         assertThat(cache.expiration(ApiCache.MERCH_TAG)).isLessThanOrEqualTo(Duration.ofSeconds(30));
-        assertThat(cache.expiration(ApiCache.BJJEIRE_COMPETITIONS_TAG)).isEqualTo(Duration.ofMinutes(5));
+        assertThat(cache.expiration(ApiCache.COMPETITIONS_TAG)).isEqualTo(Duration.ofMinutes(5));
     }
 
     @Test
     void getOrCreateLoadsOnceAndCaches() {
         AtomicInteger loads = new AtomicInteger();
 
-        String first =
-                cache.getOrCreate(ApiCache.BJJEIRE_COMPETITIONS_TAG, "key", () -> "value-" + loads.incrementAndGet());
-        String second =
-                cache.getOrCreate(ApiCache.BJJEIRE_COMPETITIONS_TAG, "key", () -> "value-" + loads.incrementAndGet());
+        String first = cache.getOrCreate(ApiCache.COMPETITIONS_TAG, "key", () -> "value-" + loads.incrementAndGet());
+        String second = cache.getOrCreate(ApiCache.COMPETITIONS_TAG, "key", () -> "value-" + loads.incrementAndGet());
 
         assertThat(first).isEqualTo("value-1");
         assertThat(second).isEqualTo("value-1");
@@ -39,12 +37,12 @@ class ApiCacheTest {
 
     @Test
     void removeByTagClearsOnlyThatRegion() {
-        cache.put(ApiCache.BJJEIRE_COMPETITIONS_TAG, "key", "gym");
+        cache.put(ApiCache.COMPETITIONS_TAG, "key", "gym");
         cache.put(ApiCache.MERCH_TAG, "key", "store");
 
-        cache.removeByTag(ApiCache.BJJEIRE_COMPETITIONS_TAG);
+        cache.removeByTag(ApiCache.COMPETITIONS_TAG);
 
-        assertThat(cache.<String>getOrCreate(ApiCache.BJJEIRE_COMPETITIONS_TAG, "key", () -> "reloaded"))
+        assertThat(cache.<String>getOrCreate(ApiCache.COMPETITIONS_TAG, "key", () -> "reloaded"))
                 .isEqualTo("reloaded");
         assertThat(cache.<String>getOrCreate(ApiCache.MERCH_TAG, "key", () -> "reloaded"))
                 .isEqualTo("store");
@@ -52,14 +50,14 @@ class ApiCacheTest {
 
     @Test
     void removeEvictsSingleKey() {
-        cache.put(ApiCache.BJJEIRE_COMPETITIONS_TAG, "a", "1");
-        cache.put(ApiCache.BJJEIRE_COMPETITIONS_TAG, "b", "2");
+        cache.put(ApiCache.COMPETITIONS_TAG, "a", "1");
+        cache.put(ApiCache.COMPETITIONS_TAG, "b", "2");
 
-        cache.remove(ApiCache.BJJEIRE_COMPETITIONS_TAG, "a");
+        cache.remove(ApiCache.COMPETITIONS_TAG, "a");
 
-        assertThat(cache.<String>getOrCreate(ApiCache.BJJEIRE_COMPETITIONS_TAG, "a", () -> "reloaded"))
+        assertThat(cache.<String>getOrCreate(ApiCache.COMPETITIONS_TAG, "a", () -> "reloaded"))
                 .isEqualTo("reloaded");
-        assertThat(cache.<String>getOrCreate(ApiCache.BJJEIRE_COMPETITIONS_TAG, "b", () -> "reloaded"))
+        assertThat(cache.<String>getOrCreate(ApiCache.COMPETITIONS_TAG, "b", () -> "reloaded"))
                 .isEqualTo("2");
     }
 
@@ -67,12 +65,12 @@ class ApiCacheTest {
     void nullLoaderResultIsNotCached() {
         AtomicInteger loads = new AtomicInteger();
 
-        assertThat(cache.<String>getOrCreate(ApiCache.BJJEIRE_COMPETITIONS_TAG, "missing", () -> {
+        assertThat(cache.<String>getOrCreate(ApiCache.COMPETITIONS_TAG, "missing", () -> {
                     loads.incrementAndGet();
                     return null;
                 }))
                 .isNull();
-        assertThat(cache.<String>getOrCreate(ApiCache.BJJEIRE_COMPETITIONS_TAG, "missing", () -> {
+        assertThat(cache.<String>getOrCreate(ApiCache.COMPETITIONS_TAG, "missing", () -> {
                     loads.incrementAndGet();
                     return null;
                 }))
@@ -91,19 +89,19 @@ class ApiCacheTest {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         ApiCache measured = new ApiCache(registry);
 
-        measured.getOrCreate(ApiCache.BJJEIRE_COMPETITIONS_TAG, "key", () -> "value");
-        measured.getOrCreate(ApiCache.BJJEIRE_COMPETITIONS_TAG, "key", () -> "other");
+        measured.getOrCreate(ApiCache.COMPETITIONS_TAG, "key", () -> "value");
+        measured.getOrCreate(ApiCache.COMPETITIONS_TAG, "key", () -> "other");
 
         assertThat(registry.get("cache.gets")
                         .tag("cache", "api.cache")
-                        .tag("region", ApiCache.BJJEIRE_COMPETITIONS_TAG)
+                        .tag("region", ApiCache.COMPETITIONS_TAG)
                         .tag("result", "miss")
                         .functionCounter()
                         .count())
                 .isEqualTo(1);
         assertThat(registry.get("cache.gets")
                         .tag("cache", "api.cache")
-                        .tag("region", ApiCache.BJJEIRE_COMPETITIONS_TAG)
+                        .tag("region", ApiCache.COMPETITIONS_TAG)
                         .tag("result", "hit")
                         .functionCounter()
                         .count())

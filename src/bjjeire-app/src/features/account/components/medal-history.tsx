@@ -29,7 +29,7 @@ export const MedalHistory = function MedalHistory(): JSX.Element {
       id: AccountProfileTestIds.HISTORY_BRONZE,
     },
   ]
-  const bjjEireCompetitions = query.data?.competitions ?? []
+  const competitions = query.data?.competitions ?? []
 
   return (
     <section
@@ -63,7 +63,7 @@ export const MedalHistory = function MedalHistory(): JSX.Element {
               </div>
             ))}
           </dl>
-          {bjjEireCompetitions.length === 0 ? (
+          {competitions.length === 0 ? (
             <p
               className="text-sm text-fg-subtle"
               data-testid={AccountProfileTestIds.HISTORY_EMPTY}
@@ -92,14 +92,14 @@ export const MedalHistory = function MedalHistory(): JSX.Element {
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline text-fg">
-                {bjjEireCompetitions.map(entry => (
+                {competitions.map(entry => (
                   <tr
                     key={entry.competitionId}
                     data-testid={AccountProfileTestIds.HISTORY_ROW}
                   >
                     <td className="py-2">
                       <Link
-                        to={paths.bjjEireCompetition.getHref(entry.slug)}
+                        to={paths.competition.getHref(entry.slug)}
                         className="font-semibold text-primary-700 hover:underline dark:text-primary-300"
                       >
                         {entry.name}

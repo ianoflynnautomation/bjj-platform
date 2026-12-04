@@ -8,10 +8,10 @@ import {
 } from '@/constants/accountDataTestIds'
 import {
   createDivision,
-  createBjjEireCompetition,
-} from '@/testing/factories/bjjeire-competition.factory'
+  createCompetition,
+} from '@/testing/factories/competition.factory'
 import { createRegistrationCheckout } from '@/testing/factories/registration.factory'
-import { seedBjjEireCompetition } from '@/features/bjjeire-competitions/testing/bjjeire-competitions-test-helpers'
+import { seedCompetition } from '@/features/competitions/testing/competitions-test-helpers'
 import {
   renderSignUpPage,
   seedCreateRegistration,
@@ -27,7 +27,7 @@ import {
   createAccount,
   createBasicAccount,
 } from '@/testing/factories/account.factory'
-import type { BjjEireCompetitionDto } from '@/types/bjjeire-competitions'
+import type { CompetitionDto } from '@/types/competitions'
 
 const { accountMsal } = vi.hoisted(() => ({
   accountMsal: {
@@ -51,11 +51,9 @@ const { signUp, problems } = uiContent.registrations
 const { competitorStep, form } = uiContent.account
 const assign = vi.fn<(url: string) => void>()
 
-function bjjeire(
-  overrides: Partial<BjjEireCompetitionDto> = {}
-): BjjEireCompetitionDto {
-  return createBjjEireCompetition({
-    id: 'bjjeire-competition-bjjeire',
+function bjjeire(overrides: Partial<CompetitionDto> = {}): CompetitionDto {
+  return createCompetition({
+    id: 'competition-bjjeire',
     slug: 'bjjeire',
     name: 'BjjEire',
     entryFeeCents: 2500,
@@ -78,9 +76,9 @@ describe('SignUpPage', () => {
   // #5013: signing in happens over this page, so the visitor returns to the sign-up afterwards.
   it('given a visitor who is not signed in, when they open the sign-up, then they are asked to sign in on the same page and see the divisions once they have', async () => {
     accountMsal.getAllAccounts.mockReturnValue([])
-    const bjjEireCompetition = bjjeire()
-    seedBjjEireCompetition(bjjEireCompetition)
-    const eligible = seedEligibleDivisions(bjjEireCompetition.id, [
+    const competition = bjjeire()
+    seedCompetition(competition)
+    const eligible = seedEligibleDivisions(competition.id, [
       createDivision({ weightClass: '-76 kg' }),
     ])
     const { user } = renderSignUpPage('bjjeire')
@@ -104,17 +102,17 @@ describe('SignUpPage', () => {
 
   // #5014
   it('given a competitor with a complete profile, when the sign-up opens, then only the divisions the API calls eligible are offered, with the fee', async () => {
-    const bjjEireCompetition = bjjeire({
+    const competition = bjjeire({
       divisions: [
         createDivision({ weightClass: '-70 kg' }),
         createDivision({ weightClass: '-76 kg' }),
         createDivision({ weightClass: '-82 kg', belt: 'BLUE' }),
       ],
     })
-    seedBjjEireCompetition(bjjEireCompetition)
-    seedEligibleDivisions(bjjEireCompetition.id, [
-      bjjEireCompetition.divisions[0],
-      bjjEireCompetition.divisions[1],
+    seedCompetition(competition)
+    seedEligibleDivisions(competition.id, [
+      competition.divisions[0],
+      competition.divisions[1],
     ])
     renderSignUpPage('bjjeire')
 
@@ -132,10 +130,10 @@ describe('SignUpPage', () => {
 
   // #5015, FR-012: both consents before paying; the fee never comes from the browser.
   it('given a chosen division, when both consents are ticked and the competitor continues, then the sign-up starts and they leave for Stripe Checkout', async () => {
-    const bjjEireCompetition = bjjeire()
-    seedBjjEireCompetition(bjjEireCompetition)
-    const division = bjjEireCompetition.divisions[0]
-    seedEligibleDivisions(bjjEireCompetition.id, [division])
+    const competition = bjjeire()
+    seedCompetition(competition)
+    const division = competition.divisions[0]
+    seedEligibleDivisions(competition.id, [division])
     const created = seedCreateRegistration(
       createRegistrationCheckout({
         checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_42',
@@ -167,7 +165,7 @@ describe('SignUpPage', () => {
     )
     expect(created.calls).toEqual([
       {
-        competitionId: bjjEireCompetition.id,
+        competitionId: competition.id,
         divisionId: division.id,
         acceptPublicListing: true,
         acceptTerms: true,
@@ -177,9 +175,9 @@ describe('SignUpPage', () => {
   })
 
   it('given no division chosen, when the competitor continues, then they are asked to choose one', async () => {
-    const bjjEireCompetition = bjjeire()
-    seedBjjEireCompetition(bjjEireCompetition)
-    seedEligibleDivisions(bjjEireCompetition.id, bjjEireCompetition.divisions)
+    const competition = bjjeire()
+    seedCompetition(competition)
+    seedEligibleDivisions(competition.id, competition.divisions)
     const created = seedCreateRegistration(createRegistrationCheckout())
     const { user } = renderSignUpPage('bjjeire')
 
@@ -200,9 +198,9 @@ describe('SignUpPage', () => {
   ] as const)(
     'given the API refuses with %s, when the competitor continues, then they are told why and stay on the page',
     async type => {
-      const bjjEireCompetition = bjjeire()
-      seedBjjEireCompetition(bjjEireCompetition)
-      seedEligibleDivisions(bjjEireCompetition.id, bjjEireCompetition.divisions)
+      const competition = bjjeire()
+      seedCompetition(competition)
+      seedEligibleDivisions(competition.id, competition.divisions)
       seedCreateRegistration({ problem: type })
       const { user } = renderSignUpPage('bjjeire')
 
@@ -224,9 +222,9 @@ describe('SignUpPage', () => {
 
   // #5019
   it('given a competitor under 18 on the competition day, when the sign-up opens, then it explains they cannot enter and offers no division', async () => {
-    const bjjEireCompetition = bjjeire()
-    seedBjjEireCompetition(bjjEireCompetition)
-    seedEligibleDivisionsProblem(bjjEireCompetition.id, 'urn:bjjeire:under-18')
+    const competition = bjjeire()
+    seedCompetition(competition)
+    seedEligibleDivisionsProblem(competition.id, 'urn:bjjeire:under-18')
     renderSignUpPage('bjjeire')
 
     expect(
@@ -239,13 +237,13 @@ describe('SignUpPage', () => {
 
   // #7004: the competitor details are asked for in the sign-up itself, then the sign-up carries on.
   it('given an account without competitor details, when the sign-up opens, then it asks for them first and offers the divisions once they are saved', async () => {
-    const bjjEireCompetition = bjjeire()
-    seedBjjEireCompetition(bjjEireCompetition)
-    const eligible = seedEligibleDivisions(bjjEireCompetition.id, [
+    const competition = bjjeire()
+    seedCompetition(competition)
+    const eligible = seedEligibleDivisions(competition.id, [
       createDivision({ weightClass: '-76 kg' }),
     ])
     seedEligibleDivisionsProblem(
-      bjjEireCompetition.id,
+      competition.id,
       'urn:bjjeire:profile-incomplete',
       true
     )
@@ -305,9 +303,9 @@ describe('SignUpPage', () => {
   })
 
   it('given no division matches the competitor, when the sign-up opens, then it says so', async () => {
-    const bjjEireCompetition = bjjeire()
-    seedBjjEireCompetition(bjjEireCompetition)
-    seedEligibleDivisions(bjjEireCompetition.id, [])
+    const competition = bjjeire()
+    seedCompetition(competition)
+    seedEligibleDivisions(competition.id, [])
     renderSignUpPage('bjjeire')
 
     expect(
@@ -317,11 +315,11 @@ describe('SignUpPage', () => {
 
   // #5003
   it('given registration is not open, when the sign-up page opens, then no division is offered', async () => {
-    const bjjEireCompetition = bjjeire({ registrationState: 'CLOSED' })
-    seedBjjEireCompetition(bjjEireCompetition)
+    const competition = bjjeire({ registrationState: 'CLOSED' })
+    seedCompetition(competition)
     const eligible = seedEligibleDivisions(
-      bjjEireCompetition.id,
-      bjjEireCompetition.divisions
+      competition.id,
+      competition.divisions
     )
     renderSignUpPage('bjjeire')
 
@@ -333,9 +331,9 @@ describe('SignUpPage', () => {
 
   // #5016
   it('given the competitor came back from Checkout without paying, when the page opens, then it says nothing was charged and lets them return to the same payment', async () => {
-    const bjjEireCompetition = bjjeire()
-    seedBjjEireCompetition(bjjEireCompetition)
-    seedEligibleDivisions(bjjEireCompetition.id, bjjEireCompetition.divisions)
+    const competition = bjjeire()
+    seedCompetition(competition)
+    seedEligibleDivisions(competition.id, competition.divisions)
     const resumed = seedResumeCheckout(
       'registration-9',
       createRegistrationCheckout({
@@ -360,9 +358,9 @@ describe('SignUpPage', () => {
 
   // #5016
   it('given the held place has lapsed, when the competitor tries to return to payment, then they are told to start again', async () => {
-    const bjjEireCompetition = bjjeire()
-    seedBjjEireCompetition(bjjEireCompetition)
-    seedEligibleDivisions(bjjEireCompetition.id, bjjEireCompetition.divisions)
+    const competition = bjjeire()
+    seedCompetition(competition)
+    seedEligibleDivisions(competition.id, competition.divisions)
     seedResumeCheckout('registration-9', {
       problem: 'urn:bjjeire:hold-expired',
     })
@@ -377,9 +375,9 @@ describe('SignUpPage', () => {
   })
 
   it('given the API answers with an address that is not Stripe Checkout, when the sign-up starts, then the competitor is not sent there', async () => {
-    const bjjEireCompetition = bjjeire()
-    seedBjjEireCompetition(bjjEireCompetition)
-    seedEligibleDivisions(bjjEireCompetition.id, bjjEireCompetition.divisions)
+    const competition = bjjeire()
+    seedCompetition(competition)
+    seedEligibleDivisions(competition.id, competition.divisions)
     seedCreateRegistration(
       createRegistrationCheckout({ checkoutUrl: 'https://evil.test/pay' })
     )
@@ -400,11 +398,11 @@ describe('SignUpPage', () => {
 
   // #5020
   it('given the competition is full, when the sign-up page opens, then the competitor is told it is full and offered no division', async () => {
-    const bjjEireCompetition = bjjeire({ registrationState: 'FULL' })
-    seedBjjEireCompetition(bjjEireCompetition)
+    const competition = bjjeire({ registrationState: 'FULL' })
+    seedCompetition(competition)
     const eligible = seedEligibleDivisions(
-      bjjEireCompetition.id,
-      bjjEireCompetition.divisions
+      competition.id,
+      competition.divisions
     )
     renderSignUpPage('bjjeire')
 

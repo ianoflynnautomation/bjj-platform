@@ -2,11 +2,11 @@ import { QueryClient } from '@tanstack/react-query'
 import { describe, it, expect, vi } from 'vitest'
 import { prefetchRouteData } from '../route-prefetch'
 import { RETIRED_NAME } from '@/testing/retired-name'
-import { UPCOMING_BJJEIRE_COMPETITIONS_KEY } from '@/features/bjjeire-competitions/hooks/useUpcomingBjjEireCompetitions'
+import { UPCOMING_COMPETITIONS_KEY } from '@/features/competitions/hooks/useUpcomingCompetitions'
 import { createFeatureFlagClient } from '@/features/feature-flags'
 
 const ALL_ON = createFeatureFlagClient({
-  BjjEireCompetitions: true,
+  Competitions: true,
   Merch: true,
 })
 
@@ -20,7 +20,7 @@ describe('prefetchRouteData', () => {
 
     expect(spy).toHaveBeenCalledTimes(1)
     expect(spy.mock.calls[0][0]).toMatchObject({
-      queryKey: UPCOMING_BJJEIRE_COMPETITIONS_KEY,
+      queryKey: UPCOMING_COMPETITIONS_KEY,
     })
   })
 
@@ -44,14 +44,14 @@ describe('prefetchRouteData', () => {
   })
 
   // #3014: no BJJ Éire competition request while the feature is off.
-  it('given BjjEireCompetitions off, when Competitions is prefetched, then nothing is requested', () => {
+  it('given Competitions off, when Competitions is prefetched, then nothing is requested', () => {
     const queryClient = new QueryClient()
     const spy = vi.spyOn(queryClient, 'query').mockResolvedValue(undefined)
 
     prefetchRouteData(
       queryClient,
       'competitions',
-      createFeatureFlagClient({ BjjEireCompetitions: false, Merch: true })
+      createFeatureFlagClient({ Competitions: false, Merch: true })
     )
 
     expect(spy).not.toHaveBeenCalled()

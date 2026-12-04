@@ -10,9 +10,9 @@ import static org.mockito.Mockito.verify;
 import com.bjjeire.api.account.AccountService;
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
-import com.bjjeire.api.bjjeirecompetition.ResultService;
 import com.bjjeire.api.common.ApiCache;
+import com.bjjeire.api.competition.CompetitionService;
+import com.bjjeire.api.competition.ResultService;
 import com.bjjeire.api.web.ProblemTypes;
 import java.time.Instant;
 import org.bson.Document;
@@ -42,7 +42,7 @@ class RegistrationSupportTest {
     private MongoTemplate mongoTemplate;
 
     @Mock
-    private BjjEireCompetitionService bjjEireCompetitionService;
+    private CompetitionService competitionService;
 
     @Mock
     private AccountService accountService;
@@ -68,7 +68,7 @@ class RegistrationSupportTest {
     void createSupport() {
         support = new RegistrationSupport(
                 mongoTemplate,
-                bjjEireCompetitionService,
+                competitionService,
                 accountService,
                 mailSender,
                 auditInfoProvider,
@@ -80,13 +80,13 @@ class RegistrationSupportTest {
     @Test
     @Tag("#5028")
     void shouldMoveTheSignUpBackWhenAResultNamedItWhileItWasMoving() {
-        BjjEireCompetitionRegistration before = signUp("division-a", RegistrationStatus.CONFIRMED);
+        CompetitionRegistration before = signUp("division-a", RegistrationStatus.CONFIRMED);
         given(auditInfoProvider.currentInstant()).willReturn(Instant.parse("2026-06-27T18:00:00Z"));
         given(mongoTemplate.findAndModify(
                         any(Query.class),
                         any(Update.class),
                         any(FindAndModifyOptions.class),
-                        eq(BjjEireCompetitionRegistration.class)))
+                        eq(CompetitionRegistration.class)))
                 .willReturn(signUp("division-b", RegistrationStatus.CONFIRMED));
         given(resultService.isNamedInResult(COMPETITION, REGISTRATION)).willReturn(true);
 
@@ -96,7 +96,7 @@ class RegistrationSupportTest {
                         refused -> assertThat(refused.getBody().getType()).isEqualTo(ProblemTypes.RESULT_RECORDED));
 
         ArgumentCaptor<Update> undo = ArgumentCaptor.forClass(Update.class);
-        verify(mongoTemplate).updateFirst(any(Query.class), undo.capture(), eq(BjjEireCompetitionRegistration.class));
+        verify(mongoTemplate).updateFirst(any(Query.class), undo.capture(), eq(CompetitionRegistration.class));
         assertThat(undo.getValue().getUpdateObject().get("$set", Document.class).get("divisionId"))
                 .isEqualTo("division-a");
     }
@@ -104,7 +104,7 @@ class RegistrationSupportTest {
     @Test
     @Tag("#5028")
     void shouldRestoreTheSignUpWhenAResultNamedItWhileItWasBeingCancelled() {
-        BjjEireCompetitionRegistration cancelled = signUp("division-a", RegistrationStatus.CANCELLED);
+        CompetitionRegistration cancelled = signUp("division-a", RegistrationStatus.CANCELLED);
         given(resultService.isNamedInResult(COMPETITION, REGISTRATION)).willReturn(true);
 
         assertThatThrownBy(() -> support.undoCancellationIfMedallist(cancelled))
@@ -113,7 +113,7 @@ class RegistrationSupportTest {
                         refused -> assertThat(refused.getBody().getType()).isEqualTo(ProblemTypes.RESULT_RECORDED));
 
         ArgumentCaptor<Update> undo = ArgumentCaptor.forClass(Update.class);
-        verify(mongoTemplate).updateFirst(any(Query.class), undo.capture(), eq(BjjEireCompetitionRegistration.class));
+        verify(mongoTemplate).updateFirst(any(Query.class), undo.capture(), eq(CompetitionRegistration.class));
         Document set = undo.getValue().getUpdateObject().get("$set", Document.class);
         assertThat(set.get("status")).isEqualTo(RegistrationStatus.CONFIRMED);
         assertThat(set.get("active")).isEqualTo(Boolean.TRUE);
@@ -130,8 +130,8 @@ class RegistrationSupportTest {
         org.mockito.Mockito.verifyNoInteractions(mongoTemplate);
     }
 
-    private static BjjEireCompetitionRegistration signUp(String divisionId, RegistrationStatus status) {
-        return BjjEireCompetitionRegistration.builder()
+    private static CompetitionRegistration signUp(String divisionId, RegistrationStatus status) {
+        return CompetitionRegistration.builder()
                 .id(REGISTRATION)
                 .competitionId(COMPETITION)
                 .divisionId(divisionId)

@@ -1,7 +1,7 @@
 package com.bjjeire.api.registration;
 
 import com.bjjeire.api.account.AccountIdentity;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
+import com.bjjeire.api.competition.CompetitionDto;
 
 /** Cancelling sign-ups and the refunds that follow (User Story 4). */
 public interface CancellationService {
@@ -28,7 +28,7 @@ public interface CancellationService {
      *
      * @throws org.springframework.web.server.ResponseStatusException 404 unknown; 409 finished
      */
-    BjjEireCompetitionDto cancelBjjEireCompetition(String competitionId);
+    CompetitionDto cancelCompetition(String competitionId);
 
     /**
      * Stripe reports a refund's state. {@code succeeded} completes it and mails the competitor; {@code failed} or

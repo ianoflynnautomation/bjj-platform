@@ -2,9 +2,9 @@
 
 **Status**: Living. Sub-record 006 of [specs/005-bjj-gym-platform/](../005-bjj-gym-platform/spec.md) is built: the Irish directory is retired ([specs/006-retire-irish-directory/](../006-retire-irish-directory/spec.md), [ADR-0020](../../docs/adr/0020-retire-the-irish-directory.md)). Later sub-records (organisations, locations, staff, Stripe Connect) add to this spec.
 **Database**: none of its own. Academy keys on `BjjEireCompetitionRegistration` ([bjjeire-competition-registration.md](../database-contracts/bjjeire-competition-registration.md)) and the academy on the account ([account.md](../database-contracts/account.md)). The directory's collections are withdrawn ([gym.md](../database-contracts/gym.md), [bjj-event.md](../database-contracts/bjj-event.md), [competition.md](../database-contracts/competition.md), [store.md](../database-contracts/store.md)) and archived by the operator ([docs/directory-archive.md](../../docs/directory-archive.md)).
-**API**: `/api/v1/gym`, `/api/v1/bjjevent`, `/api/v1/store` and `/api/v1/competition` answered `410 Gone` (`urn:bjjeire:directory-closed`) for release 2.0.0 and were then removed (tasks.md T055): they now answer as any address that never existed, and `/api/v1/competition` is free for sub-record 007. `GET /api/v1/bjjeire-competition/academies?q=` suggests academy names. `GET /api/v1/featureflag` lists `BjjEireCompetitions` and `Merch` only.
+**API**: `/api/v1/gym`, `/api/v1/bjjevent` and `/api/v1/store` answered `410 Gone` (`urn:bjjeire:directory-closed`) for release 2.0.0 and were then removed (tasks.md T055): they answer as any address that never existed. Spec 007 slice 1 gave `/api/v1/competition` to the competitions feature (`#9161`), including `GET /api/v1/competition/academies?q=`. `GET /api/v1/featureflag` lists `Competitions` and `Merch` only (`#9162`).
 **SPA routes**: `/directory-closed` (the closure page); `/gyms/*`, `/events/*`, `/stores/*` redirect there; `/` and unknown paths go to the first of `/competitions`, `/shop`, `/about` that is on.
-**Feature flags**: none of its own. Competitions follows `BjjEireCompetitions`; Shop follows `Merch`. The directory's flags (`BjjEvents`, `Gyms`, `Competitions`, `Stores`, `GymsMap`, `EventsMap`) are removed.
+**Feature flags**: none of its own. The Competitions page follows the `Competitions` flag (`#9162`); Shop follows `Merch`. The directory's flags (`BjjEvents`, `Gyms`, `Stores`, `GymsMap`, `EventsMap`, and the directory's own `Competitions` switch) are removed.
 **Acceptance**: `bjjeire-tests/specs/features/platform.md` (scenarios written; not yet automated)
 **Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016`, provisional). Overlay: [specs/stc/platform/](../stc/platform/spec.md)
 
@@ -22,7 +22,7 @@ explain what happened, and the data is kept in an archive.
 
 ## User Story 1 — The site no longer shows the directory (P1)
 
-1. **`#9001`**: **Given** a visitor on any page, **When** they look at the navigation, **Then** there's no entry for Gyms or Events. Competitions shows while `BjjEireCompetitions` is on, Shop while `Merch` is on, and About always.
+1. **`#9001`**: **Given** a visitor on any page, **When** they look at the navigation, **Then** there's no entry for Gyms or Events. Competitions shows while `Competitions` is on, Shop while `Merch` is on, and About always.
 2. **`#9003`**: **Given** published BJJ Éire competitions and merch, **When** a visitor opens Competitions or Shop, **Then** they see only BJJ Éire's own competitions or merch, and sign-up and checkout work as before.
 3. **`#9006`**: **Given** Competitions, **When** a visitor opens it, **Then** there's no list of other organisers' competitions and no search over them. The page shows BJJ Éire competitions, earliest first, or "No Competitions Found" when none are upcoming, or an error with a retry when they can't be loaded.
 4. **`#9007`**: **Given** Shop, **When** a visitor opens it, **Then** there's no list of other stores and no store search. The page shows merch, or only its heading when no product is published (`#6003`).
@@ -37,8 +37,8 @@ explain what happened, and the data is kept in an archive.
 
 ## User Story 3 — Programs that called the directory are told it's gone (P2)
 
-1. **`#9004`**: **Given** a program calls a retired directory address (list, single item, or a write), on any method, **When** the request arrives, **Then** it is not served and the published contract does not list it. For release 2.0.0 every such call got `410` with a problem document of type `urn:bjjeire:directory-closed`; from the next release the routes are removed and answer exactly as an address that never existed, freeing `/api/v1/competition` for sub-record 007.
-2. **`#9011`**: **Given** the list of switches the site publishes, **When** a program reads it, **Then** the switches for Gyms, Events, Stores, the competition directory and the two maps are not listed, and `BjjEireCompetitions` and `Merch` are unchanged.
+1. **`#9004`**: **Given** a program calls a retired directory address (list, single item, or a write), on any method, **When** the request arrives, **Then** it is not served and the published contract does not list it. For release 2.0.0 every such call got `410` with a problem document of type `urn:bjjeire:directory-closed`; from the next release the routes are removed and answer exactly as an address that never existed. Spec 007 slice 1 then serves the competitions feature at `/api/v1/competition` (`#9161`).
+2. **`#9011`**: **Given** the list of switches the site publishes, **When** a program reads it, **Then** the switches for Gyms, Events, Stores and the two maps are not listed. The competitions switch is `Competitions` (`#9162`) and `Merch` is unchanged.
 
 ## User Story 4 — Competitors keep their academy (P1)
 

@@ -14,7 +14,7 @@ export interface FeatureConfig {
 export const features = [
   {
     // BJJ Éire's own competitions (spec 006, #9006): the directory of other organisers' was retired.
-    flag: 'BjjEireCompetitions',
+    flag: 'Competitions',
     path: paths.competitions.path,
     Component: lazyWithPreload(() => import('@/pages/CompetitionsPage')),
   },
@@ -29,7 +29,7 @@ export const features = [
 /**
  * Pages reached from a feature's landing page. They are never a navigation
  * entry or the default landing path. BJJ Éire competition pages sit under
- * /competitions and follow BjjEireCompetitions (#3015). Merch pages sit under
+ * /competitions and follow Competitions (#3015). Merch pages sit under
  * /shop and /admin/shop and follow Merch (#6026).
  */
 export const featureSubRoutes = [
@@ -55,13 +55,13 @@ export const featureSubRoutes = [
   },
   {
     // The organiser's one admin area: it exists while either part it manages is on (#8001).
-    flag: ['BjjEireCompetitions', 'Merch'],
+    flag: ['Competitions', 'Merch'],
     path: paths.admin.path,
     Component: lazyWithPreload(() => import('@/pages/AdminPage')),
   },
   {
     // The organiser's account tools serve the one account, so they stay while either part is on (#7030, ADR-0019).
-    flag: ['BjjEireCompetitions', 'Merch'],
+    flag: ['Competitions', 'Merch'],
     path: paths.adminAccounts.path,
     Component: lazyWithPreload(() => import('@/pages/AdminAccountsPage')),
   },
@@ -82,44 +82,40 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/AdminShopProductPage')),
   },
   {
-    flag: 'BjjEireCompetitions',
-    path: paths.bjjEireCompetition.path,
-    Component: lazyWithPreload(() => import('@/pages/BjjEireCompetitionPage')),
+    flag: 'Competitions',
+    path: paths.competition.path,
+    Component: lazyWithPreload(() => import('@/pages/CompetitionPage')),
   },
   {
-    flag: 'BjjEireCompetitions',
-    path: paths.bjjEireCompetitionSignUp.path,
+    flag: 'Competitions',
+    path: paths.competitionSignUp.path,
     Component: lazyWithPreload(() => import('@/pages/SignUpPage')),
   },
   {
-    flag: 'BjjEireCompetitions',
-    path: paths.bjjEireCompetitionSignUpComplete.path,
+    flag: 'Competitions',
+    path: paths.competitionSignUpComplete.path,
     Component: lazyWithPreload(() => import('@/pages/SignUpCompletePage')),
   },
   {
-    flag: 'BjjEireCompetitions',
-    path: paths.adminBjjEireCompetitions.path,
-    Component: lazyWithPreload(
-      () => import('@/pages/AdminBjjEireCompetitionsPage')
-    ),
+    flag: 'Competitions',
+    path: paths.adminCompetitions.path,
+    Component: lazyWithPreload(() => import('@/pages/AdminCompetitionsPage')),
   },
   {
-    flag: 'BjjEireCompetitions',
+    flag: 'Competitions',
     path: paths.adminSignUpsAwaitingPayment.path,
     Component: lazyWithPreload(
       () => import('@/pages/AdminSignUpsAwaitingPaymentPage')
     ),
   },
   {
-    flag: 'BjjEireCompetitions',
-    path: paths.adminBjjEireCompetition.path,
-    Component: lazyWithPreload(
-      () => import('@/pages/AdminBjjEireCompetitionPage')
-    ),
+    flag: 'Competitions',
+    path: paths.adminCompetition.path,
+    Component: lazyWithPreload(() => import('@/pages/AdminCompetitionPage')),
   },
   {
     // One account for competitions and merch: it stays while either is on (#7001, ADR-0019).
-    flag: ['BjjEireCompetitions', 'Merch'],
+    flag: ['Competitions', 'Merch'],
     path: paths.accountProfile.path,
     Component: lazyWithPreload(() => import('@/pages/ProfilePage')),
   },
@@ -134,7 +130,7 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/AccountOrderPage')),
   },
   {
-    flag: 'BjjEireCompetitions',
+    flag: 'Competitions',
     path: paths.accountSignUps.path,
     Component: lazyWithPreload(() => import('@/pages/MySignUpsPage')),
   },

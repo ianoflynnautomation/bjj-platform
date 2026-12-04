@@ -26,8 +26,7 @@ class MalformedRequestIT extends MongoIntegrationTest {
     private ObjectMapper objectMapper;
 
     @ParameterizedTest
-    @ValueSource(
-            strings = {"/api/v1/bjjeire-competition/%00", "/api/v1/product/%00", "/api/v1/bjjeire-competition/a%00b"})
+    @ValueSource(strings = {"/api/v1/competition/%00", "/api/v1/product/%00", "/api/v1/competition/a%00b"})
     void shouldAnswerAProblemDocumentWhenTomcatRefusesThePath(String path) throws Exception {
         HttpResponse<String> response;
         try (HttpClient client = HttpClient.newHttpClient()) {

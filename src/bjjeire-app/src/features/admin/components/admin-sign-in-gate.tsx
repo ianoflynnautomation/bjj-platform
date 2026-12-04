@@ -3,7 +3,7 @@ import { useQueryClient, type Query } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button/button'
 import LoadingState from '@/components/ui/state/loading-state'
 import { uiContent } from '@/config/ui-content'
-import { BjjEireCompetitionAdminTestIds } from '@/constants/bjjEireCompetitionDataTestIds'
+import { CompetitionAdminTestIds } from '@/constants/competitionDataTestIds'
 import { SHOP_SETTINGS_KEY } from '@/features/merch-admin/api/query-keys'
 import {
   hasAdminSession,
@@ -17,7 +17,7 @@ import {
   type AdminSession,
 } from '../hooks/useAdminSession'
 
-const { signIn } = uiContent.bjjEireCompetitionAdmin
+const { signIn } = uiContent.competitionAdmin
 
 type GateState = 'checking' | 'signedOut' | 'signingIn' | 'signedIn'
 
@@ -119,7 +119,7 @@ export const AdminSignInGate = function AdminSignInGate({
     <section
       aria-labelledby="admin-sign-in-heading"
       className="mx-auto my-10 max-w-lg rounded-xl bg-surface-solid p-6 text-center shadow-card ring-1 ring-hairline"
-      data-testid={BjjEireCompetitionAdminTestIds.SIGN_IN}
+      data-testid={CompetitionAdminTestIds.SIGN_IN}
     >
       <h1 id="admin-sign-in-heading" className="text-lg font-bold text-fg">
         {signIn.heading}
@@ -147,7 +147,7 @@ export const AdminSignInGate = function AdminSignInGate({
         className="mt-6"
         onClick={() => void handleSignIn()}
         disabled={state === 'signingIn'}
-        data-testid={BjjEireCompetitionAdminTestIds.SIGN_IN_BUTTON}
+        data-testid={CompetitionAdminTestIds.SIGN_IN_BUTTON}
       >
         {signIn.button}
       </Button>

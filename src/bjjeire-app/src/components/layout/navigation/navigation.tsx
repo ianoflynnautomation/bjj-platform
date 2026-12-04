@@ -44,10 +44,7 @@ const Navigation = function Navigation(): JSX.Element {
   const { theme, cycleTheme } = useTheme()
   // #7001: one account entry point while BJJ Éire competitions or merch is on, none while both are off.
   const flags = useFeatureFlagClient()
-  const showAccount = isRequirementEnabled(flags, [
-    'BjjEireCompetitions',
-    'Merch',
-  ])
+  const showAccount = isRequirementEnabled(flags, ['Competitions', 'Merch'])
   // #8002: the admin area's only entry, for the organiser signed in in this browser, while the area exists.
   const organiserSignedIn = useAdminSignedIn()
   const showAdmin = showAccount && organiserSignedIn

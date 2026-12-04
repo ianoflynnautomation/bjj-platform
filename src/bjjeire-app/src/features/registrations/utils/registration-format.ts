@@ -1,5 +1,5 @@
 import { uiContent } from '@/config/ui-content'
-import type { DivisionDto } from '@/types/bjjeire-competitions'
+import type { DivisionDto } from '@/types/competitions'
 
 const { disciplines, genders, ageCategories, belts } = uiContent.registrations
 

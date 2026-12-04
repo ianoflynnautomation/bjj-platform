@@ -61,7 +61,7 @@ export function renderProductPage(
 
 /** Shop: BJJ Éire merch only (#9007). */
 export function renderShopPage(
-  featureFlags: Partial<Record<'BjjEireCompetitions' | 'Merch', boolean>> = {
+  featureFlags: Partial<Record<'Competitions' | 'Merch', boolean>> = {
     Merch: true,
   }
 ): ReturnType<typeof renderWithProviders> {

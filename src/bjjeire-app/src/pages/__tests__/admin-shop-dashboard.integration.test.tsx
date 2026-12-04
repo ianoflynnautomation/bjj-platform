@@ -68,7 +68,7 @@ describe('AdminShopPage: dashboard', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: uiContent.bjjEireCompetitionAdmin.signIn.heading,
+        name: uiContent.competitionAdmin.signIn.heading,
       })
     ).toBeInTheDocument()
     expect(dashboard.calls).toHaveLength(0)

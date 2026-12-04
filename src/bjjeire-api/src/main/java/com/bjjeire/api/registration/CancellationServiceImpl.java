@@ -2,8 +2,8 @@ package com.bjjeire.api.registration;
 
 import com.bjjeire.api.account.AccountIdentity;
 import com.bjjeire.api.audit.AuditAction;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
+import com.bjjeire.api.competition.CompetitionDto;
+import com.bjjeire.api.competition.CompetitionService;
 import com.bjjeire.api.registration.PaymentGateway.PaymentGatewayException;
 import com.bjjeire.api.registration.PaymentGateway.RefundRequest;
 import com.bjjeire.api.registration.PaymentGateway.RefundResult;
@@ -33,7 +33,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class CancellationServiceImpl implements CancellationService {
     private final MongoTemplate mongoTemplate;
-    private final BjjEireCompetitionService bjjEireCompetitionService;
+    private final CompetitionService competitionService;
     private final RegistrationService registrationService;
     private final PaymentGateway paymentGateway;
     private final RegistrationSupport support;
@@ -42,14 +42,14 @@ public class CancellationServiceImpl implements CancellationService {
 
     public CancellationServiceImpl(
             MongoTemplate mongoTemplate,
-            BjjEireCompetitionService bjjEireCompetitionService,
+            CompetitionService competitionService,
             RegistrationService registrationService,
             PaymentGateway paymentGateway,
             RegistrationSupport support,
             Clock clock,
             RegistrationMetrics metrics) {
         this.mongoTemplate = mongoTemplate;
-        this.bjjEireCompetitionService = bjjEireCompetitionService;
+        this.competitionService = competitionService;
         this.registrationService = registrationService;
         this.paymentGateway = paymentGateway;
         this.support = support;
@@ -60,29 +60,27 @@ public class CancellationServiceImpl implements CancellationService {
 
     @Override
     public CancellationDto cancelOwn(AccountIdentity caller, String registrationId) {
-        BjjEireCompetitionRegistration registration = support.owned(caller, registrationId);
-        BjjEireCompetitionDto competition = bjjEireCompetitionService
-                .getForAdmin(registration.getCompetitionId())
-                .orElseThrow(ApiProblems::notFound);
+        CompetitionRegistration registration = support.owned(caller, registrationId);
+        CompetitionDto competition =
+                competitionService.getForAdmin(registration.getCompetitionId()).orElseThrow(ApiProblems::notFound);
         // FR-027: refunded in full only before registration closes.
         boolean refund = competition.registrationClosesAt() != null
                 && clock.instant().isBefore(competition.registrationClosesAt());
-        return cancel(registration, refund, BjjEireCompetitionRegistration.CANCELLED_BY_COMPETITOR);
+        return cancel(registration, refund, CompetitionRegistration.CANCELLED_BY_COMPETITOR);
     }
 
     @Override
     public CancellationDto cancelByAdmin(String competitionId, String registrationId, boolean refund) {
-        BjjEireCompetitionRegistration registration =
-                mongoTemplate.findById(registrationId, BjjEireCompetitionRegistration.class);
+        CompetitionRegistration registration = mongoTemplate.findById(registrationId, CompetitionRegistration.class);
         if (registration == null || !competitionId.equals(registration.getCompetitionId())) {
             throw ApiProblems.notFound();
         }
-        return cancel(registration, refund, BjjEireCompetitionRegistration.CANCELLED_BY_ADMIN);
+        return cancel(registration, refund, CompetitionRegistration.CANCELLED_BY_ADMIN);
     }
 
     @Override
-    public BjjEireCompetitionDto cancelBjjEireCompetition(String competitionId) {
-        if (bjjEireCompetitionService.cancel(competitionId).isEmpty()) {
+    public CompetitionDto cancelCompetition(String competitionId) {
+        if (competitionService.cancel(competitionId).isEmpty()) {
             throw ApiProblems.notFound();
         }
         // Holds first: a payment confirmed before this still shows as CONFIRMED below; one after it is a late payment,
@@ -90,9 +88,9 @@ public class CancellationServiceImpl implements CancellationService {
         int holds = registrationService.endHolds(competitionId);
 
         java.util.Set<String> thisRun = new java.util.HashSet<>();
-        for (BjjEireCompetitionRegistration registration : find(
+        for (CompetitionRegistration registration : find(
                 Criteria.where("competitionId").is(competitionId).and("status").is(RegistrationStatus.CONFIRMED))) {
-            cancel(registration, true, BjjEireCompetitionRegistration.CANCELLED_BY_COMPETITION);
+            cancel(registration, true, CompetitionRegistration.CANCELLED_BY_COMPETITION);
             thisRun.add(registration.getId());
         }
 
@@ -100,7 +98,7 @@ public class CancellationServiceImpl implements CancellationService {
         // A refund that failed just now is left for the organiser's next attempt rather than hammered at once.
         int retried = 0;
         // Every refund of the competition that failed, whoever cancelled, so the organiser has one place to retry.
-        for (BjjEireCompetitionRegistration registration : find(Criteria.where("competitionId")
+        for (CompetitionRegistration registration : find(Criteria.where("competitionId")
                 .is(competitionId)
                 .orOperator(
                         Criteria.where("refund.status").is(RefundStatus.FAILED),
@@ -109,7 +107,7 @@ public class CancellationServiceImpl implements CancellationService {
                                 .and("refund.refundId")
                                 .exists(false)
                                 .and("cancelledBy")
-                                .is(BjjEireCompetitionRegistration.CANCELLED_BY_COMPETITION)))) {
+                                .is(CompetitionRegistration.CANCELLED_BY_COMPETITION)))) {
             if (thisRun.contains(registration.getId())) {
                 continue;
             }
@@ -122,14 +120,13 @@ public class CancellationServiceImpl implements CancellationService {
                 thisRun.size(),
                 retried,
                 holds);
-        return bjjEireCompetitionService.getForAdmin(competitionId).orElseThrow(ApiProblems::notFound);
+        return competitionService.getForAdmin(competitionId).orElseThrow(ApiProblems::notFound);
     }
 
     @Override
     public void onRefundUpdated(String registrationId, String refundId, String status, String failureReason) {
-        BjjEireCompetitionRegistration registration = registrationId == null
-                ? null
-                : mongoTemplate.findById(registrationId, BjjEireCompetitionRegistration.class);
+        CompetitionRegistration registration =
+                registrationId == null ? null : mongoTemplate.findById(registrationId, CompetitionRegistration.class);
         if (registration == null || registration.getRefund() == null) {
             log.warn("Stripe refund {} names registration {}, which has no refund", refundId, registrationId);
             return;
@@ -145,7 +142,7 @@ public class CancellationServiceImpl implements CancellationService {
                 .in(RefundStatus.PENDING, RefundStatus.FAILED);
         switch (status == null ? "" : status) {
             case "succeeded" -> {
-                BjjEireCompetitionRegistration refunded = mongoTemplate.findAndModify(
+                CompetitionRegistration refunded = mongoTemplate.findAndModify(
                         Query.query(unsettled),
                         support.audited(new Update()
                                 .set("refund.refundId", refundId)
@@ -153,7 +150,7 @@ public class CancellationServiceImpl implements CancellationService {
                                 .set("refund.completedAt", clock.instant())
                                 .unset("refund.failureReason")),
                         FindAndModifyOptions.options().returnNew(true),
-                        BjjEireCompetitionRegistration.class);
+                        CompetitionRegistration.class);
                 if (refunded == null) {
                     log.info("Refund of registration {} already recorded as completed", registrationId);
                     return;
@@ -177,7 +174,7 @@ public class CancellationServiceImpl implements CancellationService {
                                                 .set("refund.refundId", refundId)
                                                 .set("refund.status", RefundStatus.FAILED)
                                                 .set("refund.failureReason", failureReason)),
-                                        BjjEireCompetitionRegistration.class)
+                                        CompetitionRegistration.class)
                                 .getModifiedCount()
                         == 1;
                 if (changed) {
@@ -191,8 +188,7 @@ public class CancellationServiceImpl implements CancellationService {
 
     // ---- Helpers --------------------------------------------------------------------------------------------------
 
-    private CancellationDto cancel(
-            BjjEireCompetitionRegistration registration, boolean refundWanted, String cancelledBy) {
+    private CancellationDto cancel(CompetitionRegistration registration, boolean refundWanted, String cancelledBy) {
         if (registration.getStatus() == RegistrationStatus.CANCELLED) {
             return CancellationDto.of(registration);
         }
@@ -204,7 +200,7 @@ public class CancellationServiceImpl implements CancellationService {
         }
         // FR-026: refused while a medal names this sign-up. Cancelling the whole competition refunds everyone,
         // medallists included.
-        if (!BjjEireCompetitionRegistration.CANCELLED_BY_COMPETITION.equals(cancelledBy)) {
+        if (!CompetitionRegistration.CANCELLED_BY_COMPETITION.equals(cancelledBy)) {
             support.refuseIfMedallist(registration);
         }
         Payment payment = registration.getPayment();
@@ -224,21 +220,21 @@ public class CancellationServiceImpl implements CancellationService {
                             .requestedAt(now)
                             .build());
         }
-        BjjEireCompetitionRegistration cancelled = mongoTemplate.findAndModify(
+        CompetitionRegistration cancelled = mongoTemplate.findAndModify(
                 Query.query(Criteria.where("_id")
                         .is(registration.getId())
                         .and("status")
                         .is(RegistrationStatus.CONFIRMED)),
                 update,
                 FindAndModifyOptions.options().returnNew(true),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         if (cancelled == null) {
             return cancelledMeanwhile(registration.getId());
         }
-        if (!BjjEireCompetitionRegistration.CANCELLED_BY_COMPETITION.equals(cancelledBy)) {
+        if (!CompetitionRegistration.CANCELLED_BY_COMPETITION.equals(cancelledBy)) {
             support.undoCancellationIfMedallist(cancelled);
         }
-        bjjEireCompetitionService.releasePlace(cancelled.getCompetitionId());
+        competitionService.releasePlace(cancelled.getCompetitionId());
         support.afterWrite(AuditAction.Update, cancelled.getId());
         log.info(
                 "Sign-up {} cancelled by {}, {}",
@@ -260,8 +256,7 @@ public class CancellationServiceImpl implements CancellationService {
 
     /** Another request cancelled it a moment ago: report what that one did. */
     private CancellationDto cancelledMeanwhile(String registrationId) {
-        BjjEireCompetitionRegistration current =
-                mongoTemplate.findById(registrationId, BjjEireCompetitionRegistration.class);
+        CompetitionRegistration current = mongoTemplate.findById(registrationId, CompetitionRegistration.class);
         if (current != null && current.getStatus() == RegistrationStatus.CANCELLED) {
             return CancellationDto.of(current);
         }
@@ -269,13 +264,13 @@ public class CancellationServiceImpl implements CancellationService {
                 ProblemTypes.CONFLICT, "The sign-up was changed meanwhile. Reload it and try again.");
     }
 
-    private void mailCancellation(BjjEireCompetitionRegistration done, String cancelledBy) {
-        if (BjjEireCompetitionRegistration.CANCELLED_BY_COMPETITION.equals(cancelledBy)) {
+    private void mailCancellation(CompetitionRegistration done, String cancelledBy) {
+        if (CompetitionRegistration.CANCELLED_BY_COMPETITION.equals(cancelledBy)) {
             int amount = done.getRefund() == null ? 0 : done.getRefund().getAmountCents();
             support.mail(
                     done,
                     (to, competition, division) ->
-                            RegistrationMails.bjjEireCompetitionCancelled(to, competition, division, amount));
+                            RegistrationMails.competitionCancelled(to, competition, division, amount));
         } else {
             support.mail(
                     done,
@@ -285,7 +280,7 @@ public class CancellationServiceImpl implements CancellationService {
     }
 
     /** Asks Stripe for the saved refund and records the answer. Never throws for a Stripe failure. */
-    private BjjEireCompetitionRegistration issueRefund(BjjEireCompetitionRegistration registration) {
+    private CompetitionRegistration issueRefund(CompetitionRegistration registration) {
         Refund refund = registration.getRefund();
         String id = registration.getId();
         Criteria unsettled =
@@ -300,7 +295,7 @@ public class CancellationServiceImpl implements CancellationService {
         if (paymentIntentId == null) {
             recordRefundFailure(
                     id, attempt, refund.getAmountCents(), "No Stripe payment is recorded for this sign-up.");
-            return mongoTemplate.findById(id, BjjEireCompetitionRegistration.class);
+            return mongoTemplate.findById(id, CompetitionRegistration.class);
         }
         metrics.refundRequested();
         try {
@@ -316,7 +311,7 @@ public class CancellationServiceImpl implements CancellationService {
             }
             // Guarded: a refund webhook that already completed it is not set back to pending.
             boolean recorded = mongoTemplate
-                            .updateFirst(Query.query(unsettled), update, BjjEireCompetitionRegistration.class)
+                            .updateFirst(Query.query(unsettled), update, CompetitionRegistration.class)
                             .getModifiedCount()
                     == 1;
             if (recorded && result.succeeded()) {
@@ -324,10 +319,10 @@ public class CancellationServiceImpl implements CancellationService {
             }
         } catch (PaymentGatewayException failed) {
             recordRefundFailure(id, attempt, refund.getAmountCents(), failed.getMessage());
-            return mongoTemplate.findById(id, BjjEireCompetitionRegistration.class);
+            return mongoTemplate.findById(id, CompetitionRegistration.class);
         }
         support.afterWrite(AuditAction.Update, id);
-        return mongoTemplate.findById(id, BjjEireCompetitionRegistration.class);
+        return mongoTemplate.findById(id, CompetitionRegistration.class);
     }
 
     private void recordRefundFailure(String id, int attempt, int amountCents, String reason) {
@@ -340,7 +335,7 @@ public class CancellationServiceImpl implements CancellationService {
                         .set("refund.attempts", attempt)
                         .set("refund.status", RefundStatus.FAILED)
                         .set("refund.failureReason", reason)),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         support.afterWrite(AuditAction.Update, id);
         alertRefundFailure(id, amountCents, reason);
     }
@@ -354,7 +349,7 @@ public class CancellationServiceImpl implements CancellationService {
                 reason);
     }
 
-    private List<BjjEireCompetitionRegistration> find(Criteria criteria) {
-        return mongoTemplate.find(Query.query(criteria), BjjEireCompetitionRegistration.class);
+    private List<CompetitionRegistration> find(Criteria criteria) {
+        return mongoTemplate.find(Query.query(criteria), CompetitionRegistration.class);
     }
 }

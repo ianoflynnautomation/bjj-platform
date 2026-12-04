@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { uiContent } from '@/config/ui-content'
 import { MySignUpsTestIds } from '@/constants/registrationDataTestIds'
-import { createDivision } from '@/testing/factories/bjjeire-competition.factory'
+import { createDivision } from '@/testing/factories/competition.factory'
 import {
   createCancellation,
   createRegistration,
@@ -73,7 +73,7 @@ describe('MySignUpsPage', () => {
     const rows = await screen.findAllByTestId(MySignUpsTestIds.ROW)
     expect(rows).toHaveLength(2)
     expect(
-      within(rows[0]).getByTestId(MySignUpsTestIds.ROW_BJJEIRE_COMPETITION)
+      within(rows[0]).getByTestId(MySignUpsTestIds.ROW_COMPETITION)
     ).toHaveTextContent('BjjEire')
     expect(
       within(rows[0]).getByTestId(MySignUpsTestIds.ROW_DIVISION)

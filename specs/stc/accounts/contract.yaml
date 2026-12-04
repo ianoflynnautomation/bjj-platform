@@ -2,7 +2,7 @@
 # specs/004-accounts-order-history/contracts/contract.yaml until their slice ships.
 feature: accounts
 feature_flags:
-  account routes: exist while BjjEireCompetitions OR Merch is on; 404 urn:bjjeire:not-found before authentication while both are off ("#7001")
+  account routes: exist while Competitions OR Merch is on; 404 urn:bjjeire:not-found before authentication while both are off ("#7001")
   read_only_mode: exempt, as the competition and merch routes are
 openapi:
   served: /v3/api-docs
@@ -93,17 +93,17 @@ auth:
   account: token from the account issuer (local issuer under the local profile, ADR-0014) -> ROLE_ACCOUNT and nothing else; the organiser token is refused (403)
   admin: workforce token with the writer scope, on /api/v1/account/admin/** only; an account token (whatever scope it carries) or a reader token is 403, no token 401 ("#7032")
 startup:
-  - outside the local profile the API refuses to start while BjjEireCompetitions or Merch is on and bjjeire.account-auth.issuer-uri is blank or the all-zero placeholder (config.AccountIssuerGuard)
+  - outside the local profile the API refuses to start while Competitions or Merch is on and bjjeire.account-auth.issuer-uri is blank or the all-zero placeholder (config.AccountIssuerGuard)
 spa_routes:
-  /account/profile: BjjEireCompetitions OR Merch; Details tab ("#7002", "#7003")
-  /account/signups: BjjEireCompetitions; Sign-ups tab ("#7002")
+  /account/profile: Competitions OR Merch; Details tab ("#7002", "#7003")
+  /account/signups: Competitions; Sign-ups tab ("#7002")
   /account/orders: Merch; Orders tab, the linked orders ("#7002", "#7008")
   /account/orders/:id: Merch; one linked order, or "not in this account" ("#7009", "#7010")
   /shop/checkout: Merch; signed in, name and account email prefilled, email read-only, account token sent ("#7006", "#7007")
   /shop/checkout/complete: Merch; order number and payment state by ?session_id= ("#7011")
   /shop/basket: Merch; "Return to payment" from the tab's session storage while the hold lasts ("#7011")
   /competitions/:slug/signup: asks for competitor details first when profile-incomplete ("#7004")
-  /admin/accounts: BjjEireCompetitions OR Merch; organiser sign-in first; the admin area's Accounts tab: search by whole email, view, delete with confirmation, no edit control ("#7030", "#7031", "#7032")
+  /admin/accounts: Competitions OR Merch; organiser sign-in first; the admin area's Accounts tab: search by whole email, view, delete with confirmation, no edit control ("#7030", "#7031", "#7032")
 pointers:
   database: specs/database-contracts/account.md
   feature: specs/features/accounts.md

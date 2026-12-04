@@ -31,8 +31,8 @@ import org.springframework.stereotype.Component;
  * by a guarded update, so only one pod mails or deletes. The deletion's claim removes the warning, so if the deletion
  * then fails the account is warned again later rather than deleted without notice.
  *
- * <p>While both {@code BjjEireCompetitions} and {@code Merch} are off the account cannot be reached (#7001), so a
- * holder could not sign in to keep it: the sweep then does nothing.
+ * <p>While both {@code Competitions} and {@code Merch} are off the account cannot be reached (#7001), so a holder could
+ * not sign in to keep it: the sweep then does nothing.
  */
 @Slf4j
 @Component
@@ -73,7 +73,7 @@ class AccountInactivitySweep {
     /** Daily. Each account is handled on its own, so one failure never stops the rest. */
     @Scheduled(cron = "${bjjeire.account.inactivity-sweep-cron:0 30 3 * * *}", zone = "UTC")
     public void sweep() {
-        if (!featureFlags.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous())
+        if (!featureFlags.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous())
                 && !featureFlags.isEnabled(FeatureFlag.MERCH, FeatureFlagContext.anonymous())) {
             return;
         }

@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { uiContent } from '@/config/ui-content'
 import { AccountProfileTestIds } from '@/constants/accountDataTestIds'
-import { AcademyNameField } from '@/features/bjjeire-competitions/components/academy-name-field'
+import { AcademyNameField } from '@/features/competitions/components/academy-name-field'
 import type { AcademyMode, ProfileFormErrors } from '../utils/profile-form'
 
 const { form } = uiContent.account

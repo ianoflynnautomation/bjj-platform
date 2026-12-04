@@ -6,7 +6,7 @@ import { createPact } from './pact-setup'
 const { boolean, eachLike, integer, string, regex } = MatchersV3
 
 // Ids fixed by the provider states in PactProviderVerificationIT.
-const BJJEIRE_COMPETITION_ID = '0123456789abcdef0123aaaa'
+const COMPETITION_ID = '0123456789abcdef0123aaaa'
 const DIVISION_ID = '0123456789abcdef0123cccc'
 const REGISTRATION_ID = '0123456789abcdef0123bbbb'
 const OTHER_DIVISION_ID = '0123456789abcdef0123eeee'
@@ -38,9 +38,9 @@ const CHECKOUT_BODY = {
 }
 
 describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
-  it('GET /api/v1/bjjeire-competition/{id}/eligible-division returns the divisions the competitor may enter', async () => {
+  it('GET /api/v1/competition/{id}/eligible-division returns the divisions the competitor may enter', async () => {
     const pact = createPact()
-    const path = `${API_ROUTES.bjjEireCompetitions}/${BJJEIRE_COMPETITION_ID}/eligible-division`
+    const path = `${API_ROUTES.competitions}/${COMPETITION_ID}/eligible-division`
 
     await pact
       .addInteraction()
@@ -64,7 +64,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
   it('POST /api/v1/registration starts a sign-up and returns the Checkout page', async () => {
     const pact = createPact()
     const command = {
-      competitionId: BJJEIRE_COMPETITION_ID,
+      competitionId: COMPETITION_ID,
       divisionId: DIVISION_ID,
       acceptPublicListing: true,
       acceptTerms: true,
@@ -141,7 +141,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
         builder.jsonBody(
           eachLike({
             id: ID,
-            competitionId: string(BJJEIRE_COMPETITION_ID),
+            competitionId: string(COMPETITION_ID),
             competitionSlug: string('pact-sign-up'),
             competitionName: string('Pact Sign-Up Competition'),
             competitionDate: regex(
@@ -166,9 +166,9 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
       })
   })
 
-  it('GET /api/v1/bjjeire-competition/{id}/competitor lists confirmed competitors by division', async () => {
+  it('GET /api/v1/competition/{id}/competitor lists confirmed competitors by division', async () => {
     const pact = createPact()
-    const path = `${API_ROUTES.bjjEireCompetitions}/${BJJEIRE_COMPETITION_ID}/competitor`
+    const path = `${API_ROUTES.competitions}/${COMPETITION_ID}/competitor`
 
     await pact
       .addInteraction()
@@ -243,7 +243,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
         builder.headers({ 'content-type': 'application/json' })
         builder.jsonBody({
           id: ID,
-          competitionId: string(BJJEIRE_COMPETITION_ID),
+          competitionId: string(COMPETITION_ID),
           division: { ...DIVISION_BODY, id: string(OTHER_DIVISION_ID) },
           status: regex('CONFIRMED', 'CONFIRMED'),
           amountCents: integer(2500),

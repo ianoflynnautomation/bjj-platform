@@ -23,7 +23,7 @@ describe('Footer', () => {
   // #9001: the quick links follow the navigation, with no Gyms or Events.
   it('given only competitions on, when the footer renders, then Competitions and About are shown and nothing else', () => {
     renderWithProviders(<Footer />, {
-      featureFlags: { BjjEireCompetitions: true },
+      featureFlags: { Competitions: true },
     })
 
     expect(

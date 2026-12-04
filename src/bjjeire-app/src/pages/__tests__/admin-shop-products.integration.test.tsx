@@ -39,7 +39,7 @@ vi.mock('@/lib/msal-config', () => ({
 }))
 
 const copy = uiContent.merchAdmin
-const { signIn } = uiContent.bjjEireCompetitionAdmin
+const { signIn } = uiContent.competitionAdmin
 const ID = '0000000000000000000000aa'
 
 function signedIn(): void {

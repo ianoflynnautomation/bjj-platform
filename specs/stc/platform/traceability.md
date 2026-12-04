@@ -12,13 +12,13 @@ Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 | `#9002` | T4 SPA | `pages/__tests__/directory-closed-page.integration.test.tsx` (copy and links) | `pages/DirectoryClosedPage.tsx`, `config/content/directory-closed.ts`, `constants/directoryClosedDataTestIds.ts` |
 | `#9003` | T6 (owner) | `bjjeire-tests/specs/features/platform.md` (planned) | running images |
 | `#9004` | T2 IT (owner) | `web/RetiredDirectoryIT.java` (every method, with and without a token, answers as an address that never existed; not in `/v3/api-docs`) | removed in T055: `web/RetiredDirectoryController`, the four `ApiRoutes` constants, the `SecurityConfig` rule |
-| `#9004` | T2 IT | `config/BjjEireCompetitionFeatureOffIT.shouldTreatRetiredDirectoryWritesLikeAnyUnknownWriteInReadOnlyMode` | `config/ReadOnlyModeFilter` (no exemption left) |
-| `#9004` | T1 | `config/CrossCuttingFilterTest.readOnlyModeLetsBjjEireCompetitionFeatureWritesThroughAndBlocksTheRest` (the retired paths are blocked like any other write) | `config/ReadOnlyModeFilter` |
+| `#9004` | T2 IT | `config/CompetitionFeatureOffIT.shouldTreatRetiredDirectoryWritesLikeAnyUnknownWriteInReadOnlyMode` | `config/ReadOnlyModeFilter` (no exemption left) |
+| `#9004` | T1 | `config/CrossCuttingFilterTest.readOnlyModeLetsCompetitionFeatureWritesThroughAndBlocksTheRest` (the retired paths are blocked like any other write) | `config/ReadOnlyModeFilter` |
 | `#9004` | T0 | OpenAPI gate | `contracts/openapi-accepted-breaks.txt` |
 | `#9005` | T3 SPA (owner) | `__tests__/sitemap.unit.test.ts` | `public/sitemap.xml` |
 | `#9005` | T4 SPA | `pages/__tests__/directory-closed-page.integration.test.tsx` (`noindex` meta) | `pages/DirectoryClosedPage.tsx`, `Caddyfile` (`@retiredDirectory` X-Robots-Tag) |
-| `#9006` | T4 SPA (owner) | `pages/__tests__/competitions-page.integration.test.tsx` | `pages/CompetitionsPage.tsx`, `features/bjjeire-competitions/hooks/useUpcomingBjjEireCompetitions.ts`, `features/bjjeire-competitions/components/featured-bjjeire-competitions.tsx`, `features/bjjeire-competitions/components/competitions-page-header.tsx` |
-| `#9006` | T4 SPA | `__tests__/app-routes.integration.test.tsx` (`given only BjjEireCompetitions on, when a visitor opens /competitions`) | `config/features.ts` |
+| `#9006` | T4 SPA (owner) | `pages/__tests__/competitions-page.integration.test.tsx` | `pages/CompetitionsPage.tsx`, `features/competitions/hooks/useUpcomingCompetitions.ts`, `features/competitions/components/featured-competitions.tsx`, `features/competitions/components/competitions-page-header.tsx` |
+| `#9006` | T4 SPA | `__tests__/app-routes.integration.test.tsx` (`given only Competitions on, when a visitor opens /competitions`) | `config/features.ts` |
 | `#9006` | T3 SPA | `components/layout/navigation/__tests__/route-prefetch.unit.test.ts` | `components/layout/navigation/route-prefetch.ts` |
 | `#9007` | T4 SPA (owner) | `pages/__tests__/shop-page-merch.integration.test.tsx` | `pages/ShopPage.tsx`, `features/merch/components/shop-page-header.tsx`, `features/merch/components/featured-merch.tsx` |
 | `#9008` | T4 SPA (owner) | `__tests__/app-routes.integration.test.tsx` (`AppRoutes: the home address`) | `App.tsx` (`defaultPath`), `config/features.ts` (order) |
@@ -29,12 +29,12 @@ Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 | `#9011` | T4 SPA | `features/feature-flags/__tests__/feature-flag-resolve.integration.test.ts` (a stale `Gyms` key is dropped) | `features/feature-flags/definitions.ts` |
 | `#9012` | T2 IT (owner) | `config/AcademyKeyMigrationIT.java` | `config/MongoIndexInitializer.rekeyTeamsByName` |
 | `#9012` | T2 IT | `account/AccountIT.shouldKeepTheNameOfAnAcademyPickedFromTheRetiredDirectory` | `account/Academy` |
-| `#9012` | T1 | `registration/TeamKeysTest`, `bjjeirecompetition/AcademyNamesTest` | `registration/TeamKeys`, `bjjeirecompetition/AcademyNames` |
+| `#9012` | T1 | `registration/TeamKeysTest`, `competition/AcademyNamesTest` | `registration/TeamKeys`, `competition/AcademyNames` |
 | `#9012` | T3 SPA | `features/account/utils/__tests__/profile-form.unit.test.ts` (a saved academy opens as a typed name) | `features/account/utils/profile-form.ts` |
-| `#9013` | T2 IT (owner, route) | `bjjeirecompetition/AcademySuggestionsIT.java`, `config/BjjEireCompetitionFeatureOffIT.shouldAnswerNotFoundForAcademySuggestionsWhenTheFeatureIsOff` | `bjjeirecompetition/BjjEireCompetitionController.suggestAcademies`, `bjjeirecompetition/AcademySuggestionServiceImpl` |
+| `#9013` | T2 IT (owner, route) | `competition/AcademySuggestionsIT.java`, `config/CompetitionFeatureOffIT.shouldAnswerNotFoundForAcademySuggestionsWhenTheFeatureIsOff` | `competition/CompetitionController.suggestAcademies`, `competition/AcademySuggestionServiceImpl` |
 | `#9013` | T2 IT (owner, input) | `account/AccountIT.shouldRefuseAnAcademyThatNamesADirectoryGym` (with a name, and the gym id alone as old clients sent it), `shouldAcceptATypedAcademyNameOrNoAcademyAndAnOptionalAffiliation` | `account/SaveCompetitorDetailsCommand.AcademyChoice`, `account/AccountServiceImpl.resolveAcademy`, `web/ApiProblems.academyGymRetired` |
 | `#9013` | T1 | `account/SaveAccountCommandTest.shouldNeedATypedAcademyName` | `account/SaveCompetitorDetailsCommand.TypedName` |
-| `#9013` | T4 SPA (owner, picker) | `pages/__tests__/profile-page.integration.test.tsx` (suggestions, own text, no directory choice, no academy) | `features/account/components/academy-picker.tsx`, `features/bjjeire-competitions/components/academy-name-field.tsx`, `features/bjjeire-competitions/hooks/useAcademySuggestions.ts`, `features/bjjeire-competitions/api/get-academy-suggestions.ts` |
+| `#9013` | T4 SPA (owner, picker) | `pages/__tests__/profile-page.integration.test.tsx` (suggestions, own text, no directory choice, no academy) | `features/account/components/academy-picker.tsx`, `features/competitions/components/academy-name-field.tsx`, `features/competitions/hooks/useAcademySuggestions.ts`, `features/competitions/api/get-academy-suggestions.ts` |
 | `#9013` | T0 | `contracts/pact/academy.pact.test.ts`; provider state in `web/PactProviderVerificationIT` (`confirmed sign-ups name academies`) | the route above |
 | `#9014` | T2 IT (owner) | `registration/AdminRegistrationIT.shouldRefuseAMergeTargetThatNamesADirectoryGym` | `registration/MergeTeamsCommand`, `registration/RegistrationAdminServiceImpl.mergeTeams` |
 | `#9015` | Run-book | `docs/directory-archive.md` § 1–3 | operator |

@@ -19,9 +19,9 @@ class AccountTokenRoutingTest {
     @Tag("#7001")
     @CsvSource({"true,false,true", "false,true,true", "true,true,true", "false,false,false"})
     void shouldSendAccountTokensToTheAccountTenantWhileEitherFeatureIsOn(
-            boolean bjjEireCompetitions, boolean merch, boolean expected) {
+            boolean competitions, boolean merch, boolean expected) {
         var flags = new FeatureFlagServiceImpl(new BjjEireProperties(
-                null, null, null, null, null, Map.of("BjjEireCompetitions", bjjEireCompetitions, "Merch", merch)));
+                null, null, null, null, null, Map.of("Competitions", competitions, "Merch", merch)));
 
         assertThat(SecurityConfig.accountsEnabled(flags)).isEqualTo(expected);
     }

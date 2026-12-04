@@ -5,11 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditLogEntry;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.DivisionResult;
 import com.bjjeire.api.common.ApiRoutes;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.DivisionResult;
 import com.bjjeire.api.order.DeliveryAddress;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderDispatch;
@@ -268,17 +268,17 @@ class AccountExportIT extends MongoIntegrationTest {
     }
 
     private void seedFinishedCompetitionWithHerGold(String accountId) {
-        mongoTemplate.insert(BjjEireCompetition.builder()
+        mongoTemplate.insert(Competition.builder()
                 .id(COMPETITION_ID)
                 .slug("autumn-open-export")
                 .name("Autumn Open")
                 .date(LocalDate.parse("2026-05-02"))
-                .status(BjjEireCompetitionStatus.FINISHED)
+                .status(CompetitionStatus.FINISHED)
                 .version(0L)
                 .divisions(List.of(Division.builder()
                         .id(DIVISION_ID)
-                        .belt(com.bjjeire.api.bjjeirecompetition.Belt.BLUE)
-                        .gender(com.bjjeire.api.bjjeirecompetition.Gender.FEMALE)
+                        .belt(com.bjjeire.api.competition.Belt.BLUE)
+                        .gender(com.bjjeire.api.competition.Gender.FEMALE)
                         .result(DivisionResult.builder()
                                 .goldRegistrationId(HER_SIGN_UP)
                                 .silverRegistrationId(RIVAL_SIGN_UP)

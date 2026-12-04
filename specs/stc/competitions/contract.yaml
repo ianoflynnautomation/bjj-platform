@@ -1,7 +1,7 @@
 feature: competitions
-# The competition directory (/api/v1/competition, flag Competitions) is withdrawn by spec 006 (2026-12-03): for one
-# release every method answers 410 urn:bjjeire:directory-closed (specs/stc/platform/contract.yaml), then the route goes.
-# /competitions shows BJJ Éire competitions only, on BjjEireCompetitions (#9006).
+# The directory that used this address was withdrawn by spec 006 (2026-12-03). Spec 007 slice 1 serves the
+# competitions feature at /api/v1/competition, flag Competitions (#9162). /api/v1/bjjeire-competition answers as an
+# address that never existed (#9161). /competitions shows these competitions only (#9006).
 openapi:
   served: /v3/api-docs
   artifact: ghcr.io/<owner>/bjjeire-openapi-contract
@@ -12,13 +12,13 @@ pointers:
   test_ids: src/bjjeire-app/src/constants/competitionDataTestIds.ts
   api_routes_spa: src/bjjeire-app/src/config/api-routes.ts
 
-# ---- BJJ Éire competitions (ADR-0015; renames in specs/002-merge-tournaments-competitions/contracts/rename.yaml) ----
-# The retired prefix, SPA addresses and collections answer as unknown ones; nothing redirects ("#3016").
+# ---- Competitions (ADR-0015; spec 007 slice 1 serves them at /api/v1/competition) ----
+# /api/v1/bjjeire-competition answers as an unknown address (#9161). Nothing redirects (#3016).
 bjjeire_competitions:
   # Routes, auth and invariants for BJJ Éire competitions. Copied from the design record
   # (specs/001-tournament-registration/contracts/contract.yaml) and kept here from now on.
   # status: every route below is live (slices 1 to 5).
-  feature_flag: BjjEireCompetitions   # default off; API answers 404 and SPA hides routes when off
+  feature_flag: Competitions   # default off; API answers 404 and SPA hides routes when off
   openapi:
     served: /v3/api-docs
     artifact: ghcr.io/<owner>/bjjeire-openapi-contract
@@ -37,26 +37,26 @@ bjjeire_competitions:
   routes:
     # ---- Competition: public reads -------------------------------------------
     - method: GET
-      path: /api/v1/bjjeire-competition
+      path: /api/v1/competition
       auth: public
-      response: PagedResponse<BjjEireCompetitionSummaryDto>
+      response: PagedResponse<CompetitionSummaryDto>
       params: page (>=1, default 1), pageSize (1..100, default 20)
       notes: upcoming only = status PUBLISHED and date >= today in Europe/Dublin; ordered by date then name; the cache key holds the Irish date
       covers: ["#5002", "#3006", "#3007"]
     - method: GET
-      path: /api/v1/bjjeire-competition/{slug}
+      path: /api/v1/competition/{slug}
       auth: public
-      response: BjjEireCompetitionDto   # details, fee, window, registrationState, divisions
+      response: CompetitionDto   # details, fee, window, registrationState, divisions
       slug_rule: lowercase letters, digits and hyphens; the word admin is reserved and rejected on create and update
       notes: registrationState is NOT_OPEN | OPEN | CLOSED | FULL, computed by the API
       covers: ["#5002", "#5003"]
     - method: GET
-      path: /api/v1/bjjeire-competition/{id}/competitor
+      path: /api/v1/competition/{id}/competitor
       auth: public
       response: DivisionCompetitorsDto[]   # per division: displayName, academy, affiliation
       covers: ["#5015"]
     - method: GET
-      path: /api/v1/bjjeire-competition/{id}/leaderboard
+      path: /api/v1/competition/{id}/leaderboard
       auth: public
       response: LeaderboardDto   # podiums[], academyRanking[], affiliationRanking[], winners?
       notes: "404 for a draft, cancelled or unknown id. Podiums in the competition's division order, each with pointsAwarded (false when fewer than two competitors were confirmed in the division when its result was recorded, FR-035). Rankings carry rank (shared when level on points, golds, silvers, bronzes), name, points, gold, silver, bronze. winners (academies[], affiliations[]; several = joint) only when FINISHED. Names, academies and affiliations only: no sign-up or competitor id"
@@ -64,70 +64,70 @@ bjjeire_competitions:
 
     # ---- Competition: admin ---------------------------------------------------
     - method: GET
-      path: /api/v1/bjjeire-competition/admin
+      path: /api/v1/competition/admin
       auth: admin
       query: openForSignUp? (true lists only registrationState OPEN, false every other; #8003), page, pageSize
-      response: PagedResponse<BjjEireCompetitionSummaryDto>   # includes DRAFT; latest day first
+      response: PagedResponse<CompetitionSummaryDto>   # includes DRAFT; latest day first
       covers: ["#5001", "#5004", "#8003"]
     - method: GET
-      path: /api/v1/bjjeire-competition/admin/summary
+      path: /api/v1/competition/admin/summary
       auth: admin
-      response: BjjEireCompetitionAdminSummaryDto   # openForSignUp (total of ?openForSignUp=true), awaitingPayment (total of /admin/registration?status=AWAITING_PAYMENT); database counts, zero when nothing waits
-      notes: the admin overview's competition counts (specs/features/admin.md); served by registration.BjjEireCompetitionAdminOverviewController
+      response: CompetitionAdminSummaryDto   # openForSignUp (total of ?openForSignUp=true), awaitingPayment (total of /admin/registration?status=AWAITING_PAYMENT); database counts, zero when nothing waits
+      notes: the admin overview's competition counts (specs/features/admin.md); served by registration.CompetitionAdminOverviewController
       covers: ["#8003", "#8006"]
     - method: GET
-      path: /api/v1/bjjeire-competition/admin/registration
+      path: /api/v1/competition/admin/registration
       auth: admin
       query: status? (RegistrationStatus), page, pageSize
       response: PagedResponse<AdminRegistrationDto>   # every competition, oldest first; the same fields as the per-competition list, competitionId and competitionName included
       covers: ["#8003", "#8006"]
     - method: GET
-      path: /api/v1/bjjeire-competition/admin/{id}
+      path: /api/v1/competition/admin/{id}
       auth: admin
-      response: BjjEireCompetitionDto   # any status; 404 unknown id
+      response: CompetitionDto   # any status; 404 unknown id
       notes: added in slice 1 so the organiser can open a draft, which the public slug route never serves
       covers: ["#5001", "#5004"]
     - method: POST
-      path: /api/v1/bjjeire-competition
+      path: /api/v1/competition
       auth: admin
-      request: CreateBjjEireCompetitionCommand
-      response: 201 BjjEireCompetitionDto (status DRAFT); Location /api/v1/bjjeire-competition/admin/{id}
+      request: CreateCompetitionCommand
+      response: 201 CompetitionDto (status DRAFT); Location /api/v1/competition/admin/{id}
       conflicts: [conflict]   # slug taken
       covers: ["#5001", "#5004"]
     - method: PUT
-      path: /api/v1/bjjeire-competition/{id}
+      path: /api/v1/competition/{id}
       auth: admin
-      request: UpdateBjjEireCompetitionCommand   # details, fee, window, limit, full division list
+      request: UpdateCompetitionCommand   # details, fee, window, limit, full division list
       conflicts: [division-has-signups, conflict]   # conflict: stale version, finished or cancelled, or slug taken; no-divisions / invalid-window when already published
       notes: version (required) is the one the edit started from, a stale one is 409 and a missing one 400; an existing division is sent with its id and keeps it; a division without an id is new; an unknown id is 400 UNKNOWN_DIVISION; a repeated division is 400 DUPLICATE_DIVISION
       covers: ["#5004", "#5005"]
     - method: POST
-      path: /api/v1/bjjeire-competition/{id}/publish
+      path: /api/v1/competition/{id}/publish
       auth: admin
       conflicts: [no-divisions, invalid-window, conflict]   # conflict: not a draft, or changed by another save while publishing
       covers: ["#5002", "#5004"]
     - method: POST
-      path: /api/v1/bjjeire-competition/{id}/cancel
+      path: /api/v1/competition/{id}/cancel
       auth: admin
-      response: BjjEireCompetitionDto (status CANCELLED)
+      response: CompetitionDto (status CANCELLED)
       conflicts: [conflict]   # finished
       notes: "refunds every CONFIRMED registration in full (key refund-<registrationId>), ends unpaid holds, and emails each competitor. Safe to repeat: a second call on a CANCELLED competition retries only refunds that failed (under a new key, refund-<registrationId>-<attempt>, since Stripe replays a reused key) or never reached Stripe; Stripe refuses to refund more than was paid"
       covers: ["#5026"]
     - method: POST
-      path: /api/v1/bjjeire-competition/{id}/finish
+      path: /api/v1/competition/{id}/finish
       auth: admin
-      response: BjjEireCompetitionDto (status FINISHED)
+      response: CompetitionDto (status FINISHED)
       conflicts: [conflict]   # a draft or cancelled competition; finishing a finished one returns it unchanged
       notes: results can still be corrected after finishing; the winners are recomputed
       covers: ["#5041"]
     - method: GET
-      path: /api/v1/bjjeire-competition/admin/{id}/result
+      path: /api/v1/competition/admin/{id}/result
       auth: admin
       response: AdminDivisionResultDto[]   # per division in order: divisionId, result? (sign-up ids, recordedAt), competitors[] (registrationId, displayName, academy, affiliation; CONFIRMED only)
       notes: added in slice 5 for the results tab, because the public leaderboard carries no sign-up id. Admin only
       covers: ["#5028", "#5035"]
     - method: PUT
-      path: /api/v1/bjjeire-competition/{id}/division/{divisionId}/result
+      path: /api/v1/competition/{id}/division/{divisionId}/result
       auth: admin
       request: RecordResultCommand   # goldRegistrationId, silverRegistrationId?, bronzeRegistrationIds[0..2]
       response: AdminDivisionResultDto
@@ -136,32 +136,32 @@ bjjeire_competitions:
       notes: replaces any recorded result and stores the division's confirmed count with it; safe to retry. Checks the medallists again after the write and puts the earlier result back with 409 not-in-division if one was cancelled or moved meanwhile
       covers: ["#5028", "#5033", "#5035"]
     - method: DELETE
-      path: /api/v1/bjjeire-competition/{id}/division/{divisionId}/result
+      path: /api/v1/competition/{id}/division/{divisionId}/result
       auth: admin
       response: 204   # also when no result was recorded
       conflicts: [conflict]
       covers: ["#5033", "#5035"]
     - method: GET
-      path: /api/v1/bjjeire-competition/{id}/registration
+      path: /api/v1/competition/{id}/registration
       auth: admin
       response: PagedResponse<AdminRegistrationDto>
       fields: [registrationId, competitionId, competitionName, displayName, email, phone, dateOfBirth, gender, belt, academy, affiliation, academyKey, affiliationKey, division, status, amountCents, paymentStatus, refundStatus, paymentUnconfirmed, profileMismatch, createdAt]
       notes: "academyKey / affiliationKey: the grouping keys the team-merge route takes. paymentUnconfirmed: Stripe reports the session paid but no webhook confirmed it (the reconciliation check). ?format=csv returns the full list as text/csv with the same fields as columns except competitionId and competitionName, since the export is of one competition (FR-006). competitionName is absent once the competition is gone. Admin only: these fields never appear in a public response"
     - method: PUT
-      path: /api/v1/bjjeire-competition/{id}/registration/{registrationId}/division
+      path: /api/v1/competition/{id}/registration/{registrationId}/division
       auth: admin
       request: ChangeDivisionCommand   # divisionId
       response: AdminRegistrationDto
       conflicts: [already-registered, result-recorded, conflict]   # conflict: the sign-up is not confirmed
       notes: no eligibility check and allowed after registration closes (FR-007); placesTaken unchanged; refused while a result names the sign-up
     - method: POST
-      path: /api/v1/bjjeire-competition/{id}/registration/{registrationId}/cancel
+      path: /api/v1/competition/{id}/registration/{registrationId}/cancel
       auth: admin
       request: AdminCancelCommand   # refund: boolean
       response: CancellationDto
       conflicts: [result-recorded, conflict]   # conflict: the sign-up is not confirmed
     - method: POST
-      path: /api/v1/bjjeire-competition/{id}/team-merge
+      path: /api/v1/competition/{id}/team-merge
       auth: admin
       request: MergeTeamsCommand   # kind: ACADEMY | AFFILIATION, fromKeys[], target (name), targetGymId? (ACADEMY only)
       response: TeamMergeDto   # updated: number of sign-ups rewritten
@@ -172,7 +172,7 @@ bjjeire_competitions:
 
     # ---- Registration (sign-up) ---------------------------------------------
     - method: GET
-      path: /api/v1/bjjeire-competition/{id}/eligible-division
+      path: /api/v1/competition/{id}/eligible-division
       auth: competitor
       response: DivisionDto[]
       conflicts: [registration-not-open, profile-incomplete, under-18]
@@ -218,15 +218,15 @@ bjjeire_competitions:
 
   invariants:
     - organiser_writes: competitor tokens are refused on the organiser's writes ("#5037"); "#5036" is withdrawn with the directory (spec 006)
-    - read_only_mode: competition, competitor and registration routes skip ReadOnlyModeFilter and obey the BjjEireCompetitions flag ("#5038")
+    - read_only_mode: competition, competitor and registration routes skip ReadOnlyModeFilter and obey the Competitions flag ("#5038")
     - privacy: no public response carries email, dateOfBirth, phone, address, nationality or accountId
     - ownership: a competitor route addressed by id returns 403 unless the registration belongs to the caller
     - money: integer cents, EUR; amounts are never taken from the client
     - confirmation: only the verified webhook moves a registration to CONFIRMED
-    - cache_tag: BJJEIRE_COMPETITIONS_TAG, evicted by every competition, result, registration, merge and account-deletion write
+    - cache_tag: COMPETITIONS_TAG, evicted by every competition, result, registration, merge and account-deletion write
     - audit: admin and competitor writes are recorded through audit.AuditRecorder
 
-  ui_routes:   # SPA, all behind the BjjEireCompetitions feature gate
+  ui_routes:   # SPA, all behind the Competitions feature gate
     - /competitions                         # public list
     - /competitions/:slug                   # public details, divisions, competitor list, leaderboard
     - /competitions/:slug/signup            # competitor: choose division, consent, go to checkout
@@ -241,11 +241,11 @@ bjjeire_competitions:
     feature_spec: specs/features/competitions.md
     design: specs/001-tournament-registration/spec.md
     database: specs/database-contracts/bjjeire-competition.md   # later collections: specs/001-tournament-registration/data-model.md
-    ui_strings_file: src/bjjeire-app/src/config/content/bjjeire-competitions.ts
+    ui_strings_file: src/bjjeire-app/src/config/content/competition.ts
     test_seed: seeder/data-test/bjjeire-competitions/
     generated_types: src/bjjeire-app/src/types/generated/api.ts
     ui_strings: src/bjjeire-app/src/config/ui-content.ts
     api_routes_spa: src/bjjeire-app/src/config/api-routes.ts
-    pact: src/bjjeire-app/src/contracts/pact/bjjeire-competition.pact.test.ts
-    msw: src/bjjeire-app/src/testing/msw/handlers/bjjeire-competitions.ts
-    test_ids: src/bjjeire-app/src/constants/bjjEireCompetitionDataTestIds.ts
+    pact: src/bjjeire-app/src/contracts/pact/competition.pact.test.ts
+    msw: src/bjjeire-app/src/testing/msw/handlers/competitions.ts
+    test_ids: src/bjjeire-app/src/constants/competitionDataTestIds.ts

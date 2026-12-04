@@ -49,13 +49,13 @@ afterEach(() => {
 describe('The account (#7002)', () => {
   it.each([
     {
-      flags: { BjjEireCompetitions: true },
+      flags: { Competitions: true },
       signUps: true,
       orders: false,
     },
     { flags: { Merch: true }, signUps: false, orders: true },
     {
-      flags: { BjjEireCompetitions: true, Merch: true },
+      flags: { Competitions: true, Merch: true },
       signUps: true,
       orders: true,
     },

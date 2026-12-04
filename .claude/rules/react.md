@@ -36,7 +36,7 @@ export const MyComponent = function MyComponent({
 - Reusable components accept an optional `className` and merge it with `cn()` from `@/lib/cn`
 
 ## Data fetching
-- A page calls its feature hook (`useUpcomingBjjEireCompetitions`, `useMerchProducts`, …). Do not call `useQuery` in a page, and do not fetch in `useEffect`
+- A page calls its feature hook (`useUpcomingCompetitions`, `useMerchProducts`, …). Do not call `useQuery` in a page, and do not fetch in `useEffect`
 - HTTP calls live in `src/features/{feature}/api/get-*.ts` and go through `api` from `@/lib/api-client`. Paths come from `API_ROUTES` in `@/config/api-routes`, never a literal
 - Search loads one page of `DEFAULT_SEARCH_PAGE_SIZE` (100) and filters it in the browser. 100 is the API maximum; a larger `pageSize` silently falls back to 20
 

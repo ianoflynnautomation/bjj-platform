@@ -2,7 +2,7 @@ package com.bjjeire.api.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
+import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import java.util.Map;
 import java.util.TreeMap;
@@ -17,7 +17,7 @@ import org.springframework.data.mongodb.core.query.Query;
  * every grouping key from the stored name, so the same academy typed later lands in the same team (#9012, SC-003).
  */
 class AcademyKeyMigrationIT extends MongoIntegrationTest {
-    private static final String REGISTRATIONS = BjjEireCompetitionRegistration.ENTITY_NAME;
+    private static final String REGISTRATIONS = CompetitionRegistration.ENTITY_NAME;
     private static final String GYM_A = "665f1c2b9b1e8a0012345678";
     private static final String GYM_B = "665f1c2b9b1e8a0087654321";
 

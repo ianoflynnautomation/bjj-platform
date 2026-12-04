@@ -54,11 +54,11 @@ class RegistrationAnonymiser {
                         new Update()
                                 .unset("accountId")
                                 .unset("active")
-                                .set("displayName", BjjEireCompetitionRegistration.DELETED_DISPLAY_NAME)
+                                .set("displayName", CompetitionRegistration.DELETED_DISPLAY_NAME)
                                 .set("financialRecordsExpireAt", expireAt),
-                        BjjEireCompetitionRegistration.class)
+                        CompetitionRegistration.class)
                 .getModifiedCount();
-        cache.removeByTag(ApiCache.BJJEIRE_COMPETITIONS_TAG);
+        cache.removeByTag(ApiCache.COMPETITIONS_TAG);
         log.info("{} sign-up(s) anonymised for a deleted account; payment records kept until {}", anonymised, expireAt);
     }
 }

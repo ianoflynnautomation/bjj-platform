@@ -27,10 +27,10 @@ paths:
 - `ix_bjjeire_competition_slug_unique` enforces the unique BJJ Éire competition slug
 
 ## Queries and writes
-- Use Spring Data repositories per feature (`BjjEireCompetitionRepository`, …) with derived queries or typed `Query` / `Criteria`
+- Use Spring Data repositories per feature (`CompetitionRepository`, …) with derived queries or typed `Query` / `Criteria`
 - Never build a query from concatenated user input, never pass user input as a field name, and never use `$where`
 - Partial updates use typed `Update().set(field, value)`. Use `findAndModify` with `returnNew(true)` when the updated document is returned
-- After every write, call `apiCache.removeByTag(...)` with the feature's tag (`ApiCache.BJJEIRE_COMPETITIONS_TAG`, `MERCH_TAG`)
+- After every write, call `apiCache.removeByTag(...)` with the feature's tag (`ApiCache.COMPETITIONS_TAG`, `MERCH_TAG`)
 
 ## Seeder (`seeder/` data + `com.bjjeire.api.seeder`)
 - `seeder/data/` is empty since the Irish directory was retired (spec 006): production has no seed. BJJ Éire competitions have a test seed only (`seeder/data-test/bjjeire-competitions/`): the `BjjEireCompetition` collection is skipped, never pruned, outside `SEED_DATASET=test`. The test dataset also seeds one finished competition's sign-ups (`seeder/data-test/bjjeire-competition-registrations/`) and the accounts behind it (`seeder/data-test/accounts/`: the medallist who owns two of its medals, and a shopper with basic details only); `--prune` never touches those two collections (`SeederCollection.prunable`), because acceptance runs write them through the API. BJJ Éire merch has a test seed only too (`seeder/data-test/products/`), and the seeder loads the photos those products name from `seeder/data-test/product-photos/` into GridFS. `_template.json` in each directory documents the schema

@@ -74,30 +74,30 @@ export const paths = {
     label: 'Manage product',
     getHref: (id: string) => `/admin/shop/products/${encodeURIComponent(id)}`,
   },
-  bjjEireCompetition: {
+  competition: {
     path: '/competitions/:slug',
     label: 'Competition',
     getHref: (slug: string) => `/competitions/${encodeURIComponent(slug)}`,
   },
-  bjjEireCompetitionSignUp: {
+  competitionSignUp: {
     path: '/competitions/:slug/signup',
     label: 'Sign up',
     getHref: (slug: string, registrationId?: string) =>
       `/competitions/${encodeURIComponent(slug)}/signup${registrationId ? `?registration=${encodeURIComponent(registrationId)}` : ''}`,
   },
-  bjjEireCompetitionSignUpComplete: {
+  competitionSignUpComplete: {
     path: '/competitions/:slug/signup/complete',
     label: 'Sign-up payment',
     getHref: (slug: string, registrationId: string) =>
       `/competitions/${encodeURIComponent(slug)}/signup/complete?registration=${encodeURIComponent(registrationId)}`,
   },
-  adminBjjEireCompetitions: {
+  adminCompetitions: {
     path: '/admin/competitions',
     label: 'Manage competitions',
     getHref: () => '/admin/competitions',
   },
   /** The competitions list filtered to those open for sign-up (#8003). */
-  adminBjjEireCompetitionsOpen: {
+  adminCompetitionsOpen: {
     path: '/admin/competitions',
     label: 'Competitions open for sign-up',
     getHref: () => '/admin/competitions?open=true',
@@ -107,7 +107,7 @@ export const paths = {
     label: 'Sign-ups awaiting payment',
     getHref: () => '/admin/competitions/awaiting-payment',
   },
-  adminBjjEireCompetition: {
+  adminCompetition: {
     path: '/admin/competitions/:id',
     label: 'Manage competition',
     getHref: (id: string) => `/admin/competitions/${encodeURIComponent(id)}`,

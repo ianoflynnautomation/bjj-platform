@@ -90,7 +90,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}': {
+  '/api/v1/competition/{id}': {
     parameters: {
       query?: never
       header?: never
@@ -102,7 +102,7 @@ export interface paths {
      * Update a competition
      * @description Replaces the details and the full division list. Send each existing division with its id; a division left out is removed, and removing one with active sign-ups returns 409 division-has-signups. A finished or cancelled competition returns 409. Send the version from the last read; a missing version is 400, and a stale one is 409: reload and retry.
      */
-    put: operations['updateBjjEireCompetition']
+    put: operations['updateCompetition']
     post?: never
     delete?: never
     options?: never
@@ -110,7 +110,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/registration/{registrationId}/division': {
+  '/api/v1/competition/{id}/registration/{registrationId}/division': {
     parameters: {
       query?: never
       header?: never
@@ -122,7 +122,7 @@ export interface paths {
      * Move a confirmed sign-up to another division
      * @description Any division of the competition, also after registration closes, with no eligibility check. No charge; the place is unchanged.
      */
-    put: operations['moveBjjEireCompetitionRegistration']
+    put: operations['moveCompetitionRegistration']
     post?: never
     delete?: never
     options?: never
@@ -130,7 +130,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/division/{divisionId}/result': {
+  '/api/v1/competition/{id}/division/{divisionId}/result': {
     parameters: {
       query?: never
       header?: never
@@ -383,7 +383,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition': {
+  '/api/v1/competition': {
     parameters: {
       query?: never
       header?: never
@@ -391,23 +391,23 @@ export interface paths {
       cookie?: never
     }
     /**
-     * List upcoming BJJ Éire competitions
+     * List upcoming competitions
      * @description Published competitions whose day has not passed in Ireland (Europe/Dublin), earliest day then name. Drafts, finished and cancelled competitions are never listed; their pages stay reachable by slug.
      */
-    get: operations['listBjjEireCompetitions']
+    get: operations['listCompetitions']
     put?: never
     /**
      * Create a competition as a draft
      * @description Not safe to retry: the slug is unique, so the same request again returns 409.
      */
-    post: operations['createBjjEireCompetition']
+    post: operations['createCompetition']
     delete?: never
     options?: never
     head?: never
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/team-merge': {
+  '/api/v1/competition/{id}/team-merge': {
     parameters: {
       query?: never
       header?: never
@@ -420,14 +420,14 @@ export interface paths {
      * Merge differently typed academy or affiliation names
      * @description Rewrites every sign-up of this competition whose key is in fromKeys, so points are not split. Other competitions are untouched.
      */
-    post: operations['mergeBjjEireCompetitionTeams']
+    post: operations['mergeCompetitionTeams']
     delete?: never
     options?: never
     head?: never
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/registration/{registrationId}/cancel': {
+  '/api/v1/competition/{id}/registration/{registrationId}/cancel': {
     parameters: {
       query?: never
       header?: never
@@ -440,14 +440,14 @@ export interface paths {
      * Cancel a confirmed sign-up, with or without a refund
      * @description The refund is the organiser's choice, whatever the registration window. Safe to retry.
      */
-    post: operations['cancelBjjEireCompetitionRegistration']
+    post: operations['cancelCompetitionRegistration']
     delete?: never
     options?: never
     head?: never
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/publish': {
+  '/api/v1/competition/{id}/publish': {
     parameters: {
       query?: never
       header?: never
@@ -460,14 +460,14 @@ export interface paths {
      * Publish a draft competition
      * @description Returns 409 no-divisions or invalid-window when the draft is not ready, and 409 when the competition is not a draft or was changed by another save while it was being published.
      */
-    post: operations['publishBjjEireCompetition']
+    post: operations['publishCompetition']
     delete?: never
     options?: never
     head?: never
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/finish': {
+  '/api/v1/competition/{id}/finish': {
     parameters: {
       query?: never
       header?: never
@@ -480,14 +480,14 @@ export interface paths {
      * Mark a published competition finished
      * @description Names the top academy and affiliation as winners on the leaderboard; results can still be corrected. Finishing a finished competition returns it unchanged. A draft or cancelled one is 409.
      */
-    post: operations['finishBjjEireCompetition']
+    post: operations['finishCompetition']
     delete?: never
     options?: never
     head?: never
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/cancel': {
+  '/api/v1/competition/{id}/cancel': {
     parameters: {
       query?: never
       header?: never
@@ -500,7 +500,7 @@ export interface paths {
      * Cancel a competition and refund every confirmed sign-up
      * @description Ends unpaid holds, refunds every confirmed sign-up in full and mails each competitor. Safe to repeat on a cancelled competition: only refunds that failed or never reached Stripe are retried, never one already issued.
      */
-    post: operations['cancelBjjEireCompetition']
+    post: operations['cancelCompetition']
     delete?: never
     options?: never
     head?: never
@@ -719,7 +719,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{slug}': {
+  '/api/v1/competition/{slug}': {
     parameters: {
       query?: never
       header?: never
@@ -730,7 +730,7 @@ export interface paths {
      * Get a competition by slug
      * @description Details, fee, registration window and divisions. A draft answers 404. registrationState is worked out by the API at the time of the request.
      */
-    get: operations['getBjjEireCompetitionBySlug']
+    get: operations['getCompetitionBySlug']
     put?: never
     post?: never
     delete?: never
@@ -739,7 +739,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/registration': {
+  '/api/v1/competition/{id}/registration': {
     parameters: {
       query?: never
       header?: never
@@ -750,7 +750,7 @@ export interface paths {
      * Export a competition's sign-ups as CSV
      * @description Every row; page and pageSize are ignored.
      */
-    get: operations['listBjjEireCompetitionRegistrations']
+    get: operations['listCompetitionRegistrations']
     put?: never
     post?: never
     delete?: never
@@ -759,7 +759,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/leaderboard': {
+  '/api/v1/competition/{id}/leaderboard': {
     parameters: {
       query?: never
       header?: never
@@ -770,7 +770,7 @@ export interface paths {
      * Get a competition's leaderboard
      * @description The podium of every division with a result, in the competition's division order, and the academy and affiliation rankings: 9 points per gold, 3 per silver, 1 per bronze, ties broken by golds, then silvers, then bronzes. A division that had fewer than two confirmed competitors when its result was recorded adds no points. winners is present only once the competition is finished. Names, academies and affiliations only. A draft, cancelled or unknown id answers 404.
      */
-    get: operations['getBjjEireCompetitionLeaderboard']
+    get: operations['getCompetitionLeaderboard']
     put?: never
     post?: never
     delete?: never
@@ -779,7 +779,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/eligible-division': {
+  '/api/v1/competition/{id}/eligible-division': {
     parameters: {
       query?: never
       header?: never
@@ -799,7 +799,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/{id}/competitor': {
+  '/api/v1/competition/{id}/competitor': {
     parameters: {
       query?: never
       header?: never
@@ -810,7 +810,7 @@ export interface paths {
      * List a competition's confirmed competitors by division
      * @description Name, academy and affiliation only. One entry per division, in the competition's order.
      */
-    get: operations['getBjjEireCompetitionCompetitors']
+    get: operations['getCompetitionCompetitors']
     put?: never
     post?: never
     delete?: never
@@ -819,7 +819,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/admin': {
+  '/api/v1/competition/admin': {
     parameters: {
       query?: never
       header?: never
@@ -830,7 +830,7 @@ export interface paths {
      * List every competition, drafts included
      * @description openForSignUp=true lists only those taking sign-ups now (registrationState OPEN: published, inside the window, not full); false lists every other one.
      */
-    get: operations['listBjjEireCompetitionsForAdmin']
+    get: operations['listCompetitionsForAdmin']
     put?: never
     post?: never
     delete?: never
@@ -839,7 +839,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/admin/{id}': {
+  '/api/v1/competition/admin/{id}': {
     parameters: {
       query?: never
       header?: never
@@ -847,7 +847,7 @@ export interface paths {
       cookie?: never
     }
     /** Get a competition in any status by id */
-    get: operations['getBjjEireCompetitionForAdmin']
+    get: operations['getCompetitionForAdmin']
     put?: never
     post?: never
     delete?: never
@@ -856,7 +856,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/admin/{id}/result': {
+  '/api/v1/competition/admin/{id}/result': {
     parameters: {
       query?: never
       header?: never
@@ -867,7 +867,7 @@ export interface paths {
      * List each division's result and confirmed competitors
      * @description For the organiser's results tab: the recorded podium by sign-up id, and the confirmed competitors who may be chosen.
      */
-    get: operations['getBjjEireCompetitionResultsForAdmin']
+    get: operations['getCompetitionResultsForAdmin']
     put?: never
     post?: never
     delete?: never
@@ -876,7 +876,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/admin/summary': {
+  '/api/v1/competition/admin/summary': {
     parameters: {
       query?: never
       header?: never
@@ -884,10 +884,10 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Count what BJJ Éire competitions have waiting for the organiser
+     * Count what competitions have waiting for the organiser
      * @description openForSignUp is the total of GET /admin?openForSignUp=true; awaitingPayment is the total of GET /admin/registration?status=AWAITING_PAYMENT. Zero when nothing waits.
      */
-    get: operations['getBjjEireCompetitionSummary']
+    get: operations['getCompetitionSummary']
     put?: never
     post?: never
     delete?: never
@@ -896,7 +896,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/bjjeire-competition/admin/registration': {
+  '/api/v1/competition/admin/registration': {
     parameters: {
       query?: never
       header?: never
@@ -907,7 +907,7 @@ export interface paths {
      * List sign-ups across every competition
      * @description Oldest first, every status unless status is given. Each row names its competitionId and has the competitor's private details, as the per-competition list does.
      */
-    get: operations['listAllBjjEireCompetitionRegistrations']
+    get: operations['listAllCompetitionRegistrations']
     put?: never
     post?: never
     delete?: never
@@ -1053,23 +1053,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/health': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['health']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/bjjeire-competition/academies': {
+  '/api/v1/competition/academies': {
     parameters: {
       query?: never
       header?: never
@@ -1081,6 +1065,22 @@ export interface paths {
      * @description Up to 10 academy names already shown on confirmed sign-ups whose name contains q, with case, spacing and accents ignored. Ordered by number of confirmed sign-ups, then name. Names only, never who uses them, and never a name held only on a private profile. q must be 2 to 40 characters after trimming. Cached for up to five minutes.
      */
     get: operations['suggestAcademies']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/health': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['health']
     put?: never
     post?: never
     delete?: never
@@ -1216,7 +1216,7 @@ export interface components {
       venue?: string
       coordinates?: components['schemas']['GeoCoordinates']
     }
-    UpdateBjjEireCompetitionCommand: {
+    UpdateCompetitionCommand: {
       slug: string
       name: string
       description?: string
@@ -1235,7 +1235,7 @@ export interface components {
       /** Format: int64 */
       version: number
     }
-    BjjEireCompetitionDto: {
+    CompetitionDto: {
       id?: string
       slug?: string
       name?: string
@@ -1507,7 +1507,7 @@ export interface components {
     DispatchCommand: {
       trackingReference?: string
     }
-    CreateBjjEireCompetitionCommand: {
+    CreateCompetitionCommand: {
       slug: string
       name: string
       description?: string
@@ -1635,7 +1635,7 @@ export interface components {
       /** Format: int64 */
       unsettledRefunds?: number
     }
-    BjjEireCompetitionSummaryDto: {
+    CompetitionSummaryDto: {
       id?: string
       slug?: string
       name?: string
@@ -1660,8 +1660,8 @@ export interface components {
       /** Format: int32 */
       divisionCount?: number
     }
-    PagedResponseBjjEireCompetitionSummaryDto: {
-      data?: components['schemas']['BjjEireCompetitionSummaryDto'][]
+    PagedResponseCompetitionSummaryDto: {
+      data?: components['schemas']['CompetitionSummaryDto'][]
       pagination?: components['schemas']['PaginationMetadata']
     }
     PagedResponseAdminRegistrationDto: {
@@ -1712,7 +1712,7 @@ export interface components {
       academy?: string
       affiliation?: string
     }
-    BjjEireCompetitionAdminSummaryDto: {
+    CompetitionAdminSummaryDto: {
       /** Format: int64 */
       openForSignUp?: number
       /** Format: int64 */
@@ -2202,7 +2202,7 @@ export interface operations {
       }
     }
   }
-  updateBjjEireCompetition: {
+  updateCompetition: {
     parameters: {
       query?: never
       header?: never
@@ -2213,7 +2213,7 @@ export interface operations {
     }
     requestBody: {
       content: {
-        'application/json': components['schemas']['UpdateBjjEireCompetitionCommand']
+        'application/json': components['schemas']['UpdateCompetitionCommand']
       }
     }
     responses: {
@@ -2223,12 +2223,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['BjjEireCompetitionDto']
+          '*/*': components['schemas']['CompetitionDto']
         }
       }
     }
   }
-  moveBjjEireCompetitionRegistration: {
+  moveCompetitionRegistration: {
     parameters: {
       query?: never
       header?: never
@@ -2800,7 +2800,7 @@ export interface operations {
       }
     }
   }
-  listBjjEireCompetitions: {
+  listCompetitions: {
     parameters: {
       query?: {
         page?: number
@@ -2818,12 +2818,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['PagedResponseBjjEireCompetitionSummaryDto']
+          '*/*': components['schemas']['PagedResponseCompetitionSummaryDto']
         }
       }
     }
   }
-  createBjjEireCompetition: {
+  createCompetition: {
     parameters: {
       query?: never
       header?: never
@@ -2832,7 +2832,7 @@ export interface operations {
     }
     requestBody: {
       content: {
-        'application/json': components['schemas']['CreateBjjEireCompetitionCommand']
+        'application/json': components['schemas']['CreateCompetitionCommand']
       }
     }
     responses: {
@@ -2842,12 +2842,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['BjjEireCompetitionDto']
+          '*/*': components['schemas']['CompetitionDto']
         }
       }
     }
   }
-  mergeBjjEireCompetitionTeams: {
+  mergeCompetitionTeams: {
     parameters: {
       query?: never
       header?: never
@@ -2891,7 +2891,7 @@ export interface operations {
       }
     }
   }
-  cancelBjjEireCompetitionRegistration: {
+  cancelCompetitionRegistration: {
     parameters: {
       query?: never
       header?: never
@@ -2936,7 +2936,7 @@ export interface operations {
       }
     }
   }
-  publishBjjEireCompetition: {
+  publishCompetition: {
     parameters: {
       query?: never
       header?: never
@@ -2953,12 +2953,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['BjjEireCompetitionDto']
+          '*/*': components['schemas']['CompetitionDto']
         }
       }
     }
   }
-  finishBjjEireCompetition: {
+  finishCompetition: {
     parameters: {
       query?: never
       header?: never
@@ -2975,12 +2975,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['BjjEireCompetitionDto']
+          '*/*': components['schemas']['CompetitionDto']
         }
       }
     }
   }
-  cancelBjjEireCompetition: {
+  cancelCompetition: {
     parameters: {
       query?: never
       header?: never
@@ -2997,7 +2997,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['BjjEireCompetitionDto']
+          '*/*': components['schemas']['CompetitionDto']
         }
       }
       /** @description No such competition */
@@ -3292,7 +3292,7 @@ export interface operations {
       }
     }
   }
-  getBjjEireCompetitionBySlug: {
+  getCompetitionBySlug: {
     parameters: {
       query?: never
       header?: never
@@ -3309,12 +3309,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['BjjEireCompetitionDto']
+          '*/*': components['schemas']['CompetitionDto']
         }
       }
     }
   }
-  listBjjEireCompetitionRegistrations: {
+  listCompetitionRegistrations: {
     parameters: {
       query?: {
         page?: number
@@ -3348,7 +3348,7 @@ export interface operations {
       }
     }
   }
-  getBjjEireCompetitionLeaderboard: {
+  getCompetitionLeaderboard: {
     parameters: {
       query?: never
       header?: never
@@ -3410,7 +3410,7 @@ export interface operations {
       }
     }
   }
-  getBjjEireCompetitionCompetitors: {
+  getCompetitionCompetitors: {
     parameters: {
       query?: never
       header?: never
@@ -3441,7 +3441,7 @@ export interface operations {
       }
     }
   }
-  listBjjEireCompetitionsForAdmin: {
+  listCompetitionsForAdmin: {
     parameters: {
       query?: {
         openForSignUp?: boolean
@@ -3460,12 +3460,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['PagedResponseBjjEireCompetitionSummaryDto']
+          '*/*': components['schemas']['PagedResponseCompetitionSummaryDto']
         }
       }
     }
   }
-  getBjjEireCompetitionForAdmin: {
+  getCompetitionForAdmin: {
     parameters: {
       query?: never
       header?: never
@@ -3482,12 +3482,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['BjjEireCompetitionDto']
+          '*/*': components['schemas']['CompetitionDto']
         }
       }
     }
   }
-  getBjjEireCompetitionResultsForAdmin: {
+  getCompetitionResultsForAdmin: {
     parameters: {
       query?: never
       header?: never
@@ -3509,7 +3509,7 @@ export interface operations {
       }
     }
   }
-  getBjjEireCompetitionSummary: {
+  getCompetitionSummary: {
     parameters: {
       query?: never
       header?: never
@@ -3524,12 +3524,12 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          '*/*': components['schemas']['BjjEireCompetitionAdminSummaryDto']
+          '*/*': components['schemas']['CompetitionAdminSummaryDto']
         }
       }
     }
   }
-  listAllBjjEireCompetitionRegistrations: {
+  listAllCompetitionRegistrations: {
     parameters: {
       query?: {
         status?: 'AWAITING_PAYMENT' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED'
@@ -3750,6 +3750,28 @@ export interface operations {
       }
     }
   }
+  suggestAcademies: {
+    parameters: {
+      query: {
+        q: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AcademySuggestionDto'][]
+        }
+      }
+    }
+  }
   health: {
     parameters: {
       query?: never
@@ -3769,28 +3791,6 @@ export interface operations {
             | components['schemas']['CompositeHealthDescriptor']
             | components['schemas']['IndicatedHealthDescriptor']
             | components['schemas']['SystemHealthDescriptor']
-        }
-      }
-    }
-  }
-  suggestAcademies: {
-    parameters: {
-      query: {
-        q: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['AcademySuggestionDto'][]
         }
       }
     }

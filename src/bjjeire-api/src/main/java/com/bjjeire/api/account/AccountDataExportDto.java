@@ -1,10 +1,10 @@
 package com.bjjeire.api.account;
 
-import com.bjjeire.api.bjjeirecompetition.AgeCategory;
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.Discipline;
-import com.bjjeire.api.bjjeirecompetition.Gender;
-import com.bjjeire.api.bjjeirecompetition.Medal;
+import com.bjjeire.api.competition.AgeCategory;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Discipline;
+import com.bjjeire.api.competition.Gender;
+import com.bjjeire.api.competition.Medal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;

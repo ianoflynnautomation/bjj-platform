@@ -41,7 +41,7 @@ describe('useFeatureFlag', () => {
 
   it('given a mix of enabled and disabled flags, when each flag is read, then each returns its own value', () => {
     const flags = {
-      BjjEireCompetitions: true,
+      Competitions: true,
       Merch: false,
     }
     for (const flag of ALL_FLAGS) {
@@ -56,13 +56,10 @@ describe('useFeatureFlag', () => {
 describe('FeatureGate', () => {
   it('given an enabled flag, when the gate renders, then only the children are in the document', () => {
     renderWithProviders(
-      <FeatureGate
-        flag="BjjEireCompetitions"
-        fallback={<span>Coming soon</span>}
-      >
+      <FeatureGate flag="Competitions" fallback={<span>Coming soon</span>}>
         <span>Events content</span>
       </FeatureGate>,
-      { featureFlags: { BjjEireCompetitions: true } }
+      { featureFlags: { Competitions: true } }
     )
 
     expect(screen.getByText('Events content')).toBeInTheDocument()
@@ -71,13 +68,10 @@ describe('FeatureGate', () => {
 
   it('given a disabled flag, when the gate renders, then the children are not mounted and the fallback is shown', () => {
     renderWithProviders(
-      <FeatureGate
-        flag="BjjEireCompetitions"
-        fallback={<span>Coming soon</span>}
-      >
+      <FeatureGate flag="Competitions" fallback={<span>Coming soon</span>}>
         <span>Events content</span>
       </FeatureGate>,
-      { featureFlags: { BjjEireCompetitions: false } }
+      { featureFlags: { Competitions: false } }
     )
 
     expect(screen.queryByText('Events content')).not.toBeInTheDocument()
@@ -99,33 +93,30 @@ describe('FeatureGate', () => {
 describe('FeatureFlag component', () => {
   it('given an enabled flag, when the component renders, then the children are shown', () => {
     renderWithProviders(
-      <FeatureFlag name="BjjEireCompetitions">
+      <FeatureFlag name="Competitions">
         <span>Events content</span>
       </FeatureFlag>,
-      { featureFlags: { BjjEireCompetitions: true } }
+      { featureFlags: { Competitions: true } }
     )
     expect(screen.getByText('Events content')).toBeInTheDocument()
   })
 
   it('given a disabled flag and no fallback, when the component renders, then nothing is shown', () => {
     renderWithProviders(
-      <FeatureFlag name="BjjEireCompetitions">
+      <FeatureFlag name="Competitions">
         <span>Events content</span>
       </FeatureFlag>,
-      { featureFlags: { BjjEireCompetitions: false } }
+      { featureFlags: { Competitions: false } }
     )
     expect(screen.queryByText('Events content')).not.toBeInTheDocument()
   })
 
   it('given a disabled flag with a fallback, when the component renders, then only the fallback is shown', () => {
     renderWithProviders(
-      <FeatureFlag
-        name="BjjEireCompetitions"
-        fallback={<span>Coming soon</span>}
-      >
+      <FeatureFlag name="Competitions" fallback={<span>Coming soon</span>}>
         <span>Events content</span>
       </FeatureFlag>,
-      { featureFlags: { BjjEireCompetitions: false } }
+      { featureFlags: { Competitions: false } }
     )
     expect(screen.queryByText('Events content')).not.toBeInTheDocument()
     expect(screen.getByText('Coming soon')).toBeInTheDocument()
