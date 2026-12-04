@@ -163,3 +163,8 @@ export interface RecordResultCommand {
   silverRegistrationId?: string | null
   bronzeRegistrationIds: string[]
 }
+
+/** `GET /bjjeire-competition/academies?q=`: an academy name on a confirmed sign-up (#9013). */
+export interface AcademySuggestionDto {
+  name: string
+}

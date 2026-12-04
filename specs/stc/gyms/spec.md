@@ -5,12 +5,12 @@ database: specs/database-contracts/gym.md
 api_package: com.bjjeire.api.gym
 spa: src/bjjeire-app/src/features/gyms
 acceptance: bjjeire-tests/tests/features/gyms/
-status: living
+status: withdrawn
 ---
 
 # STC: Gyms
 
-**Requirements**: `bjjeire/requirements` · epic `&1`
+**Requirements**: `bjjeire/requirements` · epic `&1` · **Withdrawn by spec 006 (2026-12-03).** Every issue (`#1001`–`#1016`) keeps its id with this note; none is tested and the tests below were removed with the code. See [platform](../platform/spec.md) `#9002`, `#9004`.
 
 ## User intent
 

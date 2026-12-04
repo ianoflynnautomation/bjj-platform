@@ -73,15 +73,3 @@ mvn clean verify
 ## UI
 
 <!-- Visible changes only: screenshots in light, dark and competition themes (ADR-0011), and at phone width. -->
-
----
-
-## Data PRs (gyms, events, competitions, stores)
-
-<!-- Delete for code PRs. -->
-
-- [ ] Based on `seeder/data/<entity>/_template.json` (or `/add-gym`)
-- [ ] Coordinates are GeoJSON `[longitude, latitude]`; `isAvailable` is `true` or `false`, never `null`
-- [ ] Validated: `java -jar src/bjjeire-api/target/bjjeire-api-*.jar --spring.profiles.active=seeder --validate`
-- [ ] Source: the entity's own public website or social media (link in the summary)
-- [ ] **Affiliation disclosure**: I am not an owner or employee of the entity, or I have disclosed it in the summary

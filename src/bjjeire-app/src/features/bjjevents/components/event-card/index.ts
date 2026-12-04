@@ -1,5 +1,0 @@
-export { EventCard } from './event-card'
-export { EventFooter } from './event-footer'
-export { EventHeader } from './event-header'
-export { EventDetails } from './event-details'
-export { EventSchedule } from './event-schedule'

@@ -91,7 +91,7 @@ const Profile = function Profile(): JSX.Element {
         )}
       </header>
       <ProfileForm
-        // A fresh form after each save, so it shows what the API stored (trimmed, gym name).
+        // A fresh form after each save, so it shows what the API stored (trimmed).
         key={existing ? `saved-${savedCount}-${fields}` : 'new'}
         fields={fields}
         initialValues={

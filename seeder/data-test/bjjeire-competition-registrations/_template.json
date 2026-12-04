@@ -6,7 +6,6 @@
     "status": "CONFIRMED",
     "displayName": "Example Account",
     "academy": {
-      "gymId": null,
       "name": "Lee Valley Jiu-Jitsu"
     },
     "affiliation": "Celtic Collective",

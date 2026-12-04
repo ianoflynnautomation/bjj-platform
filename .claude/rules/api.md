@@ -10,11 +10,10 @@ paths:
 
 `com.bjjeire.api` contains one flat package per feature plus shared packages:
 
-- `event/`, `gym/`, `competition/`, `store/`, for BJJ Éire competitions `bjjeirecompetition/`, `registration/`, for BJJ Éire merch `product/`, `order/` (ADR-0016), and `account/` for both (ADR-0019) — each holds its controller, service, DTOs, validators, mappers, domain model, enums, repository, and feature-specific deactivator
+- For BJJ Éire competitions `bjjeirecompetition/`, `registration/`, for BJJ Éire merch `product/`, `order/` (ADR-0016), and `account/` for both (ADR-0019) — each holds its controller, service, DTOs, validators, mappers, domain model, enums and repository. The Irish directory's `event/`, `gym/`, `competition/`, `store/` and `deactivation/` packages were retired (ADR-0020); do not bring them back
 - `common/` — pagination (`PaginationRequest`, `PagedResponse`, `PagedResponses`), `ApiCache`, `UriService`, shared value types (`Location`, `GeoCoordinates`, `SocialMedia`, `County`), and what registration and the shop both use: mail (`Mailer`, `MailMessage`, `RetryingMailSender`, `MailConfig`) and Stripe (`StripeSecrets`, `StripeSignature`, `StripeMetadata`)
 - `audit/` — audit log entry/action, `AuditRecorder`, `AuditLogRepository`, security-context audit info
-- `deactivation/` — generic sweep infrastructure (`Deactivator`, `PeriodicDeactivationScheduler`, Mongo leader election)
-- `web/` — cross-feature endpoints (`DonateController`, `FeatureFlagController`, `OperationalEndpointController`) and `ApiExceptionHandler`
+- `web/` — cross-feature endpoints (`DonateController`, `FeatureFlagController`, `OperationalEndpointController`, and for one release `RetiredDirectoryController`, which answers 410 on the retired directory routes) and `ApiExceptionHandler`
 - `config/` — Spring configuration, security filters, `@ConfigurationProperties` records, Mongo config/index initializer
 - `seeder/` — one-shot CLI data seeder (profile `seeder`)
 
@@ -22,11 +21,11 @@ New feature code goes in its feature package. Only put code in `common/` when tw
 
 ## Controller Pattern
 - Thin controllers: inject the feature service interface only, no repositories
-- The use-case contract is an interface in the feature package (`GymService`). The Spring bean is `GymServiceImpl` in that same package. Do not add a `service/` package or a ports layer. `UriService` and `SeederService` follow the same split
-- Routes are the singular lowercase constants in `common.ApiRoutes` (`/api/v1/gym`, `/api/v1/bjjevent`, `/api/v1/competition`, `/api/v1/store`, `/api/v1/featureflag`, for BJJ Éire competitions `/api/v1/bjjeire-competition`, `/api/v1/registration`, for BJJ Éire merch `/api/v1/product`, `/api/v1/order`, and for the account that serves both `/api/v1/account`). Do not add a second PascalCase alias
+- The use-case contract is an interface in the feature package (`AcademySuggestionService`). The Spring bean is `AcademySuggestionServiceImpl` in that same package. Do not add a `service/` package or a ports layer. `UriService` and `SeederService` follow the same split
+- Routes are the singular lowercase constants in `common.ApiRoutes` (`/api/v1/featureflag`, for BJJ Éire competitions `/api/v1/bjjeire-competition`, `/api/v1/registration`, for BJJ Éire merch `/api/v1/product`, `/api/v1/order`, and for the account that serves both `/api/v1/account`). Do not add a second PascalCase alias
 - One public version, `/api/v1`. Extend a resource with optional fields. Do not publish a second copy of it
 - Queries return DTOs (never domain entities directly); writes accept command records that wrap the read DTO
-- Enum wire values are PascalCase (`Upcoming`, `OpenMat`, `PendingApproval`). Do not switch them to `UPPER_SNAKE`. Exception: the BJJ Éire competition feature (`bjjeirecompetition`, `account`, `registration`) uses the `UPPER_SNAKE` values its contract fixes (`DRAFT`, `NO_GI`, `NOT_OPEN`, `MASTER_1`; `specs/stc/competitions/contract.yaml`). The merch contract (`product`, `order`; `specs/stc/shop/contract.yaml`) uses `UPPER_SNAKE` too (`RASHGUARD`, `AWAITING_PAYMENT`; ADR-0016). They are published; changing either family is a breaking change
+- The BJJ Éire competition feature (`bjjeirecompetition`, `account`, `registration`) uses the `UPPER_SNAKE` values its contract fixes (`DRAFT`, `NO_GI`, `NOT_OPEN`, `MASTER_1`; `specs/stc/competitions/contract.yaml`). The merch contract (`product`, `order`; `specs/stc/shop/contract.yaml`) uses `UPPER_SNAKE` too (`RASHGUARD`, `AWAITING_PAYMENT`; ADR-0016). They are published; changing either family is a breaking change
 - Pagination query params bind to `common.PaginationRequest`. Path ids take `@ValidObjectId`
 
 ## Pagination
@@ -35,7 +34,7 @@ New feature code goes in its feature package. Only put code in `common/` when tw
 - `pagination` fields: `totalItems`, `currentPage`, `pageSize`, `totalPages`, `hasNextPage`, `hasPreviousPage`, `nextPageUrl`, `previousPageUrl`
 
 ## Writes
-- Gym, event and BJJ Éire competition updates are `PUT` of the full resource plus `version`. A stale version is 409 (a missing one is 409 for gyms and events, 400 for BJJ Éire competitions). Do not replace that with `PATCH`
+- BJJ Éire competition updates are `PUT` of the full resource plus `version`. A stale version is 409, a missing one 400. Do not replace that with `PATCH`
 - There is no `Idempotency-Key`. Create without an id inserts again. The same id again is 409 and does not replay 201. A second delete is 404. Say so on the operation description
 - `GeoCoordinates.latitude` and `longitude` are derived and omitted when the pair is absent. SPA handwritten types must not require a field the served schema omits. `src/types/generated` is the CI check; feature clients keep their handwritten types
 
@@ -48,7 +47,7 @@ New feature code goes in its feature package. Only put code in `common/` when tw
 - Local development only: `POST /api/v1/local-sign-in` issues an organiser token when `bjjeire.local-sign-in.enabled` is true (ADR-0014). The API refuses to start that way unless `local` is the only active profile, and the local stack publishes the API on `127.0.0.1` only. `POST /api/v1/local-sign-in/account` issues an account token for a typed email under the same guard; its issuer (`LocalSignInTokens.ACCOUNT_ISSUER`) gets `ROLE_ACCOUNT` and nothing else, exactly like the account tenant. Never enable either in a cluster, and never map the organiser issuer to anything but the workforce rules
 
 ## Cross-cutting filters (`config/`)
-- `ReadOnlyModeFilter` answers every method except `GET`, `HEAD`, and `OPTIONS` with 405 while `READ_ONLY_MODE_ENABLED` is true. `application.yml` defaults it to true. `docker-compose.override.java-local.yml` turns it off. A write that returns 405 is this filter, not a missing mapping
+- `ReadOnlyModeFilter` answers every method except `GET`, `HEAD`, and `OPTIONS` with 405 while `READ_ONLY_MODE_ENABLED` is true. `application.yml` defaults it to true. `docker-compose.override.java-local.yml` turns it off. A write that returns 405 is this filter, not a missing mapping. The retired directory routes skip it (`ApiRoutes.isRetiredDirectoryPath`) so they answer 410 to every method for one release (ADR-0020)
 - BJJ Éire competition routes (`/api/v1/bjjeire-competition`, `/api/v1/registration`) skip `ReadOnlyModeFilter` and are governed by the `BjjEireCompetitions` flag instead: with it off, `web.BjjEireCompetitionFeatureGateFilter` answers 404 ahead of authentication. Both use `ApiRoutes.isBjjEireCompetitionFeaturePath`, which matches the percent-decoded path
 - Account routes (`/api/v1/account`) skip `ReadOnlyModeFilter` and exist while `BjjEireCompetitions` **or** `Merch` is on: with both off, `web.AccountFeatureGateFilter` answers 404 ahead of authentication (`ApiRoutes.isAccountFeaturePath`, ADR-0019). Outside the `local` profile the API refuses to start with either flag on and the placeholder account issuer (`config.AccountIssuerGuard`)
 - BJJ Éire merch routes (`/api/v1/product`, `/api/v1/order`) work the same way under the `Merch` flag: `ApiRoutes.isMerchFeaturePath`, `web.MerchFeatureGateFilter` (ADR-0016). Every gate extends `web.FeatureGateFilter`
@@ -56,7 +55,7 @@ New feature code goes in its feature package. Only put code in `common/` when tw
 - `SecurityHeadersFilter` sets the response security headers, including the Content-Security-Policy. Change headers there, not in a controller
 
 ## Feature flags
-- The catalogue is the `web.FeatureFlag` enum. The wire name (`Gyms`, `EventsMap`) is the JSON key of `GET /api/v1/featureflag`, so renaming one is a breaking change
+- The catalogue is the `web.FeatureFlag` enum (`BjjEireCompetitions`, `Merch`). The wire name is the JSON key of `GET /api/v1/featureflag`, so renaming one is a breaking change
 - Adding or removing a flag is one change in three places: the enum, the `feature-flags` block in `application.yml` (`FEATURE_*` variables), and `src/bjjeire-app/src/features/feature-flags/definitions.ts`
 
 ## Errors

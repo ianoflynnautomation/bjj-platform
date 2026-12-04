@@ -115,16 +115,15 @@ class SaveAccountCommandTest {
     }
 
     @Test
-    @Tag("#5008")
-    void shouldNeedAnAcademyNameOrADirectoryGym() {
+    @Tag("#9013")
+    void shouldNeedATypedAcademyName() {
         assertThat(fields(validator.validate(
                         withAcademy(new SaveCompetitorDetailsCommand.AcademyChoice(null, " "), null))))
                 .containsExactly("competitorDetails.academy");
         assertThat(fields(validator.validate(
-                        withAcademy(new SaveCompetitorDetailsCommand.AcademyChoice("not-an-object-id", null), null))))
-                .containsExactly("competitorDetails.academy.gymId");
-        assertThat(validator.validate(withAcademy(
-                        new SaveCompetitorDetailsCommand.AcademyChoice("665624c1ad01ce465c6cf456", null), null)))
+                        withAcademy(new SaveCompetitorDetailsCommand.AcademyChoice(null, null), null))))
+                .containsExactly("competitorDetails.academy");
+        assertThat(validator.validate(withAcademy(new SaveCompetitorDetailsCommand.AcademyChoice(null, "Gym X"), null)))
                 .isEmpty();
     }
 

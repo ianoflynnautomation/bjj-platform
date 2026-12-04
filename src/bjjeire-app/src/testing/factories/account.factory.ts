@@ -17,7 +17,7 @@ export function createCompetitorDetails(
     dateOfBirth: '1990-04-12',
     gender: 'FEMALE',
     belt: 'BLUE',
-    academy: { gymId: null, name: 'Team X' },
+    academy: { name: 'Team X' },
     affiliation: 'Alliance',
     phone: null,
     address: null,

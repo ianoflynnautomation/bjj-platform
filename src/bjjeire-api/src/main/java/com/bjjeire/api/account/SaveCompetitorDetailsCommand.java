@@ -2,7 +2,7 @@ package com.bjjeire.api.account;
 
 import com.bjjeire.api.bjjeirecompetition.Belt;
 import com.bjjeire.api.bjjeirecompetition.Gender;
-import com.bjjeire.api.common.ValidObjectId;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -42,35 +42,39 @@ public record SaveCompetitorDetailsCommand(
     public static final String PHONE_PATTERN = "^\\+?[0-9][0-9 ()-]{5,28}$";
 
     /**
-     * The academy the competitor picked: a directory gym by id, or a typed name.
+     * The academy the competitor typed (spec 006, #9013).
      *
-     * @param gymId directory gym; when set, the stored name is the gym's and {@code name} is ignored
-     * @param name the typed name, required when {@code gymId} is null
+     * @param gymId retired with the Irish directory: not part of the contract, and refused with 400
+     *     {@code ACADEMY_GYM_RETIRED} when a client still sends it
+     * @param name the typed name
      */
-    @NameOrGym
+    @TypedName
     public record AcademyChoice(
-            @ValidObjectId String gymId, @Size(max = 80) String name) {}
+            @Schema(hidden = true) String gymId,
+            @Size(max = 80) String name) {}
 
-    /** An academy needs a directory gym or a typed name. */
+    /** An academy needs a typed name. Choose "no academy" by sending {@code academy: null}. */
     @Documented
-    @Constraint(validatedBy = NameOrGym.Validator.class)
+    @Constraint(validatedBy = TypedName.Validator.class)
     @Target(ElementType.TYPE)
     @Retention(RetentionPolicy.RUNTIME)
-    public @interface NameOrGym {
-        String message() default "choose a gym from the directory or type an academy name";
+    public @interface TypedName {
+        String message() default "type an academy name, or choose no academy";
 
         Class<?>[] groups() default {};
 
         Class<? extends Payload>[] payload() default {};
 
-        /** Valid when the gym id is set or the name is not blank. */
-        class Validator implements ConstraintValidator<NameOrGym, AcademyChoice> {
+        /**
+         * Valid when the name is not blank. A choice carrying a {@code gymId} passes here so the service refuses it
+         * with the specific {@code ACADEMY_GYM_RETIRED}, not a generic missing-name error.
+         */
+        class Validator implements ConstraintValidator<TypedName, AcademyChoice> {
             @Override
             public boolean isValid(AcademyChoice value, ConstraintValidatorContext context) {
-                if (value == null || value.gymId() != null) {
-                    return true;
-                }
-                return value.name() != null && !value.name().isBlank();
+                return value == null
+                        || value.gymId() != null
+                        || value.name() != null && !value.name().isBlank();
             }
         }
     }

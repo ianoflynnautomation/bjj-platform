@@ -1,0 +1,46 @@
+# Served surface of the platform overlay (specs/features/platform.md, spec 006).
+feature: platform
+routes:
+  - path: /api/v1/gym, /api/v1/gym/**, /api/v1/bjjevent, /api/v1/bjjevent/**, /api/v1/store, /api/v1/store/**, /api/v1/competition, /api/v1/competition/**
+    methods: all
+    auth: none; a valid token changes nothing, an invalid one is 401 from the resource server first. Skips read-only mode; the rate limit applies
+    answer: 410 application/problem+json, type urn:bjjeire:directory-closed, title "The BJJ Éire directory has closed", instance = path
+    openapi: hidden
+    lifetime: one release; delete with web.RetiredDirectoryController before sub-record 007 uses /api/v1/competition
+    covers: ["#9004"]
+  - path: /api/v1/bjjeire-competition/academies
+    methods: [GET]
+    auth: public; gated by BjjEireCompetitions (404 when off)
+    query: q, required, 2-40 characters after trimming (else 400 urn:bjjeire:validation-error)
+    answer: 200 [{ name }], at most 10, from CONFIRMED sign-ups only, one per normalised name with its most used spelling, by sign-up count then name
+    cache: ApiCache bjjeire-competitions region, 5 minutes
+    covers: ["#9013"]
+  - path: /api/v1/featureflag
+    methods: [GET]
+    answer: '{ "BjjEireCompetitions": bool, "Merch": bool }'
+    covers: ["#9011"]
+input_rules:
+  - PUT /api/v1/account/me competitorDetails.academy is { name } or null; gymId -> 400 ACADEMY_GYM_RETIRED (#9013)
+  - POST /api/v1/bjjeire-competition/{id}/team-merge targetGymId -> 400 ACADEMY_GYM_RETIRED (#9014)
+spa_routes:
+  - path: /gyms/*, /events/*, /stores/*
+    redirect: /directory-closed (replace), whichever flags are on
+    covers: ["#9002"]
+  - path: /directory-closed
+    page: DirectoryClosedPage   # noindex meta; links to Competitions and Shop while each is on, and About
+    covers: ["#9002", "#9005", "#9010"]
+  - path: /
+    redirect: first of /competitions (BjjEireCompetitions), /shop (Merch), else /about
+    covers: ["#9008"]
+  - path: /shop?search|q|page|pageSize|county=…
+    redirect: /shop without those parameters (replace); any other query, such as a campaign tag, is kept
+    covers: ["#9009"]
+indexing:
+  sitemap: [/, /competitions, /shop, /about]
+  caddy_x_robots_tag_noindex: [/directory-closed, /gyms*, /events*, /stores*]
+pointers:
+  feature_spec: specs/features/platform.md
+  design_record: specs/006-retire-irish-directory/
+  ui_strings_file: src/bjjeire-app/src/config/content/directory-closed.ts
+  test_ids: src/bjjeire-app/src/constants/directoryClosedDataTestIds.ts
+  adr: docs/adr/0020-retire-the-irish-directory.md

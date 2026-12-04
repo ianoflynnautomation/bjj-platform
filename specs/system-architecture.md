@@ -4,8 +4,9 @@
 **Detailed human doc**: [docs/architecture.md](../docs/architecture.md)
 **Diagram**: [docs/diagrams/architecture.drawio.svg](../docs/diagrams/architecture.drawio.svg)
 
-A community directory of Brazilian Jiu-Jitsu gyms, events, competitions, and
-stores across Ireland. Read-mostly SPA; writes are authenticated.
+BJJ Éire's own Brazilian Jiu-Jitsu competitions, with sign-up and payment, and
+BJJ Éire merch. Read-mostly SPA; writes are authenticated. The Irish directory
+of gyms, events and stores was retired (spec 006, ADR-0020).
 
 ## Runtime topology
 
@@ -15,14 +16,14 @@ Browser (MSAL SPA)
     → Istio ingress (AKS)
       → bjjeire-frontend (Caddy + Vite bundle)
       → bjjeire-api (Java 25 Spring Boot)
-           → MongoDB (Gym, BjjEvent, Competition, Store, AuditLog; BJJ Éire competition collections)
+           → MongoDB (BJJ Éire competition, account, merch and audit collections)
            → Azure Blob (images)
            → Entra ID (JWT audience bjjeire-api-<env>)
            → Entra External ID (competitor tokens, ADR-0012; Microsoft Graph to delete an account)
            → Stripe API (Checkout Sessions, Refunds; ADR-0013)
            → SMTP relay (sign-up mail; Mailpit locally)
            → OTLP collector
-  Stripe → bjjeire-api POST /api/v1/registration/stripe-webhook (signed)
+  Stripe → bjjeire-api POST /api/v1/registration/stripe-webhook and /api/v1/order/stripe-webhook (signed)
       → bjjeire-seeder (one-shot Job)
 ```
 
@@ -40,19 +41,16 @@ publishes images and contracts to GHCR.
 
 ## API shape
 
-Package-by-feature under `com.bjjeire.api.{gym,event,competition,store}`.
+Package-by-feature under `com.bjjeire.api.{bjjeirecompetition,registration,account,product,order}`.
 
 | Feature | Route constant | Collection |
 |---|---|---|
-| Gyms | `/api/v1/gym` | `Gym` |
-| Events | `/api/v1/bjjevent` | `BjjEvent` |
-| Competitions | `/api/v1/competition` | `Competition` |
-| Stores | `/api/v1/store` | `Store` |
 | BJJ Éire competitions (flag `BjjEireCompetitions`, default off; set-up, public pages, profiles and paid sign-up live) | `/api/v1/bjjeire-competition`, `/api/v1/account`, `/api/v1/registration` | `BjjEireCompetition`, `Account`, `DeletedAccount`, `BjjEireCompetitionRegistration`, `StripeEvent` |
+| BJJ Éire merch (flag `Merch`, default off) | `/api/v1/product`, `/api/v1/order` | `Product`, `MerchOrder`, `OrderStripeEvent`, `ShopSettings` |
 | Feature flags | `/api/v1/featureflag` | (config) |
 | Donate | `/api/v1/donate` | (static) |
 
-List endpoints: `page` (1-based), `pageSize` (1–100), optional `county`.
+List endpoints: `page` (1-based), `pageSize` (1–100).
 Envelope: `PagedResponse<T>`. Errors: `ProblemDetail` (`urn:bjjeire`).
 
 Public GET; POST/PUT/DELETE require the admin's Bearer token. BJJ Éire competition routes add a second

@@ -17,12 +17,6 @@ describe('Pact - FeatureFlag consumer contract', () => {
       .willRespondWith(200, builder => {
         builder.headers({ 'content-type': 'application/json' })
         builder.jsonBody({
-          BjjEvents: boolean(),
-          Gyms: boolean(),
-          Competitions: boolean(),
-          Stores: boolean(),
-          GymsMap: boolean(),
-          EventsMap: boolean(),
           BjjEireCompetitions: boolean(),
           Merch: boolean(),
         })

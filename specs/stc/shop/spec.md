@@ -10,7 +10,7 @@ status: living
 
 # STC: Shop
 
-**Requirements**: `bjjeire/requirements` · epic `&4` (directory) · merch epic (`#6001`–`#6028`, provisional; added as their slices ship: `#6026`, `#6027` with slice 0; `#6001`–`#6004`, `#6013`–`#6017` with slice 2; `#6005`–`#6012` with slice 3; `#6018`–`#6021` and the orders half of `#6025` with slice 4; the SPA half of `#6026` and `#6028` with US7)
+**Requirements**: `bjjeire/requirements` · epic `&4` (directory; `#4001`–`#4004`, `#4006`, `#4007` withdrawn by spec 006, `#4005` stands) · merch epic (`#6001`–`#6028`, provisional; added as their slices ship: `#6026`, `#6027` with slice 0; `#6001`–`#6004`, `#6013`–`#6017` with slice 2; `#6005`–`#6012` with slice 3; `#6018`–`#6021` and the orders half of `#6025` with slice 4; the SPA half of `#6026` and `#6028` with US7; `#6028` withdrawn by spec 006)
 
 ## User intent
 
@@ -27,6 +27,8 @@ Narrative SSOT: [specs/features/shop.md](../../features/shop.md).
 
 ### `#4001` — List published stores (P1)
 
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
+
 Given published stores exist,
 When a client calls `GET /api/v1/store`,
 Then the response is `PagedResponse<StoreDto>` ordered by name,
@@ -36,6 +38,8 @@ And inactive stores are excluded.
 
 ### `#4002` — Client-side name search (P1)
 
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
+
 Given a loaded stores page,
 When the visitor types a name,
 Then only matching cards remain.
@@ -43,6 +47,8 @@ Then only matching cards remain.
 **Owns**: T4 `shop-page.integration.test.tsx`.
 
 ### `#4003` — Empty, error, pagination (P2)
+
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
 
 Given no stores / 500,
 When the visitor is on Shop,
@@ -54,6 +60,8 @@ Then each page is a distinct slice.
 **Owns**: T4 page integration.
 
 ### `#4004` — Pagination query validation (P2)
+
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
 
 When `page` is not a number,
 Then the API returns 400.
@@ -71,6 +79,8 @@ And no visible text calls the section "Stores".
 
 ### `#4006` — The directory is unchanged on Shop (P1)
 
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
+
 Given published directory stores,
 When a visitor opens Shop,
 Then they see the same store cards, order, search, empty state and error handling that Stores had.
@@ -78,6 +88,8 @@ Then they see the same store cards, order, search, empty state and error handlin
 **Owns**: T4 `shop-page.integration.test.tsx`. **T6**: `bjjeire-tests`.
 
 ### `#4007` — Old Stores addresses lead to Shop (P1)
+
+> **Withdrawn by spec 006 (2026-12-03).** Old `/stores` addresses now lead to the closure page ([`#9002`](../platform/spec.md)).
 
 Given a link or bookmark to `/stores` or anything under it,
 When a visitor follows it,
@@ -114,6 +126,8 @@ And registration's Stripe webhook still handles every sign-up event, while ackno
 **Owns**: T1 `MerchFeatureGateFilterTest`, `StripePaymentGatewayTest`; T2 `MerchFeatureOffIT`, `StripeWebhookIT`, the existing directory and registration suites.
 
 ### `#6028` — Directory switched off with merch on keeps Shop (P1)
+
+> **Withdrawn by spec 006 (2026-12-03).** There is no directory to switch off; Shop is merch only ([`#9007`](../platform/spec.md)).
 
 Given the `Stores` switch is off and the `Merch` switch is on,
 When a visitor opens the site,

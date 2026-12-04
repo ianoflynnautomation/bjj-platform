@@ -90,56 +90,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/gym/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Get gym by ID */
-    get: operations['getById']
-    /**
-     * Update gym
-     * @description Replaces the gym. Send the full resource and the version from the last read. A missing or stale version returns 409. Retry only after reloading.
-     */
-    put: operations['update']
-    post?: never
-    /**
-     * Delete gym
-     * @description Deletes the gym. A second delete of the same id returns 404.
-     */
-    delete: operations['delete']
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/bjjevent/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Get BJJ event by ID */
-    get: operations['getById_1']
-    /**
-     * Update BJJ event
-     * @description Replaces the event. Send the full resource and the version from the last read. A missing or stale version returns 409. Retry only after reloading.
-     */
-    put: operations['update_1']
-    post?: never
-    /**
-     * Delete BJJ event
-     * @description Deletes the event. A second delete of the same id returns 404.
-     */
-    delete: operations['delete_1']
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/api/v1/bjjeire-competition/{id}': {
     parameters: {
       query?: never
@@ -218,7 +168,7 @@ export interface paths {
     get: operations['getOwnProfile']
     /**
      * Create or replace your profile
-     * @description Safe to retry: one profile per account. The email is taken from your sign-in, not the body. An academy is a directory gym by gymId (400 UNKNOWN_GYM when it is not listed) or a typed name; null means no academy.
+     * @description Safe to retry: one profile per account. The email is taken from your sign-in, not the body. An academy is a typed name; null means no academy. The Irish directory has closed, so a gymId is refused with 400 ACADEMY_GYM_RETIRED.
      */
     put: operations['saveOwnProfile']
     post?: never
@@ -433,53 +383,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/gym': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** List gyms with pagination and filters */
-    get: operations['getAll']
-    put?: never
-    /**
-     * Create new gym
-     * @description Not safe to retry without an id. A missing or blank id inserts a new document. The same id again returns 409 and does not replay the created response.
-     */
-    post: operations['create']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/bjjevent': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List BJJ events
-     * @description Excludes events with status Completed always.
-     *     When includeInactive is false (default), also requires isActive=true and a non-expired schedule.endDate (null endDate is treated as non-expired).
-     *     Canceled, Postponed, and other non-Completed statuses still appear when active and not expired.
-     */
-    get: operations['getAll_1']
-    put?: never
-    /**
-     * Create new BJJ event
-     * @description Not safe to retry without an id. A missing or blank id inserts a new document. The same id again returns 409 and does not replay the created response.
-     */
-    post: operations['create_1']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/api/v1/bjjeire-competition': {
     parameters: {
       query?: never
@@ -618,38 +521,6 @@ export interface paths {
      * @description The order's open Stripe Checkout page again, while its hold lasts. 409 hold-expired once the hold ended, and 409 payment-received when Stripe already has the money.
      */
     post: operations['resumeOwnCheckout']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/health': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['health']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/store': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['getAll_2']
-    put?: never
-    post?: never
     delete?: never
     options?: never
     head?: never
@@ -840,23 +711,6 @@ export interface paths {
       cookie?: never
     }
     get: operations['getBitcoinQrCode']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/competition': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** List all competitions with pagination */
-    get: operations['getAll_3']
     put?: never
     post?: never
     delete?: never
@@ -1199,6 +1053,42 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/health': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['health']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bjjeire-competition/academies': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Suggest academy names
+     * @description Up to 10 academy names already shown on confirmed sign-ups whose name contains q, with case, spacing and accents ignored. Ordered by number of confirmed sign-ups, then name. Names only, never who uses them, and never a name held only on a private profile. q must be 2 to 40 characters after trimming. Cached for up to five minutes.
+     */
+    get: operations['suggestAcademies']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1311,242 +1201,20 @@ export interface components {
       /** Format: int64 */
       version?: number
     }
-    Affiliation: {
-      name?: string
-      website?: string
-    }
     GeoCoordinates: {
       type?: string
       coordinates?: number[]
       placeName?: string
       placeId?: string
       /** Format: double */
-      readonly longitude?: number
-      /** Format: double */
       readonly latitude?: number
-    }
-    GymDto: {
-      id?: string
-      name: string
-      description?: string
-      /** @enum {string} */
-      status:
-        | 'None'
-        | 'Active'
-        | 'PendingApproval'
-        | 'TemporarilyClosed'
-        | 'PermanentlyClosed'
-        | 'OpeningSoon'
-        | 'Draft'
-        | 'Rejected'
-      /** @enum {string} */
-      county:
-        | 'None'
-        | 'Carlow'
-        | 'Cavan'
-        | 'Clare'
-        | 'Cork'
-        | 'Donegal'
-        | 'Dublin'
-        | 'Galway'
-        | 'Kerry'
-        | 'Kildare'
-        | 'Kilkenny'
-        | 'Laois'
-        | 'Leitrim'
-        | 'Limerick'
-        | 'Longford'
-        | 'Louth'
-        | 'Mayo'
-        | 'Meath'
-        | 'Monaghan'
-        | 'Offaly'
-        | 'Roscommon'
-        | 'Sligo'
-        | 'Tipperary'
-        | 'Waterford'
-        | 'Westmeath'
-        | 'Wexford'
-        | 'Wicklow'
-        | 'Antrim'
-        | 'Armagh'
-        | 'Derry'
-        | 'Down'
-        | 'Fermanagh'
-        | 'Tyrone'
-      affiliation?: components['schemas']['Affiliation']
-      trialOffer: components['schemas']['TrialOffer']
-      location: components['schemas']['Location']
-      socialMedia: components['schemas']['SocialMedia']
-      offeredClasses?: (
-        | 'Uncategorized'
-        | 'BJJGiAllLevels'
-        | 'BJJNoGiAllLevels'
-        | 'WomensOnly'
-        | 'Wrestling'
-        | 'MuayThai'
-        | 'Boxing'
-        | 'StrengthTraining'
-        | 'YogaOrPilates'
-        | 'KidsBJJ'
-        | 'BJJGiFundamentals'
-        | 'BJJGiAdvanced'
-        | 'BJJNoGiFundamentals'
-        | 'BJJNoGiAdvanced'
-        | 'CompetitionTraining'
-        | 'ProTraining'
-        | 'Other'
-      )[]
-      website?: string
-      timetableUrl?: string
-      imageUrl?: string
-      thumbnailUrl?: string
-      /** Format: int64 */
-      version?: number
+      /** Format: double */
+      readonly longitude?: number
     }
     Location: {
       address?: string
       venue?: string
       coordinates?: components['schemas']['GeoCoordinates']
-    }
-    SocialMedia: {
-      instagram?: string
-      facebook?: string
-      x?: string
-      youTube?: string
-    }
-    TrialOffer: {
-      isAvailable?: boolean
-      /** Format: int32 */
-      freeClasses?: number
-      /** Format: int32 */
-      freeDays?: number
-      notes?: string
-    }
-    UpdateGymCommand: {
-      data: components['schemas']['GymDto']
-    }
-    UpdateGymResponse: {
-      data?: components['schemas']['GymDto']
-    }
-    BjjEventDto: {
-      id?: string
-      name?: string
-      description?: string
-      types?: ('OpenMat' | 'Seminar' | 'Camp' | 'Other')[]
-      organiser?: components['schemas']['Organizer']
-      /** @enum {string} */
-      status?:
-        | 'Postponed'
-        | 'Upcoming'
-        | 'RegistrationOpen'
-        | 'RegistrationClosed'
-        | 'Ongoing'
-        | 'Completed'
-        | 'Canceled'
-      statusReason?: string
-      socialMedia?: components['schemas']['SocialMedia']
-      /** @enum {string} */
-      county?:
-        | 'None'
-        | 'Carlow'
-        | 'Cavan'
-        | 'Clare'
-        | 'Cork'
-        | 'Donegal'
-        | 'Dublin'
-        | 'Galway'
-        | 'Kerry'
-        | 'Kildare'
-        | 'Kilkenny'
-        | 'Laois'
-        | 'Leitrim'
-        | 'Limerick'
-        | 'Longford'
-        | 'Louth'
-        | 'Mayo'
-        | 'Meath'
-        | 'Monaghan'
-        | 'Offaly'
-        | 'Roscommon'
-        | 'Sligo'
-        | 'Tipperary'
-        | 'Waterford'
-        | 'Westmeath'
-        | 'Wexford'
-        | 'Wicklow'
-        | 'Antrim'
-        | 'Armagh'
-        | 'Derry'
-        | 'Down'
-        | 'Fermanagh'
-        | 'Tyrone'
-      location?: components['schemas']['Location']
-      schedule?: components['schemas']['BjjEventSchedule']
-      pricingOptions?: components['schemas']['PricingModel'][]
-      eventUrl?: string
-      imageUrl?: string
-      isActive?: boolean
-      /** Format: int64 */
-      version?: number
-      readonly calculatedCosts?: components['schemas']['CalculatedCost'][]
-    }
-    BjjEventSchedule: {
-      /** @enum {string} */
-      kind?: 'FixedDates' | 'WeeklyRecurring'
-      /** Format: date-time */
-      startDate?: string
-      /** Format: date-time */
-      endDate?: string
-      sessions?: components['schemas']['BjjEventSession'][]
-    }
-    BjjEventSession: {
-      /** Format: date-time */
-      date?: string
-      /** @enum {string} */
-      day?:
-        | 'Sunday'
-        | 'Monday'
-        | 'Tuesday'
-        | 'Wednesday'
-        | 'Thursday'
-        | 'Friday'
-        | 'Saturday'
-      /** Format: time-local */
-      startTime?: string
-      /** Format: time-local */
-      endTime?: string
-      title?: string
-      types?: ('OpenMat' | 'Seminar' | 'Camp' | 'Other')[]
-    }
-    CalculatedCost: {
-      label?: string
-      /** @enum {string} */
-      unit?: 'Free' | 'Total' | 'PerDay' | 'PerSession'
-      amount?: number
-      total?: number
-      currency?: string
-      appliesToTypes?: ('OpenMat' | 'Seminar' | 'Camp' | 'Other')[]
-    }
-    Organizer: {
-      name?: string
-      website?: string
-    }
-    PricingModel: {
-      /** @enum {string} */
-      type?: 'Free' | 'FlatRate' | 'PerSession' | 'PerDay'
-      label?: string
-      appliesToTypes?: ('OpenMat' | 'Seminar' | 'Camp' | 'Other')[]
-      amount?: number
-      /** Format: int32 */
-      durationDays?: number
-      currency?: string
-    }
-    UpdateBjjEventCommand: {
-      data: components['schemas']['BjjEventDto']
-    }
-    UpdateBjjEventResponse: {
-      data?: components['schemas']['BjjEventDto']
     }
     UpdateBjjEireCompetitionCommand: {
       slug: string
@@ -1649,7 +1317,6 @@ export interface components {
       affiliation?: string
     }
     AcademyChoice: {
-      gymId?: string
       name?: string
     }
     PostalAddress: {
@@ -1679,7 +1346,6 @@ export interface components {
       address?: components['schemas']['PostalAddress']
     }
     Academy: {
-      gymId?: string
       name?: string
     }
     AccountDto: {
@@ -1841,18 +1507,6 @@ export interface components {
     DispatchCommand: {
       trackingReference?: string
     }
-    CreateGymCommand: {
-      data: components['schemas']['GymDto']
-    }
-    CreateGymResponse: {
-      data?: components['schemas']['GymDto']
-    }
-    CreateBjjEventCommand: {
-      data: components['schemas']['BjjEventDto']
-    }
-    CreateBjjEventResponse: {
-      data?: components['schemas']['BjjEventDto']
-    }
     CreateBjjEireCompetitionCommand: {
       slug: string
       name: string
@@ -1875,7 +1529,6 @@ export interface components {
       kind: 'ACADEMY' | 'AFFILIATION'
       fromKeys: string[]
       target: string
-      targetGymId?: string
     }
     TeamMergeDto: {
       /** Format: int32 */
@@ -1906,10 +1559,6 @@ export interface components {
       status?: string
       groups?: string[]
     }
-    PagedResponseStoreDto: {
-      data?: components['schemas']['StoreDto'][]
-      pagination?: components['schemas']['PaginationMetadata']
-    }
     PaginationMetadata: {
       /** Format: int64 */
       totalItems?: number
@@ -1923,14 +1572,6 @@ export interface components {
       hasPreviousPage?: boolean
       nextPageUrl?: string | null
       previousPageUrl?: string | null
-    }
-    StoreDto: {
-      id?: string
-      name?: string
-      description?: string
-      websiteUrl?: string
-      logoUrl?: string
-      isActive?: boolean
     }
     PagedResponseProductSummaryDto: {
       data?: components['schemas']['ProductSummaryDto'][]
@@ -1993,35 +1634,6 @@ export interface components {
       awaitingDispatch?: number
       /** Format: int64 */
       unsettledRefunds?: number
-    }
-    PagedResponseGymDto: {
-      data?: components['schemas']['GymDto'][]
-      pagination?: components['schemas']['PaginationMetadata']
-    }
-    CompetitionDto: {
-      id?: string
-      slug?: string
-      name?: string
-      description?: string
-      organisation?: string
-      country?: string
-      websiteUrl?: string
-      registrationUrl?: string
-      logoUrl?: string
-      tags?: string[]
-      /** Format: date-time */
-      startDate?: string
-      /** Format: date-time */
-      endDate?: string
-      isActive?: boolean
-    }
-    PagedResponseCompetitionDto: {
-      data?: components['schemas']['CompetitionDto'][]
-      pagination?: components['schemas']['PaginationMetadata']
-    }
-    PagedResponseBjjEventDto: {
-      data?: components['schemas']['BjjEventDto'][]
-      pagination?: components['schemas']['PaginationMetadata']
     }
     BjjEireCompetitionSummaryDto: {
       id?: string
@@ -2378,6 +1990,9 @@ export interface components {
       /** @enum {string} */
       medal?: 'GOLD' | 'SILVER' | 'BRONZE'
     }
+    AcademySuggestionDto: {
+      name?: string
+    }
   }
   responses: never
   parameters: never
@@ -2587,142 +2202,6 @@ export interface operations {
       }
     }
   }
-  getById: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['GymDto']
-        }
-      }
-    }
-  }
-  update: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateGymCommand']
-      }
-    }
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['UpdateGymResponse']
-        }
-      }
-    }
-  }
-  delete: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
-  getById_1: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['BjjEventDto']
-        }
-      }
-    }
-  }
-  update_1: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateBjjEventCommand']
-      }
-    }
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['UpdateBjjEventResponse']
-        }
-      }
-    }
-  }
-  delete_1: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        id: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-    }
-  }
   updateBjjEireCompetition: {
     parameters: {
       query?: never
@@ -2884,7 +2363,7 @@ export interface operations {
           '*/*': components['schemas']['AccountDto']
         }
       }
-      /** @description Validation failed, or UNKNOWN_GYM */
+      /** @description Validation failed, or ACADEMY_GYM_RETIRED */
       400: {
         headers: {
           [name: string]: unknown
@@ -3321,170 +2800,6 @@ export interface operations {
       }
     }
   }
-  getAll: {
-    parameters: {
-      query?: {
-        page?: number
-        pageSize?: number
-        county?:
-          | 'None'
-          | 'Carlow'
-          | 'Cavan'
-          | 'Clare'
-          | 'Cork'
-          | 'Donegal'
-          | 'Dublin'
-          | 'Galway'
-          | 'Kerry'
-          | 'Kildare'
-          | 'Kilkenny'
-          | 'Laois'
-          | 'Leitrim'
-          | 'Limerick'
-          | 'Longford'
-          | 'Louth'
-          | 'Mayo'
-          | 'Meath'
-          | 'Monaghan'
-          | 'Offaly'
-          | 'Roscommon'
-          | 'Sligo'
-          | 'Tipperary'
-          | 'Waterford'
-          | 'Westmeath'
-          | 'Wexford'
-          | 'Wicklow'
-          | 'Antrim'
-          | 'Armagh'
-          | 'Derry'
-          | 'Down'
-          | 'Fermanagh'
-          | 'Tyrone'
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['PagedResponseGymDto']
-        }
-      }
-    }
-  }
-  create: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateGymCommand']
-      }
-    }
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['CreateGymResponse']
-        }
-      }
-    }
-  }
-  getAll_1: {
-    parameters: {
-      query?: {
-        page?: number
-        pageSize?: number
-        county?:
-          | 'None'
-          | 'Carlow'
-          | 'Cavan'
-          | 'Clare'
-          | 'Cork'
-          | 'Donegal'
-          | 'Dublin'
-          | 'Galway'
-          | 'Kerry'
-          | 'Kildare'
-          | 'Kilkenny'
-          | 'Laois'
-          | 'Leitrim'
-          | 'Limerick'
-          | 'Longford'
-          | 'Louth'
-          | 'Mayo'
-          | 'Meath'
-          | 'Monaghan'
-          | 'Offaly'
-          | 'Roscommon'
-          | 'Sligo'
-          | 'Tipperary'
-          | 'Waterford'
-          | 'Westmeath'
-          | 'Wexford'
-          | 'Wicklow'
-          | 'Antrim'
-          | 'Armagh'
-          | 'Derry'
-          | 'Down'
-          | 'Fermanagh'
-          | 'Tyrone'
-        types?: ('OpenMat' | 'Seminar' | 'Camp' | 'Other')[]
-        includeInactive?: boolean
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['PagedResponseBjjEventDto']
-        }
-      }
-    }
-  }
-  create_1: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateBjjEventCommand']
-      }
-    }
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['CreateBjjEventResponse']
-        }
-      }
-    }
-  }
   listBjjEireCompetitions: {
     parameters: {
       query?: {
@@ -3745,52 +3060,6 @@ export interface operations {
       }
     }
   }
-  health: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*':
-            | components['schemas']['CompositeHealthDescriptor']
-            | components['schemas']['IndicatedHealthDescriptor']
-            | components['schemas']['SystemHealthDescriptor']
-        }
-      }
-    }
-  }
-  getAll_2: {
-    parameters: {
-      query?: {
-        page?: number
-        pageSize?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['PagedResponseStoreDto']
-        }
-      }
-    }
-  }
   getOwnRegistrations: {
     parameters: {
       query?: never
@@ -4019,30 +3288,6 @@ export interface operations {
         }
         content: {
           'image/svg+xml': string
-        }
-      }
-    }
-  }
-  getAll_3: {
-    parameters: {
-      query?: {
-        page?: number
-        pageSize?: number
-        includeInactive?: boolean
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['PagedResponseCompetitionDto']
         }
       }
     }
@@ -4501,6 +3746,51 @@ export interface operations {
         }
         content: {
           'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  health: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*':
+            | components['schemas']['CompositeHealthDescriptor']
+            | components['schemas']['IndicatedHealthDescriptor']
+            | components['schemas']['SystemHealthDescriptor']
+        }
+      }
+    }
+  }
+  suggestAcademies: {
+    parameters: {
+      query: {
+        q: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AcademySuggestionDto'][]
         }
       }
     }

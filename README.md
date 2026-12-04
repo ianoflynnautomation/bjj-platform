@@ -4,7 +4,9 @@
   <img src="docs/bjjeire.jpg" alt="BJJ Eire" width="800" />
 </p>
 
-> A community directory of Brazilian Jiu-Jitsu events and gyms across Ireland.
+> BJJ Éire's own Brazilian Jiu-Jitsu competitions, with sign-up and payment, and BJJ Éire merch.
+>
+> The Irish directory of gyms, events and stores was retired (spec 006), to make room for the gym platform.
 
 [![Release](https://github.com/ianoflynnautomation/bjjeire/actions/workflows/release.yml/badge.svg)](https://github.com/ianoflynnautomation/bjjeire/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -95,7 +97,7 @@ ENTRA_ISSUER_URI=https://login.microsoftonline.com/your-tenant-id/v2.0
 ENTRA_AUDIENCE=api://your-api-client-id
 VITE_APP_MSAL_CLIENT_ID=your-spa-client-id
 VITE_APP_MSAL_AUTHORITY=https://login.microsoftonline.com/your-tenant-id
-VITE_APP_MSAL_API_SCOPE=api://your-api-client-id/Events.ReadWrite
+VITE_APP_MSAL_API_SCOPE=api://your-api-client-id/access_as_writer
 VITE_APP_CF_BEACON_TOKEN=your-cf-beacon-token
 GHCR_OWNER=your-github-username-or-org
 API_IMAGE_TAG=latest
@@ -122,9 +124,11 @@ npm run dev
 
 ## End user flow
 
-A visitor reads the public catalogue. List and detail GETs need no account.
-Home sends the visitor to the first enabled section, or to About when none
-are enabled. A write sends an Entra bearer token and needs the writer role.
+A visitor reads BJJ Éire competitions and merch. Those GETs need no account.
+Home sends the visitor to Competitions or Shop, whichever comes first among
+those switched on, or to About when neither is. Signing up for a competition or
+reading one's orders needs an account token; an organiser's write needs the
+writer role.
 
 ```mermaid
 sequenceDiagram
@@ -138,9 +142,9 @@ sequenceDiagram
     Edge->>SPA: Serve the bundle through Istio
     SPA->>API: GET /api/v1/featureflag
     API-->>SPA: Return the enabled sections
-    SPA-->>User: Show events, gyms, competitions, or stores
-    User->>SPA: Open a list
-    SPA->>API: GET /api/v1/gym, bjjevent, competition, or store
+    SPA-->>User: Show Competitions, Shop or About
+    User->>SPA: Open Competitions or Shop
+    SPA->>API: GET /api/v1/bjjeire-competition or /api/v1/product
     API->>DB: Read the page
     DB-->>API: Return documents
     API-->>SPA: Return JSON

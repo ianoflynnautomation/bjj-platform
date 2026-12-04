@@ -23,12 +23,6 @@ export const SIGN_UPS_ADMIN_API = testApiUrl(
 )
 
 export const ALL_OFF: FeatureFlagsMap = {
-  BjjEvents: false,
-  Gyms: false,
-  Competitions: false,
-  Stores: false,
-  GymsMap: false,
-  EventsMap: false,
   BjjEireCompetitions: false,
   Merch: false,
 }

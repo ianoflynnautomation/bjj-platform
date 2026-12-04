@@ -15,8 +15,8 @@ import java.time.LocalDate;
  * @param email null once the competitor deleted their account
  * @param division null when the division has since been removed
  * @param paymentUnconfirmed Stripe reports the session paid but no webhook confirmed it: resolve by hand
- * @param academyKey the key academy points group by, which the team-name merge takes ({@code name:team x},
- *     {@code gym:<id>}); null for no academy
+ * @param academyKey the key academy points group by, which the team-name merge takes ({@code name:team x}); null for no
+ *     academy
  * @param affiliationKey the key affiliation points group by; null for none
  * @param profileMismatch the profile's belt or gender no longer fits the division
  */

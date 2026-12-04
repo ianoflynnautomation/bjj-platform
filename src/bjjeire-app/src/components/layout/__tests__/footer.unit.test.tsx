@@ -20,25 +20,23 @@ vi.mock('@/hooks/useGitHubRepo', () => ({
 }))
 
 describe('Footer', () => {
-  it('given enabled gyms and events, when the footer renders, then those links and About are shown', () => {
+  // #9001: the quick links follow the navigation, with no Gyms or Events.
+  it('given only competitions on, when the footer renders, then Competitions and About are shown and nothing else', () => {
     renderWithProviders(<Footer />, {
-      featureFlags: { Gyms: true, BjjEvents: true },
+      featureFlags: { BjjEireCompetitions: true },
     })
 
     expect(
       screen.getByRole('heading', { name: uiContent.footer.quickLinksTitle })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: paths.events.label })
-    ).toHaveAttribute('href', paths.events.path)
-    expect(
-      screen.getByRole('link', { name: paths.gyms.label })
-    ).toHaveAttribute('href', paths.gyms.path)
+      screen.getByRole('link', { name: paths.competitions.label })
+    ).toHaveAttribute('href', paths.competitions.path)
     expect(
       screen.getByRole('link', { name: paths.about.label })
     ).toHaveAttribute('href', paths.about.path)
     expect(
-      screen.queryByRole('link', { name: paths.competitions.label })
+      screen.queryByRole('link', { name: /gyms|events/i })
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('link', { name: paths.shop.label })

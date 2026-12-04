@@ -1,6 +1,6 @@
 # Feature: Gyms
 
-**Status**: Living (brownfield)
+**Status**: Withdrawn by spec 006 (2026-12-03). The gym directory is retired ([platform.md](platform.md), [ADR-0020](../../docs/adr/0020-retire-the-irish-directory.md)). Every id below is kept and none is tested; the code and tests were removed. Old `/gyms` links land on `/directory-closed` (`#9002`) and `/api/v1/gym` answers 410 for one release (`#9004`)
 **Database**: [../database-contracts/gym.md](../database-contracts/gym.md)
 **API package**: `com.bjjeire.api.gym`
 **SPA**: `src/bjjeire-app/src/features/gyms`, route `/gyms`

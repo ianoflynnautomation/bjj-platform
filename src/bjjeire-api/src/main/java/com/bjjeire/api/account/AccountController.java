@@ -53,12 +53,12 @@ public class AccountController {
     @Operation(
             summary = "Create or replace your profile",
             description = "Safe to retry: one profile per account. The email is taken from your sign-in, not the body."
-                    + " An academy is a directory gym by gymId (400 UNKNOWN_GYM when it is not listed) or a typed name;"
-                    + " null means no academy.")
+                    + " An academy is a typed name; null means no academy. The Irish directory has closed, so a gymId is"
+                    + " refused with 400 ACADEMY_GYM_RETIRED.")
     @ApiResponse(responseCode = "200", description = "The saved profile")
     @ApiResponse(
             responseCode = "400",
-            description = "Validation failed, or UNKNOWN_GYM",
+            description = "Validation failed, or ACADEMY_GYM_RETIRED",
             content = @Content(mediaType = PROBLEM))
     @ApiResponse(
             responseCode = "401",

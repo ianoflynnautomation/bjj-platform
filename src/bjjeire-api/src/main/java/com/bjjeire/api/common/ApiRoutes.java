@@ -4,12 +4,16 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 
 public final class ApiRoutes {
+    // The retired Irish directory (spec 006). They answer 410 Gone for one release, then go: delete them with
+    // web.RetiredDirectoryController (specs/006-retire-irish-directory/tasks.md T055), before sub-record 007 reuses
+    // /api/v1/competition.
     public static final String BJJ_EVENT = "/api/v1/bjjevent";
     public static final String COMPETITION = "/api/v1/competition";
-    public static final String DONATE = "/api/v1/donate";
-    public static final String FEATURE_FLAG = "/api/v1/featureflag";
     public static final String GYM = "/api/v1/gym";
     public static final String STORE = "/api/v1/store";
+
+    public static final String DONATE = "/api/v1/donate";
+    public static final String FEATURE_FLAG = "/api/v1/featureflag";
 
     /** In-house competitions: set-up, public pages, results. */
     public static final String BJJEIRE_COMPETITION = "/api/v1/bjjeire-competition";
@@ -41,6 +45,8 @@ public final class ApiRoutes {
     private static final String[] ACCOUNT_FEATURE_PREFIXES = {ACCOUNT};
 
     private static final String[] MERCH_FEATURE_PREFIXES = {PRODUCT, ORDER, ACCOUNT_ORDERS};
+
+    private static final String[] RETIRED_DIRECTORY_PREFIXES = {GYM, BJJ_EVENT, STORE, COMPETITION};
 
     private ApiRoutes() {}
 
@@ -86,6 +92,17 @@ public final class ApiRoutes {
      */
     public static boolean isAccountFeaturePath(String requestUri) {
         return startsWithAny(requestUri, ACCOUNT_FEATURE_PREFIXES);
+    }
+
+    /**
+     * Tells whether a request path belongs to the retired Irish directory (spec 006), which answers 410 Gone on every
+     * method. Exempt from read-only mode, so a write gets 410 and not 405. Percent-decoded first, as above.
+     *
+     * @param requestUri the raw request URI, as {@code HttpServletRequest.getRequestURI()} returns it
+     * @return true for a gym, event, store or directory competition route
+     */
+    public static boolean isRetiredDirectoryPath(String requestUri) {
+        return startsWithAny(requestUri, RETIRED_DIRECTORY_PREFIXES);
     }
 
     private static boolean startsWithAny(String requestUri, String[] prefixes) {

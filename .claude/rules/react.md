@@ -10,7 +10,7 @@ paths:
 - Feature code: `src/features/{feature}/` with `api/`, `components/`, `hooks/`, `utils/`, and `testing/`
 - Pages: `src/pages/{Name}Page.tsx`, default export. Everything else is a named export
 - Shared UI primitives: `src/components/ui/{category}/`. Shared hooks: `src/hooks/`
-- One component per file, kebab-case filename: `gym-card.tsx`
+- One component per file, kebab-case filename: `product-card.tsx`
 - Cross-folder imports use `@/`. Same-folder imports stay relative. No `../../..`
 
 ## Components
@@ -36,7 +36,7 @@ export const MyComponent = function MyComponent({
 - Reusable components accept an optional `className` and merge it with `cn()` from `@/lib/cn`
 
 ## Data fetching
-- A list page calls its feature hook (`useGymsPage`, `useEventsPage`, …). That hook is built on `useListPage`, which wraps `usePaginatedQuery` and owns URL state, search, and pagination. Do not call `useQuery` in a page, and do not fetch in `useEffect`
+- A page calls its feature hook (`useUpcomingBjjEireCompetitions`, `useMerchProducts`, …). Do not call `useQuery` in a page, and do not fetch in `useEffect`
 - HTTP calls live in `src/features/{feature}/api/get-*.ts` and go through `api` from `@/lib/api-client`. Paths come from `API_ROUTES` in `@/config/api-routes`, never a literal
 - Search loads one page of `DEFAULT_SEARCH_PAGE_SIZE` (100) and filters it in the browser. 100 is the API maximum; a larger `pageSize` silently falls back to 20
 

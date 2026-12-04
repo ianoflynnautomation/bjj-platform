@@ -2,9 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { uiContent } from '@/config/ui-content'
 import { paths } from '@/config/paths'
 
-// The section is called Shop. The items in its directory are still stores, so
-// directory copy such as the empty state ("No Stores Found", kept by #4006) may
-// say so. The strings that name the section must say Shop.
+// The section is called Shop. The strings that name it must say Shop.
 const SECTION_NAMED_STORES = /\bStores\b/
 
 describe('Shop section name', () => {
@@ -19,8 +17,6 @@ describe('Shop section name', () => {
   it.each([
     ['document title', uiContent.shop.documentTitle],
     ['page title', uiContent.shop.pageTitle.all],
-    ['hero tagline', uiContent.shop.hero.tagline],
-    ['hero image alt', uiContent.shop.hero.imageAlt],
   ])(
     'given the Shop %s, when it is read, then it says Shop and does not call the section Stores',
     (_, text) => {

@@ -2,58 +2,57 @@ import { QueryClient } from '@tanstack/react-query'
 import { describe, it, expect, vi } from 'vitest'
 import { prefetchRouteData } from '../route-prefetch'
 import { RETIRED_NAME } from '@/testing/retired-name'
-import { initialGymFilters } from '@/features/gyms/hooks/useGymsPage'
+import { UPCOMING_BJJEIRE_COMPETITIONS_KEY } from '@/features/bjjeire-competitions/hooks/useUpcomingBjjEireCompetitions'
 import { createFeatureFlagClient } from '@/features/feature-flags'
 
-const ALL_ON = createFeatureFlagClient({ Stores: true, Merch: true })
+const ALL_ON = createFeatureFlagClient({
+  BjjEireCompetitions: true,
+  Merch: true,
+})
 
 describe('prefetchRouteData', () => {
-  it('given a prefetchable route id, then it primes the same first-page query key the list page uses', () => {
+  // #9006: Competitions reads the upcoming BJJ Éire competitions; hovering it primes that exact query.
+  it('given the Competitions link, when it is prefetched, then it primes the query Competitions reads', () => {
     const queryClient = new QueryClient()
     const spy = vi.spyOn(queryClient, 'query').mockResolvedValue(undefined)
 
-    prefetchRouteData(queryClient, 'gyms', ALL_ON)
+    prefetchRouteData(queryClient, 'competitions', ALL_ON)
 
     expect(spy).toHaveBeenCalledTimes(1)
-    // Must match usePaginatedQuery's key: [...queryKeyBase, { ...params, page }].
     expect(spy.mock.calls[0][0]).toMatchObject({
-      queryKey: ['gyms', { ...initialGymFilters, page: 1 }],
+      queryKey: UPCOMING_BJJEIRE_COMPETITIONS_KEY,
     })
   })
 
-  // #6028: with the directory off, Shop shows merch only, so hovering it must not request stores.
-  it.each([
-    { Stores: true, Merch: false, prefetched: true },
-    { Stores: true, Merch: true, prefetched: true },
-    { Stores: false, Merch: true, prefetched: false },
-  ])(
-    'given Stores $Stores and Merch $Merch, when the Shop link is prefetched, then the store list is primed: $prefetched',
-    ({ Stores, Merch, prefetched }) => {
-      const queryClient = new QueryClient()
-      const spy = vi.spyOn(queryClient, 'query').mockResolvedValue(undefined)
-
-      prefetchRouteData(
-        queryClient,
-        'shop',
-        createFeatureFlagClient({ Stores, Merch })
-      )
-
-      const storeQueries = spy.mock.calls.filter(
-        ([options]) => options.queryKey[0] === 'stores'
-      )
-      expect(storeQueries).toHaveLength(prefetched ? 1 : 0)
-    }
-  )
-
-  it('given a route with no list query (about) or an unknown id, then it does not prefetch', () => {
+  // #9001: the retired directory has nothing left to prime.
+  it('given a route with no list query (about, shop), a retired id or an unknown id, then it does not prefetch', () => {
     const queryClient = new QueryClient()
     const spy = vi.spyOn(queryClient, 'query').mockResolvedValue(undefined)
 
-    prefetchRouteData(queryClient, 'about', ALL_ON)
-    prefetchRouteData(queryClient, 'does-not-exist', ALL_ON)
-    // #3016: the BJJ Éire competitions list page is gone, so there is nothing to prime.
-    prefetchRouteData(queryClient, `${RETIRED_NAME}s`, ALL_ON)
-    prefetchRouteData(queryClient, 'bjjeire-competitions', ALL_ON)
+    for (const id of [
+      'about',
+      'shop',
+      'gyms',
+      'events',
+      'does-not-exist',
+      `${RETIRED_NAME}s`,
+    ]) {
+      prefetchRouteData(queryClient, id, ALL_ON)
+    }
+
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  // #3014: no BJJ Éire competition request while the feature is off.
+  it('given BjjEireCompetitions off, when Competitions is prefetched, then nothing is requested', () => {
+    const queryClient = new QueryClient()
+    const spy = vi.spyOn(queryClient, 'query').mockResolvedValue(undefined)
+
+    prefetchRouteData(
+      queryClient,
+      'competitions',
+      createFeatureFlagClient({ BjjEireCompetitions: false, Merch: true })
+    )
 
     expect(spy).not.toHaveBeenCalled()
   })

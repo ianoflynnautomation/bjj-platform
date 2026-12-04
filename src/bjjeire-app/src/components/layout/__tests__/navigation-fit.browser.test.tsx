@@ -29,10 +29,6 @@ vi.mock('@/lib/admin-auth', async importOriginal => ({
 
 const EVERY_FLAG = resolveFlags([
   {
-    BjjEvents: true,
-    Gyms: true,
-    Competitions: true,
-    Stores: true,
     BjjEireCompetitions: true,
     Merch: true,
   },

@@ -1,10 +1,9 @@
 package com.bjjeire.api.account;
 
 /**
- * The gym a competitor represents: a gym from the directory ({@code gymId} set, name copied from it) or a name the
- * competitor typed ({@code gymId} null).
+ * The academy a competitor represents: a name they typed (spec 006, #9013). An academy picked from the retired Irish
+ * directory may still hold a {@code gymId} in the stored document; it is history only, never read or returned (#9012).
  *
- * @param gymId directory gym id, or null
  * @param name display name
  */
-public record Academy(String gymId, String name) {}
+public record Academy(String name) {}

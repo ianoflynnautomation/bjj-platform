@@ -1,31 +1,44 @@
 import type { JSX } from 'react'
+import { Navigate, useSearchParams } from 'react-router'
 import PageErrorBoundary from '@/components/error/page-error-boundary'
 import PageLayout from '@/components/layout/page-layout'
+import { paths } from '@/config/paths'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { uiContent } from '@/config/ui-content'
-import { useFeatureFlag } from '@/features/feature-flags'
-import { StoreDirectory } from '@/features/stores/components/store-directory'
-import { StoresPageHeader } from '@/features/stores/components/stores-page-header'
 import { FeaturedMerch } from '@/features/merch/components/featured-merch'
+import { ShopPageHeader } from '@/features/merch/components/shop-page-header'
+
+/** The old store directory's search and paging; nothing on Shop reads them now (#9009). */
+const STALE_DIRECTORY_PARAMS = ['search', 'q', 'page', 'pageSize', 'county']
 
 /**
- * Shop: the merch section above the store directory. The route is open while
- * Stores or Merch is on. With Stores off the page shows the merch section only,
- * with no directory, search or store request (#6028). With Merch off
- * FeaturedMerch renders nothing and requests nothing (#6026).
+ * Shop: BJJ Éire merch only, since the store directory was retired (spec 006,
+ * #9007). With no product published it shows the heading and no placeholder
+ * (#6003). An old link's directory search or page is dropped from the address,
+ * replacing the entry (#9009); any other query, such as campaign tags, stays.
  */
 export default function ShopPage(): JSX.Element {
   useDocumentTitle(uiContent.shop.documentTitle)
-  const directoryOn = useFeatureFlag('Stores')
+  const [searchParams] = useSearchParams()
+  const stale = STALE_DIRECTORY_PARAMS.filter(name => searchParams.has(name))
 
-  if (directoryOn) {
-    return <StoreDirectory featured={<FeaturedMerch />} />
+  if (stale.length > 0) {
+    const kept = new URLSearchParams(searchParams)
+    for (const name of stale) {
+      kept.delete(name)
+    }
+    return (
+      <Navigate
+        to={{ pathname: paths.shop.path, search: kept.toString() }}
+        replace
+      />
+    )
   }
 
   return (
     <PageErrorBoundary errorMessage={uiContent.shop.errors.pageFailed}>
       <PageLayout>
-        <StoresPageHeader />
+        <ShopPageHeader />
         <FeaturedMerch />
       </PageLayout>
     </PageErrorBoundary>

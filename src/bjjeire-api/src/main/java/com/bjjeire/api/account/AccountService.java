@@ -18,8 +18,8 @@ public interface AccountService {
      * @param caller the identity from the token; its email is stored
      * @param command the details
      * @return the saved profile
-     * @throws org.springframework.web.server.ResponseStatusException 400 {@code UNKNOWN_GYM} when the academy names a
-     *     gym that is not in the directory
+     * @throws org.springframework.web.server.ResponseStatusException 400 {@code ACADEMY_GYM_RETIRED} when the academy
+     *     still names a directory gym
      */
     AccountDto saveOwn(AccountIdentity caller, SaveAccountCommand command);
 

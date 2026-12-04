@@ -2,9 +2,8 @@ import type { Belt, Gender } from './bjjeire-competitions'
 import type { OrderStatus } from './orders'
 import type { RegistrationStatus } from './registrations'
 
-/** A directory gym (`gymId`) or a name the holder typed (`gymId` absent). */
+/** The academy the holder typed (spec 006, #9013). */
 export interface AcademyDto {
-  gymId?: string | null
   name: string
 }
 
@@ -58,9 +57,9 @@ export interface AccountDto {
   saved: boolean
 }
 
+/** A typed academy name; `null` in place of the whole choice means no academy (#9013). */
 export interface AcademyChoice {
-  gymId?: string | null
-  name?: string | null
+  name: string
 }
 
 export interface SaveCompetitorDetailsCommand {

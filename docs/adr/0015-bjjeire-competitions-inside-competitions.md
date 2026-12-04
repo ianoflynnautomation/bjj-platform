@@ -1,6 +1,6 @@
 # ADR-0015: In-house competitions are BJJ Éire competitions inside Competitions
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by [ADR-0020](0020-retire-the-irish-directory.md) (the directory sections are retired)
 - **Date:** 2026-11-16
 - **Supersedes in part:** the "tournament" names in ADR-0012, ADR-0013 and ADR-0014 (their decisions stand)
 - **Applies to:** `com.bjjeire.api.bjjeirecompetition`, `registration`, `competitor`, `web.FeatureFlag`, `web.BjjEireCompetitionFeatureGateFilter`, `config.MongoIndexInitializer`, `src/bjjeire-app/src/features/bjjeire-competitions`, `src/bjjeire-app/src/features/bjjeire-competition-admin`, `specs/features/competitions.md`, `specs/002-merge-tournaments-competitions/`

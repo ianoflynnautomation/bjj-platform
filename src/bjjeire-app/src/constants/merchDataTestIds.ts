@@ -1,5 +1,12 @@
 // Test ids for BJJ Éire merch (specs/003-bjjeire-merch-shop). bjjeire-tests
 // selects by these values, so renaming one is a breaking change there.
+/** Shop's heading. The values are the old Stores page's, which bjjeire-tests already selects. */
+export const ShopPageTestIds = {
+  HEADER: 'stores-page-header',
+  HEADER_TITLE: 'stores-page-header-title',
+  HEADER_TOTAL: 'stores-page-header-total',
+} as const
+
 export const MerchFeaturedTestIds = {
   SECTION: 'merch-featured',
   LIST: 'merch-featured-list',

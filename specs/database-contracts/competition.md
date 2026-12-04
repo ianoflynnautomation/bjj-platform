@@ -1,5 +1,7 @@
 # Database contract: Competition
 
+**Status**: **Withdrawn (spec 006, 2026-12-03).** The API no longer reads or writes `Competition`, creates its indexes or seeds it. The collection stays until the operator archives it and, after a week with no reads, drops it ([docs/directory-archive.md](../../docs/directory-archive.md), [ADR-0020](../../docs/adr/0020-retire-the-irish-directory.md)). The rest of this file records the shape of the archived data; the Java class it names no longer exists.
+
 **Collection**: `Competition`
 **Java**: `com.bjjeire.api.competition.Competition`
 **Seeder template**: `seeder/data/competitions/_template.json`

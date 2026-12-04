@@ -1,6 +1,6 @@
 # ADR-0016: BJJ Éire merch sells to guests, with its own signed webhook
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by [ADR-0020](0020-retire-the-irish-directory.md) (the directory sections are retired)
 - **Date:** 2026-11-18
 - **Applies to:** `common/ApiRoutes.java` (`PRODUCT`, `ORDER`, `isMerchFeaturePath`), `common/StripeMetadata.java`, `common/StripeSignature.java`, `config/SecurityConfig.java` (`merchRules`), `config/ReadOnlyModeFilter.java`, `web/MerchFeatureGateFilter.java`, `web/FeatureFlag.MERCH`, `bjjeire.stripe.shop-webhook-secret`, `bjjeire.order.*`, and the `product` and `order` packages as they land
 - **Amends:** constitution principles II and V (1.2.0 → 1.3.0)

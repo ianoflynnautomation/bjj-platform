@@ -25,10 +25,10 @@ rankings are built from the snapshot fields here, never from `Account`
 | `holdExpiresAt` | `holdExpiresAt` | Instant \| absent | now + 30 minutes on creation (`bjjeire.registration.hold`); unset when the sign-up leaves `AWAITING_PAYMENT`. The Checkout Session expires 2 minutes later |
 | `unpaidSlot` | `unpaidSlot` | 0 \| 1 \| absent | while `AWAITING_PAYMENT`; unset when it leaves that status. Unique per competitor and competition, so at most two unpaid sign-ups exist at once (FR-041) |
 | `displayName` | `displayName` | string | first and last name, copied from the profile; `Former competitor` after account deletion |
-| `academy` | `academy` | `Academy` \| null | `gymId` and `name`, copied from the profile |
+| `academy` | `academy` | `Academy` \| null | `name`, copied from the profile. A `gymId` from before spec 006 stays as history; nothing reads it |
 | `affiliation` | `affiliation` | string \| null | copied from the profile |
-| `academyKey` | `academyKey` | string \| null | `gym:<gymId>`, or `name:<name trimmed, lower-cased, spaces collapsed>` (research R8) |
-| `affiliationKey` | `affiliationKey` | string \| null | the affiliation trimmed, lower-cased, spaces collapsed |
+| `academyKey` | `academyKey` | string \| null | Always `name:<normalised name>`. Normalisation: trim; collapse whitespace; lower-case; strip accents (spec 006; `bjjeirecompetition.AcademyNames`). Start-up rewrites any stored key that differs, including the former `gym:<gymId>` keys, from the stored name (`#9012`) |
+| `affiliationKey` | `affiliationKey` | string \| null | The affiliation normalised the same way, with no prefix. Rewritten at start-up the same way |
 | `profileMismatch` | `profileMismatch` | boolean | true when the profile's belt or gender no longer matches the division |
 | `acceptedPublicListingAt` | `acceptedPublicListingAt` | Instant | FR-012 |
 | `acceptedTermsAt` | `acceptedTermsAt` | Instant | FR-012, terms of entry and waiver |
@@ -106,6 +106,7 @@ a failed refund `refund-<id>-<attempts>`).
 
 `bjjeirecompetition` and `account` read this collection by name, so they do not depend on `registration`, which depends on them. Keep these fields and their meaning:
 
+- `bjjeirecompetition.AcademySuggestionServiceImpl`: `status` and `academy.name` of `CONFIRMED` sign-ups, for academy suggestions (`#9013`).
 - `bjjeirecompetition.MongoDivisionSignUps`: `competitionId`, `divisionId`, `active` (division removal, `#5005`); `_id`, `status`, `displayName`, `academy.name`, `affiliation`, `academyKey`, `affiliationKey` (results and leaderboard).
 - `account.AccountServiceImpl`: `accountId` (string or ObjectId), `active` (account deletion guard); `_id`, `competitionId`, `status` (medal history, `#5039`: only `CONFIRMED` sign-ups count as entered).
 

@@ -29,6 +29,7 @@ and flipping the old one's status — not editing it.
 | [0017](0017-event-publication-registry-outbox.md) | After-commit work runs from an event publication registry in MongoDB (a replica set) | Accepted |
 | [0018](0018-order-access-key-kept-until-confirmed.md) | An order's access key is kept until the order is confirmed, so the confirmation mail can link to it | Superseded by [0019](0019-one-account-orders-read-through-it.md) |
 | [0019](0019-one-account-orders-read-through-it.md) | One BJJ Éire account for competitions and merch; orders are read only through it | Accepted |
+| [0020](0020-retire-the-irish-directory.md) | Retire the Irish directory; Competitions and Shop are BJJ Éire's own, old links land on a closure page | Accepted |
 
 ## Adding one
 

@@ -5,8 +5,6 @@ import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
 import com.bjjeire.api.bjjeirecompetition.CompetitionMedals;
 import com.bjjeire.api.bjjeirecompetition.ResultService;
-import com.bjjeire.api.gym.Gym;
-import com.bjjeire.api.gym.GymStatus;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.time.Duration;
@@ -97,7 +95,7 @@ public class AccountServiceImpl implements AccountService {
                 .setOnInsert("createdBy", user);
         // Absent competitor details are left as stored: a basic-details save never erases them (research R11).
         if (command.competitorDetails() != null) {
-            update.set("competitorDetails", competitorDetails(caller, command.competitorDetails()));
+            update.set("competitorDetails", competitorDetails(command.competitorDetails()));
         }
 
         Account before;
@@ -306,42 +304,27 @@ public class AccountServiceImpl implements AccountService {
         return id instanceof ObjectId objectId ? objectId.toHexString() : String.valueOf(id);
     }
 
-    private CompetitorDetails competitorDetails(AccountIdentity caller, SaveCompetitorDetailsCommand command) {
+    private static CompetitorDetails competitorDetails(SaveCompetitorDetailsCommand command) {
         return new CompetitorDetails(
                 blankToNull(command.middleName()),
                 command.nationality(),
                 command.dateOfBirth(),
                 command.gender(),
                 command.belt(),
-                resolveAcademy(caller, command.academy()),
+                resolveAcademy(command.academy()),
                 blankToNull(command.affiliation()),
                 blankToNull(command.phone()),
                 trimmed(command.address()));
     }
 
-    private Academy resolveAcademy(AccountIdentity caller, SaveCompetitorDetailsCommand.AcademyChoice choice) {
+    private static Academy resolveAcademy(SaveCompetitorDetailsCommand.AcademyChoice choice) {
         if (choice == null) {
             return null;
         }
         if (choice.gymId() != null) {
-            Gym gym = mongoTemplate.findById(choice.gymId(), Gym.class);
-            if (gym == null || gym.getStatus() != GymStatus.Active) {
-                // A gym chosen while it was listed stays, so leaving the directory does not block later saves.
-                Account existing = find(caller);
-                Academy kept = existing == null || existing.getCompetitorDetails() == null
-                        ? null
-                        : existing.getCompetitorDetails().academy();
-                if (kept != null && choice.gymId().equals(kept.gymId())) {
-                    return kept;
-                }
-                throw ApiProblems.validation(
-                        "CompetitorDetails.Academy.GymId",
-                        "There is no gym with this id in the directory.",
-                        "UNKNOWN_GYM");
-            }
-            return new Academy(gym.getId(), gym.getName());
+            throw ApiProblems.academyGymRetired("CompetitorDetails.Academy.GymId");
         }
-        return new Academy(null, choice.name().trim());
+        return new Academy(choice.name().trim());
     }
 
     private static Query identityQuery(AccountIdentity caller) {

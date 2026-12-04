@@ -178,8 +178,14 @@ public class SeederRunner implements CommandLineRunner, ExitCodeGenerator {
             System.err.printf(
                     "ERROR: Unknown collection '%s'. Valid values: %s%n",
                     filter,
-                    String.join(
-                            ", ", available.stream().map(SeederCollection::name).toList()));
+                    available.isEmpty()
+                            // Production has had no seed since the Irish directory was retired (spec 006).
+                            ? "none outside the test dataset (SEED_DATASET=test)"
+                            : String.join(
+                                    ", ",
+                                    available.stream()
+                                            .map(SeederCollection::name)
+                                            .toList()));
             return null;
         }
         return matched;

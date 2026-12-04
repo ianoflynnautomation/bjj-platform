@@ -75,11 +75,8 @@ describe('profile form', () => {
     })
   })
 
-  // #5008
-  it('given each academy choice, when validated, then a directory gym or a typed name is needed, and none needs nothing', () => {
-    expect(
-      validateProfileForm(filled({ academyMode: 'directory' }), TODAY)
-    ).toEqual({ academyGymId: validation.academyGymRequired })
+  // #9013
+  it('given each academy choice, when validated, then a typed name is needed, and none needs nothing', () => {
     expect(validateProfileForm(filled({ academyName: '  ' }), TODAY)).toEqual({
       academyName: validation.academyNameRequired,
     })
@@ -97,17 +94,8 @@ describe('profile form', () => {
     })
   })
 
-  // #5008
-  it('given each academy choice, when saved, then the command names the gym, the typed name, or no academy', () => {
-    expect(
-      toSaveAccountCommand(
-        filled({
-          academyMode: 'directory',
-          academyGymId: 'gym-1',
-          academyName: 'Directory Gym',
-        })
-      ).competitorDetails?.academy
-    ).toEqual({ gymId: 'gym-1' })
+  // #9013
+  it('given each academy choice, when saved, then the command names the typed name, or no academy', () => {
     expect(
       toSaveAccountCommand(filled({ academyName: '  My Garage ' }))
         .competitorDetails?.academy
@@ -134,19 +122,19 @@ describe('profile form', () => {
     })
   })
 
-  it('given a saved profile, when the form opens, then it shows the saved values and how the academy was chosen', () => {
+  // #9012: an academy once picked from the directory opens as its typed name.
+  it('given a saved profile, when the form opens, then it shows the saved values and the academy as a typed name', () => {
     expect(
       profileFormFrom(
         createAccount({
           competitorDetails: createCompetitorDetails({
-            academy: { gymId: 'gym-1', name: 'Directory Gym' },
+            academy: { name: 'Directory Gym' },
           }),
         })
       )
     ).toMatchObject({
       firstName: 'Aoife',
-      academyMode: 'directory',
-      academyGymId: 'gym-1',
+      academyMode: 'typed',
       academyName: 'Directory Gym',
       affiliation: 'Alliance',
     })

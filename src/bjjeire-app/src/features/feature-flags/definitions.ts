@@ -23,42 +23,6 @@ export interface FeatureFlagDefinition {
 }
 
 export const FEATURE_FLAGS = {
-  BjjEvents: {
-    key: 'BjjEvents',
-    defaultValue: false,
-    description: 'Public BJJ events directory page (/events).',
-    addedAt: '2025-09-01',
-  },
-  Gyms: {
-    key: 'Gyms',
-    defaultValue: false,
-    description: 'Public gym directory page (/gyms).',
-    addedAt: '2025-09-01',
-  },
-  Competitions: {
-    key: 'Competitions',
-    defaultValue: false,
-    description: 'Public competitions page (/competitions).',
-    addedAt: '2025-09-01',
-  },
-  Stores: {
-    key: 'Stores',
-    defaultValue: false,
-    description: 'Store directory on the Shop page (/shop).',
-    addedAt: '2025-09-01',
-  },
-  GymsMap: {
-    key: 'GymsMap',
-    defaultValue: false,
-    description: 'Map view on the gym directory (/gyms?view=map).',
-    addedAt: '2026-11-01',
-  },
-  EventsMap: {
-    key: 'EventsMap',
-    defaultValue: false,
-    description: 'Map view on the events page (/events?view=map).',
-    addedAt: '2026-11-05',
-  },
   BjjEireCompetitions: {
     key: 'BjjEireCompetitions',
     defaultValue: false,

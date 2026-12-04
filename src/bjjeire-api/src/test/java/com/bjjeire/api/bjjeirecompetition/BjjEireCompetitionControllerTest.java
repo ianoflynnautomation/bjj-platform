@@ -41,12 +41,15 @@ class BjjEireCompetitionControllerTest {
     @Mock
     private BjjEireCompetitionService bjjEireCompetitionService;
 
+    @Mock
+    private AcademySuggestionService academySuggestionService;
+
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(
-                        new BjjEireCompetitionController(bjjEireCompetitionService),
+                        new BjjEireCompetitionController(bjjEireCompetitionService, academySuggestionService),
                         new BjjEireCompetitionAdminController(bjjEireCompetitionService))
                 .setControllerAdvice(new ApiExceptionHandler())
                 .build();

@@ -15,27 +15,8 @@ import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
 import com.bjjeire.api.bjjeirecompetition.Discipline;
 import com.bjjeire.api.bjjeirecompetition.Division;
 import com.bjjeire.api.bjjeirecompetition.Gender;
-import com.bjjeire.api.common.County;
 import com.bjjeire.api.common.GeoCoordinates;
 import com.bjjeire.api.common.Location;
-import com.bjjeire.api.common.SocialMedia;
-import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.competition.CompetitionRepository;
-import com.bjjeire.api.event.BjjEvent;
-import com.bjjeire.api.event.BjjEventRepository;
-import com.bjjeire.api.event.BjjEventSchedule;
-import com.bjjeire.api.event.BjjEventSession;
-import com.bjjeire.api.event.BjjEventType;
-import com.bjjeire.api.event.EventStatus;
-import com.bjjeire.api.event.Organizer;
-import com.bjjeire.api.event.PricingModel;
-import com.bjjeire.api.event.PricingType;
-import com.bjjeire.api.event.ScheduleKind;
-import com.bjjeire.api.gym.ClassCategory;
-import com.bjjeire.api.gym.Gym;
-import com.bjjeire.api.gym.GymRepository;
-import com.bjjeire.api.gym.GymStatus;
-import com.bjjeire.api.gym.TrialOffer;
 import com.bjjeire.api.order.DeliveryAddress;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderLine;
@@ -52,18 +33,13 @@ import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
 import com.bjjeire.api.registration.Payment;
 import com.bjjeire.api.registration.PaymentStatus;
 import com.bjjeire.api.registration.RegistrationStatus;
-import com.bjjeire.api.store.Store;
-import com.bjjeire.api.store.StoreRepository;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 /**
@@ -82,18 +58,6 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
     @LocalServerPort
     private int port;
 
-    @Autowired
-    private GymRepository gymRepository;
-
-    @Autowired
-    private BjjEventRepository bjjEventRepository;
-
-    @Autowired
-    private CompetitionRepository competitionRepository;
-
-    @Autowired
-    private StoreRepository storeRepository;
-
     @BeforeEach
     void targetRunningApi(PactVerificationContext context) {
         if (context != null) {
@@ -107,61 +71,16 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
         context.verifyInteraction();
     }
 
-    @State("gyms exist")
-    void gymsExist() {
-        gymRepository.save(Gym.builder()
-                .name("Pact Gym")
-                .status(GymStatus.Active)
-                .county(County.Dublin)
-                .trialOffer(new TrialOffer(false, null, null, null))
-                .location(location())
-                .socialMedia(new SocialMedia(null, null, null, null))
-                .offeredClasses(List.of(ClassCategory.BJJGiAllLevels))
-                .build());
-    }
-
-    @State("bjj events exist")
-    void bjjEventsExist() {
-        Instant start = Instant.parse("2026-08-01T10:00:00Z");
-        bjjEventRepository.save(BjjEvent.builder()
-                .name("Pact Open Mat")
-                .description("Open training session")
-                .types(List.of(BjjEventType.OpenMat))
-                .organiser(new Organizer("BJJ Eire", "https://bjjeire.com"))
-                .status(EventStatus.Upcoming)
-                .county(County.Dublin)
-                .location(location())
-                .socialMedia(new SocialMedia(null, null, null, null))
-                .schedule(new BjjEventSchedule(
-                        ScheduleKind.FixedDates,
-                        start,
-                        Instant.parse("2026-08-01T12:00:00Z"),
-                        List.of(new BjjEventSession(
-                                start, null, LocalTime.of(10, 0), LocalTime.of(12, 0), "Session 1", null))))
-                .pricingOptions(List.of(new PricingModel(PricingType.Free, null, null, BigDecimal.ZERO, null, null)))
-                .active(true)
-                .build());
-    }
-
-    @State("competitions exist")
-    void competitionsExist() {
-        competitionRepository.save(Competition.builder()
-                .slug("pact-open")
-                .name("Pact Open")
-                .websiteUrl("https://example.com/pact-open")
-                .startDate(Instant.parse("2026-08-01T09:00:00Z"))
-                .endDate(Instant.parse("2026-08-02T18:00:00Z"))
-                .isActive(true)
-                .build());
-    }
-
-    @State("stores exist")
-    void storesExist() {
-        storeRepository.save(Store.builder()
-                .name("Pact Store")
-                .websiteUrl("https://example.com/store")
-                .isActive(true)
-                .build());
+    @State("confirmed sign-ups name academies")
+    void confirmedSignUpsNameAcademies() {
+        // Spec 006, #9013: suggestions come from confirmed sign-ups only.
+        mongoTemplate.insert(
+                new org.bson.Document("competitionId", "0123456789abcdef0123aaaa")
+                        .append("divisionId", "d1")
+                        .append("status", "CONFIRMED")
+                        .append("displayName", "Pact Competitor")
+                        .append("academy", new org.bson.Document("name", "Gym X")),
+                BjjEireCompetitionRegistration.ENTITY_NAME);
     }
 
     @State("a published product exists")
@@ -272,7 +191,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                         LocalDate.parse("1990-04-12"),
                         Gender.FEMALE,
                         Belt.BLUE,
-                        new Academy(null, "Team X"),
+                        new Academy("Team X"),
                         "Alliance",
                         null,
                         null))
@@ -378,7 +297,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                 .status(RegistrationStatus.CONFIRMED)
                 .active(Boolean.TRUE)
                 .displayName(name)
-                .academy(new Academy(null, academy))
+                .academy(new Academy(academy))
                 .academyKey("name:" + academy.toLowerCase(java.util.Locale.ROOT))
                 .affiliation(affiliation)
                 .affiliationKey(affiliation.toLowerCase(java.util.Locale.ROOT))
@@ -419,7 +338,7 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                 .active(Boolean.TRUE)
                 .holdExpiresAt(status == RegistrationStatus.AWAITING_PAYMENT ? FIXED_NOW.plusSeconds(1800) : null)
                 .displayName("Aoife Byrne")
-                .academy(new Academy(null, "Team X"))
+                .academy(new Academy("Team X"))
                 .affiliation("Alliance")
                 .payment(Payment.builder()
                         .checkoutSessionId("cs_test_pact")

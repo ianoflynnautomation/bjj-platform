@@ -1,29 +1,12 @@
 feature: competitions
+# The competition directory (/api/v1/competition, flag Competitions) is withdrawn by spec 006 (2026-12-03): for one
+# release every method answers 410 urn:bjjeire:directory-closed (specs/stc/platform/contract.yaml), then the route goes.
+# /competitions shows BJJ Éire competitions only, on BjjEireCompetitions (#9006).
 openapi:
   served: /v3/api-docs
   artifact: ghcr.io/<owner>/bjjeire-openapi-contract
-  routes:
-    - method: GET
-      path: /api/v1/competition
-      auth: public
-      response: PagedResponse<CompetitionDto>
-pagination:
-  page: 1-based
-  pageSize: max 100
-filters:
-  includeInactive: boolean, default false
-  name_search: client-side only
-sort: startDate ascending, then name
-invariants:
-  - listing_excludes: inactive and endDate < now unless includeInactive
-  - feature_flag: Competitions fail-closed
-  - cache_tag: COMPETITIONS_TAG
-  - writes: not mapped on CompetitionController (living spec FR-004 is ahead of the API)
 pointers:
-  database: specs/database-contracts/competition.md
   feature_spec: specs/features/competitions.md
-  pact: src/bjjeire-app/src/contracts/pact/competition.pact.test.ts
-  msw: src/bjjeire-app/src/testing/msw/handlers/competitions.ts
   generated_types: src/bjjeire-app/src/types/generated/api.ts
   ui_strings: src/bjjeire-app/src/config/ui-content.ts
   test_ids: src/bjjeire-app/src/constants/competitionDataTestIds.ts
@@ -234,8 +217,8 @@ bjjeire_competitions:
       notes: see stripe-webhook.md; excluded from the published SPA Pact
 
   invariants:
-    - existing_directory: no change to /api/v1/{gym,bjjevent,competition,store}; competitor tokens are refused on their writes ("#5036", "#5037")
-    - read_only_mode: ReadOnlyModeFilter still blocks directory writes; competition, competitor and registration routes skip it and obey the BjjEireCompetitions flag ("#5038")
+    - organiser_writes: competitor tokens are refused on the organiser's writes ("#5037"); "#5036" is withdrawn with the directory (spec 006)
+    - read_only_mode: competition, competitor and registration routes skip ReadOnlyModeFilter and obey the BjjEireCompetitions flag ("#5038")
     - privacy: no public response carries email, dateOfBirth, phone, address, nationality or accountId
     - ownership: a competitor route addressed by id returns 403 unless the registration belongs to the caller
     - money: integer cents, EUR; amounts are never taken from the client

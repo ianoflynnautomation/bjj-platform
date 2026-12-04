@@ -10,7 +10,7 @@ status: living (directory); draft (BJJ Éire competitions, slice 5 not built)
 
 # STC: Competitions
 
-**Requirements**: `bjjeire/requirements` · epic `&3` (`#3001`–`#3017`) · epic `&11` (`#5001`–`#5042`)
+**Requirements**: `bjjeire/requirements` · epic `&3` (`#3001`–`#3017`; `#3001`–`#3005` withdrawn by spec 006) · epic `&11` (`#5001`–`#5042`; `#5036` withdrawn and `#5008` superseded by `#9013`, spec 006)
 
 ## User intent
 
@@ -27,6 +27,8 @@ Narrative SSOT: [specs/features/competitions.md](../../features/competitions.md)
 
 ### `#3001` — List published competitions (P1)
 
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
+
 Given published competitions exist,
 When a client calls `GET /api/v1/competition`,
 Then the response is `PagedResponse<CompetitionDto>` ordered by start date
@@ -36,6 +38,8 @@ And expired and inactive competitions are excluded.
 **Owns**: T2 `CompetitionMongoRepositoryIT`.
 
 ### `#3002` — Include inactive (admin-style query)
+
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
 
 Given expired or inactive competitions exist,
 When `includeInactive=true`,
@@ -47,6 +51,8 @@ Then the API returns 400.
 
 ### `#3003` — Client-side name search (P1)
 
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
+
 Given a loaded competitions page,
 When the visitor types a name,
 Then only matching cards remain.
@@ -55,6 +61,8 @@ Then only matching cards remain.
 
 ### `#3004` — Empty, error, pagination (P2)
 
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
+
 Given no competitions / 500,
 When the visitor is on Competitions,
 Then the matching empty or error state is shown.
@@ -62,6 +70,8 @@ Then the matching empty or error state is shown.
 **Owns**: T4 page integration.
 
 ### `#3005` — Unique slug and expiry (P1)
+
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
 
 `slug` is unique (critical index). `expiresAt` is `endDate + 2y`.
 
@@ -150,6 +160,8 @@ Until the feature is complete, criteria that are not built are defined in
 ## BJJ Éire competitions: acceptance criteria
 
 ### `#5036` — Directory stays readable without an account (P1)
+
+> **Withdrawn by spec 006 (2026-12-03).** The directory is retired ([platform](../platform/spec.md)); the id is kept and nothing tests it.
 
 Given a visitor who is not signed in,
 When they read gyms, events, competitions and stores, with the competition flag on or off,
@@ -242,6 +254,8 @@ And before the first save it answers 200 with `saved: false`, the email from the
 **Owns**: T1 `SaveAccountCommandTest`; T2 `AccountIT`; T0 `account.pact.test.ts`; T3 `profile-form.unit.test.ts`; T4 `profile-page.integration.test.tsx`; T6 planned.
 
 ### `#5008` — Academy from the directory, typed, or none; affiliation separate (P1)
+
+> **Superseded by [`#9013`](../platform/spec.md)** (spec 006): an academy is a typed name with suggestions, or none; a directory gym id is refused with 400 `ACADEMY_GYM_RETIRED`.
 
 Given a competitor choosing an academy,
 When they search the gym directory and pick a gym, or type a name, or choose "no academy",

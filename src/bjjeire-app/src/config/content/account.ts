@@ -43,18 +43,12 @@ export const account = {
     choose: 'Choose...',
     teamHeading: 'Academy and affiliation',
     academy: 'Academy',
-    academyDirectory: 'My academy is in the BJJ Éire gym directory',
-    academyTyped: 'My academy is not listed',
+    academyTyped: 'I train at an academy',
     academyNone: 'No academy',
-    academySearch: 'Search the gym directory',
-    academySearchPlaceholder: 'Start typing a gym name',
-    academySearchEmpty:
-      'No gym matches. Choose "My academy is not listed" to type its name.',
-    academyLoadFailed:
-      'The gym directory could not be loaded. Type your academy name instead.',
-    academySelected: 'Selected',
-    academyChange: 'Change',
     academyName: 'Academy name',
+    academyNameHint:
+      'Type its name. Names other competitors have used are suggested as you type.',
+    academySuggestions: 'Academy names other competitors have used',
     affiliation: 'Affiliation (optional)',
     affiliationHint:
       'The wider team your academy belongs to, if any. Points are also ranked per affiliation.',
@@ -76,7 +70,6 @@ export const account = {
     dateOfBirthPast: 'Your date of birth must be in the past.',
     genderRequired: 'Choose your gender.',
     beltRequired: 'Choose your belt.',
-    academyGymRequired: 'Choose your gym from the directory.',
     academyNameRequired: 'Type your academy name.',
     teamTooLong: 'Academy and affiliation names can be at most 80 characters.',
     phoneInvalid:

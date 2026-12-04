@@ -18,11 +18,11 @@ does not use.
 
 ### II. Package-by-feature (NON-NEGOTIABLE)
 
-The Java API is one flat package per feature (`event`, `gym`, `competition`,
-`store`, for BJJ Éire competitions `bjjeirecompetition`, `registration`,
-for BJJ Éire merch `product`, `order`, and the public's `account` for both) holding controller, service, DTOs, domain, mapper, validator, and
-repository together. Shared code lives only in `common`, `audit`,
-`deactivation`, `web`, `config`, and `seeder`. New backend types go in their
+The Java API is one flat package per feature (for BJJ Éire competitions
+`bjjeirecompetition`, `registration`, for BJJ Éire merch `product`, `order`,
+and the public's `account` for both) holding controller, service, DTOs,
+domain, mapper, validator, and repository together. Shared code lives only in
+`common`, `audit`, `web`, `config`, and `seeder`. New backend types go in their
 feature package. See ADR-0001.
 
 ### III. Contracts are artifacts, not comments
@@ -47,8 +47,7 @@ without a failing test already in place.
 
 ### V. Public reads, authenticated writes, fail-closed flags
 
-List/get endpoints of the directory are public. Directory
-create/update/delete require the admin's Entra JWT
+Public reads need no token. Admin writes require the admin's Entra JWT
 (`Authorization: Bearer`, scope `access_as_writer`). That rule is the
 catch-all: any write not named below needs the admin authority.
 
@@ -57,8 +56,7 @@ Members of the public have one kind of account (ADR-0012, ADR-0019):
 - **Account routes** (`/api/v1/account`, `/api/v1/registration`)
   require a token from the account issuer (`ROLE_ACCOUNT`). An account
   holder may read and change only their own account, sign-ups and orders,
-  and has no authority over the directory, the shop or BJJ Éire
-  competitions. Account routes are governed by `BjjEireCompetitions` OR
+  and has no authority over the shop or BJJ Éire competitions. Account routes are governed by `BjjEireCompetitions` OR
   `Merch`; registration routes by `BjjEireCompetitions`. Organiser account
   routes (`/api/v1/account/admin`) need the admin authority and come before
   every account pattern.
@@ -80,7 +78,7 @@ Two more kinds of write serve BJJ Éire competitions and merch:
 BJJ Éire competition and registration routes are governed by the
 `BjjEireCompetitions` flag, product and order routes by the `Merch` flag, and
 account routes by either,
-not by read-only mode. Read-only mode keeps protecting the directory.
+not by read-only mode.
 
 Feature flags fail closed: a failed flag fetch redirects feature routes to
 `/about`. Agents must not "fix" that by stubbing flags in production code.
@@ -177,4 +175,13 @@ data moves. In-flight specs read "competitor account" as "account"; a spec
 that adds a write says which of four kinds it is (admin, account, guest
 order, signed webhook).
 
-**Version**: 1.4.0 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-11-29
+### Amendment 1.4.1 (2026-12-03)
+
+Patch: the Irish directory retired (spec 006, ADR-0020); no principle
+changes. Principle II drops the `event`, `gym`, `competition`, `store` and
+`deactivation` packages. Principle V drops the public directory reads and
+the read-only-mode clause that named the directory; the admin catch-all
+stays for the remaining admin writes. Migration: in-flight specs no longer
+reference gym, event, store or the competition directory.
+
+**Version**: 1.4.1 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-12-03

@@ -9,16 +9,15 @@ describe('resolveFlags', () => {
 
   it('given overlapping layers, when flags are resolved, then later layers win', () => {
     const result = resolveFlags([
-      { Gyms: true, Stores: true },
-      { Stores: false },
+      { BjjEireCompetitions: true, Merch: true },
+      { Merch: false },
     ])
-    expect(result.Gyms).toBe(true)
-    expect(result.Stores).toBe(false)
+    expect(result.BjjEireCompetitions).toBe(true)
+    expect(result.Merch).toBe(false)
   })
 
   it('given layers missing some flags, when flags are resolved, then absent flags keep their defaults', () => {
-    const result = resolveFlags([{ Gyms: true }])
-    expect(result.BjjEvents).toBe(DEFAULT_FLAGS.BjjEvents)
-    expect(result.Competitions).toBe(DEFAULT_FLAGS.Competitions)
+    const result = resolveFlags([{ BjjEireCompetitions: true }])
+    expect(result.Merch).toBe(DEFAULT_FLAGS.Merch)
   })
 })

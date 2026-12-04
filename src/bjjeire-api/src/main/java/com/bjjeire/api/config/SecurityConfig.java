@@ -124,12 +124,18 @@ public class SecurityConfig {
                                     "/swagger-ui/**",
                                     "/v3/api-docs/**")
                             .permitAll()
+                            .requestMatchers(HttpMethod.GET, ApiRoutes.DONATE + "/**")
+                            .permitAll()
+                            // The retired Irish directory answers 410 to everyone on every method, so a write gets
+                            // 410 and not 401 (spec 006, #9004). Delete with RetiredDirectoryController.
                             .requestMatchers(
-                                    HttpMethod.GET,
+                                    ApiRoutes.BJJ_EVENT,
                                     ApiRoutes.BJJ_EVENT + "/**",
+                                    ApiRoutes.COMPETITION,
                                     ApiRoutes.COMPETITION + "/**",
-                                    ApiRoutes.DONATE + "/**",
+                                    ApiRoutes.GYM,
                                     ApiRoutes.GYM + "/**",
+                                    ApiRoutes.STORE,
                                     ApiRoutes.STORE + "/**")
                             .permitAll();
                     accountAndCompetitionRules(authorize, writerAuthority, accountHolder);

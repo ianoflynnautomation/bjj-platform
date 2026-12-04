@@ -42,8 +42,8 @@ public interface RegistrationAdminService {
     /**
      * Rewrites the academy or affiliation of every sign-up of this competition whose key is one of {@code fromKeys}.
      *
-     * @throws org.springframework.web.server.ResponseStatusException 404 for an unknown competition; 400 for a gym on
-     *     an affiliation merge or a gym not in the directory
+     * @throws org.springframework.web.server.ResponseStatusException 404 for an unknown competition; 400
+     *     {@code ACADEMY_GYM_RETIRED} when the command still names a directory gym
      */
     TeamMergeDto mergeTeams(String competitionId, MergeTeamsCommand command);
 }
