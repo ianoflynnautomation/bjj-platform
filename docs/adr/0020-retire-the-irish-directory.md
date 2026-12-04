@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-03
-- **Applies to:** `web.RetiredDirectoryController`, `common.ApiRoutes` (`GYM`, `BJJ_EVENT`, `STORE`, `COMPETITION`), `config.SecurityConfig`, `config.ReadOnlyModeFilter`, `config.MongoIndexInitializer` (academy keys), `bjjeirecompetition.AcademyNames`, `web.FeatureFlag`; the SPA's `config/paths.ts` (`legacyRedirects`), `config/features.ts`, `pages/DirectoryClosedPage.tsx`, `Caddyfile`; [specs/006-retire-irish-directory/](../../specs/006-retire-irish-directory/). Amends [ADR-0015](0015-bjjeire-competitions-inside-competitions.md) and [ADR-0016](0016-bjjeire-merch-guest-checkout.md). Constitution 1.4.1.
+- **Applies to:** `common.ApiRoutes`, `config.SecurityConfig`, `config.ReadOnlyModeFilter`, `config.MongoIndexInitializer` (academy keys), `bjjeirecompetition.AcademyNames`, `web.FeatureFlag`; the SPA's `config/paths.ts` (`legacyRedirects`), `config/features.ts`, `pages/DirectoryClosedPage.tsx`, `Caddyfile`; [specs/006-retire-irish-directory/](../../specs/006-retire-irish-directory/). Amends [ADR-0015](0015-bjjeire-competitions-inside-competitions.md) and [ADR-0016](0016-bjjeire-merch-guest-checkout.md). Constitution 1.4.1.
 
 ## Context
 
@@ -32,7 +32,7 @@ redirect to `/directory-closed`, which says the directory closed and links to
 what is on. It is out of the site map and `noindex`, as a meta tag and as
 Caddy's `X-Robots-Tag` header.
 
-**Old API routes answer 410 for one release.** `RetiredDirectoryController`
+**Old API routes answered 410 for one release, then went.** (Done: release 2.0.0 answered 410; tasks.md T055 removed the controller, the four route constants and their rules, so the routes now answer as any unknown address.) `RetiredDirectoryController`
 answers every method on the four directory prefixes with
 `urn:bjjeire:directory-closed`, to everyone, ahead of read-only mode. It is
 hidden from OpenAPI, and the removed paths are recorded in

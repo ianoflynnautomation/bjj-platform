@@ -91,13 +91,13 @@ _GATE: must pass before research. Re-checked after design._
 | No CI job left out of the aggregator (ADR-0003) | **Pass** | `java_platform`, `platform_image` and `web_platform` jobs join `pr_complete.needs` and `main_complete.needs` |
 | Three themes, no ad-hoc strings (ADR-0011, ADR-0008) | **Pass** | Themes unchanged. Tenant name comes from runtime config, shown through `ui-content.ts` placeholders |
 | No new cloud stack (`azd`, Cosmos, Container Apps) | **Pass** | AKS + Flux + in-cluster MongoDB stay. The Percona Operator replaces the hand-rolled StatefulSet chart, which needs an ADR |
-| Principle V: public reads, authenticated writes | **Violation, justified** | Write kinds change. See Complexity Tracking and ADR-0023 |
-| Principle II: a fixed list of shared and feature packages, one API | **Violation, justified** | Adds a second deployable (the control plane). ADR-0020 |
-| `VITE_APP_*` baked at build (ADR-0006) | **Violation, justified** | Superseded by runtime config. ADR-0025 |
-| Principle IV: test-first, deterministic tests | **Pass, with an advisory tier** | AI safety tests are deterministic and gate PRs. Model-quality tests run advisory, outside the aggregator, as ADR-0005 does for flakes (ADR-0029) |
-| A new external dependency on an AI model provider | **Needs an ADR** | ADR-0028. Organisation data stays in its region (FR-077) |
+| Principle V: public reads, authenticated writes | **Violation, justified** | Write kinds change. See Complexity Tracking and ADR-0024 |
+| Principle II: a fixed list of shared and feature packages, one API | **Violation, justified** | Adds a second deployable (the control plane). ADR-0021 |
+| `VITE_APP_*` baked at build (ADR-0006) | **Violation, justified** | Superseded by runtime config. ADR-0026 |
+| Principle IV: test-first, deterministic tests | **Pass, with an advisory tier** | AI safety tests are deterministic and gate PRs. Model-quality tests run advisory, outside the aggregator, as ADR-0005 does for flakes (ADR-0030) |
+| A new external dependency on an AI model provider | **Needs an ADR** | ADR-0029. Organisation data stays in its region (FR-077) |
 
-**Gate result**: passes, provided ADR-0020 to ADR-0029 and constitution amendment **1.5.0** (which adds principle VI, "AI acts as the user") are merged **before** the first `/build-feature` of sub-record 007. Sub-record 006 (retiring the directory) needs no amendment, only an ADR-0002 breaking change.
+**Gate result**: passes, provided ADR-0021 to ADR-0030 and constitution amendment **1.5.0** (which adds principle VI, "AI acts as the user") are merged **before** the first `/build-feature` of sub-record 007. Sub-record 006 (retiring the directory) shipped as release 2.0.0 with ADR-0020 and the constitution patch 1.4.1, which changed no principle.
 
 **Post-design re-check (after Phase 1)**:
 - `data-model.md` keeps one database per tenant and stores no cross-tenant data outside the control plane.
@@ -106,18 +106,20 @@ _GATE: must pass before research. Re-checked after design._
 
 ## Decisions to record (before building)
 
+> Numbering: ADR-0020 was taken by sub-record 006 ([ADR-0020](../../docs/adr/0020-retire-the-irish-directory.md), retiring the directory, with constitution patch 1.4.1), so the platform decisions are ADR-0021 to ADR-0030 (renumbered 2026-12-04).
+
 | ADR | Decision | Changes |
 |---|---|---|
-| 0020 | A control plane as a second deployable (`src/bjjeire-platform`) | Principle II |
-| 0021 | A namespace per organisation on a regional cluster, a database per organisation on a regional replica set (Percona) | Cloud constraints; replaces `bjj-eire-mongodb` |
-| 0022 | A platform-wide athlete identity (External ID promoted); the athlete–organisation index in the control plane | Extends 0012, 0019 |
-| 0023 | A per-tenant staff issuer: passkeys and one-time links; location-scoped roles; Entra for operators only | Principle V; supersedes 0014's scope (local sign-in becomes the staff issuer's dev mode) |
-| 0024 | Stripe Connect Standard with direct charges and an application fee; Connect events routed by the control plane, fetched by the tenant | Extends 0013, 0016 |
-| 0025 | Runtime SPA config and tenant branding | Supersedes 0006 |
-| 0026 | Release rings across tenants, with a competition-day pin | Extends 0004 |
-| 0027 | Offline competition-day commands: an operation log, idempotent by `opId`, conflicts surfaced to staff | New |
-| 0028 | AI-native foundation: tools from `x-ai-tool` OpenAPI markings, the assistant uses the caller's token, proposal + confirmation for writes, an MCP endpoint per tenant, a regional Claude provider, metering per organisation | New principle VI |
-| 0029 | AI tests: deterministic safety tests gate PRs; model-quality tests are advisory and nightly | Extends 0005's advisory pattern |
+| 0021 | A control plane as a second deployable (`src/bjjeire-platform`) | Principle II |
+| 0022 | A namespace per organisation on a regional cluster, a database per organisation on a regional replica set (Percona) | Cloud constraints; replaces `bjj-eire-mongodb` |
+| 0023 | A platform-wide athlete identity (External ID promoted); the athlete–organisation index in the control plane | Extends 0012, 0019 |
+| 0024 | A per-tenant staff issuer: passkeys and one-time links; location-scoped roles; Entra for operators only | Principle V; supersedes 0014's scope (local sign-in becomes the staff issuer's dev mode) |
+| 0025 | Stripe Connect Standard with direct charges and an application fee; Connect events routed by the control plane, fetched by the tenant | Extends 0013, 0016 |
+| 0026 | Runtime SPA config and tenant branding | Supersedes 0006 |
+| 0027 | Release rings across tenants, with a competition-day pin | Extends 0004 |
+| 0028 | Offline competition-day commands: an operation log, idempotent by `opId`, conflicts surfaced to staff | New |
+| 0029 | AI-native foundation: tools from `x-ai-tool` OpenAPI markings, the assistant uses the caller's token, proposal + confirmation for writes, an MCP endpoint per tenant, a regional Claude provider, metering per organisation | New principle VI |
+| 0030 | AI tests: deterministic safety tests gate PRs; model-quality tests are advisory and nightly | Extends 0005's advisory pattern |
 
 Each needs a row in the `AGENTS.md` table. Constitution amendment 1.5.0 updates principles II and V and the cloud section, and gives the migration line for in-flight specs: "004 finishes as single-tenant; its account becomes the athlete account in 007".
 
@@ -128,12 +130,12 @@ Each sub-record gets its own `/speckit-specify` → `/speckit-plan` → `/specki
 | # | Sub-record | Spec stories / FRs | Ships to | Depends on |
 |---|---|---|---|---|
 | 006 | **Retire the Irish directory** | Story 1, FR-001 to FR-004 | Today's single deployment | Nothing. Can start now |
-| 007 | **Tenant-ready app**: runtime config; staff issuer and roles; locations; Stripe Connect for existing competitions and merch; ShedLock; cache rules; tenant observability; `bjjeirecompetition` → `competition`; BJJ Éire migrated as organisation #1 | FR-021 to FR-023, FR-025, FR-050, FR-061 (identity half), Story 6 | BJJ Éire, still the only tenant, on the EU cluster | 006, ADRs 0020–0025 |
+| 007 | **Tenant-ready app**: runtime config; staff issuer and roles; locations; Stripe Connect for existing competitions and merch; ShedLock; cache rules; tenant observability; `bjjeirecompetition` → `competition`; BJJ Éire migrated as organisation #1 | FR-021 to FR-023, FR-025, FR-050, FR-061 (identity half), Story 6 | BJJ Éire, still the only tenant, on the EU cluster | 006, ADRs 0021–0026 |
 | 008 | **Control plane and provisioning**: platform site, plans, sign-up, platform billing, the `bjj-eire-tenants` ResourceSet, regional Percona Mongo, the US region, operator console, suspension and closure, release rings, the public catalogue | Stories 2 and 3, FR-010 to FR-020, FR-024, FR-026, FR-031 | EU + US, internal test organisations only | 007, terraform and gitops work |
 | 009 | **Competitions hosting**: open entry, check-in and weigh-in, brackets, mats, match scoring, live results, team points per location, offline staff PWA | Story 4, FR-030 to FR-038 | All tenants with Competitions | 007. Its catalogue half needs 008 |
 | 010 | **Memberships**: plans (scoped to locations), join flow, waivers, Billing subscriptions on Connect, past due, freeze, timetable, check-in, promotions, dashboard | Story 5, FR-040 to FR-047 | All tenants with Memberships | 007 |
 | 011 | **Athlete hub**: one page listing an athlete's memberships, sign-ups, results and orders across organisations | Story 7, FR-060, FR-061 | Platform | 008 |
-| 012 | **AI foundation and staff assistant**: provider spike, the `assistant` package, `x-ai-tool` markings, proposal and confirmation, the MCP endpoint, metering and allowance, AI audit, safety and quality tests, translation | Story 8 (`#9071`–`#9073`, `#9076`–`#9078`), FR-070–FR-072, FR-076–FR-082 | BJJ Éire first, then all tenants | 007, ADR-0028, ADR-0029 |
+| 012 | **AI foundation and staff assistant**: provider spike, the `assistant` package, `x-ai-tool` markings, proposal and confirmation, the MCP endpoint, metering and allowance, AI audit, safety and quality tests, translation | Story 8 (`#9071`–`#9073`, `#9076`–`#9078`), FR-070–FR-072, FR-076–FR-082 | BJJ Éire first, then all tenants | 007, ADR-0029, ADR-0030 |
 
 AI features that belong to a module are built in that module's sub-record, on top of 012:
 
@@ -218,7 +220,7 @@ src/bjjeire-app/src/features/
 src/bjjeire-platform-app/                    # 008: platform site, sign-up, operator console, catalogue, athlete hub (011)
 ```
 
-**Structure decision**: the tenant app keeps the existing feature-slice layout. The control plane follows the same layout in its own module (ADR-0020). There's no new layering.
+**Structure decision**: the tenant app keeps the existing feature-slice layout. The control plane follows the same layout in its own module (ADR-0021). There's no new layering.
 
 ## Complexity Tracking
 

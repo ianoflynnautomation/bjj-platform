@@ -24,9 +24,9 @@ class UriServiceTest {
         request.setServerPort(443);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
 
-        String uri = uriService.pageUri(ApiRoutes.BJJ_EVENT, 2, 20);
+        String uri = uriService.pageUri(ApiRoutes.BJJEIRE_COMPETITION, 2, 20);
 
-        assertThat(uri).isEqualTo("https://bjjeire.com" + ApiRoutes.BJJ_EVENT + "?page=2&pageSize=20");
+        assertThat(uri).isEqualTo("https://bjjeire.com" + ApiRoutes.BJJEIRE_COMPETITION + "?page=2&pageSize=20");
     }
 
     @Test
@@ -44,10 +44,10 @@ class UriServiceTest {
         filters.add("types", "Camp");
         filters.add("includeInactive", "true");
 
-        String uri = uriService.pageUri(ApiRoutes.BJJ_EVENT, 2, 20, filters);
+        String uri = uriService.pageUri(ApiRoutes.BJJEIRE_COMPETITION, 2, 20, filters);
 
         assertThat(uri)
-                .isEqualTo("https://bjjeire.com" + ApiRoutes.BJJ_EVENT
+                .isEqualTo("https://bjjeire.com" + ApiRoutes.BJJEIRE_COMPETITION
                         + "?page=2&pageSize=20&county=Dublin&types=OpenMat&types=Camp&includeInactive=true");
     }
 
@@ -59,8 +59,8 @@ class UriServiceTest {
         request.setServerPort(5003);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
 
-        String uri = uriService.pageUri(ApiRoutes.GYM, 1, 10);
+        String uri = uriService.pageUri(ApiRoutes.PRODUCT, 1, 10);
 
-        assertThat(uri).isEqualTo("http://localhost:5003" + ApiRoutes.GYM + "?page=1&pageSize=10");
+        assertThat(uri).isEqualTo("http://localhost:5003" + ApiRoutes.PRODUCT + "?page=1&pageSize=10");
     }
 }

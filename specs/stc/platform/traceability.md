@@ -11,9 +11,9 @@ Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 | `#9002` | T4 SPA (owner) | `__tests__/app-routes.integration.test.tsx` (`AppRoutes: the retired directory`) | `config/paths.ts` (`legacyRedirects`, `directoryClosed`), `App.tsx`, `config/features.ts` (`DirectoryClosedPage`) |
 | `#9002` | T4 SPA | `pages/__tests__/directory-closed-page.integration.test.tsx` (copy and links) | `pages/DirectoryClosedPage.tsx`, `config/content/directory-closed.ts`, `constants/directoryClosedDataTestIds.ts` |
 | `#9003` | T6 (owner) | `bjjeire-tests/specs/features/platform.md` (planned) | running images |
-| `#9004` | T2 IT (owner) | `web/RetiredDirectoryIT.java` (every method, with and without a token; not in `/v3/api-docs`) | `web/RetiredDirectoryController`, `web/ProblemTypes.DIRECTORY_CLOSED`, `config/SecurityConfig` (permitAll on the four prefixes), `common/ApiRoutes.isRetiredDirectoryPath` |
-| `#9004` | T2 IT | `config/BjjEireCompetitionFeatureOffIT.shouldAnswerGoneForRetiredDirectoryWritesInReadOnlyMode` | `config/ReadOnlyModeFilter` |
-| `#9004` | T1 | `config/CrossCuttingFilterTest.readOnlyModeLetsBjjEireCompetitionFeatureAndRetiredDirectoryWritesThroughAndBlocksTheRest` | `config/ReadOnlyModeFilter` |
+| `#9004` | T2 IT (owner) | `web/RetiredDirectoryIT.java` (every method, with and without a token, answers as an address that never existed; not in `/v3/api-docs`) | removed in T055: `web/RetiredDirectoryController`, the four `ApiRoutes` constants, the `SecurityConfig` rule |
+| `#9004` | T2 IT | `config/BjjEireCompetitionFeatureOffIT.shouldTreatRetiredDirectoryWritesLikeAnyUnknownWriteInReadOnlyMode` | `config/ReadOnlyModeFilter` (no exemption left) |
+| `#9004` | T1 | `config/CrossCuttingFilterTest.readOnlyModeLetsBjjEireCompetitionFeatureWritesThroughAndBlocksTheRest` (the retired paths are blocked like any other write) | `config/ReadOnlyModeFilter` |
 | `#9004` | T0 | OpenAPI gate | `contracts/openapi-accepted-breaks.txt` |
 | `#9005` | T3 SPA (owner) | `__tests__/sitemap.unit.test.ts` | `public/sitemap.xml` |
 | `#9005` | T4 SPA | `pages/__tests__/directory-closed-page.integration.test.tsx` (`noindex` meta) | `pages/DirectoryClosedPage.tsx`, `Caddyfile` (`@retiredDirectory` X-Robots-Tag) |

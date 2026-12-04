@@ -111,7 +111,7 @@ package. See [ADR-0001](adr/0001-package-by-feature-api.md).
 | Shared package | Holds |
 |---|---|
 | `common` | `County`, `Location`, `GeoCoordinates`, `PagedResponse`, `PaginationRequest`, `ApiRoutes`, `ApiCache`, `ValidObjectId` |
-| `web` | `ApiExceptionHandler`, `FeatureFlagController`, `DonateController`, `OperationalEndpointController`, and for one release `RetiredDirectoryController` (410 on retired routes, ADR-0020) |
+| `web` | `ApiExceptionHandler`, `FeatureFlagController`, `DonateController`, `OperationalEndpointController` |
 | `config` | Security, Mongo, OpenAPI, rate limiting, read-only mode, request logging, security headers |
 | `audit` | Audit trail |
 | `seeder` | Seed loading, run under the `seeder` Spring profile |

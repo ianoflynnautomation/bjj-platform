@@ -13,8 +13,7 @@ ADR-0001, ADR-0002.
 
 - Routes are the singular lowercase `ApiRoutes` constants
   (`/api/v1/bjjeire-competition`, `/api/v1/registration`, `/api/v1/account`,
-  `/api/v1/product`, `/api/v1/order`). Do not add a PascalCase alias. The
-  retired directory routes answer 410 for one release (`web.RetiredDirectoryController`).
+  `/api/v1/product`, `/api/v1/order`). Do not add a PascalCase alias.
 - List endpoints take `page` (1-based) and `pageSize` (max 100, otherwise the
   default 20) and return `PagedResponse<T>` via `PagedResponses`.
 - A write answered with 405 is `ReadOnlyModeFilter` (on by default), not a

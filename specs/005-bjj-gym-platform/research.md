@@ -69,7 +69,7 @@ They are kept small, and they hold no member data.
 - **Alternatives considered**:
   - The same image under a `platform` Spring profile was rejected: profile mistakes would expose operator routes in tenant environments.
   - A third-party control plane (for example, Kubernetes-only operators with no API) was rejected because sign-up, billing and the operator console need a real application.
-- **Constitution**: adds a deployable and a top-level module. Needs ADR-0020 and amendment 1.5.0 to principle II.
+- **Constitution**: adds a deployable and a top-level module. Needs ADR-0021 and amendment 1.5.0 to principle II.
 
 ## R2. Tenant environment: a namespace per organisation on a shared regional cluster
 
@@ -107,7 +107,7 @@ They are kept small, and they hold no member data.
   - MongoDB Atlas on Azure: managed and with strong backups, but it's a new vendor, and the constitution places MongoDB in-cluster. It stays the fallback if running the operator proves costly, and would need an ADR.
   - Cosmos DB for MongoDB is excluded by the constitution.
   - A Mongo StatefulSet per tenant is too costly.
-- **Note for the ADR (ADR-0021)**: say plainly that "separate data store" means a separate database and user on a shared replica set. A dedicated replica set is an operator action for large chains, not a plan feature at launch.
+- **Note for the ADR (ADR-0022)**: say plainly that "separate data store" means a separate database and user on a shared replica set. A dedicated replica set is an operator action for large chains, not a plan feature at launch.
 
 ## R4. Athlete identity: one platform-wide issuer
 
@@ -117,7 +117,7 @@ They are kept small, and they hold no member data.
 - **Rationale**:
   - It's already built and tested in the `account` package. The email claim is the verified email (ADR-0019).
   - One sign-in across every organisation (spec Q2).
-  - Entra External ID can't be split by region per user. US athletes' sign-in identity sits in an EU tenant, but their gym data stays in the US region (FR-026). That's acceptable, because the identity record is minimal; it is recorded in ADR-0022.
+  - Entra External ID can't be split by region per user. US athletes' sign-in identity sits in an EU tenant, but their gym data stays in the US region (FR-026). That's acceptable, because the identity record is minimal; it is recorded in ADR-0023.
 - **Alternatives considered**:
   - Keycloak per region: self-run and stateful.
   - Auth0 or Clerk: a new vendor and cost per active user.
@@ -141,7 +141,7 @@ They are kept small, and they hold no member data.
   - Staff in the athlete issuer: rejected by the owner.
   - Passwords + TOTP: more support burden and more breach risk.
 - **Later**: OIDC federation to a chain's own Google Workspace or Entra, as an add-on.
-- **Constitution**: principle V changes from "admin Entra JWT + account issuer" to "staff issuer (per tenant) + athlete issuer (platform) + signed webhooks / forwarded events + guest orders". Needs ADR-0023 and amendment 1.5.0.
+- **Constitution**: principle V changes from "admin Entra JWT + account issuer" to "staff issuer (per tenant) + athlete issuer (platform) + signed webhooks / forwarded events + guest orders". Needs ADR-0024 and amendment 1.5.0.
 
 ## R6. Organisation, locations and roles in the tenant
 
@@ -166,7 +166,7 @@ They are kept small, and they hold no member data.
   - Express accounts: the platform would carry more dispute liability.
   - Destination charges: the platform becomes the merchant of record.
   - A webhook endpoint per tenant: Connect endpoints are platform-level, and tenants would need the shared secret.
-- **ADRs**: ADR-0024 extends ADR-0013 and ADR-0016. The `bjjeireKind` metadata becomes `bjjeireKind` + `orgSlug` + `locationId`.
+- **ADRs**: ADR-0025 extends ADR-0013 and ADR-0016. The `bjjeireKind` metadata becomes `bjjeireKind` + `orgSlug` + `locationId`.
 
 ## R8. Public competition catalogue
 
@@ -213,7 +213,7 @@ They are kept small, and they hold no member data.
   - Copy stays in `ui-content.ts`, using `{orgName}` placeholders instead of "BJJ Éire".
   - The three themes stay (ADR-0011). Tenant branding is limited to name, logo and favicon; there are no per-tenant colour themes at launch.
 - **Rationale**: removes finding 2, and keeps promotion by digest (ADR-0004).
-- **ADR**: ADR-0025 supersedes ADR-0006.
+- **ADR**: ADR-0026 supersedes ADR-0006.
 
 ## R11. Plans and modules as feature flags
 
@@ -283,7 +283,7 @@ They are kept small, and they hold no member data.
   - **Audit.** Each confirmed change writes an `AiAction`: who, request, tool, proposal hash, confirmation time and result (FR-072). It reuses the `audit` package.
 - **Model provider**: Claude models through a provider endpoint **in the organisation's region**.
   - The candidates, in order: Claude in Microsoft Foundry (stays in the existing Azure estate), or Claude on AWS Bedrock in EU and US regions over private connectivity.
-  - A **spike in sub-record 012** confirms which offers in-region processing for both EU and US, no training on customer data, and a data processing agreement, before ADR-0028 is accepted. I haven't verified current regional model availability; it changes often.
+  - A **spike in sub-record 012** confirms which offers in-region processing for both EU and US, no training on customer data, and a data processing agreement, before ADR-0029 is accepted. I haven't verified current regional model availability; it changes often.
   - The direct Anthropic API is the fallback, if its data residency terms meet FR-077 at the time.
 - **Model use**:
   - **Haiku 5.5** (`claude-haiku-5-5`): import column matching, translation, risk-message drafts, classification. Cheap and fast.
@@ -314,7 +314,7 @@ They are kept small, and they hold no member data.
   - **Giving the model a service account**: it would bypass role checks.
   - **Hand-written tools per feature**: they drift from the API.
   - **Letting the model transform every import row**: costly, slow, and it sends all member data to the model.
-- **Constitution**: amendment 1.5.0 adds principle **VI. AI acts as the user**: every capability is a typed tool from the API, the assistant uses the caller's own token, every write needs confirmation, and organisation data stays in its region. ADR-0028 covers the provider, regions, tools and confirmation. ADR-0029 covers the AI test split between a PR gate and advisory runs.
+- **Constitution**: amendment 1.5.0 adds principle **VI. AI acts as the user**: every capability is a typed tool from the API, the assistant uses the caller's own token, every write needs confirmation, and organisation data stays in its region. ADR-0029 covers the provider, regions, tools and confirmation. ADR-0030 covers the AI test split between a PR gate and advisory runs.
 
 ## Deferred
 

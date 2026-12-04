@@ -69,16 +69,17 @@ class BjjEireCompetitionFeatureOffIT extends MongoIntegrationTest {
         assertFeatureAbsent(exchange(HttpMethod.GET, ApiRoutes.BJJEIRE_COMPETITION + "/academies?q=gym", null));
     }
 
-    /** #9004: read-only mode does not turn a retired directory write into 405; it is gone, for everyone. */
+    /** #9004, T055: the retired directory routes are gone; read-only mode treats their writes as any other write. */
     @ParameterizedTest
     @Tag("#9004")
     @ValueSource(strings = {"/api/v1/gym", "/api/v1/bjjevent/x", "/api/v1/store", "/api/v1/competition/x"})
-    void shouldAnswerGoneForRetiredDirectoryWritesInReadOnlyMode(String path) {
+    void shouldTreatRetiredDirectoryWritesLikeAnyUnknownWriteInReadOnlyMode(String path) {
         for (String token : new String[] {null, "integration-test-token"}) {
-            ResponseEntity<String> response = exchange(HttpMethod.POST, path, token);
+            ResponseEntity<String> retired = exchange(HttpMethod.POST, path, token);
+            ResponseEntity<String> unknown = exchange(HttpMethod.POST, "/api/v1/no-such-route", token);
 
-            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.GONE);
-            assertThat(response.getBody()).contains("urn:bjjeire:directory-closed");
+            assertThat(retired.getStatusCode()).isEqualTo(unknown.getStatusCode());
+            assertThat(retired.getBody()).doesNotContain("urn:bjjeire:directory-closed");
         }
     }
 
