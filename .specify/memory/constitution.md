@@ -108,7 +108,7 @@ Feature flags fail closed: a failed flag fetch redirects feature routes to
   `pr_complete.needs` / `main_complete.needs` gates nothing.
 - `atest_analyze` is advisory and must stay out of aggregators (ADR-0005).
 - Images are promoted by digest (ADR-0004).
-- Reusable workflows are SHA-pinned to `bjjeire-ci-templates`.
+- Reusable workflows are SHA-pinned to `bjj-platform-ci-templates` (renamed from `bjjeire-ci-templates` with every repository, 2026-12-04).
 
 ### Cloud (Spec2Cloud mapping)
 
