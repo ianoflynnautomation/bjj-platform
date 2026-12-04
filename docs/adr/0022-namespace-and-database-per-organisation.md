@@ -1,6 +1,6 @@
 # ADR-0022: A namespace per organisation on a regional cluster, a database per organisation on a regional replica set
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-04, #330); applies as sub-record 007 ships
 - **Date:** 2026-12-04
 - **Applies to:** `bjj-platform-gitops` (a `bjj-eire-tenants` ResourceSet, `apps/base/percona-mongodb`), `bjj-platform-terraform-azurerm-aks` (AKS tier, a `tenants` node pool, PBM Blob containers, Key Vault), `bjj-platform-deploy` (the `bjj-eire` chart without its MongoDB subchart for tenants); [specs/005-bjj-gym-platform/](../../specs/005-bjj-gym-platform/spec.md) research R2, R3, R15. Replaces the `bjj-mongodb` subchart for tenants. Amends the constitution's cloud section (amendment 1.5.0).
 

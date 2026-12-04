@@ -1,6 +1,6 @@
 # ADR-0006: Frontend configuration is baked in at image build time
 
-- **Status:** Accepted
+- **Status:** Accepted; superseded by [ADR-0026](0026-runtime-spa-config-and-tenant-branding.md) as sub-record 007 ships (until then build-time `VITE_APP_*` values still apply)
 - **Date:** 2026-09-09 (recorded; decision predates this record)
 - **Applies to:** `src/bjjeire-app/Dockerfile`, `build-push-ghcr.yml`, all `VITE_APP_*` values
 

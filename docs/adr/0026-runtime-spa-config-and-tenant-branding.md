@@ -1,6 +1,6 @@
 # ADR-0026: Runtime SPA config and tenant branding
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-04, #330); applies as sub-record 007 ships
 - **Date:** 2026-12-04
 - **Applies to:** `src/bjjeire-app/src/config/env.ts` (the Zod schema), a `/config.json` served by Caddy (`Caddyfile`, the frontend Dockerfile), the tenant HelmRelease values in `bjj-platform-gitops` and `bjj-platform-deploy`, copy in `src/bjjeire-app/src/config/content/`; [specs/005-bjj-gym-platform/](../../specs/005-bjj-gym-platform/spec.md) research R10. Supersedes [ADR-0006](0006-vite-config-is-baked-at-image-build.md). Amends the constitution's frontend section (amendment 1.5.0).
 

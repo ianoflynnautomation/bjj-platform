@@ -15,7 +15,7 @@ and flipping the old one's status — not editing it.
 | [0003](0003-path-filtered-ci-with-aggregator-gate.md) | CI is path-filtered, with a single aggregator job as the branch-protection gate | Accepted |
 | [0004](0004-promote-images-by-digest.md) | Images are promoted by digest, never rebuilt for a new tag | Accepted |
 | [0005](0005-flake-analysis-is-advisory.md) | Flake analysis is advisory and excluded from the merge gate | Accepted |
-| [0006](0006-vite-config-is-baked-at-image-build.md) | Frontend configuration is baked in at image build time | Accepted |
+| [0006](0006-vite-config-is-baked-at-image-build.md) | Frontend configuration is baked in at image build time | Superseded by [0026](0026-runtime-spa-config-and-tenant-branding.md) as sub-record 007 ships |
 | [0007](0007-dark-theme-only.md) | The SPA ships a single dark theme | Superseded by [0011](0011-light-dark-competition-themes.md) |
 | [0008](0008-ui-strings-and-test-ids-are-centralised.md) | User-visible strings and test IDs live in central modules | Accepted |
 | [0009](0009-audit-report-on-every-pipeline.md) | Every pipeline produces an audit-ready test report | Accepted |
@@ -23,19 +23,19 @@ and flipping the old one's status — not editing it.
 | [0011](0011-light-dark-competition-themes.md) | The SPA has light, dark, and competition themes | Accepted |
 | [0012](0012-competitor-identity-second-issuer.md) | Competitor identity is a second token issuer | Accepted |
 | [0013](0013-stripe-hosted-checkout-and-webhooks.md) | Entry fees use Stripe hosted checkout, confirmed by signed webhook | Accepted |
-| [0014](0014-local-organiser-sign-in.md) | Local development signs the organiser in without Entra (amended: and competitors) | Accepted |
+| [0014](0014-local-organiser-sign-in.md) | Local development signs the organiser in without Entra (amended: and competitors) | Scope superseded by [0024](0024-per-tenant-staff-issuer.md) as sub-record 007 ships |
 | [0015](0015-bjjeire-competitions-inside-competitions.md) | In-house competitions are BJJ Éire competitions inside Competitions | Accepted |
 | [0016](0016-bjjeire-merch-guest-checkout.md) | BJJ Éire merch sells to guests, with its own signed webhook | Accepted |
 | [0017](0017-event-publication-registry-outbox.md) | After-commit work runs from an event publication registry in MongoDB (a replica set) | Accepted |
 | [0018](0018-order-access-key-kept-until-confirmed.md) | An order's access key is kept until the order is confirmed, so the confirmation mail can link to it | Superseded by [0019](0019-one-account-orders-read-through-it.md) |
 | [0019](0019-one-account-orders-read-through-it.md) | One BJJ Éire account for competitions and merch; orders are read only through it | Accepted |
 | [0020](0020-retire-the-irish-directory.md) | Retire the Irish directory; Competitions and Shop are BJJ Éire's own, old links land on a closure page | Accepted |
-| [0021](0021-control-plane-second-deployable.md) | A control plane as a second deployable; the tenant API stays single-tenant | Proposed |
-| [0022](0022-namespace-and-database-per-organisation.md) | A namespace per organisation on a regional cluster, a database per organisation on a regional replica set | Proposed |
-| [0023](0023-platform-athlete-identity.md) | One platform-wide athlete identity; the athlete–organisation index in the control plane | Proposed |
-| [0024](0024-per-tenant-staff-issuer.md) | A per-tenant staff issuer with passkeys and one-time links; location-scoped roles; Entra for operators only | Proposed |
-| [0025](0025-stripe-connect-standard-direct-charges.md) | Stripe Connect Standard with direct charges and an application fee; Connect events forwarded by id and fetched by the tenant | Proposed |
-| [0026](0026-runtime-spa-config-and-tenant-branding.md) | Runtime SPA config and tenant branding | Proposed |
+| [0021](0021-control-plane-second-deployable.md) | A control plane as a second deployable; the tenant API stays single-tenant | Accepted |
+| [0022](0022-namespace-and-database-per-organisation.md) | A namespace per organisation on a regional cluster, a database per organisation on a regional replica set | Accepted |
+| [0023](0023-platform-athlete-identity.md) | One platform-wide athlete identity; the athlete–organisation index in the control plane | Accepted |
+| [0024](0024-per-tenant-staff-issuer.md) | A per-tenant staff issuer with passkeys and one-time links; location-scoped roles; Entra for operators only | Accepted |
+| [0025](0025-stripe-connect-standard-direct-charges.md) | Stripe Connect Standard with direct charges and an application fee; Connect events forwarded by id and fetched by the tenant | Accepted |
+| [0026](0026-runtime-spa-config-and-tenant-branding.md) | Runtime SPA config and tenant branding | Accepted |
 
 ## Adding one
 

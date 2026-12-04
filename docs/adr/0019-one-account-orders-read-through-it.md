@@ -1,6 +1,6 @@
 # ADR-0019: One BJJ Éire account; orders are read only through it
 
-- **Status:** Accepted
+- **Status:** Accepted; extended by [ADR-0023](0023-platform-athlete-identity.md) (the account becomes the platform athlete account)
 - **Date:** 2026-11-29
 - **Applies to:** the `account` package (formerly `competitor`), `config.SecurityConfig`, `config.IssuerAwareAuthoritiesConverter`, `config.LocalSignInTokens`, `common.ApiRoutes`, the `order` package; the SPA's `features/account`, `lib/account-auth.ts`; [specs/004-accounts-order-history/](../../specs/004-accounts-order-history/). Amends [ADR-0012](0012-competitor-identity-second-issuer.md) and [ADR-0016](0016-bjjeire-merch-guest-checkout.md). Supersedes [ADR-0018](0018-order-access-key-kept-until-confirmed.md).
 
