@@ -20,12 +20,14 @@
     "src/bjjeire-api": {
       "release-type": "simple",
       "component": "api",
+      "release-as": "2.0.0",
       "tag-name": "api-v${version}",
       "changelog-path": "CHANGELOG.md"
     },
     "src/bjjeire-app": {
       "release-type": "node",
       "component": "frontend",
+      "release-as": "2.0.0",
       "tag-name": "frontend-v${version}",
       "changelog-path": "CHANGELOG.md"
     }
