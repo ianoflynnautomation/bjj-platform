@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.0.0...frontend-v2.1.0) (2026-12-04)
+
+
+### Features
+
+* rename platform the new structure ([#332](https://github.com/ianoflynnautomation/bjj-platform/issues/332)) ([4c7b7c9](https://github.com/ianoflynnautomation/bjj-platform/commit/4c7b7c9e0373e654dab1f150316d9fe22d7d7ab5))
+
 ## [2.0.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v0.1.56...frontend-v2.0.0) (2026-12-04)
 
 
