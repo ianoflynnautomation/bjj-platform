@@ -36,7 +36,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/audit-release.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/audit-release.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
     with:
       java-working-directory: src/bjjeire-api
       frontend-working-directory: src/bjjeire-app

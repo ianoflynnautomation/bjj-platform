@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: read
       checks: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/lint-workflows.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/lint-workflows.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
     with:
       zizmor-enforce: false
 
@@ -38,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
       - id: changes
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/detect-changes@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/detect-changes@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
         with:
           filters: .github/path-filters.yml
 
@@ -48,7 +48,7 @@ jobs:
       contents: read
       pull-requests: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/security-scan.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/security-scan.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b # v1.8.0
     with:
       dependency-review-fail-on-severity: high
       dependency-review-comment-summary: on-failure
@@ -63,7 +63,7 @@ jobs:
     permissions:
       contents: read
       checks: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/maven-build-test.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/maven-build-test.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
     with:
       working-directory: src/bjjeire-api
       java-version: "25"
@@ -90,7 +90,7 @@ jobs:
           cache: maven
           cache-dependency-path: src/bjjeire-api/pom.xml
       - name: Generate current OpenAPI contract (springdoc)
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/maven-openapi-export@c6b3e1c261b62f0eb11868f8df2830002020380b # v1.9.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/maven-openapi-export@c6b3e1c261b62f0eb11868f8df2830002020380b # v1.9.0
         with:
           working-directory: src/bjjeire-api
           it-test: OpenApiContractIT
@@ -122,10 +122,10 @@ jobs:
           name: openapi-v1-json
           path: artifacts/openapi
       - name: Compare against last published contract
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/openapi-breaking-gate@a9bc3cb4b8ea83909408c94409b9de360160b96b # v1.8.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/openapi-breaking-gate@a9bc3cb4b8ea83909408c94409b9de360160b96b # v1.8.0
         with:
           current-spec: artifacts/openapi/openapi-v1.json
-          image: ghcr.io/${{ github.repository_owner }}/bjjeire-openapi-contract
+          image: ghcr.io/${{ github.repository_owner }}/bjj-platform-openapi-contract
           token: ${{ github.token }}
           user: ${{ github.actor }}
           err-ignore: contracts/openapi-accepted-breaks.txt
@@ -137,7 +137,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
     with:
       job-name: Check Frontend API Compatibility
       working-directory: src/bjjeire-app
@@ -159,7 +159,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
     with:
       job-name: Frontend Typecheck
       working-directory: src/bjjeire-app
@@ -177,7 +177,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
     with:
       job-name: Frontend Lint
       working-directory: src/bjjeire-app
@@ -197,7 +197,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
     with:
       job-name: Frontend Unit Tests
       working-directory: src/bjjeire-app
@@ -222,7 +222,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
     with:
       job-name: Frontend Integration Tests
       working-directory: src/bjjeire-app
@@ -249,7 +249,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
     with:
       job-name: Frontend Pact
       working-directory: src/bjjeire-app
@@ -271,7 +271,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
     with:
       job-name: Frontend Build
       working-directory: src/bjjeire-app
@@ -321,7 +321,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
     with:
       job-name: Test Frontend Browser
       working-directory: src/bjjeire-app
@@ -350,7 +350,7 @@ jobs:
       id-token: write
       pages: write
       pull-requests: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/playwright-docker-tests.yml@c6b3e1c261b62f0eb11868f8df2830002020380b # v1.9.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/playwright-docker-tests.yml@c6b3e1c261b62f0eb11868f8df2830002020380b # v1.9.0
     with:
       compose-files: |
         docker-compose.yml
@@ -361,7 +361,7 @@ jobs:
       compose-health-url: http://localhost:5003/health
       base-url: http://localhost:3000
       api-url: http://localhost:5003
-      test-repo: ianoflynnautomation/bjjeire-tests
+      test-repo: ianoflynnautomation/bjj-platform-tests
       test-tags: "@smoke"
       playwright-projects: |
         api
@@ -372,7 +372,7 @@ jobs:
       config-map: |
         api=playwright.api.config.ts
       default-config: playwright.ui.config.ts
-      runner-image: ghcr.io/ianoflynnautomation/bjjeire-playwright
+      runner-image: ghcr.io/ianoflynnautomation/bjj-platform-playwright
       runner-workdir: /home/pwuser/app
       compose-project-prefix: bjj
       env-vars: |
@@ -433,7 +433,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
     with:
       download-artifact-name: maven-test-results
       download-artifact-pattern: ""
@@ -458,7 +458,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
     with:
       download-artifact-name: ""
       download-artifact-pattern: frontend-vitest-*
@@ -479,7 +479,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
     with:
       download-artifact-name: playwright-docker-json-results
       download-artifact-pattern: ""
@@ -502,7 +502,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/audit-report.yml@c6b3e1c261b62f0eb11868f8df2830002020380b # v1.9.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/audit-report.yml@c6b3e1c261b62f0eb11868f8df2830002020380b # v1.9.0
     with:
       product: BjjEire
       title: BjjEire PR Validation — Audit-Ready Compliance Release Report
@@ -544,7 +544,7 @@ jobs:
       - audit_report
     steps:
       - name: Verify all required checks succeeded or were intentionally skipped
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/check-required-jobs@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/check-required-jobs@513f5c1c68f1cacda89d32f36167f9187b218366 # v1.6.2
         with:
           needs-json: ${{ toJson(needs) }}
           summary-title: PR checks

@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/sync-labels.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/sync-labels.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
       labels-file: .github/labels.yml
 

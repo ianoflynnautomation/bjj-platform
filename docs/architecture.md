@@ -167,7 +167,7 @@ Conventions the linters do not catch:
 - Paginated lists use `usePaginatedQuery`.
 - `useSearchParams` tests need `MemoryRouter` from `react-router`.
 
-The bundle is served by Caddy in the `bjjeire-frontend` image, with images from
+The bundle is served by Caddy in the `bjj-platform-frontend` image, with images from
 `tools/images` copied in and cached at the Cloudflare edge.
 
 ## Contract testing
@@ -190,8 +190,8 @@ flowchart LR
 - **OpenAPI** is produced by an integration test (`OpenApiContractIT`) against
   springdoc, so the published spec is the one the running app actually serves.
 - **Pact** is the consumer contract the SPA asserts against.
-- Both are pushed to `ghcr.io/<owner>/bjjeire-openapi-contract` and
-  `bjjeire-web-pacts`, tagged `<sha>`, `main`, and `latest`.
+- Both are pushed to `ghcr.io/<owner>/bjj-platform-openapi-contract` and
+  `bjj-platform-web-pacts`, tagged `<sha>`, `main`, and `latest`.
 - A breaking OpenAPI change blocks the PR *and* blocks publish on main.
 
 Details: [ADR-0002](adr/0002-contracts-as-oci-artifacts.md) and
@@ -213,12 +213,12 @@ stale value ships a frontend pointing at the wrong API or tenant. See
 | Repository | Owns |
 |---|---|
 | **bjjeire** (this repo) | API, SPA, seeder, their images and contracts |
-| [bjjeire-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjjeire-terraform-azurerm-aks) | Azure, Cloudflare, Entra, identities, Key Vault, and the CI variables this repo reads |
-| [bjjeire-terraform-gitops-flux-bootstrap](https://github.com/ianoflynnautomation/bjjeire-terraform-gitops-flux-bootstrap) | Flux bootstrap |
-| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjjeire-gitops) | Everything in-cluster: Flux, Istio, observability, app releases |
-| [bjjeire-deploy](https://github.com/ianoflynnautomation/bjjeire-deploy) | The `bjj-eire` umbrella Helm chart |
-| [bjjeire-tests](https://github.com/ianoflynnautomation/bjjeire-tests) | Playwright suites this repo's CI calls |
-| [bjjeire-ci-templates](https://github.com/ianoflynnautomation/bjjeire-ci-templates) | Reusable workflows and composite actions |
+| [bjjeire-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks) | Azure, Cloudflare, Entra, identities, Key Vault, and the CI variables this repo reads |
+| [bjjeire-terraform-gitops-flux-bootstrap](https://github.com/ianoflynnautomation/bjjeire-terraform-gitops-bootstrap) | Flux bootstrap |
+| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Everything in-cluster: Flux, Istio, observability, app releases |
+| [bjjeire-deploy](https://github.com/ianoflynnautomation/bjj-platform-deploy) | The `bjj-eire` umbrella Helm chart |
+| [bjjeire-tests](https://github.com/ianoflynnautomation/bjj-platform-tests) | Playwright suites this repo's CI calls |
+| [bjj-platform-ci-templates](https://github.com/ianoflynnautomation/bjj-platform-ci-templates) | Reusable workflows and composite actions |
 
 This repository publishes **images and contracts**. It does not deploy them —
 Flux does, from `bjjeire-gitops`, using the chart from `bjjeire-deploy`.

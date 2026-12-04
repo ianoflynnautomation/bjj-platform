@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - id: changes
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/detect-changes@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/detect-changes@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
         with:
           filters: .github/path-filters.yml
 
@@ -40,7 +40,7 @@ jobs:
     permissions:
       contents: read
       checks: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/maven-build-test.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/maven-build-test.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
     with:
       working-directory: src/bjjeire-api
       java-version: "25"
@@ -70,7 +70,7 @@ jobs:
           cache: maven
           cache-dependency-path: src/bjjeire-api/pom.xml
       - name: Generate OpenAPI contract (springdoc)
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/maven-openapi-export@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/maven-openapi-export@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           working-directory: src/bjjeire-api
           it-test: OpenApiContractIT
@@ -92,7 +92,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1  # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1  # npm download cache
     with:
       job-name: Generate Pact Contract
       working-directory: src/bjjeire-app
@@ -116,7 +116,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1  # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1  # npm download cache
     with:
       job-name: Frontend Unit Tests
       working-directory: src/bjjeire-app
@@ -141,7 +141,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1  # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1  # npm download cache
     with:
       job-name: Frontend Integration Tests
       working-directory: src/bjjeire-app
@@ -218,18 +218,18 @@ jobs:
           jq -e '.consumer and .interactions' "$PACT_ARTIFACT_PATH" > /dev/null
           echo "::notice title=Contract validation::Both contract artifacts are structurally valid"
       - name: Gate — block publish on breaking changes
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/openapi-breaking-gate@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/openapi-breaking-gate@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
         with:
           current-spec: ${{ env.OPENAPI_ARTIFACT_PATH }}
-          image: ghcr.io/${{ github.repository_owner }}/bjjeire-openapi-contract
+          image: ghcr.io/${{ github.repository_owner }}/bjj-platform-openapi-contract
           token: ${{ github.token }}
           user: ${{ github.actor }}
           err-ignore: contracts/openapi-accepted-breaks.txt
       - name: Publish OpenAPI contract to GHCR
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/oci-push-artifact@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/oci-push-artifact@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
         with:
           file: ${{ env.OPENAPI_ARTIFACT_PATH }}
-          image: ghcr.io/${{ github.repository_owner }}/bjjeire-openapi-contract
+          image: ghcr.io/${{ github.repository_owner }}/bjj-platform-openapi-contract
           artifact-type: application/vnd.bjjeire.openapi.v1
           media-type: application/vnd.oai.openapi+json
           tags: |
@@ -239,10 +239,10 @@ jobs:
           password: ${{ github.token }}
           summary-title: Published OpenAPI contract
       - name: Publish Pact contract to GHCR
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/oci-push-artifact@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/oci-push-artifact@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
         with:
           file: ${{ env.PACT_ARTIFACT_PATH }}
-          image: ghcr.io/${{ github.repository_owner }}/bjjeire-web-pacts
+          image: ghcr.io/${{ github.repository_owner }}/bjj-platform-web-pacts
           artifact-type: application/vnd.pact.consumer-contract
           media-type: application/vnd.pact.consumer-contract+json
           tags: |
@@ -306,7 +306,7 @@ jobs:
       packages: read
       id-token: write
       pages: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/acceptance-gate.yml@65154148c72efec2bb09733f3540bdbafc23cd3e  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/acceptance-gate.yml@65154148c72efec2bb09733f3540bdbafc23cd3e  # v1.8.0
     with:
       mode: ephemeral
       env-id: sha-${{ github.run_id }}
@@ -316,7 +316,7 @@ jobs:
       cluster-domain: ${{ vars.AKS_CLUSTER_DOMAIN }}
       root-domain: ${{ vars.AKS_ROOT_DOMAIN != '' && vars.AKS_ROOT_DOMAIN || 'bjjeire.com' }}
       ttl: 4h
-      test-repo: ianoflynnautomation/bjjeire-tests
+      test-repo: ianoflynnautomation/bjj-platform-tests
       test-tags: '@acceptance'
       shard-total: 4
       project-shard-overrides: |
@@ -442,9 +442,9 @@ jobs:
             docker buildx imagetools create --tag "${ref}:main" "${ref}@${digest}"
             echo "::notice title=Promoted::${ref}:main → ${digest}"
           }
-          promote bjjeire-api "${API_DIGEST}"
-          promote bjjeire-frontend "${FRONTEND_DIGEST}"
-          promote bjjeire-seeder "${SEEDER_DIGEST}"
+          promote bjj-platform-api "${API_DIGEST}"
+          promote bjj-platform-frontend "${FRONTEND_DIGEST}"
+          promote bjj-platform-seeder "${SEEDER_DIGEST}"
 
   package_java_reports:
     name: Package Java reports for main audit PDF
@@ -453,7 +453,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
     with:
       download-artifact-name: maven-test-results
       download-artifact-pattern: ""
@@ -478,7 +478,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
     with:
       download-artifact-name: ""
       download-artifact-pattern: frontend-vitest-*
@@ -499,7 +499,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/package-test-report.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
     with:
       download-artifact-name: playwright-json-results
       download-artifact-pattern: ""
@@ -522,7 +522,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/audit-report.yml@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/audit-report.yml@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
     with:
       product: BjjEire
       title: BjjEire Main Delivery — Audit-Ready Compliance Release Report
@@ -559,7 +559,7 @@ jobs:
       - audit_report
     steps:
       - name: Verify all required main-branch jobs succeeded or were intentionally skipped
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/check-required-jobs@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/check-required-jobs@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
         with:
           needs-json: ${{ toJson(needs) }}
           summary-title: Main delivery

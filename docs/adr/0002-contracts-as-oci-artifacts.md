@@ -23,8 +23,8 @@ Both contracts are generated in CI and published to GHCR as OCI artifacts:
 
 | Contract | Produced by | Image | Artifact type |
 |---|---|---|---|
-| OpenAPI spec | `OpenApiContractIT` (springdoc) | `ghcr.io/<owner>/bjjeire-openapi-contract` | `application/vnd.bjjeire.openapi.v1` |
-| Pact consumer contract | `npm run test:pact` | `ghcr.io/<owner>/bjjeire-web-pacts` | `application/vnd.pact.consumer-contract` |
+| OpenAPI spec | `OpenApiContractIT` (springdoc) | `ghcr.io/<owner>/bjj-platform-openapi-contract` | `application/vnd.bjjeire.openapi.v1` |
+| Pact consumer contract | `npm run test:pact` | `ghcr.io/<owner>/bjj-platform-web-pacts` | `application/vnd.pact.consumer-contract` |
 
 Each is tagged `<sha>`, `main`, and `latest`.
 

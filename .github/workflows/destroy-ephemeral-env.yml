@@ -76,7 +76,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/flux-ephemeral-teardown.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/flux-ephemeral-teardown.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
       env-id: ${{ inputs.env-id }}
       cluster-resource-group: ${{ vars.AKS_RESOURCE_GROUP }}
