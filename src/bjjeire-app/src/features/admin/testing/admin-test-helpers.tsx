@@ -11,25 +11,25 @@ import { createPaginatedAdminRegistrations } from '@/testing/factories/registrat
 import type { OrderAdminSummaryDto } from '@/types/orders'
 import type {
   AdminRegistrationDto,
-  BjjEireCompetitionAdminSummaryDto,
+  CompetitionAdminSummaryDto,
 } from '@/types/registrations'
 
 export const ORDER_SUMMARY_API = testApiUrl(`${API_ROUTES.ordersAdmin}/summary`)
 export const COMPETITION_SUMMARY_API = testApiUrl(
-  `${API_ROUTES.bjjEireCompetitionsAdmin}/summary`
+  `${API_ROUTES.competitionsAdmin}/summary`
 )
 export const SIGN_UPS_ADMIN_API = testApiUrl(
-  `${API_ROUTES.bjjEireCompetitionsAdmin}/registration`
+  `${API_ROUTES.competitionsAdmin}/registration`
 )
 
 export const ALL_OFF: FeatureFlagsMap = {
-  BjjEireCompetitions: false,
+  Competitions: false,
   Merch: false,
 }
 
 export const BOTH_ON: FeatureFlagsMap = {
   ...ALL_OFF,
-  BjjEireCompetitions: true,
+  Competitions: true,
   Merch: true,
 }
 
@@ -58,7 +58,7 @@ export function seedOrderSummary(summary: OrderAdminSummaryDto): Requests {
 }
 
 export function seedCompetitionSummary(
-  summary: BjjEireCompetitionAdminSummaryDto
+  summary: CompetitionAdminSummaryDto
 ): Requests {
   return answer(COMPETITION_SUMMARY_API, () => HttpResponse.json(summary))
 }

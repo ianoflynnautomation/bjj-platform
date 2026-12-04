@@ -2,9 +2,9 @@
 
 **Status**: Living. User Story 1 (`#8001`–`#8006`) is built: the overview, the Competitions and Shop tabs, the header link, the per-feature summary routes and the list filters. The Dashboard tab (`/admin/dashboard`, while merch is on) shipped with the shop dashboard, [shop.md](shop.md) User Story 10. The Accounts tab (`/admin/accounts`, while either part is on) shipped with accounts User Story 7.
 **Database**: none of its own. It reads what the competition, shop and account features already store.
-**API**: the organiser routes the features already serve: `/api/v1/bjjeire-competition/admin/**`, `/api/v1/product/admin/**`, `/api/v1/order/admin/**`, and `/api/v1/account/admin/**` (accounts User Story 7). New with this feature: one organiser-only summary route per feature, `GET /api/v1/order/admin/summary` and `GET /api/v1/bjjeire-competition/admin/summary`, filters on the existing admin lists (`refundStatus` on the orders, `openForSignUp` on the competitions) and `GET /api/v1/bjjeire-competition/admin/registration?status=AWAITING_PAYMENT`, the sign-ups across competitions, so each count links to exactly what it counts (§ Decisions).
+**API**: the organiser routes the features already serve: `/api/v1/competition/admin/**`, `/api/v1/product/admin/**`, `/api/v1/order/admin/**`, and `/api/v1/account/admin/**` (accounts User Story 7). New with this feature: one organiser-only summary route per feature, `GET /api/v1/order/admin/summary` and `GET /api/v1/competition/admin/summary`, filters on the existing admin lists (`refundStatus` on the orders, `openForSignUp` on the competitions) and `GET /api/v1/competition/admin/registration?status=AWAITING_PAYMENT`, the sign-ups across competitions, so each count links to exactly what it counts (§ Decisions).
 **SPA**: routes `/admin` (overview), `/admin/competitions` (and `/admin/competitions/awaiting-payment`, the sign-ups awaiting payment), `/admin/shop`, `/admin/accounts` (accounts User Story 7), and the detail pages already under them
-**Feature flags**: none of its own. It exists while `BjjEireCompetitions` **or** `Merch` is on, both fail-closed. Each section follows its feature's flag.
+**Feature flags**: none of its own. It exists while `Competitions` **or** `Merch` is on, both fail-closed. Each section follows its feature's flag.
 **Sign-in**: the existing organiser sign-in (workforce tenant, writer scope; local sign-in under the `local` profile, ADR-0014). Unchanged.
 **Acceptance**: `bjjeire-tests/specs/features/admin.md` (scenarios written; not yet automated)
 **Requirements**: `bjjeire/requirements` · admin epic (`#8001`–`#8006`, provisional). Overlay: [specs/stc/admin/](../stc/admin/spec.md)
@@ -77,7 +77,7 @@ Agreed with the owner on 2026-11-29. The site is not live, so neither choice is 
 
 1. **Each feature counts its own items** (resolves the first open question). There is one organiser-only summary route per feature, not one for the whole admin area:
    - `GET /api/v1/order/admin/summary`: orders paid but not yet dispatched, and refunds pending or failed;
-   - `GET /api/v1/bjjeire-competition/admin/summary`: competitions open for sign-up, and sign-ups awaiting payment.
+   - `GET /api/v1/competition/admin/summary`: competitions open for sign-up, and sign-ups awaiting payment.
 
    The overview calls the summaries of the parts that are on, in parallel. Each count is a database count, not a list loaded and counted in the browser; the build checks each against `config/MongoIndexInitializer` and adds an index where one is missing.
    - **Why:** package-by-feature (ADR-0001) keeps each feature's data and rules in its own package; an admin package reading every feature's collections would couple them. Each feature's flag gate already hides its summary while it is off, so no flag check is repeated. Separate requests let one count fail without hiding the others (`#8003`).

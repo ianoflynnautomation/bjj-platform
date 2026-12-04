@@ -8,7 +8,7 @@ public final class ApiRoutes {
     public static final String FEATURE_FLAG = "/api/v1/featureflag";
 
     /** In-house competitions: set-up, public pages, results. */
-    public static final String BJJEIRE_COMPETITION = "/api/v1/bjjeire-competition";
+    public static final String COMPETITION = "/api/v1/competition";
     /** The signed-in holder's own BJJ Éire account, for competitions and merch (ADR-0019). */
     public static final String ACCOUNT = "/api/v1/account";
     /** A competitor's sign-ups, and the payment webhook. */
@@ -32,7 +32,7 @@ public final class ApiRoutes {
     /** The shop's own signed webhook, the second write with no bearer token (ADR-0016). */
     public static final String ORDER_STRIPE_WEBHOOK = ORDER + "/stripe-webhook";
 
-    private static final String[] BJJEIRE_COMPETITION_FEATURE_PREFIXES = {BJJEIRE_COMPETITION, REGISTRATION};
+    private static final String[] COMPETITION_FEATURE_PREFIXES = {COMPETITION, REGISTRATION};
 
     private static final String[] ACCOUNT_FEATURE_PREFIXES = {ACCOUNT};
 
@@ -41,28 +41,26 @@ public final class ApiRoutes {
     private ApiRoutes() {}
 
     /**
-     * Tells whether a request path belongs to the BJJ Éire competitions feature.
+     * Tells whether a request path belongs to the competitions feature.
      *
-     * <p>These paths are governed by the {@code BjjEireCompetitions} flag and are exempt from read-only mode
-     * (ADR-0013). Adding a prefix here exempts it from read-only mode; removing one makes its writes answer 405 in
-     * production.
+     * <p>These paths are governed by the {@code Competitions} flag and are exempt from read-only mode (ADR-0013).
+     * Adding a prefix here exempts it from read-only mode; removing one makes its writes answer 405 in production.
      *
      * <p>The path is percent-decoded first, because Spring Security and Spring MVC match the decoded path: without that
-     * {@code /api/v1/%62jjeire-competition} would slip past a check that the router then treats as
-     * {@code /api/v1/bjjeire-competition}.
+     * {@code /api/v1/%63ompetition} would slip past a check that the router then treats as {@code /api/v1/competition}.
      *
      * @param requestUri the raw request URI, as {@code HttpServletRequest.getRequestURI()} returns it
-     * @return true for a BJJ Éire competition, competitor or registration route
+     * @return true for a competition, competitor or registration route
      */
-    public static boolean isBjjEireCompetitionFeaturePath(String requestUri) {
-        return startsWithAny(requestUri, BJJEIRE_COMPETITION_FEATURE_PREFIXES);
+    public static boolean isCompetitionFeaturePath(String requestUri) {
+        return startsWithAny(requestUri, COMPETITION_FEATURE_PREFIXES);
     }
 
     /**
      * Tells whether a request path belongs to the BJJ Éire merch shop.
      *
      * <p>These paths are governed by the {@code Merch} flag and are exempt from read-only mode (ADR-0016), under the
-     * same rule as {@link #isBjjEireCompetitionFeaturePath}: the path is percent-decoded first.
+     * same rule as {@link #isCompetitionFeaturePath}: the path is percent-decoded first.
      *
      * @param requestUri the raw request URI, as {@code HttpServletRequest.getRequestURI()} returns it
      * @return true for a product or order route, including the account's orders
@@ -72,10 +70,10 @@ public final class ApiRoutes {
     }
 
     /**
-     * Tells whether a request path belongs to the account, which serves BJJ Éire competitions and merch (ADR-0019).
+     * Tells whether a request path belongs to the account, which serves competitions and merch (ADR-0019).
      *
-     * <p>These paths exist while {@code BjjEireCompetitions} or {@code Merch} is on and are exempt from read-only mode,
-     * under the same rule as {@link #isBjjEireCompetitionFeaturePath}: the path is percent-decoded first.
+     * <p>These paths exist while {@code Competitions} or {@code Merch} is on and are exempt from read-only mode, under
+     * the same rule as {@link #isCompetitionFeaturePath}: the path is percent-decoded first.
      *
      * @param requestUri the raw request URI, as {@code HttpServletRequest.getRequestURI()} returns it
      * @return true for an account route

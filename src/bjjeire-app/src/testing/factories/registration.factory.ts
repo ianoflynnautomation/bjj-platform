@@ -1,14 +1,14 @@
 import type { PaginatedResponse } from '@/types/common'
 import type {
   AdminRegistrationDto,
-  BjjEireCompetitionAdminSummaryDto,
+  CompetitionAdminSummaryDto,
   CancellationDto,
   DivisionCompetitorsDto,
   ListedCompetitorDto,
   RegistrationCheckoutDto,
   RegistrationDto,
 } from '@/types/registrations'
-import { createDivision } from './bjjeire-competition.factory'
+import { createDivision } from './competition.factory'
 
 let _registrationId = 0
 
@@ -22,8 +22,8 @@ export function createRegistration(
   const id = ++_registrationId
   return {
     id: `registration-id-${id}`,
-    competitionId: 'bjjeire-competition-id-1',
-    competitionSlug: 'test-bjjeire-competition-1',
+    competitionId: 'competition-id-1',
+    competitionSlug: 'test-competition-1',
     competitionName: 'Test Competition 1',
     competitionDate: '2026-06-27',
     division: createDivision(),
@@ -85,7 +85,7 @@ export function createAdminRegistration(
   const id = ++_registrationId
   return {
     registrationId: `registration-id-${id}`,
-    competitionId: 'bjjeire-competition-id-1',
+    competitionId: 'competition-id-1',
     displayName: 'Aoife Byrne',
     email: 'aoife@example.test',
     phone: '+353 87 123 4567',
@@ -128,8 +128,8 @@ export function createPaginatedAdminRegistrations(
   }
 }
 
-export function createBjjEireCompetitionAdminSummary(
-  overrides: Partial<BjjEireCompetitionAdminSummaryDto> = {}
-): BjjEireCompetitionAdminSummaryDto {
+export function createCompetitionAdminSummary(
+  overrides: Partial<CompetitionAdminSummaryDto> = {}
+): CompetitionAdminSummaryDto {
   return { openForSignUp: 2, awaitingPayment: 4, ...overrides }
 }

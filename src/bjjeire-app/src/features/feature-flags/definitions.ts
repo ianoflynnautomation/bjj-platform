@@ -23,8 +23,8 @@ export interface FeatureFlagDefinition {
 }
 
 export const FEATURE_FLAGS = {
-  BjjEireCompetitions: {
-    key: 'BjjEireCompetitions',
+  Competitions: {
+    key: 'Competitions',
     defaultValue: false,
     description:
       'BJJ Éire competitions: featured section on /competitions, /competitions/:slug pages and sign-ups (ADR-0013, ADR-0015). The account stays while this or Merch is on (ADR-0019).',

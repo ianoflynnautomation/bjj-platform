@@ -3,14 +3,14 @@ package com.bjjeire.api.registration;
 import static com.bjjeire.api.testsupport.RetiredNames.OLD_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.AgeCategory;
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.bjjeirecompetition.Discipline;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
 import com.bjjeire.api.common.ApiRoutes;
+import com.bjjeire.api.competition.AgeCategory;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.competition.Discipline;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import com.bjjeire.api.registration.PaymentGateway.CheckoutRequest;
 import java.time.Duration;
 import java.time.Instant;
@@ -39,14 +39,14 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Tag("#5015")
     void shouldTakeAPlaceAndReturnACheckoutUrlWhenASignUpStarts() throws Exception {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("start", 10, division);
+        Competition competition = publishedCompetition("start", 10, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         ResponseEntity<String> response = signUp(AOIFE, competition.getId(), division.getId());
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         JsonNode body = objectMapper.readTree(response.getBody());
-        BjjEireCompetitionRegistration stored = onlyRegistration();
+        CompetitionRegistration stored = onlyRegistration();
         assertThat(body.at("/registrationId").asString()).isEqualTo(stored.getId());
         assertThat(body.at("/checkoutUrl").asString()).startsWith("https://checkout.stripe.test/");
         assertThat(Instant.parse(body.at("/holdExpiresAt").asString()))
@@ -72,9 +72,9 @@ class RegistrationIT extends RegistrationIntegrationTest {
 
     @Test
     @Tag("#5015")
-    void shouldSendStripeTheBjjEireCompetitionsFeeNeverAClientValue() {
+    void shouldSendStripeTheCompetitionsFeeNeverAClientValue() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("fee", null, division);
+        Competition competition = publishedCompetition("fee", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         String body = """
             { "competitionId": "%s", "divisionId": "%s", "acceptPublicListing": true, "acceptTerms": true,
@@ -84,7 +84,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
         restTemplate.exchange(ApiRoutes.REGISTRATION, HttpMethod.POST, jsonEntity(body, AOIFE), String.class);
 
         CheckoutRequest sent = paymentGateway.checkouts().getFirst();
-        BjjEireCompetitionRegistration stored = onlyRegistration();
+        CompetitionRegistration stored = onlyRegistration();
         assertThat(sent.amountCents()).isEqualTo(2500);
         assertThat(sent.currency()).isEqualTo("EUR");
         assertThat(sent.registrationId()).isEqualTo(stored.getId());
@@ -110,7 +110,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     void shouldKeepThePriceAlreadyPaidWhenTheOrganiserChangesTheFee() {
         Division division = maleWhiteAdult("-76 kg");
         Division other = maleWhiteAdult("-82 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("price", null, division, other);
+        Competition competition = publishedCompetition("price", null, division, other);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
@@ -118,10 +118,10 @@ class RegistrationIT extends RegistrationIntegrationTest {
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(competition.getId())),
                 Update.update("entryFeeCents", 3000),
-                BjjEireCompetition.class);
+                Competition.class);
         signUp(CIARAN, competition.getId(), other.getId());
 
-        List<Integer> amounts = mongoTemplate.findAll(BjjEireCompetitionRegistration.class).stream()
+        List<Integer> amounts = mongoTemplate.findAll(CompetitionRegistration.class).stream()
                 .map(registration -> registration.getPayment().getAmountCents())
                 .sorted()
                 .toList();
@@ -133,7 +133,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     void shouldMakeGiAndNoGiTwoSignUpsWithTwoPayments() {
         Division gi = division(Discipline.GI, Gender.MALE, AgeCategory.ADULT, Belt.WHITE, "-76 kg");
         Division noGi = division(Discipline.NO_GI, Gender.MALE, AgeCategory.ADULT, Belt.WHITE, "-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("both", null, gi, noGi);
+        Competition competition = publishedCompetition("both", null, gi, noGi);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         assertThat(signUp(AOIFE, competition.getId(), gi.getId()).getStatusCode())
@@ -141,7 +141,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
         assertThat(signUp(AOIFE, competition.getId(), noGi.getId()).getStatusCode())
                 .isEqualTo(HttpStatus.CREATED);
 
-        assertThat(mongoTemplate.count(new Query(), BjjEireCompetitionRegistration.class))
+        assertThat(mongoTemplate.count(new Query(), CompetitionRegistration.class))
                 .isEqualTo(2);
         assertThat(paymentGateway.checkouts()).hasSize(2);
         assertThat(paymentGateway.checkouts().stream()
@@ -155,7 +155,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Tag("#5017")
     void shouldRefuseASecondSignUpForTheSameDivisionWithoutCharging() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("again", null, division);
+        Competition competition = publishedCompetition("again", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
         confirmAll();
@@ -171,7 +171,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Tag("#5017")
     void shouldAllowANewSignUpOnceTheEarlierOneHasEnded() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("ended", null, division);
+        Competition competition = publishedCompetition("ended", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
         mongoTemplate.updateMulti(
@@ -180,7 +180,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
                         .set("status", RegistrationStatus.EXPIRED)
                         .unset("active")
                         .unset("unpaidSlot"),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
 
         assertThat(signUp(AOIFE, competition.getId(), division.getId()).getStatusCode())
                 .isEqualTo(HttpStatus.CREATED);
@@ -188,9 +188,9 @@ class RegistrationIT extends RegistrationIntegrationTest {
 
     @Test
     @Tag("#5020")
-    void shouldTellTheCompetitorTheBjjEireCompetitionIsFullAndNotCharge() {
+    void shouldTellTheCompetitorTheCompetitionIsFullAndNotCharge() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("full", 1, division);
+        Competition competition = publishedCompetition("full", 1, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
@@ -204,11 +204,11 @@ class RegistrationIT extends RegistrationIntegrationTest {
 
     @Test
     @Tag("#5042")
-    void shouldRefuseAThirdUnpaidSignUpInTheSameBjjEireCompetition() {
+    void shouldRefuseAThirdUnpaidSignUpInTheSameCompetition() {
         Division first = maleWhiteAdult("-70 kg");
         Division second = maleWhiteAdult("-76 kg");
         Division third = maleWhiteAdult("-82 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("unpaid", null, first, second, third);
+        Competition competition = publishedCompetition("unpaid", null, first, second, third);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), first.getId());
         signUp(AOIFE, competition.getId(), second.getId());
@@ -226,7 +226,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
         Division first = maleWhiteAdult("-70 kg");
         Division second = maleWhiteAdult("-76 kg");
         Division third = maleWhiteAdult("-82 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("paid-one", null, first, second, third);
+        Competition competition = publishedCompetition("paid-one", null, first, second, third);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), first.getId());
         confirmAll();
@@ -238,9 +238,9 @@ class RegistrationIT extends RegistrationIntegrationTest {
 
     @Test
     @Tag("#5019")
-    void shouldRefuseSomeoneWhoIsUnderEighteenOnTheBjjEireCompetitionDay() throws Exception {
+    void shouldRefuseSomeoneWhoIsUnderEighteenOnTheCompetitionDay() throws Exception {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("young", null, division);
+        Competition competition = publishedCompetition("young", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, EIGHTEEN_THE_DAY_AFTER);
 
         ResponseEntity<String> refused = signUp(AOIFE, competition.getId(), division.getId());
@@ -256,7 +256,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     void shouldRefuseADivisionForAnotherBeltOrGender() {
         Division blue = division(Discipline.GI, Gender.MALE, AgeCategory.ADULT, Belt.BLUE, "-76 kg");
         Division female = division(Discipline.GI, Gender.FEMALE, AgeCategory.ADULT, Belt.WHITE, "-60 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("wrong", null, blue, female);
+        Competition competition = publishedCompetition("wrong", null, blue, female);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         assertConflict(signUp(AOIFE, competition.getId(), blue.getId()), "urn:bjjeire:not-eligible");
@@ -268,7 +268,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Tag("#5014")
     void shouldRefuseAnOlderAgeCategoryThanTheCompetitorReaches() {
         Division masterThree = division(Discipline.GI, Gender.MALE, AgeCategory.MASTER_3, Belt.WHITE, "-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("older", null, masterThree);
+        Competition competition = publishedCompetition("older", null, masterThree);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         assertConflict(signUp(AOIFE, competition.getId(), masterThree.getId()), "urn:bjjeire:not-eligible");
@@ -278,20 +278,10 @@ class RegistrationIT extends RegistrationIntegrationTest {
     void shouldRefuseWhenRegistrationIsNotOpen() {
         Division notYet = maleWhiteAdult("-76 kg");
         Division closed = maleWhiteAdult("-76 kg");
-        BjjEireCompetition later = insertBjjEireCompetition(
-                "later",
-                BjjEireCompetitionStatus.PUBLISHED,
-                FIXED_NOW.plus(Duration.ofDays(1)),
-                CLOSES_AT,
-                null,
-                notYet);
-        BjjEireCompetition over = insertBjjEireCompetition(
-                "over",
-                BjjEireCompetitionStatus.PUBLISHED,
-                OPENS_AT,
-                FIXED_NOW.minus(Duration.ofDays(1)),
-                null,
-                closed);
+        Competition later = insertCompetition(
+                "later", CompetitionStatus.PUBLISHED, FIXED_NOW.plus(Duration.ofDays(1)), CLOSES_AT, null, notYet);
+        Competition over = insertCompetition(
+                "over", CompetitionStatus.PUBLISHED, OPENS_AT, FIXED_NOW.minus(Duration.ofDays(1)), null, closed);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         assertConflict(signUp(AOIFE, later.getId(), notYet.getId()), "urn:bjjeire:registration-not-open");
@@ -302,7 +292,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldRefuseACompetitorWhoseProfileIsIncompleteOrMissing() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("incomplete", null, division);
+        Competition competition = publishedCompetition("incomplete", null, division);
         restTemplate.exchange(
                 ApiRoutes.ACCOUNT + "/me",
                 HttpMethod.PUT,
@@ -319,7 +309,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldNeedBothConsentsBeforePaying() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("consent", null, division);
+        Competition competition = publishedCompetition("consent", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         assertThat(signUp(AOIFE, competition.getId(), division.getId(), false, true)
@@ -339,11 +329,10 @@ class RegistrationIT extends RegistrationIntegrationTest {
     }
 
     @Test
-    void shouldNotFindADraftBjjEireCompetitionOrAnUnknownDivision() {
+    void shouldNotFindADraftCompetitionOrAnUnknownDivision() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition draft =
-                insertBjjEireCompetition("draft", BjjEireCompetitionStatus.DRAFT, OPENS_AT, CLOSES_AT, null, division);
-        BjjEireCompetition open = publishedBjjEireCompetition("open", null, maleWhiteAdult("-82 kg"));
+        Competition draft = insertCompetition("draft", CompetitionStatus.DRAFT, OPENS_AT, CLOSES_AT, null, division);
+        Competition open = publishedCompetition("open", null, maleWhiteAdult("-82 kg"));
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         assertThat(signUp(AOIFE, draft.getId(), division.getId()).getStatusCode())
@@ -355,7 +344,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldGiveThePlaceBackWhenStripeCannotBeReached() throws Exception {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("stripe-down", 1, division);
+        Competition competition = publishedCompetition("stripe-down", 1, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         paymentGateway.failNextCheckouts(true);
 
@@ -364,7 +353,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
         assertThat(failed.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
         assertThat(objectMapper.readTree(failed.getBody()).at("/type").asString())
                 .isEqualTo("urn:bjjeire:payment-unavailable");
-        assertThat(mongoTemplate.count(new Query(), BjjEireCompetitionRegistration.class))
+        assertThat(mongoTemplate.count(new Query(), CompetitionRegistration.class))
                 .isZero();
         assertThat(placesTaken(competition.getId())).isZero();
 
@@ -380,8 +369,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
         Division masterTwo = division(Discipline.NO_GI, Gender.MALE, AgeCategory.MASTER_2, Belt.WHITE, "-76 kg");
         Division masterThree = division(Discipline.GI, Gender.MALE, AgeCategory.MASTER_3, Belt.WHITE, "-76 kg");
         Division blue = division(Discipline.GI, Gender.MALE, AgeCategory.ADULT, Belt.BLUE, "-76 kg");
-        BjjEireCompetition competition =
-                publishedBjjEireCompetition("eligible", null, adult, masterTwo, masterThree, blue);
+        Competition competition = publishedCompetition("eligible", null, adult, masterTwo, masterThree, blue);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         ResponseEntity<String> response = eligible(AOIFE, competition.getId());
@@ -395,8 +383,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5019")
     void shouldExplainWhyNoDivisionIsOfferedToAnUnderEighteenOrAnIncompleteProfile() {
-        BjjEireCompetition competition =
-                publishedBjjEireCompetition("eligible-refused", null, maleWhiteAdult("-76 kg"));
+        Competition competition = publishedCompetition("eligible-refused", null, maleWhiteAdult("-76 kg"));
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, EIGHTEEN_THE_DAY_AFTER);
 
         assertConflict(eligible(AOIFE, competition.getId()), "urn:bjjeire:under-18");
@@ -406,7 +393,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldRefuseAConsentThatIsNotTheBooleanTrue() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("strict-consent", null, division);
+        Competition competition = publishedCompetition("strict-consent", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         for (String listing : List.of("\"true\"", "1")) {
@@ -440,16 +427,16 @@ class RegistrationIT extends RegistrationIntegrationTest {
     @Test
     void shouldOfferNoDivisionWhileRegistrationIsNotOpen() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition closed = insertBjjEireCompetition(
+        Competition closed = insertCompetition(
                 "eligible-closed",
-                BjjEireCompetitionStatus.PUBLISHED,
+                CompetitionStatus.PUBLISHED,
                 OPENS_AT,
                 FIXED_NOW.minus(Duration.ofDays(1)),
                 null,
                 division);
-        BjjEireCompetition later = insertBjjEireCompetition(
+        Competition later = insertCompetition(
                 "eligible-later",
-                BjjEireCompetitionStatus.PUBLISHED,
+                CompetitionStatus.PUBLISHED,
                 FIXED_NOW.plus(Duration.ofDays(1)),
                 CLOSES_AT,
                 null,
@@ -462,7 +449,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
 
     private ResponseEntity<String> eligible(String token, String competitionId) {
         return restTemplate.exchange(
-                ApiRoutes.BJJEIRE_COMPETITION + "/" + competitionId + "/eligible-division",
+                ApiRoutes.COMPETITION + "/" + competitionId + "/eligible-division",
                 HttpMethod.GET,
                 jsonEntity(null, token),
                 String.class);
@@ -475,7 +462,7 @@ class RegistrationIT extends RegistrationIntegrationTest {
                         .set("status", RegistrationStatus.CONFIRMED)
                         .set("payment.status", PaymentStatus.PAID)
                         .unset("unpaidSlot"),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
     }
 
     private void assertConflict(ResponseEntity<String> response, String type) {

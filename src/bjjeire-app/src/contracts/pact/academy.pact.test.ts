@@ -7,7 +7,7 @@ const { eachLike, string } = MatchersV3
 
 describe('Pact - Academy suggestions consumer contract', () => {
   // #9013: names only, from confirmed sign-ups.
-  it('GET /api/v1/bjjeire-competition/academies returns academy names', async () => {
+  it('GET /api/v1/competition/academies returns academy names', async () => {
     const pact = createPact()
 
     await pact

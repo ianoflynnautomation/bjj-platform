@@ -6,10 +6,7 @@ import { merch, merchAdmin } from './merch'
 import { brand, navigation, footer } from './layout'
 import { about } from './about'
 import { supportModal } from './support'
-import {
-  bjjEireCompetitions,
-  bjjEireCompetitionAdmin,
-} from './bjjeire-competitions'
+import { competition, competitionAdmin } from './competition'
 import { account } from './account'
 import { registrations } from './registrations'
 import { admin } from './admin'
@@ -27,8 +24,8 @@ export const uiContent = {
   footer,
   about,
   supportModal,
-  bjjEireCompetitions,
-  bjjEireCompetitionAdmin,
+  competition,
+  competitionAdmin,
   account,
   registrations,
   admin,

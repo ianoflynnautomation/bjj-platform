@@ -1,25 +1,26 @@
 # Served surface of the platform overlay (specs/features/platform.md, spec 006).
 feature: platform
 routes:
-  - path: /api/v1/gym, /api/v1/bjjevent, /api/v1/store, /api/v1/competition, and everything under them
+  - path: /api/v1/gym, /api/v1/bjjevent, /api/v1/store, and everything under them
     methods: all
     answer: not served; the same status and problem type as an address that never existed (removed by tasks.md T055 after 410 Gone in release 2.0.0)
     openapi: absent
     covers: ["#9004"]
-  - path: /api/v1/bjjeire-competition/academies
+    notes: /api/v1/competition was freed by T055 and is the competitions feature from spec 007 slice 1 (specs/stc/competitions/contract.yaml). It is not a retired directory address.
+  - path: /api/v1/competition/academies
     methods: [GET]
-    auth: public; gated by BjjEireCompetitions (404 when off)
+    auth: public; gated by Competitions (404 when off)
     query: q, required, 2-40 characters after trimming (else 400 urn:bjjeire:validation-error)
     answer: 200 [{ name }], at most 10, from CONFIRMED sign-ups only, one per normalised name with its most used spelling, by sign-up count then name
-    cache: ApiCache bjjeire-competitions region, 5 minutes
+    cache: ApiCache competitions region, 5 minutes
     covers: ["#9013"]
   - path: /api/v1/featureflag
     methods: [GET]
-    answer: '{ "BjjEireCompetitions": bool, "Merch": bool }'
+    answer: '{ "Competitions": bool, "Merch": bool }'
     covers: ["#9011"]
 input_rules:
   - PUT /api/v1/account/me competitorDetails.academy is { name } or null; gymId -> 400 ACADEMY_GYM_RETIRED (#9013)
-  - POST /api/v1/bjjeire-competition/{id}/team-merge targetGymId -> 400 ACADEMY_GYM_RETIRED (#9014)
+  - POST /api/v1/competition/{id}/team-merge targetGymId -> 400 ACADEMY_GYM_RETIRED (#9014)
 spa_routes:
   - path: /gyms/*, /events/*, /stores/*
     redirect: /directory-closed (replace), whichever flags are on
@@ -28,7 +29,7 @@ spa_routes:
     page: DirectoryClosedPage   # noindex meta; links to Competitions and Shop while each is on, and About
     covers: ["#9002", "#9005", "#9010"]
   - path: /
-    redirect: first of /competitions (BjjEireCompetitions), /shop (Merch), else /about
+    redirect: first of /competitions (Competitions), /shop (Merch), else /about
     covers: ["#9008"]
   - path: /shop?search|q|page|pageSize|county=…
     redirect: /shop without those parameters (replace); any other query, such as a campaign tag, is kept

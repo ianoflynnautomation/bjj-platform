@@ -14,9 +14,9 @@ import { SignUpForm } from '@/features/registrations/components/sign-up-form'
 import { useCheckoutRedirect } from '@/features/registrations/hooks/useCheckoutRedirect'
 import { useEligibleDivisions } from '@/features/registrations/hooks/useEligibleDivisions'
 import { registrationProblemType } from '@/features/registrations/utils/registration-problem'
-import { useBjjEireCompetition } from '@/features/bjjeire-competitions/hooks/useBjjEireCompetition'
+import { useCompetition } from '@/features/competitions/hooks/useCompetition'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import type { BjjEireCompetitionDto } from '@/types/bjjeire-competitions'
+import type { CompetitionDto } from '@/types/competitions'
 
 const { signUp, problems } = uiContent.registrations
 
@@ -24,20 +24,20 @@ const noticeClass =
   'rounded-xl bg-surface-solid p-5 text-sm text-fg ring-1 ring-hairline'
 
 interface ChooseDivisionProps {
-  bjjEireCompetition: BjjEireCompetitionDto
+  competition: CompetitionDto
 }
 
 const ChooseDivision = function ChooseDivision({
-  bjjEireCompetition,
+  competition,
 }: ChooseDivisionProps): JSX.Element {
-  const open = bjjEireCompetition.registrationState === 'OPEN'
-  const eligible = useEligibleDivisions(bjjEireCompetition.id, open)
+  const open = competition.registrationState === 'OPEN'
+  const eligible = useEligibleDivisions(competition.id, open)
   const start = useCheckoutRedirect(createRegistration)
 
   if (!open) {
     return (
       <p className={noticeClass} data-testid={SignUpPageTestIds.NOT_OPEN}>
-        {bjjEireCompetition.registrationState === 'FULL'
+        {competition.registrationState === 'FULL'
           ? problems['urn:bjjeire:competition-full']
           : signUp.notOpen}
       </p>
@@ -82,13 +82,13 @@ const ChooseDivision = function ChooseDivision({
   }
   return (
     <SignUpForm
-      bjjEireCompetition={bjjEireCompetition}
+      competition={competition}
       divisions={eligible.data}
       isSubmitting={start.isPending}
       error={start.error}
       onSubmit={divisionId =>
         start.start({
-          competitionId: bjjEireCompetition.id,
+          competitionId: competition.id,
           divisionId,
           acceptPublicListing: true,
           acceptTerms: true,
@@ -104,15 +104,15 @@ export default function SignUpPage(): JSX.Element {
   const { slug = '' } = useParams()
   const [searchParams] = useSearchParams()
   const returnedRegistration = searchParams.get('registration')
-  const { bjjEireCompetition, isLoading, formattedErrorMessage, refetch } =
-    useBjjEireCompetition(slug)
+  const { competition, isLoading, formattedErrorMessage, refetch } =
+    useCompetition(slug)
 
   let content: JSX.Element
-  if (bjjEireCompetition) {
+  if (competition) {
     content = (
       <div className="space-y-6">
         <Link
-          to={paths.bjjEireCompetition.getHref(bjjEireCompetition.slug)}
+          to={paths.competition.getHref(competition.slug)}
           className="inline-block text-sm font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
           data-testid={SignUpPageTestIds.BACK_LINK}
         >
@@ -122,14 +122,14 @@ export default function SignUpPage(): JSX.Element {
           className="display-expanded text-3xl font-bold text-fg"
           data-testid={SignUpPageTestIds.HEADING}
         >
-          {`${signUp.headingPrefix} ${bjjEireCompetition.name}`}
+          {`${signUp.headingPrefix} ${competition.name}`}
         </h1>
         <AccountSignInGate>
           <div className="space-y-6">
             {returnedRegistration && (
               <AbandonedCheckout registrationId={returnedRegistration} />
             )}
-            <ChooseDivision bjjEireCompetition={bjjEireCompetition} />
+            <ChooseDivision competition={competition} />
           </div>
         </AccountSignInGate>
       </div>

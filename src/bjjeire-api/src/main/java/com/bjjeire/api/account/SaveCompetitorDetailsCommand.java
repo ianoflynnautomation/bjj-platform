@@ -1,7 +1,7 @@
 package com.bjjeire.api.account;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.Gender;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Gender;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;

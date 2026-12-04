@@ -2,17 +2,14 @@ import { useState, type JSX, type SubmitEvent } from 'react'
 import { Button } from '@/components/ui/button/button'
 import { uiContent } from '@/config/ui-content'
 import { SignUpPageTestIds } from '@/constants/registrationDataTestIds'
-import { formatEntryFee } from '@/features/bjjeire-competitions/utils/bjjeire-competition-format'
-import type {
-  DivisionDto,
-  BjjEireCompetitionDto,
-} from '@/types/bjjeire-competitions'
+import { formatEntryFee } from '@/features/competitions/utils/competition-format'
+import type { DivisionDto, CompetitionDto } from '@/types/competitions'
 import { divisionLabel } from '../utils/registration-format'
 
 const { signUp } = uiContent.registrations
 
 interface SignUpFormProps {
-  bjjEireCompetition: BjjEireCompetitionDto
+  competition: CompetitionDto
   divisions: DivisionDto[]
   isSubmitting: boolean
   error: string | null
@@ -30,7 +27,7 @@ const checkClass =
  * the same and never takes an amount from the browser.
  */
 export const SignUpForm = function SignUpForm({
-  bjjEireCompetition,
+  competition,
   divisions,
   isSubmitting,
   error,
@@ -106,10 +103,7 @@ export const SignUpForm = function SignUpForm({
           className="text-2xl font-bold text-fg"
           data-testid={SignUpPageTestIds.FEE}
         >
-          {formatEntryFee(
-            bjjEireCompetition.entryFeeCents,
-            bjjEireCompetition.currency
-          )}
+          {formatEntryFee(competition.entryFeeCents, competition.currency)}
         </p>
         <p className="text-sm text-fg-subtle">{signUp.feeNote}</p>
       </section>

@@ -27,13 +27,13 @@ class LocalSignInIT extends MongoIntegrationTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
-    void shouldLetALocalOrganiserCreateAndListBjjEireCompetitions() throws Exception {
+    void shouldLetALocalOrganiserCreateAndListCompetitions() throws Exception {
         String token = signIn();
 
-        ResponseEntity<String> created = restTemplate.postForEntity(
-                ApiRoutes.BJJEIRE_COMPETITION, jsonEntity(bjjEireCompetitionJson(), token), String.class);
+        ResponseEntity<String> created =
+                restTemplate.postForEntity(ApiRoutes.COMPETITION, jsonEntity(competitionJson(), token), String.class);
         ResponseEntity<String> drafts = restTemplate.exchange(
-                ApiRoutes.BJJEIRE_COMPETITION + "/admin", HttpMethod.GET, jsonEntity(null, token), String.class);
+                ApiRoutes.COMPETITION + "/admin", HttpMethod.GET, jsonEntity(null, token), String.class);
 
         assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(drafts.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -93,18 +93,12 @@ class LocalSignInIT extends MongoIntegrationTest {
         String token = signInAccount("aoife@example.test");
 
         assertThat(restTemplate
-                        .postForEntity(
-                                ApiRoutes.BJJEIRE_COMPETITION,
-                                jsonEntity(bjjEireCompetitionJson(), token),
-                                String.class)
+                        .postForEntity(ApiRoutes.COMPETITION, jsonEntity(competitionJson(), token), String.class)
                         .getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(restTemplate
                         .exchange(
-                                ApiRoutes.BJJEIRE_COMPETITION + "/admin",
-                                HttpMethod.GET,
-                                jsonEntity(null, token),
-                                String.class)
+                                ApiRoutes.COMPETITION + "/admin", HttpMethod.GET, jsonEntity(null, token), String.class)
                         .getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(restTemplate
@@ -127,8 +121,8 @@ class LocalSignInIT extends MongoIntegrationTest {
                         "someone-elses-secret-0123456789abcdef", "access_as_writer", Clock.systemUTC())
                 .accessToken();
 
-        ResponseEntity<String> response = restTemplate.postForEntity(
-                ApiRoutes.BJJEIRE_COMPETITION, jsonEntity(bjjEireCompetitionJson(), forged), String.class);
+        ResponseEntity<String> response =
+                restTemplate.postForEntity(ApiRoutes.COMPETITION, jsonEntity(competitionJson(), forged), String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
@@ -150,7 +144,7 @@ class LocalSignInIT extends MongoIntegrationTest {
         return objectMapper.readTree(response.getBody()).at("/accessToken").asString();
     }
 
-    private static String bjjEireCompetitionJson() {
+    private static String competitionJson() {
         return """
             {
               "slug": "local-sign-in-cup",

@@ -3,8 +3,8 @@ package com.bjjeire.api.account;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
-import com.bjjeire.api.bjjeirecompetition.CompetitionMedals;
-import com.bjjeire.api.bjjeirecompetition.ResultService;
+import com.bjjeire.api.competition.CompetitionMedals;
+import com.bjjeire.api.competition.ResultService;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.time.Duration;
@@ -34,7 +34,7 @@ public class AccountServiceImpl implements AccountService {
     /**
      * The sign-up collection, read by its documented fields (specs/database-contracts/competition-registration.md) so
      * this package does not depend on {@code registration}, which depends on it. Must match
-     * {@code BjjEireCompetitionRegistration.ENTITY_NAME}.
+     * {@code CompetitionRegistration.ENTITY_NAME}.
      */
     static final String REGISTRATION_COLLECTION = "BjjEireCompetitionRegistration";
 

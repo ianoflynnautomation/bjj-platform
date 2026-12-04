@@ -3,7 +3,9 @@
 Named by [ADR-0015](../../docs/adr/0015-bjjeire-competitions-inside-competitions.md).
 
 **Collection**: `BjjEireCompetition`
-**Java**: `com.bjjeire.api.bjjeirecompetition.BjjEireCompetition` (embedded `Division`)
+**Java**: `com.bjjeire.api.competition.Competition` (embedded `Division`)
+
+The collection name stays `BjjEireCompetition`, and this file keeps its name, because the directory's archived `Competition` collection is still in the database until the operator drops it (spec 006 T056). Spec 007 slice 1 renames the Java type and the HTTP address; it does not rename the stored collection.
 **Seeder**: test dataset only, `seeder/data-test/bjjeire-competitions/` (`_template.json` documents the shape). `acceptance-finished` is a `FINISHED` competition with a recorded podium in each division; its sign-ups and medallist profile are seeded too (see the registration and competitor contracts). There is no production seed: the organiser creates competitions through the API, and a production seeder run neither writes nor prunes this collection.
 **API contract**: [../stc/competitions/contract.yaml](../stc/competitions/contract.yaml)
 **Design record**: [../001-tournament-registration/data-model.md](../001-tournament-registration/data-model.md)
@@ -18,7 +20,7 @@ Named by [ADR-0015](../../docs/adr/0015-bjjeire-competitions-inside-competitions
 | `name` | `name` | string | required, ≤ 120 |
 | `description` | `description` | string | ≤ 4000 |
 | `date` | `date` | LocalDate | the competition day, read in `Europe/Dublin` |
-| `venue` | `venue` | `Location` | shared type ([shared.md](shared.md)). `venue` (name) required, ≤ 100; `address` optional, ≤ 200; `coordinates` optional, but when sent a `[longitude, latitude]` pair in range (`bjjeirecompetition.VenueValidator`). A range check cannot catch a swapped pair; the SPA never sends coordinates |
+| `venue` | `venue` | `Location` | shared type ([shared.md](shared.md)). `venue` (name) required, ≤ 100; `address` optional, ≤ 200; `coordinates` optional, but when sent a `[longitude, latitude]` pair in range (`competition.VenueValidator`). A range check cannot catch a swapped pair; the SPA never sends coordinates |
 | `entryFeeCents` | `entryFeeCents` | int | ≥ 0; fee per division sign-up |
 | `currency` | `currency` | string | always `"EUR"` |
 | `registrationOpensAt` | `registrationOpensAt` | Instant | inclusive |
@@ -55,11 +57,11 @@ Rules (FR-031), checked by `ResultServiceImpl` when the result is written: every
 
 ### Leaderboard (derived, never stored)
 
-`GET /{id}/leaderboard` serves `PUBLISHED` and `FINISHED` competitions (404 otherwise). It reads the results above and, by collection name, the sign-ups they name (`displayName`, `academy.name`, `affiliation`, `academyKey`, `affiliationKey`, whatever their status). 9 / 3 / 1 points per gold / silver / bronze go to the medallist's `academyKey` and `affiliationKey`; a division whose result recorded fewer than two confirmed competitors adds none. Cached under `BJJEIRE_COMPETITIONS_TAG`, which every result, sign-up, merge, move, cancellation and account-deletion write evicts.
+`GET /{id}/leaderboard` serves `PUBLISHED` and `FINISHED` competitions (404 otherwise). It reads the results above and, by collection name, the sign-ups they name (`displayName`, `academy.name`, `affiliation`, `academyKey`, `affiliationKey`, whatever their status). 9 / 3 / 1 points per gold / silver / bronze go to the medallist's `academyKey` and `affiliationKey`; a division whose result recorded fewer than two confirmed competitors adds none. Cached under `COMPETITIONS_TAG`, which every result, sign-up, merge, move, cancellation and account-deletion write evicts.
 
 ## Indexes
 
-Declared in `config/MongoIndexInitializer` (`ensureBjjEireCompetitionIndexes`). Startup fails if one cannot be built.
+Declared in `config/MongoIndexInitializer` (`ensureCompetitionIndexes`). Startup fails if one cannot be built.
 
 - `ix_bjjeire_competition_slug_unique` on `slug` (unique)
 - `ix_bjjeire_competition_status_date` on `(status, date)` — the upcoming list
@@ -68,7 +70,7 @@ Declared in `config/MongoIndexInitializer` (`ensureBjjEireCompetitionIndexes`). 
 
 Derived per request, never stored (research R3 of `specs/002-merge-tournaments-competitions/`):
 `status = PUBLISHED` and `date` on or after today in `Europe/Dublin`. It is the only set
-`GET /api/v1/bjjeire-competition` returns, earliest `date` then `name`. The list cache key holds the
+`GET /api/v1/competition` returns, earliest `date` then `name`. The list cache key holds the
 Irish date, so a page cached yesterday is never served after midnight. `GET /{slug}` still serves
 published, finished and cancelled competitions.
 

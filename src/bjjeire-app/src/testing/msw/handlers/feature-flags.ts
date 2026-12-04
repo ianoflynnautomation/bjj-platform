@@ -3,7 +3,7 @@ import { API_ROUTES } from '@/config/api-routes'
 import type { FeatureFlagsMap } from '@/features/feature-flags'
 
 export const defaultFeatureFlags: FeatureFlagsMap = {
-  BjjEireCompetitions: false,
+  Competitions: false,
   Merch: false,
 }
 

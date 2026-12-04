@@ -15,7 +15,7 @@ interface NavItem {
 // The Irish directory was retired (spec 006, #9001): no Gyms or Events entry.
 const FEATURE_NAV_ITEMS = [
   {
-    flag: 'BjjEireCompetitions',
+    flag: 'Competitions',
     id: 'competitions',
     route: paths.competitions,
   },

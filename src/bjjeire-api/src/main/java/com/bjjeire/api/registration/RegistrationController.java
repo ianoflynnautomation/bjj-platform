@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** The signed-in competitor's sign-ups (User Story 3). Every route needs an account tenant token. */
-@Tag(name = "BJJ Éire competition sign-up")
+@Tag(name = "Competition sign-up")
 @SecurityRequirement(name = "BearerAuth")
 @RestController
 @RequiredArgsConstructor

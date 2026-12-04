@@ -124,7 +124,7 @@ export function seedAcademySuggestions(names: string[]): { queries: string[] } {
 
 export function renderProfilePage(
   featureFlags: Partial<Record<FeatureFlagName, boolean>> = {
-    BjjEireCompetitions: true,
+    Competitions: true,
   }
 ): ReturnType<typeof renderWithProviders> {
   return renderWithProviders(<ProfilePage />, {

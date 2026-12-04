@@ -6,12 +6,12 @@ import com.bjjeire.api.account.SignUpProfile;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
-import com.bjjeire.api.bjjeirecompetition.ResultService;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.MailMessage;
+import com.bjjeire.api.competition.CompetitionDto;
+import com.bjjeire.api.competition.CompetitionService;
+import com.bjjeire.api.competition.DivisionDto;
+import com.bjjeire.api.competition.ResultService;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.util.Optional;
@@ -32,7 +32,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 class RegistrationSupport {
     private final MongoTemplate mongoTemplate;
-    private final BjjEireCompetitionService bjjEireCompetitionService;
+    private final CompetitionService competitionService;
     private final AccountService accountService;
     private final RegistrationMailSender mailSender;
     private final AuditInfoProvider auditInfoProvider;
@@ -46,7 +46,7 @@ class RegistrationSupport {
      *
      * @throws org.springframework.web.server.ResponseStatusException 409 {@code result-recorded}
      */
-    void refuseIfMedallist(BjjEireCompetitionRegistration registration) {
+    void refuseIfMedallist(CompetitionRegistration registration) {
         if (resultService.isNamedInResult(registration.getCompetitionId(), registration.getId())) {
             throw resultRecorded();
         }
@@ -60,7 +60,7 @@ class RegistrationSupport {
      * @param cancelled the sign-up as the cancellation saved it
      * @throws org.springframework.web.server.ResponseStatusException 409 {@code result-recorded}
      */
-    void undoCancellationIfMedallist(BjjEireCompetitionRegistration cancelled) {
+    void undoCancellationIfMedallist(CompetitionRegistration cancelled) {
         if (!resultService.isNamedInResult(cancelled.getCompetitionId(), cancelled.getId())) {
             return;
         }
@@ -75,9 +75,9 @@ class RegistrationSupport {
                         .unset("cancelledAt")
                         .unset("cancelledBy")
                         .unset("refund")),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         // A public read between the cancellation and this undo may have cached the sign-up as cancelled.
-        cache.removeByTag(ApiCache.BJJEIRE_COMPETITIONS_TAG);
+        cache.removeByTag(ApiCache.COMPETITIONS_TAG);
         throw resultRecorded();
     }
 
@@ -91,7 +91,7 @@ class RegistrationSupport {
     /** The text of one mail, built once the sign-up's competition and division are known. */
     @FunctionalInterface
     interface MailTemplate {
-        MailMessage build(String to, BjjEireCompetitionDto competition, DivisionDto division);
+        MailMessage build(String to, CompetitionDto competition, DivisionDto division);
     }
 
     /**
@@ -99,9 +99,8 @@ class RegistrationSupport {
      *
      * @throws org.springframework.web.server.ResponseStatusException 404 unknown; 403 another competitor's
      */
-    BjjEireCompetitionRegistration owned(AccountIdentity caller, String registrationId) {
-        BjjEireCompetitionRegistration registration =
-                mongoTemplate.findById(registrationId, BjjEireCompetitionRegistration.class);
+    CompetitionRegistration owned(AccountIdentity caller, String registrationId) {
+        CompetitionRegistration registration = mongoTemplate.findById(registrationId, CompetitionRegistration.class);
         if (registration == null) {
             throw ApiProblems.notFound();
         }
@@ -115,7 +114,7 @@ class RegistrationSupport {
         return registration;
     }
 
-    RegistrationDto toDto(BjjEireCompetitionRegistration registration, BjjEireCompetitionDto competition) {
+    RegistrationDto toDto(CompetitionRegistration registration, CompetitionDto competition) {
         Payment payment = registration.getPayment();
         return new RegistrationDto(
                 registration.getId(),
@@ -138,19 +137,18 @@ class RegistrationSupport {
                 registration.getCreatedOnUtc());
     }
 
-    static Optional<DivisionDto> division(BjjEireCompetitionDto competition, String divisionId) {
+    static Optional<DivisionDto> division(CompetitionDto competition, String divisionId) {
         return competition.divisions().stream()
                 .filter(division -> division.id().equals(divisionId))
                 .findFirst();
     }
 
     /** Queues a mail to the sign-up's competitor. Call only after the change it reports is saved. */
-    void mail(BjjEireCompetitionRegistration registration, MailTemplate template) {
+    void mail(CompetitionRegistration registration, MailTemplate template) {
         try {
             Optional<String> to =
                     Optional.ofNullable(registration.getAccountId()).flatMap(accountService::findEmail);
-            Optional<BjjEireCompetitionDto> competition =
-                    bjjEireCompetitionService.getForAdmin(registration.getCompetitionId());
+            Optional<CompetitionDto> competition = competitionService.getForAdmin(registration.getCompetitionId());
             if (to.isEmpty() || competition.isEmpty()) {
                 log.warn("No mail for registration {}: no competitor email or competition", registration.getId());
                 return;
@@ -170,9 +168,8 @@ class RegistrationSupport {
      * @throws org.springframework.web.server.ResponseStatusException 409 {@code already-registered} when the competitor
      *     already holds the target division; 409 when the sign-up changed in the meantime
      */
-    BjjEireCompetitionRegistration move(
-            BjjEireCompetitionRegistration registration, String divisionId, boolean profileMismatch) {
-        BjjEireCompetitionRegistration moved;
+    CompetitionRegistration move(CompetitionRegistration registration, String divisionId, boolean profileMismatch) {
+        CompetitionRegistration moved;
         try {
             moved = mongoTemplate.findAndModify(
                     Query.query(Criteria.where("_id")
@@ -183,7 +180,7 @@ class RegistrationSupport {
                             .is(registration.getDivisionId())),
                     audited(new Update().set("divisionId", divisionId).set("profileMismatch", profileMismatch)),
                     FindAndModifyOptions.options().returnNew(true),
-                    BjjEireCompetitionRegistration.class);
+                    CompetitionRegistration.class);
         } catch (DuplicateKeyException held) {
             // ux_registration_active_account_division: one active sign-up per competitor and division (FR-020).
             throw ApiProblems.conflict(
@@ -204,8 +201,8 @@ class RegistrationSupport {
                     audited(new Update()
                             .set("divisionId", registration.getDivisionId())
                             .set("profileMismatch", registration.isProfileMismatch())),
-                    BjjEireCompetitionRegistration.class);
-            cache.removeByTag(ApiCache.BJJEIRE_COMPETITIONS_TAG);
+                    CompetitionRegistration.class);
+            cache.removeByTag(ApiCache.COMPETITIONS_TAG);
             throw resultRecorded();
         }
         afterWrite(AuditAction.Update, moved.getId());
@@ -218,7 +215,7 @@ class RegistrationSupport {
     }
 
     void afterWrite(AuditAction action, String id) {
-        auditRecorder.record(action, BjjEireCompetitionRegistration.ENTITY_NAME, id, 1);
-        cache.removeByTag(ApiCache.BJJEIRE_COMPETITIONS_TAG);
+        auditRecorder.record(action, CompetitionRegistration.ENTITY_NAME, id, 1);
+        cache.removeByTag(ApiCache.COMPETITIONS_TAG);
     }
 }

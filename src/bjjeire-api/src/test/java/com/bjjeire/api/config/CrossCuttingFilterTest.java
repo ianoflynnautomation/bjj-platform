@@ -39,9 +39,9 @@ class CrossCuttingFilterTest {
                 .andExpect(jsonPath("$.type").value("urn:bjjeire:method-not-allowed"));
     }
 
-    /** ADR-0013: competition routes obey the BjjEireCompetitions flag, not read-only mode. */
+    /** ADR-0013: competition routes obey the Competitions flag, not read-only mode. */
     @Test
-    void readOnlyModeLetsBjjEireCompetitionFeatureWritesThroughAndBlocksTheRest() throws Exception {
+    void readOnlyModeLetsCompetitionFeatureWritesThroughAndBlocksTheRest() throws Exception {
         BjjEireProperties properties =
                 properties(new BjjEireProperties.RateLimit(false, 0, 0, 429), new BjjEireProperties.ReadOnlyMode(true));
 
@@ -50,21 +50,17 @@ class CrossCuttingFilterTest {
                 .build();
 
         for (String path : new String[] {
-            "/api/v1/bjjeire-competition",
-            "/api/v1/bjjeire-competition/abc/publish",
-            "/api/v1/account/me",
-            "/api/v1/registration"
+            "/api/v1/competition", "/api/v1/competition/abc/publish", "/api/v1/account/me", "/api/v1/registration"
         }) {
             mockMvc.perform(post(path)).andExpect(status().isOk());
         }
         // The router matches the decoded path, so the exemption does too.
-        mockMvc.perform(post(java.net.URI.create("/api/v1/%62jjeire-competition")))
-                .andExpect(status().isOk());
-        for (String path : new String[] {"/api/v1/accounts", "/api/v1/bjjeire-competitions"}) {
+        mockMvc.perform(post(java.net.URI.create("/api/v1/%63ompetition"))).andExpect(status().isOk());
+        for (String path : new String[] {"/api/v1/accounts", "/api/v1/competitions"}) {
             mockMvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
         }
         // #9004, T055: the retired directory routes are gone, so read-only mode blocks their writes like any other.
-        for (String path : new String[] {"/api/v1/gym", "/api/v1/competition", "/api/v1/store", "/api/v1/bjjevent"}) {
+        for (String path : new String[] {"/api/v1/gym", "/api/v1/store", "/api/v1/bjjevent"}) {
             mockMvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
         }
     }
@@ -228,14 +224,13 @@ class CrossCuttingFilterTest {
 
         @PostMapping({
             "/test",
-            "/api/v1/bjjeire-competition",
-            "/api/v1/bjjeire-competition/abc/publish",
+            "/api/v1/competition",
+            "/api/v1/competition/abc/publish",
             "/api/v1/account/me",
             "/api/v1/registration",
             "/api/v1/gym",
-            "/api/v1/competition",
             "/api/v1/accounts",
-            "/api/v1/bjjeire-competitions",
+            "/api/v1/competitions",
             "/api/v1/product/admin",
             "/api/v1/product/admin/abc/publish",
             "/api/v1/order",

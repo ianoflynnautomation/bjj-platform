@@ -2,11 +2,11 @@ package com.bjjeire.api.registration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
 import com.bjjeire.api.common.ApiRoutes;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -24,9 +24,9 @@ class ResultRecordedIT extends RegistrationIntegrationTest {
     void shouldRefuseTheMedallistsOwnCancellationAndDivisionChange() {
         Division division = maleWhiteAdult("-76 kg");
         Division other = maleWhiteAdult("-82 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("medal-guard", null, division, other);
+        Competition competition = publishedCompetition("medal-guard", null, division, other);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
-        BjjEireCompetitionRegistration medallist = confirmedSignUp(AOIFE, competition, division);
+        CompetitionRegistration medallist = confirmedSignUp(AOIFE, competition, division);
         assertThat(recordGold(competition, division, medallist).getStatusCode()).isEqualTo(HttpStatus.OK);
 
         ResponseEntity<String> cancelled = cancel(AOIFE, medallist.getId());
@@ -36,7 +36,7 @@ class ResultRecordedIT extends RegistrationIntegrationTest {
         assertThat(cancelled.getBody()).contains("urn:bjjeire:result-recorded");
         assertThat(moved.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(moved.getBody()).contains("urn:bjjeire:result-recorded");
-        BjjEireCompetitionRegistration after = reload(medallist);
+        CompetitionRegistration after = reload(medallist);
         assertThat(after.getStatus()).isEqualTo(RegistrationStatus.CONFIRMED);
         assertThat(after.getDivisionId()).isEqualTo(division.getId());
         assertThat(paymentGateway.refunds()).isEmpty();
@@ -47,20 +47,18 @@ class ResultRecordedIT extends RegistrationIntegrationTest {
     void shouldRefuseTheOrganisersMoveAndCancelOfAMedallist() {
         Division division = maleWhiteAdult("-76 kg");
         Division other = maleWhiteAdult("-82 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("medal-admin", null, division, other);
+        Competition competition = publishedCompetition("medal-admin", null, division, other);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
-        BjjEireCompetitionRegistration medallist = confirmedSignUp(AOIFE, competition, division);
+        CompetitionRegistration medallist = confirmedSignUp(AOIFE, competition, division);
         recordGold(competition, division, medallist);
 
         ResponseEntity<String> moved = restTemplate.exchange(
-                ApiRoutes.BJJEIRE_COMPETITION + "/" + competition.getId() + "/registration/" + medallist.getId()
-                        + "/division",
+                ApiRoutes.COMPETITION + "/" + competition.getId() + "/registration/" + medallist.getId() + "/division",
                 HttpMethod.PUT,
                 jsonEntity("{ \"divisionId\": \"" + other.getId() + "\" }", ADMIN),
                 String.class);
         ResponseEntity<String> cancelled = restTemplate.exchange(
-                ApiRoutes.BJJEIRE_COMPETITION + "/" + competition.getId() + "/registration/" + medallist.getId()
-                        + "/cancel",
+                ApiRoutes.COMPETITION + "/" + competition.getId() + "/registration/" + medallist.getId() + "/cancel",
                 HttpMethod.POST,
                 jsonEntity("{ \"refund\": true }", ADMIN),
                 String.class);
@@ -76,11 +74,11 @@ class ResultRecordedIT extends RegistrationIntegrationTest {
     @Tag("#5033")
     void shouldAllowCancellingOnceTheResultNoLongerNamesTheSignUp() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("medal-cleared", null, division);
+        Competition competition = publishedCompetition("medal-cleared", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
-        BjjEireCompetitionRegistration aoife = confirmedSignUp(AOIFE, competition, division);
-        BjjEireCompetitionRegistration ciaran = confirmedSignUp(CIARAN, competition, division);
+        CompetitionRegistration aoife = confirmedSignUp(AOIFE, competition, division);
+        CompetitionRegistration ciaran = confirmedSignUp(CIARAN, competition, division);
         recordGold(competition, division, aoife);
         recordGold(competition, division, ciaran);
 
@@ -89,9 +87,9 @@ class ResultRecordedIT extends RegistrationIntegrationTest {
     }
 
     private ResponseEntity<String> recordGold(
-            BjjEireCompetition competition, Division division, BjjEireCompetitionRegistration gold) {
+            Competition competition, Division division, CompetitionRegistration gold) {
         return restTemplate.exchange(
-                ApiRoutes.BJJEIRE_COMPETITION + "/" + competition.getId() + "/division/" + division.getId() + "/result",
+                ApiRoutes.COMPETITION + "/" + competition.getId() + "/division/" + division.getId() + "/result",
                 HttpMethod.PUT,
                 jsonEntity(
                         "{ \"goldRegistrationId\": \"" + gold.getId() + "\", \"bronzeRegistrationIds\": [] }", ADMIN),

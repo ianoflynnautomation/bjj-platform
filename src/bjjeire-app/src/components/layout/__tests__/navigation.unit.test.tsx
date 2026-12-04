@@ -67,8 +67,8 @@ async function organiserSignsIn(): Promise<void> {
 }
 
 // Both flags enabled so the nav has Competitions + Shop + About links to interact with.
-const featureFlags = { BjjEireCompetitions: true, Merch: true }
-const BOTH_OFF = { BjjEireCompetitions: false, Merch: false }
+const featureFlags = { Competitions: true, Merch: true }
+const BOTH_OFF = { Competitions: false, Merch: false }
 
 describe('Navigation', () => {
   describe('Admin link', () => {
@@ -84,7 +84,7 @@ describe('Navigation', () => {
       renderWithProviders(<Navigation />, {
         featureFlags: {
           ...featureFlags,
-          BjjEireCompetitions: true,
+          Competitions: true,
           Merch: true,
         },
       })
@@ -164,7 +164,7 @@ describe('Navigation', () => {
     it('given an account holder signed in to their own account, when the nav renders, then there is an account link and no Admin link', () => {
       sessionStorage.setItem(LOCAL_ACCOUNT_SESSION_KEY, SESSION)
       renderWithProviders(<Navigation />, {
-        featureFlags: { ...featureFlags, BjjEireCompetitions: true },
+        featureFlags: { ...featureFlags, Competitions: true },
       })
 
       expect(
@@ -217,7 +217,7 @@ describe('Navigation', () => {
 
   describe('Account entry point', () => {
     // #7001 (was #5038): one entry point while either feature that uses accounts is on, none while both are off.
-    it('given BjjEireCompetitions and Merch are both off, when the nav renders, then there is no account link', () => {
+    it('given Competitions and Merch are both off, when the nav renders, then there is no account link', () => {
       renderWithProviders(<Navigation />, { featureFlags: BOTH_OFF })
 
       expect(
@@ -226,9 +226,9 @@ describe('Navigation', () => {
     })
 
     it.each([
-      { BjjEireCompetitions: true },
+      { Competitions: true },
       { Merch: true },
-      { BjjEireCompetitions: true, Merch: true },
+      { Competitions: true, Merch: true },
     ])(
       'given %o, when the nav renders, then one account link leads to the account',
       flags => {

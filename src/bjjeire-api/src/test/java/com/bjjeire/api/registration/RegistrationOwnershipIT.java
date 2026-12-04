@@ -2,11 +2,11 @@ package com.bjjeire.api.registration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
 import com.bjjeire.api.common.ApiRoutes;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
@@ -37,10 +37,10 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
 
     @Test
     @Tag("#5021")
-    void shouldListOnlyTheCallersSignUpsWithBjjEireCompetitionDivisionAmountAndStatus() throws Exception {
+    void shouldListOnlyTheCallersSignUpsWithCompetitionDivisionAmountAndStatus() throws Exception {
         Division lightweight = maleWhiteAdult("-70 kg");
         Division middleweight = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("mine", null, lightweight, middleweight);
+        Competition competition = publishedCompetition("mine", null, lightweight, middleweight);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), lightweight.getId());
@@ -51,7 +51,7 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
                         .set("status", RegistrationStatus.CONFIRMED)
                         .set("payment.status", PaymentStatus.PAID)
                         .unset("unpaidSlot"),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
 
         ResponseEntity<String> response = get(ME, AOIFE);
 
@@ -85,13 +85,13 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
     @Tag("#5016")
     void shouldGiveTheOwnerTheOpenCheckoutAgainWhileTheHoldLasts() throws Exception {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("resume", null, division);
+        Competition competition = publishedCompetition("resume", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         String firstUrl = objectMapper
                 .readTree(signUp(AOIFE, competition.getId(), division.getId()).getBody())
                 .at("/checkoutUrl")
                 .asString();
-        BjjEireCompetitionRegistration registration = onlyRegistration();
+        CompetitionRegistration registration = onlyRegistration();
 
         ResponseEntity<String> resumed = checkout(registration.getId(), AOIFE);
 
@@ -106,14 +106,14 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
     @Tag("#5016")
     void shouldRefuseToResumeACheckoutWhoseHoldHasEnded() throws Exception {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("resume-late", null, division);
+        Competition competition = publishedCompetition("resume-late", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
-        BjjEireCompetitionRegistration registration = onlyRegistration();
+        CompetitionRegistration registration = onlyRegistration();
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getId())),
                 Update.update("holdExpiresAt", FIXED_NOW.minus(Duration.ofMinutes(1))),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
 
         ResponseEntity<String> resumed = checkout(registration.getId(), AOIFE);
 
@@ -125,7 +125,7 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5016")
     void shouldTellACompetitorWhoHasAlreadyPaidThatThePaymentIsBeingConfirmedNotSendThemBack() throws Exception {
-        BjjEireCompetitionRegistration registration = startUnpaid("resume-paid");
+        CompetitionRegistration registration = startUnpaid("resume-paid");
         for (PaymentGateway.CheckoutStatus received :
                 List.of(PaymentGateway.CheckoutStatus.PAID, PaymentGateway.CheckoutStatus.PROCESSING)) {
             paymentGateway.setCheckoutStatus(registration.getPayment().getCheckoutSessionId(), received);
@@ -144,7 +144,7 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getId())),
                 Update.update("holdExpiresAt", FIXED_NOW.minus(Duration.ofHours(1))),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         paymentGateway.setCheckoutStatus(
                 registration.getPayment().getCheckoutSessionId(), PaymentGateway.CheckoutStatus.PAID);
         assertThat(objectMapper
@@ -157,7 +157,7 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5016")
     void shouldStillReturnTheOpenCheckoutWhenStripeCannotSayWhetherItWasPaid() throws Exception {
-        BjjEireCompetitionRegistration registration = startUnpaid("resume-unknown");
+        CompetitionRegistration registration = startUnpaid("resume-unknown");
         paymentGateway.failStatusLookups(true);
 
         ResponseEntity<String> resumed = checkout(registration.getId(), AOIFE);
@@ -167,9 +167,9 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
                 .isEqualTo(registration.getPayment().getCheckoutUrl());
     }
 
-    private BjjEireCompetitionRegistration startUnpaid(String slug) {
+    private CompetitionRegistration startUnpaid(String slug) {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition(slug, null, division);
+        Competition competition = publishedCompetition(slug, null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
         return onlyRegistration();
@@ -178,11 +178,11 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
     @Test
     void shouldRefuseAnotherCompetitorsSignUpOnEveryRouteThatTakesAnId() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("not-yours", null, division);
+        Competition competition = publishedCompetition("not-yours", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
-        BjjEireCompetitionRegistration aoifes = onlyRegistration();
+        CompetitionRegistration aoifes = onlyRegistration();
 
         assertThat(checkout(aoifes.getId(), CIARAN).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(checkout(aoifes.getId(), accountToken("no-profile")).getStatusCode())

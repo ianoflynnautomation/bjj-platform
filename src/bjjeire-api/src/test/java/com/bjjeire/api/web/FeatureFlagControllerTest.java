@@ -27,7 +27,7 @@ class FeatureFlagControllerTest {
                 null,
                 null,
                 null,
-                Map.of("BjjEireCompetitions", true, "Merch", false));
+                Map.of("Competitions", true, "Merch", false));
 
         mockMvc = mockMvc(properties);
     }
@@ -41,21 +41,21 @@ class FeatureFlagControllerTest {
     void shouldReturnFrontendFeatureFlagsWhenListing() throws Exception {
         mockMvc.perform(get(ApiRoutes.FEATURE_FLAG))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.BjjEireCompetitions").value(true))
+                .andExpect(jsonPath("$.Competitions").value(true))
                 .andExpect(jsonPath("$.Merch").value(false));
     }
 
     @Test
     void shouldMatchRelaxedConfigurationKeysWhenListing() throws Exception {
-        BjjEireProperties properties = new BjjEireProperties(
-                null, null, null, null, null, Map.of("bjj-eire-competitions", true, "merch", true));
+        BjjEireProperties properties =
+                new BjjEireProperties(null, null, null, null, null, Map.of("competitions", true, "merch", true));
 
         MockMvc relaxedKeyMockMvc = mockMvc(properties);
 
         relaxedKeyMockMvc
                 .perform(get(ApiRoutes.FEATURE_FLAG))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.BjjEireCompetitions").value(true))
+                .andExpect(jsonPath("$.Competitions").value(true))
                 .andExpect(jsonPath("$.Merch").value(true));
     }
 
@@ -63,7 +63,7 @@ class FeatureFlagControllerTest {
     void shouldIgnoreCallerIdentityWhenListing() throws Exception {
         mockMvc.perform(get(ApiRoutes.FEATURE_FLAG).param("subjectKey", "ian@example.com"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.BjjEireCompetitions").value(true))
+                .andExpect(jsonPath("$.Competitions").value(true))
                 .andExpect(content().string(not(containsString("ian@example.com"))));
     }
 }

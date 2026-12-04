@@ -1,9 +1,9 @@
 package com.bjjeire.api.registration;
 
 import com.bjjeire.api.account.AccountIdentity;
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.common.ValidObjectId;
+import com.bjjeire.api.competition.DivisionDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -29,7 +29,7 @@ public class EligibleDivisionController {
 
     private final RegistrationService registrationService;
 
-    @GetMapping(ApiRoutes.BJJEIRE_COMPETITION + "/{id}/eligible-division")
+    @GetMapping(ApiRoutes.COMPETITION + "/{id}/eligible-division")
     @Operation(
             summary = "List the divisions you may enter",
             description = "Only divisions for your gender and belt whose minimum age you reach on the competition day.")

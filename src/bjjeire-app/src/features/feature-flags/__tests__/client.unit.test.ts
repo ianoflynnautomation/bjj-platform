@@ -15,22 +15,20 @@ describe('createFeatureFlagClient', () => {
     })
 
     expect(client.isEnabled('Merch')).toBe(true)
-    expect(client.isEnabled('BjjEireCompetitions')).toBe(false)
+    expect(client.isEnabled('Competitions')).toBe(false)
   })
 
   it('given a snapshot missing a key at runtime, when that flag is read, then it fails closed', () => {
     const client = createFeatureFlagClient({})
 
-    expect(client.isEnabled('BjjEireCompetitions')).toBe(false)
+    expect(client.isEnabled('Competitions')).toBe(false)
   })
 })
 
 describe('feature flag catalogue', () => {
-  // #9011: Competitions follows BjjEireCompetitions and Shop follows Merch (spec 006).
+  // #9011: Competitions follows Competitions and Shop follows Merch (spec 006).
   it('given the route table, when it is compared with the catalogue, then every flag has its landing page and its sub-pages', () => {
-    expect(featureSubRoutes.map(route => route.flag)).toContain(
-      'BjjEireCompetitions'
-    )
+    expect(featureSubRoutes.map(route => route.flag)).toContain('Competitions')
     expect(featureSubRoutes.map(route => route.flag)).toContain('Merch')
 
     expect(features.flatMap(feature => feature.flag).sort()).toEqual(

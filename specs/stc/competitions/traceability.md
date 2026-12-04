@@ -13,43 +13,43 @@ Paths are relative to `src/bjjeire-api/src/test/java/com/bjjeire/api/` (API) or 
 
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
-| `#3006` | T1 unit | `bjjeirecompetition/BjjEireCompetitionRulesTest.java` (`shouldCountAPublishedCompetitionAsUpcomingUntilTheEndOfItsDayInIreland`) | `BjjEireCompetitionRules.isUpcoming`, `today` |
-| `#3006` | T1 unit | `bjjeirecompetition/BjjEireCompetitionServiceTest.java` (`shouldStopServingYesterdaysCachedUpcomingListAtMidnightInIreland`) | `BjjEireCompetitionServiceImpl.getUpcoming` |
-| `#3006` | T2 IT | `bjjeirecompetition/BjjEireCompetitionMongoRepositoryIT.java` (`shouldListOnlyUpcomingPublishedBjjEireCompetitionsEarliestDayThenName`) | `BjjEireCompetitionController.listBjjEireCompetitions`, `getUpcoming` |
-| `#3006` | T0 Pact | `contracts/pact/bjjeire-competition.pact.test.ts` (upcoming list, one page of 100) | `features/bjjeire-competitions/api/get-bjjeire-competitions.ts` |
-| `#3006` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (section above the search box, order, card fields; the BJJ Éire logo heads each card, `alt=""`, lazy) | `features/bjjeire-competitions/components/featured-bjjeire-competitions.tsx`, `components/bjjeire-competition-card.tsx`, `utils/card-image.ts`, `public/bjjeire-competition.jpg`, `hooks/useUpcomingBjjEireCompetitions.ts`, `components/layout/list-page-shell.tsx` (`featured`), `pages/CompetitionsPage.tsx` |
+| `#3006` | T1 unit | `competition/CompetitionRulesTest.java` (`shouldCountAPublishedCompetitionAsUpcomingUntilTheEndOfItsDayInIreland`) | `CompetitionRules.isUpcoming`, `today` |
+| `#3006` | T1 unit | `competition/CompetitionServiceTest.java` (`shouldStopServingYesterdaysCachedUpcomingListAtMidnightInIreland`) | `CompetitionServiceImpl.getUpcoming` |
+| `#3006` | T2 IT | `competition/CompetitionMongoRepositoryIT.java` (`shouldListOnlyUpcomingPublishedCompetitionsEarliestDayThenName`) | `CompetitionController.listCompetitions`, `getUpcoming` |
+| `#3006` | T0 Pact | `contracts/pact/competition.pact.test.ts` (upcoming list, one page of 100) | `features/competitions/api/get-competitions.ts` |
+| `#3006` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (section above the search box, order, card fields; the BJJ Éire logo heads each card, `alt=""`, lazy) | `features/competitions/components/featured-competitions.tsx`, `components/competition-card.tsx`, `utils/card-image.ts`, `public/bjjeire-competition.jpg`, `hooks/useUpcomingCompetitions.ts`, `components/layout/list-page-shell.tsx` (`featured`), `pages/CompetitionsPage.tsx` |
 | `#3006` | T6 | `bjjeire-tests` (`specs/features/competitions.md`) | running images |
-| `#3007` | T1 unit | `bjjeirecompetition/BjjEireCompetitionRulesTest.java` (`shouldNeverCountAnUnpublishedFinishedOrCancelledCompetitionAsUpcoming`) | `BjjEireCompetitionRules.isUpcoming` |
-| `#3007` | T2 IT | `bjjeirecompetition/BjjEireCompetitionMongoRepositoryIT.java` (`shouldListOnlyUpcomingPublishedBjjEireCompetitionsEarliestDayThenName`: passed, finished, cancelled, draft left out) | `getUpcoming` |
-| `#3007` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (empty; flag off; loading; failing) | `featured-bjjeire-competitions.tsx` |
+| `#3007` | T1 unit | `competition/CompetitionRulesTest.java` (`shouldNeverCountAnUnpublishedFinishedOrCancelledCompetitionAsUpcoming`) | `CompetitionRules.isUpcoming` |
+| `#3007` | T2 IT | `competition/CompetitionMongoRepositoryIT.java` (`shouldListOnlyUpcomingPublishedCompetitionsEarliestDayThenName`: passed, finished, cancelled, draft left out) | `getUpcoming` |
+| `#3007` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (empty; flag off; loading; failing) | `featured-competitions.tsx` |
 | `#3007` | T6 | `bjjeire-tests` | running images |
 | `#3008` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (search empty state with featured kept; one featured request whatever the listing page) | `ListPageShell` `featured` slot |
 | `#3008` | T6 | `bjjeire-tests` | running images |
-| `#3009` | T2 IT | `bjjeirecompetition/BjjEireCompetitionMongoRepositoryIT.java` (`shouldNotServeADraftBySlug`, `shouldStillServeAFinishedCancelledOrPassedCompetitionBySlug`) | `getPublishedBySlug` |
-| `#3009` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (card navigates), `pages/__tests__/bjjeire-competition-page.integration.test.tsx` (not found and back link; three themes kept) | `config/paths.ts`, `pages/BjjEireCompetitionPage.tsx` |
+| `#3009` | T2 IT | `competition/CompetitionMongoRepositoryIT.java` (`shouldNotServeADraftBySlug`, `shouldStillServeAFinishedCancelledOrPassedCompetitionBySlug`) | `getPublishedBySlug` |
+| `#3009` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (card navigates), `pages/__tests__/competition-page.integration.test.tsx` (not found and back link; three themes kept) | `config/paths.ts`, `pages/CompetitionPage.tsx` |
 | `#3009` | T6 | `bjjeire-tests` | running images |
-| `#3010` | T2 IT | `registration/RegistrationIT.java` (`shouldSendStripeTheBjjEireCompetitionsFeeNeverAClientValue`) | `RegistrationServiceImpl` (return URLs), `PaymentGateway.CheckoutRequest` |
+| `#3010` | T2 IT | `registration/RegistrationIT.java` (`shouldSendStripeTheCompetitionsFeeNeverAClientValue`) | `RegistrationServiceImpl` (return URLs), `PaymentGateway.CheckoutRequest` |
 | `#3010` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx`, `sign-up-complete-page.integration.test.tsx`, `my-sign-ups-page.integration.test.tsx` | `config/paths.ts`, `config/features.ts` |
 | `#3010` | T6 | `bjjeire-tests` (Stripe test mode) | running images |
-| `#3011` | T2 IT | `registration/RegistrationIT.java` (line item; every 409 body), `StripeWebhookIT.java`, `CancellationIT.java`, `BjjEireCompetitionCancellationIT.java`, `RefundWebhookIT.java` (mail), `AdminRegistrationIT.java` (`competition-<id>-signups.csv`); one retired-name constant in `testsupport/RetiredNames.java` (SPA: `testing/retired-name.ts`) | `RegistrationMails`, `StripePaymentGateway`, `BjjEireCompetitionRegistrationAdminController` |
+| `#3011` | T2 IT | `registration/RegistrationIT.java` (line item; every 409 body), `StripeWebhookIT.java`, `CancellationIT.java`, `CompetitionCancellationIT.java`, `RefundWebhookIT.java` (mail), `AdminRegistrationIT.java` (`competition-<id>-signups.csv`); one retired-name constant in `testsupport/RetiredNames.java` (SPA: `testing/retired-name.ts`) | `RegistrationMails`, `StripePaymentGateway`, `CompetitionRegistrationAdminController` |
 | `#3011` | T3 SPA | `config/__tests__/ui-content-retired-name.unit.test.ts` | `config/content/*.ts`, `config/paths.ts` |
-| `#3011` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` ("Competitions entered"), `admin-bjjeire-competition-sign-ups.integration.test.tsx` (CSV file name) | `features/account/components/medal-history.tsx`, `features/bjjeire-competition-admin/components/admin-sign-ups.tsx` |
+| `#3011` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` ("Competitions entered"), `admin-competition-sign-ups.integration.test.tsx` (CSV file name) | `features/account/components/medal-history.tsx`, `features/competition-admin/components/admin-sign-ups.tsx` |
 | `#3011` | T6 | `bjjeire-tests` (pages and mail along the journey) | running images |
-| `#3012` | T2 IT | `registration/RegistrationIT.java` (`shouldTellTheCompetitorTheBjjEireCompetitionIsFullAndNotCharge`) | `ProblemTypes.COMPETITION_FULL` |
+| `#3012` | T2 IT | `registration/RegistrationIT.java` (`shouldTellTheCompetitorTheCompetitionIsFullAndNotCharge`) | `ProblemTypes.COMPETITION_FULL` |
 | `#3012` | T3 SPA | `features/registrations/utils/__tests__/registration-problem.unit.test.ts` | `config/content/registrations.ts` |
-| `#3013` | T2 IT | `bjjeirecompetition/BjjEireCompetitionAdminIT.java`, `config/BjjEireCompetitionRouteAuthorizationIT.java`, `registration/AdminRegistrationIT.java` | `BjjEireCompetitionAdminController`, `BjjEireCompetitionRegistrationAdminController` |
-| `#3013` | T4 SPA | `pages/__tests__/admin-bjjeire-competitions-page.integration.test.tsx`, `admin-bjjeire-competition-page.integration.test.tsx`, `admin-bjjeire-competition-sign-ups.integration.test.tsx` | `features/bjjeire-competition-admin/`, `pages/AdminBjjEireCompetition*Page.tsx` |
+| `#3013` | T2 IT | `competition/CompetitionAdminIT.java`, `config/CompetitionRouteAuthorizationIT.java`, `registration/AdminRegistrationIT.java` | `CompetitionAdminController`, `CompetitionRegistrationAdminController` |
+| `#3013` | T4 SPA | `pages/__tests__/admin-competitions-page.integration.test.tsx`, `admin-competition-page.integration.test.tsx`, `admin-competition-sign-ups.integration.test.tsx` | `features/competition-admin/`, `pages/AdminCompetition*Page.tsx` |
 | `#3013` | T6 | `bjjeire-tests` (local organiser sign-in) | running images |
-| `#3014` | T1 unit | `web/BjjEireCompetitionFeatureGateFilterTest.java` | `web/BjjEireCompetitionFeatureGateFilter` |
-| `#3014` | T2 IT | `config/BjjEireCompetitionFeatureOffIT.java` | `config/SecurityConfig` |
-| `#3014` | T3/T4 SPA | `components/layout/__tests__/navigation.unit.test.tsx`, `__tests__/app-routes.integration.test.tsx`, `pages/__tests__/competitions-page-featured.integration.test.tsx` (flag off: no request) | `config/features.ts`, `hooks/useUpcomingBjjEireCompetitions.ts` |
+| `#3014` | T1 unit | `web/CompetitionFeatureGateFilterTest.java` | `web/CompetitionFeatureGateFilter` |
+| `#3014` | T2 IT | `config/CompetitionFeatureOffIT.java` | `config/SecurityConfig` |
+| `#3014` | T3/T4 SPA | `components/layout/__tests__/navigation.unit.test.tsx`, `__tests__/app-routes.integration.test.tsx`, `pages/__tests__/competitions-page-featured.integration.test.tsx` (flag off: no request) | `config/features.ts`, `hooks/useUpcomingCompetitions.ts` |
 | `#3014` | T6 | `bjjeire-tests` (flag on only; off is proven below T6) | running images |
 | `#3015` | T3 SPA | `components/layout/__tests__/use-nav-items.unit.test.tsx` (every combination), `features/feature-flags/__tests__/client.unit.test.ts` | `components/layout/navigation/use-nav-items.ts` |
-| `#3015` | T4 SPA | `__tests__/app-routes.integration.test.tsx` (`Competitions` off, `BjjEireCompetitions` on) | `config/features.ts` (`featureSubRoutes`) |
-| `#3016` | T2 IT | `bjjeirecompetition/BjjEireCompetitionMongoRepositoryIT.java` (`shouldAnswerAtTheOldRoutesAsAtAnAddressThatNeverExisted`) | no mapping; `SecurityConfig` catch-all |
+| `#3015` | T4 SPA | `__tests__/app-routes.integration.test.tsx` (`Competitions` off, `Competitions` on) | `config/features.ts` (`featureSubRoutes`) |
+| `#3016` | T2 IT | `competition/CompetitionMongoRepositoryIT.java` (`shouldAnswerAtTheOldRoutesAsAtAnAddressThatNeverExisted`) | no mapping; `SecurityConfig` catch-all |
 | `#3016` | T3/T4 SPA | `components/layout/navigation/__tests__/route-prefetch.unit.test.ts`, `__tests__/app-routes.integration.test.tsx` (retired addresses built from `testing/retired-name.ts`; Gyms is the default page, so a redirect to Competitions fails) | `App.tsx` `*` route |
 | `#3016` | T6 | `bjjeire-tests` | running images |
-| `#3017` | T2 IT | `config/LegacyCollectionDropIT.java`, `seeder/SeederIT.java` (`shouldSeedBjjEireCompetitionsOnlyFromTheTestDataset`, `shouldLeaveBjjEireCompetitionsAloneWhenPruningOutsideTheTestDataset`) | `MongoIndexInitializer.dropLegacyCollections`, `SeederCollection` |
+| `#3017` | T2 IT | `config/LegacyCollectionDropIT.java`, `seeder/SeederIT.java` (`shouldSeedCompetitionsOnlyFromTheTestDataset`, `shouldLeaveCompetitionsAloneWhenPruningOutsideTheTestDataset`) | `MongoIndexInitializer.dropLegacyCollections`, `SeederCollection` |
 
 ## BJJ Éire competitions — `#5001`–`#5042`
 
@@ -105,44 +105,44 @@ ServiceMonitor and pod annotation at it.
 
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
-| `#5028` | T1 unit | `bjjeirecompetition/LeaderboardsTest.java` (`shouldListPodiumsInTheCompetitionsDivisionOrder`) | `bjjeirecompetition/Leaderboards.calculate` |
-| `#5028` | T2 IT | `bjjeirecompetition/DivisionResultIT.java` (`shouldRecordGoldSilverAndTwoBronzesFromTheDivisionsConfirmedCompetitors`, `shouldRecordAGoldAlone`, `shouldRefuseAMedallistWhoIsNotConfirmedInThatDivision`, `shouldRefuseTheSameCompetitorTwice`, `shouldRefuseMoreThanTwoBronzesOrNoGold`, `shouldListEachDivisionsConfirmedCompetitorsAndResultForTheOrganiser`) | `BjjEireCompetitionResultController`, `ResultServiceImpl.record`, `ResultServiceImpl.getForAdmin`, `MongoDivisionSignUps.confirmed` |
-| `#5028` | T2 IT | `bjjeirecompetition/LeaderboardIT.java` (`shouldShowPodiumsAndBothRankingsToAVisitor`) | `ResultServiceImpl.getLeaderboard`, `MongoDivisionSignUps.byIds` |
+| `#5028` | T1 unit | `competition/LeaderboardsTest.java` (`shouldListPodiumsInTheCompetitionsDivisionOrder`) | `competition/Leaderboards.calculate` |
+| `#5028` | T2 IT | `competition/DivisionResultIT.java` (`shouldRecordGoldSilverAndTwoBronzesFromTheDivisionsConfirmedCompetitors`, `shouldRecordAGoldAlone`, `shouldRefuseAMedallistWhoIsNotConfirmedInThatDivision`, `shouldRefuseTheSameCompetitorTwice`, `shouldRefuseMoreThanTwoBronzesOrNoGold`, `shouldListEachDivisionsConfirmedCompetitorsAndResultForTheOrganiser`) | `CompetitionResultController`, `ResultServiceImpl.record`, `ResultServiceImpl.getForAdmin`, `MongoDivisionSignUps.confirmed` |
+| `#5028` | T2 IT | `competition/LeaderboardIT.java` (`shouldShowPodiumsAndBothRankingsToAVisitor`) | `ResultServiceImpl.getLeaderboard`, `MongoDivisionSignUps.byIds` |
 | `#5028` | T2 IT | `registration/ResultRecordedIT.java` (`shouldRefuseTheMedallistsOwnCancellationAndDivisionChange`, `shouldRefuseTheOrganisersMoveAndCancelOfAMedallist`) (FR-026) | `RegistrationSupport.refuseIfMedallist`, `ResultService.isNamedInResult` |
-| `#5028` | T1 unit | `bjjeirecompetition/ResultServiceImplTest.java` (`shouldUndoTheResultWhenAMedallistWasCancelledWhileItWasBeingWritten`, `shouldRetryTheUndoWhenAnotherSaveChangedTheCompetitionMeanwhile`, `shouldLeaveANewerResultAloneWhenTheUndoFindsItReplaced`); `registration/RegistrationSupportTest.java` (`shouldMoveTheSignUpBackWhenAResultNamedItWhileItWasMoving`, `shouldRestoreTheSignUpWhenAResultNamedItWhileItWasBeingCancelled`, `shouldKeepACancellationNoResultNames`) (the race, FR-026) | `ResultServiceImpl.record` (check after write), `ResultServiceImpl.undoResult` (retried against a fresh read), `RegistrationSupport.move`, `RegistrationSupport.undoCancellationIfMedallist`, `CancellationServiceImpl.cancel` |
-| `#5028` | T0 Pact | `contracts/pact/bjjeire-competition.pact.test.ts` (`GET /{id}/leaderboard`); provider state `a finished competition with a recorded podium` in `web/PactProviderVerificationIT.java` | `features/bjjeire-competitions/api/get-bjjeire-competitions.ts` |
-| `#5028` | T4 SPA | `pages/__tests__/admin-bjjeire-competition-results.integration.test.tsx` (record by sign-up id; only confirmed competitors offered; duplicate and missing gold blocked; API refusal shown; no form without competitors; no tab on a draft) | `features/bjjeire-competition-admin/components/division-results.tsx`, `utils/division-result-form.ts` |
-| `#5028` | T3 SPA | `features/bjjeire-competition-admin/utils/__tests__/division-result-form.unit.test.ts` | `utils/division-result-form.ts` |
-| `#5028` | T4 SPA | `pages/__tests__/bjjeire-competition-leaderboard.integration.test.tsx` (podium with gold, silver and two bronzes) | `features/bjjeire-competitions/components/bjjeire-competition-leaderboard.tsx` |
+| `#5028` | T1 unit | `competition/ResultServiceImplTest.java` (`shouldUndoTheResultWhenAMedallistWasCancelledWhileItWasBeingWritten`, `shouldRetryTheUndoWhenAnotherSaveChangedTheCompetitionMeanwhile`, `shouldLeaveANewerResultAloneWhenTheUndoFindsItReplaced`); `registration/RegistrationSupportTest.java` (`shouldMoveTheSignUpBackWhenAResultNamedItWhileItWasMoving`, `shouldRestoreTheSignUpWhenAResultNamedItWhileItWasBeingCancelled`, `shouldKeepACancellationNoResultNames`) (the race, FR-026) | `ResultServiceImpl.record` (check after write), `ResultServiceImpl.undoResult` (retried against a fresh read), `RegistrationSupport.move`, `RegistrationSupport.undoCancellationIfMedallist`, `CancellationServiceImpl.cancel` |
+| `#5028` | T0 Pact | `contracts/pact/competition.pact.test.ts` (`GET /{id}/leaderboard`); provider state `a finished competition with a recorded podium` in `web/PactProviderVerificationIT.java` | `features/competitions/api/get-competitions.ts` |
+| `#5028` | T4 SPA | `pages/__tests__/admin-competition-results.integration.test.tsx` (record by sign-up id; only confirmed competitors offered; duplicate and missing gold blocked; API refusal shown; no form without competitors; no tab on a draft) | `features/competition-admin/components/division-results.tsx`, `utils/division-result-form.ts` |
+| `#5028` | T3 SPA | `features/competition-admin/utils/__tests__/division-result-form.unit.test.ts` | `utils/division-result-form.ts` |
+| `#5028` | T4 SPA | `pages/__tests__/competition-leaderboard.integration.test.tsx` (podium with gold, silver and two bronzes) | `features/competitions/components/competition-leaderboard.tsx` |
 | `#5028` | T6 | `bjjeire-tests` (planned; needs seeded medallists, T079) | running images |
-| `#5029` | T1 unit | `bjjeirecompetition/LeaderboardsTest.java` (`shouldAwardNinePerGoldThreePerSilverAndOnePerBronzePerAcademyAndAffiliation`, `shouldGroupAcademiesByKeyWhateverTheSpelling`) | `Leaderboards.calculate`, `Medal` |
-| `#5029` | T2 IT | `bjjeirecompetition/LeaderboardIT.java` (`shouldShowPodiumsAndBothRankingsToAVisitor`, `shouldReflectATeamMergeOnTheNextRead`) | `ResultServiceImpl.getLeaderboard` |
-| `#5029` | T4 SPA | `pages/__tests__/bjjeire-competition-leaderboard.integration.test.tsx` (both ranking tables) | `bjjeire-competition-leaderboard.tsx` |
+| `#5029` | T1 unit | `competition/LeaderboardsTest.java` (`shouldAwardNinePerGoldThreePerSilverAndOnePerBronzePerAcademyAndAffiliation`, `shouldGroupAcademiesByKeyWhateverTheSpelling`) | `Leaderboards.calculate`, `Medal` |
+| `#5029` | T2 IT | `competition/LeaderboardIT.java` (`shouldShowPodiumsAndBothRankingsToAVisitor`, `shouldReflectATeamMergeOnTheNextRead`) | `ResultServiceImpl.getLeaderboard` |
+| `#5029` | T4 SPA | `pages/__tests__/competition-leaderboard.integration.test.tsx` (both ranking tables) | `competition-leaderboard.tsx` |
 | `#5029` | T6 | `bjjeire-tests` (planned) | running images |
-| `#5030` | T1 unit | `bjjeirecompetition/LeaderboardsTest.java` (`shouldBreakTiesOnGoldsThenSilversThenBronzes`, `shouldRankSilversAheadOfBronzesWhenPointsAndGoldsAreLevel`, `shouldNameJointWinnersWhenLevelOnEveryTieBreak` for shared ranks) | `Leaderboards.RANKING`, `Leaderboards.rank` |
-| `#5031` | T1 unit | `bjjeirecompetition/LeaderboardsTest.java` (`shouldShowAMedallistWithNoAcademyOrAffiliationOnThePodiumOnly`) | `Leaderboards.award` |
-| `#5031` | T4 SPA | `pages/__tests__/bjjeire-competition-leaderboard.integration.test.tsx` ("No academy" on the podium, in the `#5028` podium test) | `bjjeire-competition-leaderboard.tsx` |
-| `#5032` | T1 unit | `bjjeirecompetition/LeaderboardsTest.java` (`shouldAwardNoPointsInADivisionWithOneConfirmedCompetitor`) | `Leaderboards.MINIMUM_FOR_POINTS` |
-| `#5032` | T2 IT | `bjjeirecompetition/LeaderboardIT.java` (`shouldAwardNoPointsWhenTheResultIsRecordedWithOneConfirmedCompetitor`, `shouldKeepPointsWhenACompetitorCancelsAfterTheResultWasRecorded`, `shouldKeepPointsWhenACompetitorIsMovedAfterTheResultWasRecorded`); `DivisionResultIT.java` (stored `confirmedCompetitors`) | `DivisionResult.confirmedCompetitors`, `ResultServiceImpl.record`, `Leaderboards.calculate` |
-| `#5032` | T4 SPA | `pages/__tests__/bjjeire-competition-leaderboard.integration.test.tsx` (no-points note) | `bjjeire-competition-leaderboard.tsx` |
-| `#5033` | T2 IT | `bjjeirecompetition/DivisionResultIT.java` (`shouldReplaceARecordedResultWhenTheOrganiserCorrectsIt`, `shouldClearAResult`, `shouldKeepAResultWhenTheOrganiserSavesTheCompetitionDetails`) | `ResultServiceImpl.record`, `ResultServiceImpl.clear`, `BjjEireCompetitionServiceImpl.mergeDivisions` |
-| `#5033` | T2 IT | `bjjeirecompetition/LeaderboardIT.java` (`shouldReflectACorrectionOnTheNextRead`, `shouldCountTheCompetitorsAgainWhenTheOrganiserCorrectsTheResult`); `registration/ResultRecordedIT.java` (`shouldAllowCancellingOnceTheResultNoLongerNamesTheSignUp`) | cache eviction in `ResultServiceImpl` |
-| `#5033` | T4 SPA | `pages/__tests__/admin-bjjeire-competition-results.integration.test.tsx` (recorded podium filled in, corrected, cleared) | `division-results.tsx` |
-| `#5034` | T1 unit | `bjjeirecompetition/LeaderboardsTest.java` (`shouldBeEmptyWithNoResults`) | `Leaderboards.calculate` |
-| `#5034` | T2 IT | `bjjeirecompetition/LeaderboardIT.java` (`shouldServeEmptyPodiumsAndRankingsBeforeAnyResult`, `shouldNotServeTheLeaderboardOfADraftOrAnUnknownCompetition`, `shouldNotServeTheLeaderboardOfACancelledCompetition`) | `ResultServiceImpl.getLeaderboard` (`WITH_LEADERBOARD`) |
-| `#5034` | T4 SPA | `pages/__tests__/bjjeire-competition-leaderboard.integration.test.tsx` (empty-state message) | `bjjeire-competition-leaderboard.tsx` |
+| `#5030` | T1 unit | `competition/LeaderboardsTest.java` (`shouldBreakTiesOnGoldsThenSilversThenBronzes`, `shouldRankSilversAheadOfBronzesWhenPointsAndGoldsAreLevel`, `shouldNameJointWinnersWhenLevelOnEveryTieBreak` for shared ranks) | `Leaderboards.RANKING`, `Leaderboards.rank` |
+| `#5031` | T1 unit | `competition/LeaderboardsTest.java` (`shouldShowAMedallistWithNoAcademyOrAffiliationOnThePodiumOnly`) | `Leaderboards.award` |
+| `#5031` | T4 SPA | `pages/__tests__/competition-leaderboard.integration.test.tsx` ("No academy" on the podium, in the `#5028` podium test) | `competition-leaderboard.tsx` |
+| `#5032` | T1 unit | `competition/LeaderboardsTest.java` (`shouldAwardNoPointsInADivisionWithOneConfirmedCompetitor`) | `Leaderboards.MINIMUM_FOR_POINTS` |
+| `#5032` | T2 IT | `competition/LeaderboardIT.java` (`shouldAwardNoPointsWhenTheResultIsRecordedWithOneConfirmedCompetitor`, `shouldKeepPointsWhenACompetitorCancelsAfterTheResultWasRecorded`, `shouldKeepPointsWhenACompetitorIsMovedAfterTheResultWasRecorded`); `DivisionResultIT.java` (stored `confirmedCompetitors`) | `DivisionResult.confirmedCompetitors`, `ResultServiceImpl.record`, `Leaderboards.calculate` |
+| `#5032` | T4 SPA | `pages/__tests__/competition-leaderboard.integration.test.tsx` (no-points note) | `competition-leaderboard.tsx` |
+| `#5033` | T2 IT | `competition/DivisionResultIT.java` (`shouldReplaceARecordedResultWhenTheOrganiserCorrectsIt`, `shouldClearAResult`, `shouldKeepAResultWhenTheOrganiserSavesTheCompetitionDetails`) | `ResultServiceImpl.record`, `ResultServiceImpl.clear`, `CompetitionServiceImpl.mergeDivisions` |
+| `#5033` | T2 IT | `competition/LeaderboardIT.java` (`shouldReflectACorrectionOnTheNextRead`, `shouldCountTheCompetitorsAgainWhenTheOrganiserCorrectsTheResult`); `registration/ResultRecordedIT.java` (`shouldAllowCancellingOnceTheResultNoLongerNamesTheSignUp`) | cache eviction in `ResultServiceImpl` |
+| `#5033` | T4 SPA | `pages/__tests__/admin-competition-results.integration.test.tsx` (recorded podium filled in, corrected, cleared) | `division-results.tsx` |
+| `#5034` | T1 unit | `competition/LeaderboardsTest.java` (`shouldBeEmptyWithNoResults`) | `Leaderboards.calculate` |
+| `#5034` | T2 IT | `competition/LeaderboardIT.java` (`shouldServeEmptyPodiumsAndRankingsBeforeAnyResult`, `shouldNotServeTheLeaderboardOfADraftOrAnUnknownCompetition`, `shouldNotServeTheLeaderboardOfACancelledCompetition`) | `ResultServiceImpl.getLeaderboard` (`WITH_LEADERBOARD`) |
+| `#5034` | T4 SPA | `pages/__tests__/competition-leaderboard.integration.test.tsx` (empty-state message) | `competition-leaderboard.tsx` |
 | `#5034` | T6 | `bjjeire-tests` (planned) | running images |
-| `#5035` | T2 IT | `bjjeirecompetition/DivisionResultIT.java` (`shouldRefuseCompetitorsAndAnonymousCallers`: record, clear, finish and the admin result list for competitor, reader and anonymous callers) | `config/SecurityConfig` (writer catch-all; `/admin/**`) |
+| `#5035` | T2 IT | `competition/DivisionResultIT.java` (`shouldRefuseCompetitorsAndAnonymousCallers`: record, clear, finish and the admin result list for competitor, reader and anonymous callers) | `config/SecurityConfig` (writer catch-all; `/admin/**`) |
 | `#5039` | T2 IT | `account/AccountCompetitionsIT.java` (`shouldTotalTheCallersMedalsAndListEachCompetitionEnteredLatestFirst`, `shouldBeEmptyForACompetitorWithNoProfileOrNoSignUp`) | `AccountServiceImpl.getOwnHistory`, `ResultService.medalsFor` |
 | `#5039` | T6 | `bjjeire-tests` (planned; needs seeded medallists, T079) | running images |
-| `#5040` | T1 unit | `bjjeirecompetition/LeaderboardsTest.java` (`shouldAwardNinePerGoldThreePerSilverAndOnePerBronzePerAcademyAndAffiliation`) | `Leaderboards.award` (affiliation key) |
-| `#5040` | T2 IT | `bjjeirecompetition/LeaderboardIT.java` (`shouldShowPodiumsAndBothRankingsToAVisitor`) | `ResultServiceImpl.getLeaderboard` |
-| `#5040` | T4 SPA | `pages/__tests__/bjjeire-competition-leaderboard.integration.test.tsx` (affiliation table) | `bjjeire-competition-leaderboard.tsx` |
+| `#5040` | T1 unit | `competition/LeaderboardsTest.java` (`shouldAwardNinePerGoldThreePerSilverAndOnePerBronzePerAcademyAndAffiliation`) | `Leaderboards.award` (affiliation key) |
+| `#5040` | T2 IT | `competition/LeaderboardIT.java` (`shouldShowPodiumsAndBothRankingsToAVisitor`) | `ResultServiceImpl.getLeaderboard` |
+| `#5040` | T4 SPA | `pages/__tests__/competition-leaderboard.integration.test.tsx` (affiliation table) | `competition-leaderboard.tsx` |
 | `#5040` | T6 | `bjjeire-tests` (planned) | running images |
-| `#5041` | T1 unit | `bjjeirecompetition/LeaderboardsTest.java` (`shouldNameWinnersOnlyOnceTheCompetitionIsFinished`, `shouldNameJointWinnersWhenLevelOnEveryTieBreak`) | `Leaderboards.top` |
-| `#5041` | T2 IT | `bjjeirecompetition/DivisionResultIT.java` (`shouldFinishAPublishedCompetitionAndStillAllowCorrections`, `shouldRefuseToFinishADraftOrCancelledCompetition`); `bjjeirecompetition/LeaderboardIT.java` (`shouldNameTheWinnersOnceTheCompetitionIsFinished`) | `BjjEireCompetitionAdminController.finishBjjEireCompetition`, `BjjEireCompetitionServiceImpl.finish` |
-| `#5041` | T0 Pact | `contracts/pact/bjjeire-competition.pact.test.ts` (`winners` on a finished competition) | `get-bjjeire-competitions.ts` |
-| `#5041` | T4 SPA | `pages/__tests__/admin-bjjeire-competition-results.integration.test.tsx` (finish after warning; keep; corrections after finishing); `pages/__tests__/bjjeire-competition-leaderboard.integration.test.tsx` (winners, joint winners, none before finishing) | `features/bjjeire-competition-admin/components/bjjeire-competition-finish-action.tsx`, `bjjeire-competition-leaderboard.tsx` |
+| `#5041` | T1 unit | `competition/LeaderboardsTest.java` (`shouldNameWinnersOnlyOnceTheCompetitionIsFinished`, `shouldNameJointWinnersWhenLevelOnEveryTieBreak`) | `Leaderboards.top` |
+| `#5041` | T2 IT | `competition/DivisionResultIT.java` (`shouldFinishAPublishedCompetitionAndStillAllowCorrections`, `shouldRefuseToFinishADraftOrCancelledCompetition`); `competition/LeaderboardIT.java` (`shouldNameTheWinnersOnceTheCompetitionIsFinished`) | `CompetitionAdminController.finishCompetition`, `CompetitionServiceImpl.finish` |
+| `#5041` | T0 Pact | `contracts/pact/competition.pact.test.ts` (`winners` on a finished competition) | `get-competitions.ts` |
+| `#5041` | T4 SPA | `pages/__tests__/admin-competition-results.integration.test.tsx` (finish after warning; keep; corrections after finishing); `pages/__tests__/competition-leaderboard.integration.test.tsx` (winners, joint winners, none before finishing) | `features/competition-admin/components/competition-finish-action.tsx`, `competition-leaderboard.tsx` |
 | `#5041` | T6 | `bjjeire-tests` (planned) | running images |
 
 `#5012` (slice 2) gained `account/AccountDeletionIT.java` (`shouldDeleteAMedallistOnceTheirCompetitionHasFinishedAndKeepTheMedal`, `shouldStillRefuseWhileTheCompetitionOfAConfirmedSignUpIsPublished`) → `AccountServiceImpl.hasActiveRegistration`: a medallist could otherwise never delete their account, since FR-026 stops them cancelling.
@@ -151,12 +151,12 @@ ServiceMonitor and pod annotation at it.
 
 Test seed (T079): `seeder/SeederIT.java` (`shouldSeedAFinishedCompetitionWithMedallistsAndAProfileFromTheTestDataset`, `shouldServeTheSeededFinishedCompetitionsLeaderboardAndWinners`, `shouldKeepSignUpsAndProfilesCreatedThroughTheApiWhenPruningTheTestDataset`, `shouldValidateTestRegistrationAndCompetitorFilesStrictlyAgainstTheJavaDomain`) → `seeder/SeederCollection` (`prunable`), `SeederRunner`, `SeederJson`, `seeder/data-test/{bjjeire-competitions/acceptance-finished.json,bjjeire-competition-registrations/,competitors/}`. It gives the T6 scenarios for `#5028`, `#5029`, `#5039`, `#5040` and `#5041` their data.
 
-Supporting tests with no requirement issue: `bjjeirecompetition/LeaderboardIT.java`
+Supporting tests with no requirement issue: `competition/LeaderboardIT.java`
 (`shouldCarryNoPrivateFieldInThePublicJson`: FR-011, no sign-up or competitor id;
 `shouldKeepADeletedCompetitorsMedalAndPointsUnderThePlaceholderName`: research R11).
 `lib/admin-auth.ts` now imports MSAL once per page load: three admin reads sent at once made
 Vitest resolve one of the concurrent dynamic imports to the global MSAL mock, which
-`pages/__tests__/admin-bjjeire-competition-sign-ups.integration.test.tsx` caught.
+`pages/__tests__/admin-competition-sign-ups.integration.test.tsx` caught.
 
 ### Known limits (slice 5)
 
@@ -177,14 +177,14 @@ Vitest resolve one of the concurrent dynamic imports to the global MSAL mock, wh
 | `#5023` | T2 IT | `registration/CancellationIT.java` (`shouldCancelWithoutARefundOnceRegistrationHasClosed`, `shouldTellTheCompetitorUntilWhenACancellationIsRefunded`) | `CancellationServiceImpl.cancelOwn`, `RegistrationDto.refundableUntil` |
 | `#5023` | T4 SPA | `pages/__tests__/my-sign-ups-page.integration.test.tsx` (no-refund warning before confirming) | `utils/cancellation-message.ts` |
 | `#5023` | T6 | `bjjeire-tests` (planned) | running images |
-| `#5024` | T2 IT | `registration/ChangeDivisionIT.java` (`shouldMoveTheSignUpToAnEligibleDivisionWithoutChargingOrTakingAnotherPlace`, `shouldRefuseADivisionTheCompetitorIsNotEligibleFor`, `shouldRefuseADivisionTheCompetitorAlreadyHolds`, `shouldRefuseADivisionTheBjjEireCompetitionDoesNotHaveAndAnotherCompetitorsSignUp`, `shouldRefuseToMoveAnUnpaidSignUp`) | `RegistrationController.changeRegistrationDivision`, `RegistrationServiceImpl.changeOwnDivision`, `RegistrationSupport.move` |
+| `#5024` | T2 IT | `registration/ChangeDivisionIT.java` (`shouldMoveTheSignUpToAnEligibleDivisionWithoutChargingOrTakingAnotherPlace`, `shouldRefuseADivisionTheCompetitorIsNotEligibleFor`, `shouldRefuseADivisionTheCompetitorAlreadyHolds`, `shouldRefuseADivisionTheCompetitionDoesNotHaveAndAnotherCompetitorsSignUp`, `shouldRefuseToMoveAnUnpaidSignUp`) | `RegistrationController.changeRegistrationDivision`, `RegistrationServiceImpl.changeOwnDivision`, `RegistrationSupport.move` |
 | `#5024` | T0 Pact | `contracts/pact/registration.pact.test.ts` (`PUT /registration/{id}/division`) | `features/registrations/api/registration-api.ts` |
 | `#5024` | T4 SPA | `pages/__tests__/my-sign-ups-page.integration.test.tsx` (eligible divisions only, current one left out; move sent; list reloads) | `features/registrations/components/registration-actions.tsx` |
 | `#5024` | T6 | `bjjeire-tests` (planned) | running images |
 | `#5025` | T2 IT | `registration/ChangeDivisionIT.java` (`shouldRefuseToChangeDivisionOnceRegistrationHasClosed`) | `ProblemTypes.REGISTRATION_CLOSED` |
 | `#5025` | T4 SPA | `pages/__tests__/my-sign-ups-page.integration.test.tsx` (closed: no control, contact-the-organiser note; `registration-closed` refusal message) | `config/content/registrations.ts` |
-| `#5026` | T2 IT | `registration/BjjEireCompetitionCancellationIT.java` (`shouldRefundEveryConfirmedSignUpInFullAndMailEachCompetitor`, `shouldRetryOnlyTheRefundsThatFailedWhenTheCancellationIsRunAgain`, `shouldAskStripeForANewRefundWhenOneItReportedFailedIsRetried`, `shouldAskStripeForANewRefundWhenALatePaymentRefundItReportedFailedIsRetried`, `shouldAlsoRetryAFailedRefundOfASignUpCancelledBeforeTheBjjEireCompetition`, `shouldEndUnpaidHoldsSoALatePaymentIsRefundedNotConfirmed`, `shouldRefuseCompetitorsAndVisitorsAndAFinishedBjjEireCompetition`; the fake gateway replays a reused key as Stripe does) | `BjjEireCompetitionRegistrationAdminController.cancelBjjEireCompetition`, `CancellationServiceImpl.cancelBjjEireCompetition`, `BjjEireCompetitionServiceImpl.cancel`, `RegistrationServiceImpl.endHolds` |
-| `#5026` | T4 SPA | `pages/__tests__/admin-bjjeire-competition-sign-ups.integration.test.tsx` (`AdminBjjEireCompetitionPage: cancel the competition`) | `features/bjjeire-competition-admin/components/bjjeire-competition-cancel-action.tsx` |
+| `#5026` | T2 IT | `registration/CompetitionCancellationIT.java` (`shouldRefundEveryConfirmedSignUpInFullAndMailEachCompetitor`, `shouldRetryOnlyTheRefundsThatFailedWhenTheCancellationIsRunAgain`, `shouldAskStripeForANewRefundWhenOneItReportedFailedIsRetried`, `shouldAskStripeForANewRefundWhenALatePaymentRefundItReportedFailedIsRetried`, `shouldAlsoRetryAFailedRefundOfASignUpCancelledBeforeTheCompetition`, `shouldEndUnpaidHoldsSoALatePaymentIsRefundedNotConfirmed`, `shouldRefuseCompetitorsAndVisitorsAndAFinishedCompetition`; the fake gateway replays a reused key as Stripe does) | `CompetitionRegistrationAdminController.cancelCompetition`, `CancellationServiceImpl.cancelCompetition`, `CompetitionServiceImpl.cancel`, `RegistrationServiceImpl.endHolds` |
+| `#5026` | T4 SPA | `pages/__tests__/admin-competition-sign-ups.integration.test.tsx` (`AdminCompetitionPage: cancel the competition`) | `features/competition-admin/components/competition-cancel-action.tsx` |
 | `#5027` | T2 IT | `registration/CancellationIT.java` (`shouldSendOneMailStatingTheRefundOutcome`), `RefundWebhookIT` (refund completed mail once) | `RegistrationMails.cancelled`, `refundCompleted`, `bjjEireCompetitionCancelled` |
 
 Supporting tests for the organiser tools and retention (FR-006, FR-007, FR-013; no
@@ -192,17 +192,17 @@ visitor-facing requirement issue): `registration/AdminRegistrationIT.java`
 (`shouldListEverySignUpWithExactlyTheAdminFields`, `shouldFlagAPaymentStripeTookThatNoWebhookConfirmed`,
 `shouldExportEveryRowAsCsvWithTheSameColumns`, `shouldNotLetASpreadsheetRunAFormulaFromACompetitorsName`,
 `shouldLetTheOrganiserMoveASignUpAfterRegistrationHasClosedWithoutAnEligibilityCheck`,
-`shouldCancelWithOrWithoutARefundAsTheOrganiserChooses`, `shouldRefuseASignUpFromAnotherBjjEireCompetition`,
-`shouldMergeTeamNamesWithinOneBjjEireCompetitionOnly`, `shouldRefuseEveryAdminSignUpToolToCompetitorsAndVisitors`);
+`shouldCancelWithOrWithoutARefundAsTheOrganiserChooses`, `shouldRefuseASignUpFromAnotherCompetition`,
+`shouldMergeTeamNamesWithinOneCompetitionOnly`, `shouldRefuseEveryAdminSignUpToolToCompetitorsAndVisitors`);
 `registration/FinancialRetentionIT.java` (`shouldAnonymiseTheSignUpsAndKeepTheirPaymentRecordsForSixYears`,
 `shouldRemovePaymentAndRefundOnlyFromSignUpsPastTheirRetention`, tagged `#5012`);
-`pages/__tests__/admin-bjjeire-competition-sign-ups.integration.test.tsx` (`AdminBjjEireCompetitionPage: sign-ups`: list
+`pages/__tests__/admin-competition-sign-ups.integration.test.tsx` (`AdminCompetitionPage: sign-ups`: list
 with private details and flags, empty, CSV export with the token, move, cancel without refund, merge);
 `lib/__tests__/api-client.integration.test.ts` (organiser token on `/competition/{id}/registration`, none on
-`/competition/{id}/competitor`). Implementation: `BjjEireCompetitionRegistrationAdminController`,
+`/competition/{id}/competitor`). Implementation: `CompetitionRegistrationAdminController`,
 `RegistrationAdminServiceImpl`, `RegistrationCsv`, `RegistrationAnonymiser`, `FinancialRecordsSweep`,
 `account.AccountDeleting`, `AccountServiceImpl.findContacts`,
-`features/bjjeire-competition-admin/components/{admin-sign-ups,sign-up-row-actions,team-merge-form}.tsx`.
+`features/competition-admin/components/{admin-sign-ups,sign-up-row-actions,team-merge-form}.tsx`.
 
 ### Known limits (slice 4)
 
@@ -221,19 +221,19 @@ with private details and flags, empty, CSV export with the token, move, cancel w
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
 | `#5013` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (signed out: sign-in over the page, divisions load after; incomplete profile → link to `/account/profile`) | `pages/SignUpPage`, `features/account/components/account-sign-in-gate.tsx` |
-| `#5013` | T4 SPA | `pages/__tests__/bjjeire-competition-page.integration.test.tsx` (open: sign-up link; full: none) | `features/bjjeire-competitions/components/bjjeire-competition-details.tsx` |
+| `#5013` | T4 SPA | `pages/__tests__/competition-page.integration.test.tsx` (open: sign-up link; full: none) | `features/competitions/components/competition-details.tsx` |
 | `#5013` | T6 | `bjjeire-tests` (planned) | running images |
 | `#5014` | T1 unit | `registration/EligibilityTest.java` (gender and belt; 40-year-old gets Adult, Master 1, Master 2; minimum-age birthday) | `registration/Eligibility` |
 | `#5014` | T2 IT | `registration/RegistrationIT.java` (`shouldOfferOnlyTheDivisionsTheCompetitorMayEnter`, `shouldRefuseADivisionForAnotherBeltOrGender`, `shouldRefuseAnOlderAgeCategoryThanTheCompetitorReaches`) | `registration/EligibleDivisionController`, `RegistrationServiceImpl.getEligibleDivisions`, `registration/RegistrationServiceImpl.create` |
 | `#5014` | T0 Pact | `contracts/pact/registration.pact.test.ts`; provider state in `web/PactProviderVerificationIT.java` | `features/registrations/api/registration-api.ts` |
 | `#5014` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (only eligible divisions, fee) | `features/registrations/components/sign-up-form.tsx` |
 | `#5014` | T6 | `bjjeire-tests` (planned) | running images |
-| `#5015` | T2 IT | `registration/RegistrationIT.java` (`shouldTakeAPlaceAndReturnACheckoutUrlWhenASignUpStarts`, `shouldSendStripeTheBjjEireCompetitionsFeeNeverAClientValue`, `shouldKeepThePriceAlreadyPaidWhenTheOrganiserChangesTheFee`) | `RegistrationServiceImpl.create`, `StripePaymentGateway` |
+| `#5015` | T2 IT | `registration/RegistrationIT.java` (`shouldTakeAPlaceAndReturnACheckoutUrlWhenASignUpStarts`, `shouldSendStripeTheCompetitionsFeeNeverAClientValue`, `shouldKeepThePriceAlreadyPaidWhenTheOrganiserChangesTheFee`) | `RegistrationServiceImpl.create`, `StripePaymentGateway` |
 | `#5015` | T2 IT | `registration/StripeWebhookIT.java` (`shouldConfirmTheSignUpAndSendOneMailWhenThePaymentSucceeds`, `shouldChangeNothingWhenTheSameEventArrivesTwice`, `shouldNotConfirmTwiceWhenStripeSendsADifferentEventForTheSamePayment`, `shouldConfirmAPaymentStartedWhileRegistrationWasOpenEvenAfterItCloses`, `shouldConfirmALatePaymentWhenAPlaceIsStillFree`, `shouldRefuseAMissingOrBadSignatureAndChangeNothing`, `shouldApplyStripesRetryWhenTheFirstDeliveryFailed`, `shouldApplyAnEventWhoseEarlierDeliveryWasRecordedButNeverFinished`, `shouldConfirmWhenADelayedPaymentSucceedsAndNotBefore`); `StripeConfigurationTest` (placeholder secrets refuse webhooks and checkout) | `StripeWebhookController`, `StripeWebhookServiceImpl`, `RegistrationServiceImpl.onCheckoutPaid`, `StripeEvent` |
-| `#5015` | T2 IT | `registration/PublicCompetitorListIT.java` (confirmed only, by division; no private field in the JSON; listed straight after confirmation; draft 404) | `BjjEireCompetitionCompetitorController`, `RegistrationServiceImpl.getListedCompetitors` |
+| `#5015` | T2 IT | `registration/PublicCompetitorListIT.java` (confirmed only, by division; no private field in the JSON; listed straight after confirmation; draft 404) | `CompetitionCompetitorController`, `RegistrationServiceImpl.getListedCompetitors` |
 | `#5015` | T1 unit | `registration/RegistrationMailSenderTest.java` (three attempts then counted; queued after the save) | `RegistrationMailSender`, `RegistrationMails`, `SmtpMailer` |
 | `#5015` | T0 Pact | `contracts/pact/registration.pact.test.ts` (create, competitor list) | `features/registrations/api/registration-api.ts` |
-| `#5015` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (consents required, leaves for Checkout, non-Stripe address refused), `sign-up-complete-page.integration.test.tsx` (confirmed; waits for the webhook), `bjjeire-competition-page.integration.test.tsx` (competitor list) | `pages/SignUpPage`, `pages/SignUpCompletePage`, `features/registrations/components/bjjeire-competition-competitors.tsx`, `utils/checkout-redirect.ts` |
+| `#5015` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (consents required, leaves for Checkout, non-Stripe address refused), `sign-up-complete-page.integration.test.tsx` (confirmed; waits for the webhook), `competition-page.integration.test.tsx` (competitor list) | `pages/SignUpPage`, `pages/SignUpCompletePage`, `features/registrations/components/competition-competitors.tsx`, `utils/checkout-redirect.ts` |
 | `#5015` | T6 | `bjjeire-tests` (planned; Stripe test mode) | running images |
 | `#5016` | T2 IT | `registration/StripeWebhookIT.java` (`shouldExpireTheSignUpAndGiveThePlaceBackWhenTheCheckoutExpires`, `shouldExpireTheSignUpWhenADelayedPaymentFails`) | `RegistrationServiceImpl.onCheckoutExpired` |
 | `#5016` | T2 IT | `registration/RegistrationOwnershipIT.java` (`shouldGiveTheOwnerTheOpenCheckoutAgainWhileTheHoldLasts`, `shouldRefuseToResumeACheckoutWhoseHoldHasEnded`), `RegistrationIT.shouldGiveThePlaceBackWhenStripeCannotBeReached` | `RegistrationServiceImpl.resumeCheckout`, `create` |
@@ -244,20 +244,20 @@ with private details and flags, empty, CSV export with the token, move, cancel w
 | `#5017` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (`already-registered` message) | `utils/registration-problem.ts` |
 | `#5018` | T2 IT | `registration/RegistrationIT.java` (`shouldMakeGiAndNoGiTwoSignUpsWithTwoPayments`) | `RegistrationServiceImpl.create` |
 | `#5019` | T1 unit | `registration/EligibilityTest.java` (day before the 18th birthday; on the birthday; every division) | `Eligibility.isAdultOn` |
-| `#5019` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseSomeoneWhoIsUnderEighteenOnTheBjjEireCompetitionDay`, `shouldExplainWhyNoDivisionIsOfferedToAnUnderEighteenOrAnIncompleteProfile`) | `Eligibility.underEighteen`, `RegistrationServiceImpl.create` |
+| `#5019` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseSomeoneWhoIsUnderEighteenOnTheCompetitionDay`, `shouldExplainWhyNoDivisionIsOfferedToAnUnderEighteenOrAnIncompleteProfile`) | `Eligibility.underEighteen`, `RegistrationServiceImpl.create` |
 | `#5019` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (under 18 explained, no division) | `pages/SignUpPage` |
 | `#5019` | T6 | `bjjeire-tests` (planned) | running images |
-| `#5020` | T2 IT | `registration/RegistrationIT.java` (`shouldTellTheCompetitorTheBjjEireCompetitionIsFullAndNotCharge`), `RegistrationConcurrencyIT.shouldGiveTheLastPlaceToExactlyOneOfManySimultaneousCompetitors`, `StripeWebhookIT.shouldRefundALatePaymentInFullWhenNoPlaceIsLeft`, `shouldStayOnTheRefundOnceARefundWasTriedEvenIfAPlaceComesFree` | `BjjEireCompetitionServiceImpl.takePlace`, `releasePlace`, `RegistrationServiceImpl.refundLatePayment` |
+| `#5020` | T2 IT | `registration/RegistrationIT.java` (`shouldTellTheCompetitorTheCompetitionIsFullAndNotCharge`), `RegistrationConcurrencyIT.shouldGiveTheLastPlaceToExactlyOneOfManySimultaneousCompetitors`, `StripeWebhookIT.shouldRefundALatePaymentInFullWhenNoPlaceIsLeft`, `shouldStayOnTheRefundOnceARefundWasTriedEvenIfAPlaceComesFree` | `CompetitionServiceImpl.takePlace`, `releasePlace`, `RegistrationServiceImpl.refundLatePayment` |
 | `#5020` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (`competition-full` message on refusal and when the page opens on a full competition), `sign-up-complete-page.integration.test.tsx` (late payment refunded) | `utils/registration-problem.ts`, `pages/SignUpPage`, `pages/SignUpCompletePage` |
-| `#5021` | T2 IT | `registration/RegistrationOwnershipIT.java` (`shouldListOnlyTheCallersSignUpsWithBjjEireCompetitionDivisionAmountAndStatus`, `shouldListNothingForACompetitorWithoutSignUpsOrProfile`, `shouldRefuseAnotherCompetitorsSignUpOnEveryRouteThatTakesAnId`, `shouldRefuseVisitorsAndTheOrganiser`) | `RegistrationController`, `RegistrationServiceImpl.getOwn`, `owned` |
+| `#5021` | T2 IT | `registration/RegistrationOwnershipIT.java` (`shouldListOnlyTheCallersSignUpsWithCompetitionDivisionAmountAndStatus`, `shouldListNothingForACompetitorWithoutSignUpsOrProfile`, `shouldRefuseAnotherCompetitorsSignUpOnEveryRouteThatTakesAnId`, `shouldRefuseVisitorsAndTheOrganiser`) | `RegistrationController`, `RegistrationServiceImpl.getOwn`, `owned` |
 | `#5021` | T0 Pact | `contracts/pact/registration.pact.test.ts` (`/registration/me`, `/{id}/checkout`) | `features/registrations/api/registration-api.ts` |
 | `#5021` | T4 SPA | `pages/__tests__/my-sign-ups-page.integration.test.tsx` | `pages/MySignUpsPage`, `features/registrations/components/my-registrations-table.tsx` |
 | `#5021` | T6 | `bjjeire-tests` (planned) | running images |
-| `#5042` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseAThirdUnpaidSignUpInTheSameBjjEireCompetition`, `shouldAllowAThirdSignUpOnceOneOfTheFirstTwoIsPaid`), `RegistrationConcurrencyIT.shouldHoldAtMostTwoUnpaidSignUpsWhenOneCompetitorStartsSeveralDivisionsAtOnce` | `RegistrationServiceImpl.create`, `insertHoldingASlot`, `ux_registration_account_unpaid_slot` |
+| `#5042` | T2 IT | `registration/RegistrationIT.java` (`shouldRefuseAThirdUnpaidSignUpInTheSameCompetition`, `shouldAllowAThirdSignUpOnceOneOfTheFirstTwoIsPaid`), `RegistrationConcurrencyIT.shouldHoldAtMostTwoUnpaidSignUpsWhenOneCompetitorStartsSeveralDivisionsAtOnce` | `RegistrationServiceImpl.create`, `insertHoldingASlot`, `ux_registration_account_unpaid_slot` |
 | `#5042` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx` (`too-many-unpaid` message) | `utils/registration-problem.ts` |
 | `#5038` | T4 SPA | `__tests__/app-routes.integration.test.tsx` (`/competitions/:slug/signup`, `/signup/complete`, `/account/signups` redirect when off) | `config/features.ts` |
 
-Supporting tests with no requirement issue: `registration/RegistrationStatusTest` (state machine, `active` flag, 30-minute hold), `registration/TeamKeysTest` (research R8 keys), `registration/ProfilePropagationIT` (snapshot and keys follow a profile save in running competitions; finished left alone; belt change flags `profileMismatch` and keeps the division), `registration/RegistrationIT` (`shouldRefuseWhenRegistrationIsNotOpen`, `shouldRefuseACompetitorWhoseProfileIsIncompleteOrMissing`, `shouldNeedBothConsentsBeforePaying`, `shouldRefuseAConsentThatIsNotTheBooleanTrue` — FR-012, `shouldOfferNoDivisionWhileRegistrationIsNotOpen`, `shouldAnswerABodyThatIsNotJsonWithBadRequest`, `shouldNotFindADraftBjjEireCompetitionOrAnUnknownDivision`), `StripeWebhookIT` (`shouldAcknowledgeEventTypesItDoesNotHandle`, `shouldAnswerAMethodTheWebhookDoesNotHaveWithMethodNotAllowed`, `shouldAcknowledgeAPaymentForASignUpItDoesNotKnow`, `shouldLeaveACancelledBjjEireCompetitionsSignUpForTheOrganiserWhenAPlaceCannotBeRetaken`), `features/registrations/utils/__tests__/registration-problem.unit.test.ts`, `checkout-redirect.unit.test.ts`, `types/registrations.contract.ts` (handwritten types against the served schema).
+Supporting tests with no requirement issue: `registration/RegistrationStatusTest` (state machine, `active` flag, 30-minute hold), `registration/TeamKeysTest` (research R8 keys), `registration/ProfilePropagationIT` (snapshot and keys follow a profile save in running competitions; finished left alone; belt change flags `profileMismatch` and keeps the division), `registration/RegistrationIT` (`shouldRefuseWhenRegistrationIsNotOpen`, `shouldRefuseACompetitorWhoseProfileIsIncompleteOrMissing`, `shouldNeedBothConsentsBeforePaying`, `shouldRefuseAConsentThatIsNotTheBooleanTrue` — FR-012, `shouldOfferNoDivisionWhileRegistrationIsNotOpen`, `shouldAnswerABodyThatIsNotJsonWithBadRequest`, `shouldNotFindADraftCompetitionOrAnUnknownDivision`), `StripeWebhookIT` (`shouldAcknowledgeEventTypesItDoesNotHandle`, `shouldAnswerAMethodTheWebhookDoesNotHaveWithMethodNotAllowed`, `shouldAcknowledgeAPaymentForASignUpItDoesNotKnow`, `shouldLeaveACancelledCompetitionsSignUpForTheOrganiserWhenAPlaceCannotBeRetaken`), `features/registrations/utils/__tests__/registration-problem.unit.test.ts`, `checkout-redirect.unit.test.ts`, `types/registrations.contract.ts` (handwritten types against the served schema).
 
 ### Known limits (slice 3)
 
@@ -283,7 +283,7 @@ Supporting tests with no requirement issue: `registration/RegistrationStatusTest
 | `#5007` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (create and save; empty form errors; incomplete-profile notice) | `pages/ProfilePage`, `features/account/components/profile-form.tsx` |
 | `#5008` | — | Superseded by `#9013` (typed academy with suggestions; spec 006) | [platform](../platform/traceability.md) `#9012`, `#9013` |
 | `#5009` | T2 IT | `account/AccountPrivacyIT.java` (`shouldNeverShowOneCompetitorAnotherCompetitorsProfile`, `shouldNeverLetOneCompetitorChangeOrDeleteAnotherCompetitorsProfile`, `shouldRefuseVisitorsAndTheOrganiser`, `shouldOfferNoRouteThatNamesACompetitor`) | `AccountController` (caller from the token only), `config/SecurityConfig` |
-| `#5009` | T2 IT | `config/BjjEireCompetitionRouteAuthorizationIT.java` (`shouldReserveCompetitorRoutesForSignedInCompetitors`) | `config/SecurityConfig` |
+| `#5009` | T2 IT | `config/CompetitionRouteAuthorizationIT.java` (`shouldReserveCompetitorRoutesForSignedInCompetitors`) | `config/SecurityConfig` |
 | `#5010` | T2 IT | `account/AccountIT.java` (`shouldNeverCreateTwoProfilesForOneIdentity`) | `ux_account_identity`, `AccountServiceImpl.saveOwn` (upsert, one retry) |
 | `#5010` | T6 | `bjjeire-tests` (planned; hosted pages, needs T001) | competitor tenant |
 | `#5011` | — | withdrawn 2026-12-01; guard: `web/OpenApiContractIT.java` (`shouldOfferNoPasswordRouteOrField`) | none |
@@ -294,7 +294,7 @@ Supporting tests with no requirement issue: `registration/RegistrationStatusTest
 | `#5039` | T2 IT | `account/AccountDeletionIT.java` (`shouldShowEmptyMedalHistoryUntilResultsAreRecorded`) | `AccountServiceImpl.getOwnHistory` (see slice 5 for medals) |
 | `#5039` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (totals and rows; empty state) | `features/account/components/medal-history.tsx` |
 
-Supporting tests with no requirement issue: `config/LocalSignInTokensTest` (`shouldIssueACompetitorTokenThatTheLocalDecoderAccepts`, `shouldGiveTheSameEmailTheSameLocalCompetitor`), `config/RoutingJwtDecoderTest` (`shouldSendLocalCompetitorTokensToTheLocalDecoderOnlyWhenLocalSignInIsConfigured`), `config/IssuerAwareAuthoritiesConverterTest` (`shouldTreatEveryConfiguredCompetitorIssuerTheSameWay`), `config/LocalSignInIT` (`shouldLetALocalCompetitorKeepAProfile`, `shouldNeverTreatALocalCompetitorAsAnOrganiser`, `shouldRefuseALocalCompetitorSignInWithoutAValidEmail`, `shouldLetALocalCompetitorSignUpAgainWithTheSameEmailAfterDeleting`), `config/BjjEireCompetitionRouteAuthorizationIT.shouldOfferNoLocalSignInOutsideLocalDevelopment` (both local routes) — ADR-0014 amendment; `lib/__tests__/account-auth-local.integration.test.ts`; `lib/__tests__/api-client-account.integration.test.ts` (competitor token only on competitor routes, organiser token never there); `components/layout/__tests__/navigation.unit.test.tsx` (account link only with the flag, `#5038`); `__tests__/app-routes.integration.test.tsx` (`/account/profile` redirects when off, `#5038`); `utils/__tests__/dublin-time.unit.test.ts` (`dublinToday`).
+Supporting tests with no requirement issue: `config/LocalSignInTokensTest` (`shouldIssueACompetitorTokenThatTheLocalDecoderAccepts`, `shouldGiveTheSameEmailTheSameLocalCompetitor`), `config/RoutingJwtDecoderTest` (`shouldSendLocalCompetitorTokensToTheLocalDecoderOnlyWhenLocalSignInIsConfigured`), `config/IssuerAwareAuthoritiesConverterTest` (`shouldTreatEveryConfiguredCompetitorIssuerTheSameWay`), `config/LocalSignInIT` (`shouldLetALocalCompetitorKeepAProfile`, `shouldNeverTreatALocalCompetitorAsAnOrganiser`, `shouldRefuseALocalCompetitorSignInWithoutAValidEmail`, `shouldLetALocalCompetitorSignUpAgainWithTheSameEmailAfterDeleting`), `config/CompetitionRouteAuthorizationIT.shouldOfferNoLocalSignInOutsideLocalDevelopment` (both local routes) — ADR-0014 amendment; `lib/__tests__/account-auth-local.integration.test.ts`; `lib/__tests__/api-client-account.integration.test.ts` (competitor token only on competitor routes, organiser token never there); `components/layout/__tests__/navigation.unit.test.tsx` (account link only with the flag, `#5038`); `__tests__/app-routes.integration.test.tsx` (`/account/profile` redirects when off, `#5038`); `utils/__tests__/dublin-time.unit.test.ts` (`dublinToday`).
 
 ### Known limits (slice 2)
 
@@ -307,38 +307,38 @@ Supporting tests with no requirement issue: `config/LocalSignInTokensTest` (`sho
 
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
-| `#5001` | T2 IT | `bjjeirecompetition/BjjEireCompetitionAdminIT.java` (`shouldStoreANewBjjEireCompetitionAsADraftThatVisitorsCannotSee`, `shouldLetTheAdminListAndOpenDrafts`) | `bjjeirecompetition/BjjEireCompetitionAdminController`, `BjjEireCompetitionServiceImpl.create` |
-| `#5001` | T2 IT | `bjjeirecompetition/BjjEireCompetitionMongoRepositoryIT.java` (`shouldListOnlyUpcomingPublishedBjjEireCompetitionsEarliestDayThenName`, `shouldNotServeADraftBySlug`) | `BjjEireCompetitionServiceImpl.getUpcoming`, `getPublishedBySlug` |
-| `#5001` | T1 unit | `bjjeirecompetition/BjjEireCompetitionControllerTest.java` (validation: name, description, fee, window, slug, venue, division) | `CreateBjjEireCompetitionCommand`, `BjjEireCompetitionDetails.SLUG_PATTERN`, `VenueValidator` |
-| `#5001` | T4 SPA | `pages/__tests__/admin-bjjeire-competitions-page.integration.test.tsx` (save → cents, UTC instants, edit page; empty-form errors) | `pages/AdminBjjEireCompetitionsPage`, `features/bjjeire-competition-admin/` |
-| `#5001` | T3 SPA | `features/bjjeire-competition-admin/utils/__tests__/bjjeire-competition-form.unit.test.ts`, `division-generator.unit.test.ts` | `features/bjjeire-competition-admin/utils/` |
-| `#5001` | T4 SPA | `pages/__tests__/bjjeire-competition-page.integration.test.tsx` (unknown or draft slug → not found) | `pages/BjjEireCompetitionPage`, `useBjjEireCompetition` |
-| `#5002` | T2 IT | `bjjeirecompetition/BjjEireCompetitionAdminIT.java` (`shouldShowAPublishedBjjEireCompetitionToAVisitorWhoIsNotSignedIn`) | `BjjEireCompetitionServiceImpl.publish`, `BjjEireCompetitionController` |
-| `#5002` | T2 IT | `bjjeirecompetition/BjjEireCompetitionMongoRepositoryIT.java` (`shouldListOnlyUpcomingPublishedBjjEireCompetitionsEarliestDayThenName`, `shouldStillServeAFinishedCancelledOrPassedCompetitionBySlug`) | `BjjEireCompetitionServiceImpl.getUpcoming`, `getPublishedBySlug` |
-| `#5002` | T2 IT | `web/OpenApiContractIT.java` (`shouldReturnAPublicBjjEireCompetitionListingThatMatchesTheServedSchema`, `shouldPublishBjjEireCompetitionRoutesWithBearerAuthOnEveryAdminOperation`) | served OpenAPI |
-| `#5002` | T0 Pact | `contracts/pact/bjjeire-competition.pact.test.ts`; provider state in `web/PactProviderVerificationIT.java` | `features/bjjeire-competitions/api/get-bjjeire-competitions.ts` |
-| `#5002` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx`, `bjjeire-competition-page.integration.test.tsx` (details, fee, window in Irish time, grouped divisions) | `pages/CompetitionsPage` (featured section), `pages/BjjEireCompetitionPage`, `features/bjjeire-competitions/` |
-| `#5002` | T4 SPA | `pages/__tests__/admin-bjjeire-competition-page.integration.test.tsx` (publish a saved draft) | `pages/AdminBjjEireCompetitionPage` |
+| `#5001` | T2 IT | `competition/CompetitionAdminIT.java` (`shouldStoreANewCompetitionAsADraftThatVisitorsCannotSee`, `shouldLetTheAdminListAndOpenDrafts`) | `competition/CompetitionAdminController`, `CompetitionServiceImpl.create` |
+| `#5001` | T2 IT | `competition/CompetitionMongoRepositoryIT.java` (`shouldListOnlyUpcomingPublishedCompetitionsEarliestDayThenName`, `shouldNotServeADraftBySlug`) | `CompetitionServiceImpl.getUpcoming`, `getPublishedBySlug` |
+| `#5001` | T1 unit | `competition/CompetitionControllerTest.java` (validation: name, description, fee, window, slug, venue, division) | `CreateCompetitionCommand`, `CompetitionDetails.SLUG_PATTERN`, `VenueValidator` |
+| `#5001` | T4 SPA | `pages/__tests__/admin-competitions-page.integration.test.tsx` (save → cents, UTC instants, edit page; empty-form errors) | `pages/AdminCompetitionsPage`, `features/competition-admin/` |
+| `#5001` | T3 SPA | `features/competition-admin/utils/__tests__/competition-form.unit.test.ts`, `division-generator.unit.test.ts` | `features/competition-admin/utils/` |
+| `#5001` | T4 SPA | `pages/__tests__/competition-page.integration.test.tsx` (unknown or draft slug → not found) | `pages/CompetitionPage`, `useCompetition` |
+| `#5002` | T2 IT | `competition/CompetitionAdminIT.java` (`shouldShowAPublishedCompetitionToAVisitorWhoIsNotSignedIn`) | `CompetitionServiceImpl.publish`, `CompetitionController` |
+| `#5002` | T2 IT | `competition/CompetitionMongoRepositoryIT.java` (`shouldListOnlyUpcomingPublishedCompetitionsEarliestDayThenName`, `shouldStillServeAFinishedCancelledOrPassedCompetitionBySlug`) | `CompetitionServiceImpl.getUpcoming`, `getPublishedBySlug` |
+| `#5002` | T2 IT | `web/OpenApiContractIT.java` (`shouldReturnAPublicCompetitionListingThatMatchesTheServedSchema`, `shouldPublishCompetitionRoutesWithBearerAuthOnEveryAdminOperation`) | served OpenAPI |
+| `#5002` | T0 Pact | `contracts/pact/competition.pact.test.ts`; provider state in `web/PactProviderVerificationIT.java` | `features/competitions/api/get-competitions.ts` |
+| `#5002` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx`, `competition-page.integration.test.tsx` (details, fee, window in Irish time, grouped divisions) | `pages/CompetitionsPage` (featured section), `pages/CompetitionPage`, `features/competitions/` |
+| `#5002` | T4 SPA | `pages/__tests__/admin-competition-page.integration.test.tsx` (publish a saved draft) | `pages/AdminCompetitionPage` |
 | `#5002` | T6 | `bjjeire-tests/tests/features/competitions/` (planned, see that repo's spec) | running images |
-| `#5003` | T1 unit | `bjjeirecompetition/BjjEireCompetitionRulesTest.java` (`shouldReportNotOpenBeforeRegistrationOpens`, `shouldReportOpenFromTheOpeningInstantUntilJustBeforeClosing`, `shouldReportClosedFromTheClosingInstant`) | `BjjEireCompetitionRules.registrationState` |
-| `#5003` | T2 IT | `bjjeirecompetition/BjjEireCompetitionAdminIT.java` (`shouldTellAVisitorWhetherRegistrationIsNotOpenYetOpenOrClosed`) | `BjjEireCompetitionDto.at`, `BjjEireCompetitionServiceImpl.getPublishedBySlug` |
-| `#5003` | T3 SPA | `features/bjjeire-competitions/utils/__tests__/bjjeire-competition-format.unit.test.ts` (`registrationMessage`) | `features/bjjeire-competitions/utils/bjjeire-competition-format.ts` |
-| `#5003` | T4 SPA | `pages/__tests__/bjjeire-competition-page.integration.test.tsx` (not open / closed: message, no sign-up control) | `features/bjjeire-competitions/components/bjjeire-competition-details.tsx` |
+| `#5003` | T1 unit | `competition/CompetitionRulesTest.java` (`shouldReportNotOpenBeforeRegistrationOpens`, `shouldReportOpenFromTheOpeningInstantUntilJustBeforeClosing`, `shouldReportClosedFromTheClosingInstant`) | `CompetitionRules.registrationState` |
+| `#5003` | T2 IT | `competition/CompetitionAdminIT.java` (`shouldTellAVisitorWhetherRegistrationIsNotOpenYetOpenOrClosed`) | `CompetitionDto.at`, `CompetitionServiceImpl.getPublishedBySlug` |
+| `#5003` | T3 SPA | `features/competitions/utils/__tests__/competition-format.unit.test.ts` (`registrationMessage`) | `features/competitions/utils/competition-format.ts` |
+| `#5003` | T4 SPA | `pages/__tests__/competition-page.integration.test.tsx` (not open / closed: message, no sign-up control) | `features/competitions/components/competition-details.tsx` |
 | `#5003` | T6 | `bjjeire-tests/tests/features/competitions/` (planned; seeded `acceptance-opens-later`, `acceptance-closed`) | running images |
-| `#5004` | T2 IT | `bjjeirecompetition/BjjEireCompetitionAdminIT.java` (`shouldRefuseCreateEditAndPublishToAnyoneWhoIsNotTheOrganiser`) | `config/SecurityConfig` (competition writes and `/admin` reads need the writer scope) |
-| `#5004` | T2 IT | `config/BjjEireCompetitionRouteAuthorizationIT.java` (`shouldReserveBjjEireCompetitionWritesForTheAdmin`, `shouldReserveBjjEireCompetitionAdminReadsForTheAdmin`) | `config/SecurityConfig` |
-| `#5004` | T4 SPA | `pages/__tests__/admin-bjjeire-competitions-page.integration.test.tsx` (signed out: sign-in asked, no request) | `features/admin/components/admin-sign-in-gate.tsx` |
-| `#5005` | T2 IT | `bjjeirecompetition/BjjEireCompetitionAdminIT.java` (`shouldStopTheOrganiserRemovingADivisionThatHasActiveSignUps`, `shouldLetTheOrganiserRemoveADivisionWhoseSignUpsAreNoLongerActive`) | `BjjEireCompetitionServiceImpl.update`, `MongoDivisionSignUps` |
-| `#5005` | T4 SPA | `pages/__tests__/admin-bjjeire-competition-page.integration.test.tsx` (division-has-signups message) | `pages/AdminBjjEireCompetitionPage`, `utils/problem-message.ts` |
+| `#5004` | T2 IT | `competition/CompetitionAdminIT.java` (`shouldRefuseCreateEditAndPublishToAnyoneWhoIsNotTheOrganiser`) | `config/SecurityConfig` (competition writes and `/admin` reads need the writer scope) |
+| `#5004` | T2 IT | `config/CompetitionRouteAuthorizationIT.java` (`shouldReserveCompetitionWritesForTheAdmin`, `shouldReserveCompetitionAdminReadsForTheAdmin`) | `config/SecurityConfig` |
+| `#5004` | T4 SPA | `pages/__tests__/admin-competitions-page.integration.test.tsx` (signed out: sign-in asked, no request) | `features/admin/components/admin-sign-in-gate.tsx` |
+| `#5005` | T2 IT | `competition/CompetitionAdminIT.java` (`shouldStopTheOrganiserRemovingADivisionThatHasActiveSignUps`, `shouldLetTheOrganiserRemoveADivisionWhoseSignUpsAreNoLongerActive`) | `CompetitionServiceImpl.update`, `MongoDivisionSignUps` |
+| `#5005` | T4 SPA | `pages/__tests__/admin-competition-page.integration.test.tsx` (division-has-signups message) | `pages/AdminCompetitionPage`, `utils/problem-message.ts` |
 
-Supporting tests with no requirement issue: `BjjEireCompetitionRulesTest` (status transitions,
-publishability, duplicate divisions, age minimums), `BjjEireCompetitionAdminIT`
-(`shouldKeepDivisionIdsAndGiveNewDivisionsAnIdWhenEditing`, `shouldRefuseADivisionIdTheBjjEireCompetitionDoesNotHave`,
+Supporting tests with no requirement issue: `CompetitionRulesTest` (status transitions,
+publishability, duplicate divisions, age minimums), `CompetitionAdminIT`
+(`shouldKeepDivisionIdsAndGiveNewDivisionsAnIdWhenEditing`, `shouldRefuseADivisionIdTheCompetitionDoesNotHave`,
 `shouldRefuseTheSameDivisionTwice`, `shouldRefuseASlugThatIsAlreadyTaken`,
-`shouldRefuseToPublishWithoutDivisionsOrWithAnInvalidWindow`, `shouldRefuseToPublishTwiceAndToEmptyAPublishedBjjEireCompetition`,
+`shouldRefuseToPublishWithoutDivisionsOrWithAnInvalidWindow`, `shouldRefuseToPublishTwiceAndToEmptyAPublishedCompetition`,
 `shouldShowAnEditToVisitorsOnTheNextRead`, `shouldNotLoseTakenPlacesWhenTheOrganiserEdits`,
-`shouldRecordEachOrganiserWriteInTheAuditLog`), `BjjEireCompetitionServiceTest` (`shouldPublishOnlyADraftThatStillHasADivisionWhenItIsWritten`, `shouldPublishOnlyTheVersionWhoseWindowWasChecked`), `BjjEireCompetitionAdminIT` (`shouldStartAtVersionZeroAndCountEachWrite`, `shouldRefuseAnUpdateMadeFromAStaleCopy`), `BjjEireCompetitionControllerTest` (`shouldRejectAnUpdateWithoutTheVersionItWasEditedFrom`), `config/LocalSignInTokensTest`, `config/LocalSignInIT` and `BjjEireCompetitionRouteAuthorizationIT.shouldOfferNoLocalSignInOutsideLocalDevelopment` (ADR-0014), `__tests__/asset-base.unit.test.ts` (direct loads of two-level routes), `lib/__tests__/admin-auth-local.integration.test.ts`, `seeder/SeederIT` (competitions seeded from the test
-dataset only, never pruned in production), `BjjEireCompetitionControllerTest` (unreadable body 400, wrong method 405),
+`shouldRecordEachOrganiserWriteInTheAuditLog`), `CompetitionServiceTest` (`shouldPublishOnlyADraftThatStillHasADivisionWhenItIsWritten`, `shouldPublishOnlyTheVersionWhoseWindowWasChecked`), `CompetitionAdminIT` (`shouldStartAtVersionZeroAndCountEachWrite`, `shouldRefuseAnUpdateMadeFromAStaleCopy`), `CompetitionControllerTest` (`shouldRejectAnUpdateWithoutTheVersionItWasEditedFrom`), `config/LocalSignInTokensTest`, `config/LocalSignInIT` and `CompetitionRouteAuthorizationIT.shouldOfferNoLocalSignInOutsideLocalDevelopment` (ADR-0014), `__tests__/asset-base.unit.test.ts` (direct loads of two-level routes), `lib/__tests__/admin-auth-local.integration.test.ts`, `seeder/SeederIT` (competitions seeded from the test
+dataset only, never pruned in production), `CompetitionControllerTest` (unreadable body 400, wrong method 405),
 `utils/__tests__/dublin-time.unit.test.ts`, `lib/__tests__/api-client.integration.test.ts` (token on
 `/competition/admin` reads only).
 
@@ -348,9 +348,9 @@ dataset only, never pruned in production), `BjjEireCompetitionControllerTest` (u
 |---|---|---|---|
 | `#5037` | T2 IT | `config/WriteAuthorizationIT.java` (`shouldForbidOrganiserWritesForCompetitorTokens`; the directory writes it covered are retired, spec 006) | `config/SecurityConfig` (catch-all writer rule) |
 | `#5037` | T1 unit | `config/IssuerAwareAuthoritiesConverterTest.java` (`shouldNeverTurnCompetitorTenantScopesOrRolesIntoAuthorities`) | `config/IssuerAwareAuthoritiesConverter` |
-| `#5038` | T1 unit | `web/BjjEireCompetitionFeatureGateFilterTest.java` (`shouldAnswerNotFoundOnReadsWhenFlagIsOff`, `shouldAnswerNotFoundOnWritesWhenFlagIsOff`) | `web/BjjEireCompetitionFeatureGateFilter` |
-| `#5038` | T1 unit | `web/FeatureFlagDefaultsTest.java` (`shouldDefaultBjjEireCompetitionsToOffInApplicationConfiguration`) | `application.yml`, `web/FeatureFlag.BJJEIRE_COMPETITIONS` |
-| `#5038` | T2 IT | `config/BjjEireCompetitionFeatureOffIT.java` (`shouldAnswerNotFoundBeforeAuthenticationOnEveryBjjEireCompetitionRead`, `...Write`, `shouldReportBjjEireCompetitionsOffToTheSpa`; the 404 problem carries a top-level `traceId`, fixed 2026-11-14 after a `bjjeire-tests` finding) | `config/SecurityConfig` (gate ahead of `BearerTokenAuthenticationFilter`), `web/BjjEireCompetitionFeatureGateFilter` |
+| `#5038` | T1 unit | `web/CompetitionFeatureGateFilterTest.java` (`shouldAnswerNotFoundOnReadsWhenFlagIsOff`, `shouldAnswerNotFoundOnWritesWhenFlagIsOff`) | `web/CompetitionFeatureGateFilter` |
+| `#5038` | T1 unit | `web/FeatureFlagDefaultsTest.java` (`shouldDefaultCompetitionsToOffInApplicationConfiguration`) | `application.yml`, `web/FeatureFlag.COMPETITIONS` |
+| `#5038` | T2 IT | `config/CompetitionFeatureOffIT.java` (`shouldAnswerNotFoundBeforeAuthenticationOnEveryCompetitionRead`, `...Write`, `shouldReportCompetitionsOffToTheSpa`; the 404 problem carries a top-level `traceId`, fixed 2026-11-14 after a `bjjeire-tests` finding) | `config/SecurityConfig` (gate ahead of `BearerTokenAuthenticationFilter`), `web/CompetitionFeatureGateFilter` |
 | `#5038` | T3 SPA | `components/layout/__tests__/use-nav-items.unit.test.tsx` (no entry when off; entry when on) | `components/layout/navigation/use-nav-items.ts` |
 | `#5038` | T4 SPA | `__tests__/app-routes.integration.test.tsx` (`AppRoutes: competitions`: every competition and admin route redirects to About with no request when off) | `App.tsx`, `config/features.ts` (`featureSubRoutes`) |
 | `#5038` | T4 SPA | `features/feature-flags/__tests__/feature-flag-resolve.integration.test.ts` | `features/feature-flags/definitions.ts` |
@@ -358,16 +358,26 @@ dataset only, never pruned in production), `BjjEireCompetitionControllerTest` (u
 
 Supporting tests with no requirement issue (ADR-0012, ADR-0013):
 `config/RoutingJwtDecoderTest.java`, `config/BackoffJwtDecoderTest.java`,
-`config/AccountTokenValidatorTest.java`, `config/BjjEireCompetitionRouteAuthorizationIT.java`,
+`config/AccountTokenValidatorTest.java`, `config/CompetitionRouteAuthorizationIT.java`,
 `config/CrossCuttingFilterTest.java` (read-only exemption).
+
+## Spec 007 slice 1 — the rename (`#9160`–`#9162`)
+
+| Issue | Layer | Test path | Implementation path |
+|---|---|---|---|
+| `#9160` | T6 acceptance (owner) | `bjjeire-tests/specs/features/competitions.md` (scenario; `/cover-feature` writes the test) | competition pages, sign-up and admin, unchanged for visitors |
+| `#9161` | T2 IT (owner) | `web/RetiredCompetitionRouteIT.java` | no mapping for `/api/v1/bjjeire-competition`; `ApiRoutes.COMPETITION` is `/api/v1/competition` |
+| `#9162` | T2 IT (owner) | `web/FeatureFlagIT.java` (`shouldNameTheCompetitionsSwitchForTheModuleAndLeaveMerchUnchanged`) | `web/FeatureFlag.COMPETITIONS`, `application.yml` `FEATURE_COMPETITIONS` |
+| `#9162` | T3 SPA | `features/feature-flags/__tests__/feature-flag-resolve.unit.test.ts` | `features/feature-flags/definitions.ts`, `resolve.ts` (`sanitize`) |
+| `#9162` | T4 SPA | `features/feature-flags/__tests__/feature-flag-resolve.integration.test.ts` | `features/feature-flags/resolve.ts` (`loadFeatureFlags`) |
 
 ## Known limits
 
 - `#5005` is proven against sign-up documents written straight to the `BjjEireCompetitionRegistration` collection, because the sign-up slice that owns that collection is not built. `MongoDivisionSignUps` reads only the documented fields (`competitionId`, `divisionId`, `active`); the sign-up slice must keep them.
 - The organiser's sign-in is the workforce MSAL popup, or local sign-in in the local stack (ADR-0014). SPA tests mock MSAL; a real Entra sign-in is not exercised by any automated test.
 - The `#5005` check and the update are separate reads: the version guard catches another organiser write in between, but not a sign-up arriving in between, because sign-ups do not change the competition's version. The sign-up slice must close that (for example, re-check inside the write filter).
-- `BjjEireCompetitionRouteAuthorizationIT` treats "neither 401 nor 403" as allowed. Routes from later slices still have no controller and answer 404 there.
-- `BjjEireCompetitionFeatureOffIT` covers GET and POST on a sample of the contract's routes, not every route and method. The gate is prefix-based, so the rest follow.
+- `CompetitionRouteAuthorizationIT` treats "neither 401 nor 403" as allowed. Routes from later slices still have no controller and answer 404 there.
+- `CompetitionFeatureOffIT` covers GET and POST on a sample of the contract's routes, not every route and method. The gate is prefix-based, so the rest follow.
 - "Flag on, read-only on: an admin directory write still answers 405" is proven on the filter alone (`CrossCuttingFilterTest`), not in the assembled application.
 - The decoder that validates real competitor tokens is not exercised end to end: tests replace the workforce decoder and never reach the competitor tenant.
 

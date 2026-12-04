@@ -19,7 +19,7 @@ const inactiveClass = 'text-fg-muted hover:bg-surface-solid hover:text-fg'
  * competitions are on, orders while merch is on.
  */
 export const AccountTabs = function AccountTabs(): JSX.Element {
-  const signUps = useFeatureFlag('BjjEireCompetitions')
+  const signUps = useFeatureFlag('Competitions')
   const orders = useFeatureFlag('Merch')
   const items = [
     {

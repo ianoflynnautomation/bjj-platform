@@ -15,7 +15,7 @@ status: living (US1–US5, US7; #7017 checked in preview only); draft (US6, not 
 ## User intent
 
 A member of the public has one BJJ Éire account, for BJJ Éire competitions and
-merch. It is reachable while `BjjEireCompetitions` **or** `Merch` is on, and
+merch. It is reachable while `Competitions` **or** `Merch` is on, and
 absent while both are off. The account needs only a name; competitor details
 are asked for at the first competition sign-up. Account tokens come from the
 account issuer (`ROLE_ACCOUNT`, ADR-0012, ADR-0019) and never carry organiser
@@ -29,19 +29,19 @@ Narrative SSOT: [specs/features/accounts.md](../../features/accounts.md).
 
 ### `#7001` — One account entry point while either feature is on (P1)
 
-Given `BjjEireCompetitions` or `Merch` is on,
+Given `Competitions` or `Merch` is on,
 When a visitor looks at the navigation,
 Then they see one account entry point,
 And with both off there is no entry point, no account page, and every `/api/v1/account/**` route answers 404 before authentication.
 
-**Owns**: T2 `BjjEireCompetitionFeatureOffIT` (routes absent with both off, before authentication), with T1 `AccountFeatureGateFilterTest` (every flag combination) and `AccountTokenRoutingTest` (account tokens reach the account tenant with either on); T3 `navigation.unit.test.tsx` and T4 `app-routes.integration.test.tsx` for the entry point and pages.
+**Owns**: T2 `CompetitionFeatureOffIT` (routes absent with both off, before authentication), with T1 `AccountFeatureGateFilterTest` (every flag combination) and `AccountTokenRoutingTest` (account tokens reach the account tenant with either on); T3 `navigation.unit.test.tsx` and T4 `app-routes.integration.test.tsx` for the entry point and pages.
 **Does not own**: T6 repeats one journey only.
 
 ### `#7002` — The account shows Details, Sign-ups and Orders by flag (P1)
 
 Given a signed-in account holder,
 When they open their account,
-Then they see their details, a sign-ups section only while `BjjEireCompetitions` is on, and an orders section only while `Merch` is on,
+Then they see their details, a sign-ups section only while `Competitions` is on, and an orders section only while `Merch` is on,
 And no visible text calls it a competitor account.
 
 **Owns**: T4 `account-page.integration.test.tsx`.

@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** What was charged for a sign-up. Holds no card data (FR-023). Embedded in {@link BjjEireCompetitionRegistration}. */
+/** What was charged for a sign-up. Holds no card data (FR-023). Embedded in {@link CompetitionRegistration}. */
 @Getter
 @Setter
 @Builder

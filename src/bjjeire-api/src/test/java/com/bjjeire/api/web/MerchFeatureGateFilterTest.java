@@ -79,7 +79,7 @@ class MerchFeatureGateFilterTest {
                 "/api/v1/bjjevent",
                 "/api/v1/competition",
                 "/api/v1/store",
-                "/api/v1/bjjeire-competition",
+                "/api/v1/competition",
                 "/api/v1/orders",
                 "/api/v1/products"
             })
@@ -117,7 +117,7 @@ class MerchFeatureGateFilterTest {
             "/api/v1/bjjevent",
             "/api/v1/competition",
             "/api/v1/store",
-            "/api/v1/bjjeire-competition",
+            "/api/v1/competition",
             "/api/v1/orders",
             "/api/v1/products"
         })

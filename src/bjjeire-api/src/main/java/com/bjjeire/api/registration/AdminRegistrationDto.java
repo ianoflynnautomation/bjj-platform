@@ -1,8 +1,8 @@
 package com.bjjeire.api.registration;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
-import com.bjjeire.api.bjjeirecompetition.Gender;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.DivisionDto;
+import com.bjjeire.api.competition.Gender;
 import java.time.Instant;
 import java.time.LocalDate;
 

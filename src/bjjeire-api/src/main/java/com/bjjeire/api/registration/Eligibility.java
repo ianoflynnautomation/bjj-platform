@@ -1,8 +1,8 @@
 package com.bjjeire.api.registration;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
-import com.bjjeire.api.bjjeirecompetition.Gender;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.DivisionDto;
+import com.bjjeire.api.competition.Gender;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.time.LocalDate;
@@ -37,22 +37,22 @@ public final class Eligibility {
      * Works out a competitor's age in whole years.
      *
      * @param dateOfBirth the competitor's birthday
-     * @param bjjEireCompetitionDay the competition day, already an Irish date
+     * @param competitionDay the competition day, already an Irish date
      * @return completed years on that day
      */
-    public static int ageOn(LocalDate dateOfBirth, LocalDate bjjEireCompetitionDay) {
-        return Period.between(dateOfBirth, bjjEireCompetitionDay).getYears();
+    public static int ageOn(LocalDate dateOfBirth, LocalDate competitionDay) {
+        return Period.between(dateOfBirth, competitionDay).getYears();
     }
 
     /**
      * Tells whether a competitor is old enough to enter at all.
      *
      * @param dateOfBirth the competitor's birthday
-     * @param bjjEireCompetitionDay the competition day
+     * @param competitionDay the competition day
      * @return true from the 18th birthday on
      */
-    public static boolean isAdultOn(LocalDate dateOfBirth, LocalDate bjjEireCompetitionDay) {
-        return ageOn(dateOfBirth, bjjEireCompetitionDay) >= MINIMUM_AGE;
+    public static boolean isAdultOn(LocalDate dateOfBirth, LocalDate competitionDay) {
+        return ageOn(dateOfBirth, competitionDay) >= MINIMUM_AGE;
     }
 
     /**
@@ -62,19 +62,18 @@ public final class Eligibility {
      * @param belt the competitor's belt
      * @param dateOfBirth the competitor's birthday
      * @param division the division asked about
-     * @param bjjEireCompetitionDay the competition day
+     * @param competitionDay the competition day
      * @return true when gender and belt match and the age reaches the category's minimum; an older competitor may enter
      *     a younger category, never the other way round
      */
     public static boolean isEligible(
-            Gender gender, Belt belt, LocalDate dateOfBirth, DivisionDto division, LocalDate bjjEireCompetitionDay) {
-        if (gender == null || belt == null || dateOfBirth == null || !isAdultOn(dateOfBirth, bjjEireCompetitionDay)) {
+            Gender gender, Belt belt, LocalDate dateOfBirth, DivisionDto division, LocalDate competitionDay) {
+        if (gender == null || belt == null || dateOfBirth == null || !isAdultOn(dateOfBirth, competitionDay)) {
             return false;
         }
         return division.gender() == gender
                 && division.belt() == belt
-                && ageOn(dateOfBirth, bjjEireCompetitionDay)
-                        >= division.ageCategory().minimumAge();
+                && ageOn(dateOfBirth, competitionDay) >= division.ageCategory().minimumAge();
     }
 
     /**
@@ -83,13 +82,9 @@ public final class Eligibility {
      * @return the eligible divisions, in the competition's order
      */
     public static List<DivisionDto> eligibleDivisions(
-            Gender gender,
-            Belt belt,
-            LocalDate dateOfBirth,
-            List<DivisionDto> divisions,
-            LocalDate bjjEireCompetitionDay) {
+            Gender gender, Belt belt, LocalDate dateOfBirth, List<DivisionDto> divisions, LocalDate competitionDay) {
         return divisions.stream()
-                .filter(division -> isEligible(gender, belt, dateOfBirth, division, bjjEireCompetitionDay))
+                .filter(division -> isEligible(gender, belt, dateOfBirth, division, competitionDay))
                 .toList();
     }
 }

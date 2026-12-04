@@ -31,7 +31,7 @@ export const MySignUpsTestIds = {
   ROOT: 'my-sign-ups-page',
   TABLE: 'my-sign-ups-table',
   ROW: 'my-sign-ups-row',
-  ROW_BJJEIRE_COMPETITION: 'my-sign-ups-row-bjjeire-competition',
+  ROW_COMPETITION: 'my-sign-ups-row-bjjeire-competition',
   ROW_DIVISION: 'my-sign-ups-row-division',
   ROW_AMOUNT: 'my-sign-ups-row-amount',
   ROW_STATUS: 'my-sign-ups-row-status',
@@ -49,7 +49,7 @@ export const MySignUpsTestIds = {
   EMPTY: 'my-sign-ups-empty',
 }
 
-export const BjjEireCompetitionCompetitorsTestIds = {
+export const CompetitionCompetitorsTestIds = {
   ROOT: 'bjjeire-competition-competitors',
   DIVISION: 'bjjeire-competition-competitors-division',
   DIVISION_COUNT: 'bjjeire-competition-competitors-division-count',
@@ -57,7 +57,7 @@ export const BjjEireCompetitionCompetitorsTestIds = {
   EMPTY: 'bjjeire-competition-competitors-empty',
 }
 
-export const BjjEireCompetitionSignUpTestIds = {
+export const CompetitionSignUpTestIds = {
   SIGN_UP_LINK: 'bjjeire-competition-sign-up-link',
   MY_SIGN_UPS_LINK: 'bjjeire-competition-my-sign-ups-link',
 }

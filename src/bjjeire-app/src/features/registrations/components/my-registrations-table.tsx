@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button/button'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { MySignUpsTestIds } from '@/constants/registrationDataTestIds'
-import { formatEntryFee } from '@/features/bjjeire-competitions/utils/bjjeire-competition-format'
+import { formatEntryFee } from '@/features/competitions/utils/competition-format'
 import { formatDate } from '@/utils/date-utils'
 import { formatDublinDateTime } from '@/utils/dublin-time'
 import type { RegistrationDto } from '@/types/registrations'
@@ -71,7 +71,7 @@ export const MyRegistrationsTable = function MyRegistrationsTable({
           <thead className="border-b border-hairline">
             <tr>
               <th scope="col" className={headClass}>
-                {mine.bjjEireCompetitionColumn}
+                {mine.competitionColumn}
               </th>
               <th scope="col" className={headClass}>
                 {mine.divisionColumn}
@@ -89,11 +89,11 @@ export const MyRegistrationsTable = function MyRegistrationsTable({
               <tr key={registration.id} data-testid={MySignUpsTestIds.ROW}>
                 <td
                   className={cellClass}
-                  data-testid={MySignUpsTestIds.ROW_BJJEIRE_COMPETITION}
+                  data-testid={MySignUpsTestIds.ROW_COMPETITION}
                 >
                   {registration.competitionSlug ? (
                     <Link
-                      to={paths.bjjEireCompetition.getHref(
+                      to={paths.competition.getHref(
                         registration.competitionSlug
                       )}
                       className="font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"

@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * #7001: the account serves BJJ Éire competitions and merch, so its routes exist while either flag is on and answer 404
- * before authentication while both are off.
+ * #7001: the account serves competitions and merch, so its routes exist while either flag is on and answer 404 before
+ * authentication while both are off.
  */
 class AccountFeatureGateFilterTest {
 
@@ -53,9 +53,9 @@ class AccountFeatureGateFilterTest {
     @ParameterizedTest
     @Tag("#7001")
     @CsvSource({"true,false", "false,true", "true,true"})
-    void shouldServeTheAccountWhileEitherFeatureIsOn(boolean bjjEireCompetitions, boolean merch) throws Exception {
-        gated(bjjEireCompetitions, merch).perform(get("/api/v1/account/me")).andExpect(status().isOk());
-        gated(bjjEireCompetitions, merch).perform(put("/api/v1/account/me")).andExpect(status().isOk());
+    void shouldServeTheAccountWhileEitherFeatureIsOn(boolean competitions, boolean merch) throws Exception {
+        gated(competitions, merch).perform(get("/api/v1/account/me")).andExpect(status().isOk());
+        gated(competitions, merch).perform(put("/api/v1/account/me")).andExpect(status().isOk());
     }
 
     @Test
@@ -71,9 +71,9 @@ class AccountFeatureGateFilterTest {
                 .build();
     }
 
-    private static MockMvc gated(boolean bjjEireCompetitions, boolean merch) {
+    private static MockMvc gated(boolean competitions, boolean merch) {
         FeatureFlagService flags = new FeatureFlagServiceImpl(new BjjEireProperties(
-                null, null, null, null, null, Map.of("BjjEireCompetitions", bjjEireCompetitions, "Merch", merch)));
+                null, null, null, null, null, Map.of("Competitions", competitions, "Merch", merch)));
         return MockMvcBuilders.standaloneSetup(new TestController())
                 .addFilters(new AccountFeatureGateFilter(flags, problemMapper()))
                 .build();

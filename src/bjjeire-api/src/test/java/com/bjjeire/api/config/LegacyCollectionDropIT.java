@@ -2,8 +2,8 @@ package com.bjjeire.api.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import java.util.List;
 import org.bson.Document;
@@ -37,9 +37,9 @@ class LegacyCollectionDropIT extends MongoIntegrationTest {
         assertThat(output)
                 .contains("Dropped legacy collection " + competitions + " holding 2 document(s)")
                 .contains("Dropped legacy collection " + registrations + " holding 1 document(s)");
-        assertThat(indexNames(BjjEireCompetition.ENTITY_NAME))
+        assertThat(indexNames(Competition.ENTITY_NAME))
                 .contains("ix_bjjeire_competition_slug_unique", "ix_bjjeire_competition_status_date");
-        assertThat(indexNames(BjjEireCompetitionRegistration.ENTITY_NAME))
+        assertThat(indexNames(CompetitionRegistration.ENTITY_NAME))
                 .contains("ix_registration_competition_division_status", "ux_registration_active_account_division");
     }
 
@@ -63,7 +63,7 @@ class LegacyCollectionDropIT extends MongoIntegrationTest {
     @Test
     @Tag("#5020")
     void shouldRetireTheSignUpIndexesKeyedOnTheOldCompetitorIdSoTwoAccountsCanEnterTheSameDivision() {
-        String signUps = BjjEireCompetitionRegistration.ENTITY_NAME;
+        String signUps = CompetitionRegistration.ENTITY_NAME;
         var collection = mongoTemplate.getCollection(signUps);
         collection.createIndex(
                 new Document("competitorId", 1).append("competitionId", 1).append("divisionId", 1),

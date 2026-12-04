@@ -9,7 +9,7 @@ import type {
   ResultCompetitorDto,
   TeamStandingDto,
   WinnersDto,
-} from '@/types/bjjeire-competitions'
+} from '@/types/competitions'
 
 type Schemas = components['schemas']
 

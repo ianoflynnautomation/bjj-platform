@@ -2,8 +2,8 @@
 feature: platform
 ssot: specs/features/platform.md
 database: none of its own (academy keys on BjjEireCompetitionRegistration; specs/database-contracts/bjjeire-competition-registration.md, account.md)
-api_package: com.bjjeire.api.web (FeatureFlag), com.bjjeire.api.bjjeirecompetition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
-spa: src/bjjeire-app/src/pages/DirectoryClosedPage.tsx, config/paths.ts (legacyRedirects), config/features.ts, components/layout/navigation, features/account/components/academy-picker.tsx, features/bjjeire-competitions (academy-name-field, useAcademySuggestions)
+api_package: com.bjjeire.api.web (FeatureFlag), com.bjjeire.api.competition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
+spa: src/bjjeire-app/src/pages/DirectoryClosedPage.tsx, config/paths.ts (legacyRedirects), config/features.ts, components/layout/navigation, features/account/components/academy-picker.tsx, features/competitions (academy-name-field, useAcademySuggestions)
 acceptance: bjjeire-tests/specs/features/platform.md
 status: living
 ---
@@ -29,7 +29,7 @@ Design record: [specs/006-retire-irish-directory/](../../006-retire-irish-direct
 
 Given a visitor on any page,
 When they look at the navigation,
-Then there's no entry for Gyms or Events; Competitions shows while `BjjEireCompetitions` is on, Shop while `Merch` is on, and About always.
+Then there's no entry for Gyms or Events; Competitions shows while `Competitions` is on, Shop while `Merch` is on, and About always.
 
 **Owns**: T3 navigation unit test (`useNavItems`). T6 smoke.
 
@@ -111,7 +111,7 @@ Then it's readable, and it links to Competitions and Shop only while each is on,
 
 Given the list of switches `GET /api/v1/featureflag` publishes,
 When a program reads it,
-Then it lists `BjjEireCompetitions` and `Merch` only, unchanged, and none of `BjjEvents`, `Gyms`, `Competitions`, `Stores`, `GymsMap` or `EventsMap`.
+Then it lists `Competitions` and `Merch` only, and none of `BjjEvents`, `Gyms`, `Stores`, `GymsMap` or `EventsMap`. Spec 007 slice 1 names the competitions switch `Competitions` (`#9162`).
 
 **Owns**: T2 `FeatureFlagIT`. T1 `FeatureFlagServiceTest` (a stale key in configuration is not served).
 

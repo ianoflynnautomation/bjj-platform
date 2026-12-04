@@ -1,6 +1,6 @@
 # BJJ Éire competition sign-ups: signals, alerts and switching on
 
-What to watch once the `BjjEireCompetitions` flag is on, and what must exist
+What to watch once the `Competitions` flag is on, and what must exist
 before it is. The behaviour is in
 [specs/features/competitions.md](../specs/features/competitions.md). Payments
 are covered by [ADR-0013](adr/0013-stripe-hosted-checkout-and-webhooks.md), and
@@ -181,4 +181,4 @@ Each must be in place before the next starts.
    scenarios in
    [quickstart.md](../specs/001-tournament-registration/quickstart.md) (T112),
    the load check (T110), and the `bjjeire-tests` competitions suite.
-8. **Switch on**: `FEATURE_BJJEIRE_COMPETITIONS=true` for the API.
+8. **Switch on**: `FEATURE_COMPETITIONS=true` for the API.

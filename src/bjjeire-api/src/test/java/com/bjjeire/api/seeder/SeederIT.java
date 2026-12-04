@@ -3,8 +3,8 @@ package com.bjjeire.api.seeder;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bjjeire.api.account.Account;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
 import com.bjjeire.api.config.LocalSignInTokens;
 import com.bjjeire.api.config.SeederProperties;
 import com.bjjeire.api.product.Product;
@@ -12,7 +12,7 @@ import com.bjjeire.api.product.ProductKind;
 import com.bjjeire.api.product.ProductPhotoStore;
 import com.bjjeire.api.product.ProductStatus;
 import com.bjjeire.api.product.SizeId;
-import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
+import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.RegistrationStatus;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -106,24 +106,23 @@ class SeederIT extends MongoIntegrationTest {
 
     @Test
     @Tag("#3017")
-    void shouldSeedBjjEireCompetitionsOnlyFromTheTestDataset() {
+    void shouldSeedCompetitionsOnlyFromTheTestDataset() {
         runner.run("--force");
-        assertThat(mongoTemplate.count(new Query(), BjjEireCompetition.class)).isZero();
+        assertThat(mongoTemplate.count(new Query(), Competition.class)).isZero();
 
         SeederRunner testRunner = testDatasetRunner();
         testRunner.run("--force");
 
         assertThat(testRunner.getExitCode()).isZero();
-        List<BjjEireCompetition> seeded = mongoTemplate.findAll(BjjEireCompetition.class);
+        List<Competition> seeded = mongoTemplate.findAll(Competition.class);
         assertThat(seeded)
-                .extracting(BjjEireCompetition::getSlug)
+                .extracting(Competition::getSlug)
                 .containsExactlyInAnyOrder(
                         "acceptance-open", "acceptance-opens-later", "acceptance-closed", "acceptance-finished");
         assertThat(seeded).isNotEmpty().allSatisfy(competition -> {
-            assertThat(competition.getStatus())
-                    .isIn(BjjEireCompetitionStatus.PUBLISHED, BjjEireCompetitionStatus.FINISHED);
+            assertThat(competition.getStatus()).isIn(CompetitionStatus.PUBLISHED, CompetitionStatus.FINISHED);
             assertThat(competition.getDivisions()).isNotEmpty();
-            assertThat(competition.getCurrency()).isEqualTo(BjjEireCompetition.CURRENCY);
+            assertThat(competition.getCurrency()).isEqualTo(Competition.CURRENCY);
             assertThat(competition.getRegistrationClosesAt()).isAfter(competition.getRegistrationOpensAt());
         });
     }
@@ -139,18 +138,17 @@ class SeederIT extends MongoIntegrationTest {
         testRunner.run("--force");
 
         assertThat(testRunner.getExitCode()).isZero();
-        BjjEireCompetition finished = mongoTemplate.findOne(
-                Query.query(Criteria.where("slug").is("acceptance-finished")), BjjEireCompetition.class);
-        assertThat(finished.getStatus()).isEqualTo(BjjEireCompetitionStatus.FINISHED);
-        List<BjjEireCompetitionRegistration> signUps = mongoTemplate.find(
-                Query.query(Criteria.where("competitionId").is(finished.getId())),
-                BjjEireCompetitionRegistration.class);
+        Competition finished =
+                mongoTemplate.findOne(Query.query(Criteria.where("slug").is("acceptance-finished")), Competition.class);
+        assertThat(finished.getStatus()).isEqualTo(CompetitionStatus.FINISHED);
+        List<CompetitionRegistration> signUps = mongoTemplate.find(
+                Query.query(Criteria.where("competitionId").is(finished.getId())), CompetitionRegistration.class);
         assertThat(finished.getDivisions()).allSatisfy(division -> {
             assertThat(division.getResult()).isNotNull();
             List<String> confirmedHere = signUps.stream()
                     .filter(signUp -> signUp.getDivisionId().equals(division.getId()))
                     .filter(signUp -> signUp.getStatus() == RegistrationStatus.CONFIRMED)
-                    .map(BjjEireCompetitionRegistration::getId)
+                    .map(CompetitionRegistration::getId)
                     .toList();
             assertThat(confirmedHere).containsAll(division.getResult().medallistIds());
             assertThat(division.getResult().getConfirmedCompetitors()).isEqualTo(confirmedHere.size());
@@ -287,7 +285,7 @@ class SeederIT extends MongoIntegrationTest {
 
         String json = restTemplate
                 .getForEntity(
-                        com.bjjeire.api.common.ApiRoutes.BJJEIRE_COMPETITION + "/acce88000000000000000004/leaderboard",
+                        com.bjjeire.api.common.ApiRoutes.COMPETITION + "/acce88000000000000000004/leaderboard",
                         String.class)
                 .getBody();
 
@@ -310,7 +308,7 @@ class SeederIT extends MongoIntegrationTest {
      */
     @Test
     void shouldKeepSignUpsAndProfilesCreatedThroughTheApiWhenPruningTheTestDataset() {
-        mongoTemplate.save(BjjEireCompetitionRegistration.builder()
+        mongoTemplate.save(CompetitionRegistration.builder()
                 .id("202611160000000000000001")
                 .competitionId("acce88000000000000000001")
                 .divisionId("acce99000000000000000101")
@@ -326,7 +324,7 @@ class SeederIT extends MongoIntegrationTest {
         testRunner.run("--force", "--prune");
 
         assertThat(testRunner.getExitCode()).isZero();
-        assertThat(mongoTemplate.findById("202611160000000000000001", BjjEireCompetitionRegistration.class))
+        assertThat(mongoTemplate.findById("202611160000000000000001", CompetitionRegistration.class))
                 .isNotNull();
         assertThat(mongoTemplate.findById("202611160000000000000002", Account.class))
                 .isNotNull();
@@ -413,7 +411,7 @@ class SeederIT extends MongoIntegrationTest {
     }
 
     @Test
-    void shouldValidateTestBjjEireCompetitionFilesStrictlyAgainstTheJavaDomain() {
+    void shouldValidateTestCompetitionFilesStrictlyAgainstTheJavaDomain() {
         SeederRunner testRunner = testDatasetRunner();
 
         testRunner.run("--validate", "--collection", "BjjEireCompetition");
@@ -423,8 +421,8 @@ class SeederIT extends MongoIntegrationTest {
 
     /** Production has no competition seed: a prune there must not delete the organiser's competitions. */
     @Test
-    void shouldLeaveBjjEireCompetitionsAloneWhenPruningOutsideTheTestDataset() {
-        BjjEireCompetition real = BjjEireCompetition.builder()
+    void shouldLeaveCompetitionsAloneWhenPruningOutsideTheTestDataset() {
+        Competition real = Competition.builder()
                 .id("202611130000000000000001")
                 .slug("bjjeire")
                 .name("BjjEire")
@@ -434,7 +432,7 @@ class SeederIT extends MongoIntegrationTest {
         runner.run("--force", "--prune");
 
         assertThat(runner.getExitCode()).isZero();
-        assertThat(mongoTemplate.findById("202611130000000000000001", BjjEireCompetition.class))
+        assertThat(mongoTemplate.findById("202611130000000000000001", Competition.class))
                 .isNotNull();
     }
 
@@ -444,7 +442,7 @@ class SeederIT extends MongoIntegrationTest {
         testRunner.run("--force", "--dry-run");
 
         assertThat(testRunner.getExitCode()).isZero();
-        assertThat(mongoTemplate.count(new Query(), BjjEireCompetition.class)).isZero();
+        assertThat(mongoTemplate.count(new Query(), Competition.class)).isZero();
         assertThat(mongoTemplate.count(new Query(), Product.class)).isZero();
     }
 
@@ -470,9 +468,8 @@ class SeederIT extends MongoIntegrationTest {
 
         ObjectMapper mapper = SeederJson.mapper(false, true, clock);
         for (Path file : testEventFiles) {
-            List<BjjEireCompetition> events = mapper.readValue(
-                    file.toFile(),
-                    mapper.getTypeFactory().constructCollectionType(List.class, BjjEireCompetition.class));
+            List<Competition> events = mapper.readValue(
+                    file.toFile(), mapper.getTypeFactory().constructCollectionType(List.class, Competition.class));
             assertThat(events).isNotEmpty();
         }
     }

@@ -6,7 +6,7 @@ import { paths } from '@/config/paths'
 import { RETIRED_NAME_PATTERN } from '@/testing/retired-name'
 
 const ALL_OFF = {
-  BjjEireCompetitions: false,
+  Competitions: false,
   Merch: false,
 }
 
@@ -22,20 +22,20 @@ function renderNavItems(
 describe('useNavItems', () => {
   // #9001
   it.each([
-    { BjjEireCompetitions: false, Merch: false, expected: ['about'] },
+    { Competitions: false, Merch: false, expected: ['about'] },
     {
-      BjjEireCompetitions: true,
+      Competitions: true,
       Merch: false,
       expected: ['competitions', 'about'],
     },
-    { BjjEireCompetitions: false, Merch: true, expected: ['shop', 'about'] },
+    { Competitions: false, Merch: true, expected: ['shop', 'about'] },
     {
-      BjjEireCompetitions: true,
+      Competitions: true,
       Merch: true,
       expected: ['competitions', 'shop', 'about'],
     },
   ])(
-    'given BjjEireCompetitions $BjjEireCompetitions and Merch $Merch, when the nav items are built, then they are $expected, with no Gyms or Events entry',
+    'given Competitions $Competitions and Merch $Merch, when the nav items are built, then they are $expected, with no Gyms or Events entry',
     ({ expected, ...flags }) => {
       const items = renderNavItems(flags)
 
@@ -49,7 +49,7 @@ describe('useNavItems', () => {
 
   // #5038, #3015: the retired name never comes back.
   it('given every feature is on, when the nav items are built, then no item carries the retired name', () => {
-    const items = renderNavItems({ BjjEireCompetitions: true, Merch: true })
+    const items = renderNavItems({ Competitions: true, Merch: true })
 
     for (const item of items) {
       expect(item.label).not.toMatch(RETIRED_NAME_PATTERN)
@@ -58,7 +58,7 @@ describe('useNavItems', () => {
   })
 
   it('given every feature is on, when the nav items are built, then each links to its route with the configured label', () => {
-    const items = renderNavItems({ BjjEireCompetitions: true, Merch: true })
+    const items = renderNavItems({ Competitions: true, Merch: true })
 
     const itemMap = Object.fromEntries(items.map(i => [i.id, i]))
     for (const id of ['competitions', 'shop', 'about'] as const) {

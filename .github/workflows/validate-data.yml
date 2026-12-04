@@ -6,7 +6,7 @@ on:
       - "seeder/data/**"
       - "seeder/data-test/**"
       - "src/bjjeire-api/src/main/java/com/bjjeire/api/common/**"
-      - "src/bjjeire-api/src/main/java/com/bjjeire/api/bjjeirecompetition/**"
+      - "src/bjjeire-api/src/main/java/com/bjjeire/api/competition/**"
       - "src/bjjeire-api/src/main/java/com/bjjeire/api/registration/**"
       - "src/bjjeire-api/src/main/java/com/bjjeire/api/account/**"
       - "src/bjjeire-api/src/main/java/com/bjjeire/api/product/**"

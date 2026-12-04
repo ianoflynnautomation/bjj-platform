@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 import { server } from './msw/server'
-import { resetBjjEireCompetitionIdCounter } from './factories/bjjeire-competition.factory'
+import { resetCompetitionIdCounter } from './factories/competition.factory'
 import { resetResultIdCounter } from './factories/result.factory'
 import { resetRegistrationIdCounter } from './factories/registration.factory'
 import { resetProductIdCounter } from './factories/product.factory'
@@ -25,7 +25,7 @@ afterAll(() => server.close())
 
 afterEach(() => {
   server.resetHandlers()
-  resetBjjEireCompetitionIdCounter()
+  resetCompetitionIdCounter()
   resetProductIdCounter()
   resetOrderIdCounter()
   resetResultIdCounter()

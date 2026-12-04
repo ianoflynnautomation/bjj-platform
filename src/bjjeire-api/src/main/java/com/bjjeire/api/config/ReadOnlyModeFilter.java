@@ -29,11 +29,11 @@ public class ReadOnlyModeFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        // BJJ Éire competition and merch routes are governed by their flags, not by read-only mode (ADR-0013,
+        // Competition and merch routes are governed by their flags, not by read-only mode (ADR-0013,
         // ADR-0016).
         if (!properties.readOnlyMode().enabled()
                 || ALLOWED_METHODS.contains(request.getMethod())
-                || ApiRoutes.isBjjEireCompetitionFeaturePath(request.getRequestURI())
+                || ApiRoutes.isCompetitionFeaturePath(request.getRequestURI())
                 || ApiRoutes.isMerchFeaturePath(request.getRequestURI())
                 || ApiRoutes.isAccountFeaturePath(request.getRequestURI())) {
             filterChain.doFilter(request, response);

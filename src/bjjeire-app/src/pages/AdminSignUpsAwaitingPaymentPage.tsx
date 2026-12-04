@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { uiContent } from '@/config/ui-content'
 import { AdminFrame } from '@/features/admin/components/admin-frame'
-import { SignUpsAwaitingPayment } from '@/features/bjjeire-competition-admin/components/sign-ups-awaiting-payment'
+import { SignUpsAwaitingPayment } from '@/features/competition-admin/components/sign-ups-awaiting-payment'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 const copy = uiContent.admin.awaitingPayment
@@ -10,9 +10,7 @@ const copy = uiContent.admin.awaitingPayment
 export default function AdminSignUpsAwaitingPaymentPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <AdminFrame
-      signInMessage={uiContent.bjjEireCompetitionAdmin.signIn.message}
-    >
+    <AdminFrame signInMessage={uiContent.competitionAdmin.signIn.message}>
       <div className="space-y-6">
         <h1 className="display-expanded text-3xl font-bold text-fg">
           {copy.heading}

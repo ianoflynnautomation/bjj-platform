@@ -39,11 +39,11 @@ bjjeire:
       - api://00000000-0000-0000-0000-000000000000
     scope: access_as_account
   # On so the competition routes exist for every IT. The off state is covered by
-  # BjjEireCompetitionFeatureOffIT (its own context) and BjjEireCompetitionFeatureGateFilterTest.
+  # CompetitionFeatureOffIT (its own context) and CompetitionFeatureGateFilterTest.
   feature-flags:
-    BjjEireCompetitions: true
+    Competitions: true
     # On so the merch routes exist for every IT (ADR-0016). The off state is covered by MerchFeatureOffIT,
-    # which shares BjjEireCompetitionFeatureOffIT's context, and MerchFeatureGateFilterTest.
+    # which shares CompetitionFeatureOffIT's context, and MerchFeatureGateFilterTest.
     Merch: true
   # Sign-up (slice 3). RegistrationIntegrationTest.WEBHOOK_SECRET must match. Stripe and mail are recording
   # fakes in MongoIntegrationTest; the hold sweep is called directly, never on a timer.

@@ -67,7 +67,7 @@ describe('AdminAccountsPage', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: uiContent.bjjEireCompetitionAdmin.signIn.heading,
+        name: uiContent.competitionAdmin.signIn.heading,
       })
     ).toBeInTheDocument()
     expect(screen.queryByLabelText(copy.search.label)).not.toBeInTheDocument()

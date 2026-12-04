@@ -1,4 +1,4 @@
-import type { Belt, Gender } from './bjjeire-competitions'
+import type { Belt, Gender } from './competitions'
 import type { OrderStatus } from './orders'
 import type { RegistrationStatus } from './registrations'
 

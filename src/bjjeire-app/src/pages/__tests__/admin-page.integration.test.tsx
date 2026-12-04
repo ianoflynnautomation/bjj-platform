@@ -16,18 +16,18 @@ import {
   seedSummaryError,
 } from '@/features/admin/testing/admin-test-helpers'
 import {
-  seedAdminBjjEireCompetition,
-  seedAdminBjjEireCompetitions,
-} from '@/features/bjjeire-competition-admin/testing/bjjeire-competition-admin-test-helpers'
+  seedAdminCompetition,
+  seedAdminCompetitions,
+} from '@/features/competition-admin/testing/competition-admin-test-helpers'
 import {
   seedAdminOrders,
   seedAdminProduct,
   seedAdminProducts,
 } from '@/features/merch-admin/testing/merch-admin-test-helpers'
 import {
-  createBjjEireCompetition,
-  createBjjEireCompetitionSummary,
-} from '@/testing/factories/bjjeire-competition.factory'
+  createCompetition,
+  createCompetitionSummary,
+} from '@/testing/factories/competition.factory'
 import { createOrderAdminSummary } from '@/testing/factories/order.factory'
 import { server } from '@/testing/msw/server'
 import { http, HttpResponse } from 'msw'
@@ -40,7 +40,7 @@ import {
 } from '@/testing/factories/product.factory'
 import {
   createAdminRegistration,
-  createBjjEireCompetitionAdminSummary,
+  createCompetitionAdminSummary,
 } from '@/testing/factories/registration.factory'
 
 const { mockMsal, mockAccountMsal } = vi.hoisted(() => ({
@@ -75,7 +75,7 @@ vi.mock('@/lib/account-msal-config', () => ({
 
 const copy = uiContent.admin
 const { counts } = copy.overview
-const SIGN_IN_HEADING = uiContent.bjjEireCompetitionAdmin.signIn.heading
+const SIGN_IN_HEADING = uiContent.competitionAdmin.signIn.heading
 const ORGANISER = [{ username: 'owner@bjjeire.test' }]
 
 function signedIn(): void {
@@ -128,9 +128,7 @@ describe('AdminPage: one admin area', () => {
   // #8001
   it('given nobody is signed in, when the organiser opens /admin, then they are asked for the organiser sign-in and no count is requested', async () => {
     const shop = seedOrderSummary(createOrderAdminSummary())
-    const competitions = seedCompetitionSummary(
-      createBjjEireCompetitionAdminSummary()
-    )
+    const competitions = seedCompetitionSummary(createCompetitionAdminSummary())
 
     renderAdminRoute(paths.admin.path)
 
@@ -146,15 +144,13 @@ describe('AdminPage: one admin area', () => {
   // #8001
   it('given both parts are on, when the organiser signs in once, then the admin area shows a tab for each part, using the organiser token', async () => {
     const shop = seedOrderSummary(createOrderAdminSummary())
-    const competitions = seedCompetitionSummary(
-      createBjjEireCompetitionAdminSummary()
-    )
+    const competitions = seedCompetitionSummary(createCompetitionAdminSummary())
     const { user } = renderAdminRoute(paths.admin.path)
 
     await user.click(
       await screen.findByRole(
         'button',
-        { name: uiContent.bjjEireCompetitionAdmin.signIn.button },
+        { name: uiContent.competitionAdmin.signIn.button },
         LAZY_PAGE
       )
     )
@@ -192,7 +188,7 @@ describe('AdminPage: the overview', () => {
       createOrderAdminSummary({ awaitingDispatch: 3, unsettledRefunds: 1 })
     )
     seedCompetitionSummary(
-      createBjjEireCompetitionAdminSummary({
+      createCompetitionAdminSummary({
         openForSignUp: 2,
         awaitingPayment: 4,
       })
@@ -225,7 +221,7 @@ describe('AdminPage: the overview', () => {
       createOrderAdminSummary({ awaitingDispatch: 0, unsettledRefunds: 0 })
     )
     seedCompetitionSummary(
-      createBjjEireCompetitionAdminSummary({
+      createCompetitionAdminSummary({
         openForSignUp: 0,
         awaitingPayment: 0,
       })
@@ -246,7 +242,7 @@ describe('AdminPage: the overview', () => {
   // #8003
   it("given the shop's counts could not be loaded, when the organiser presses Try again and the shop answers, then its counts show", async () => {
     seedSummaryError(ORDER_SUMMARY_API)
-    seedCompetitionSummary(createBjjEireCompetitionAdminSummary())
+    seedCompetitionSummary(createCompetitionAdminSummary())
     const { user } = renderAdminRoute(paths.admin.path)
     await overview()
     const dispatch = countCard(counts.awaitingDispatch)
@@ -278,7 +274,7 @@ describe('AdminPage: the overview', () => {
   it("given the shop's counts cannot be loaded, when the overview shows, then they say so and the competition counts still show", async () => {
     seedSummaryError(ORDER_SUMMARY_API)
     seedCompetitionSummary(
-      createBjjEireCompetitionAdminSummary({
+      createCompetitionAdminSummary({
         openForSignUp: 2,
         awaitingPayment: 4,
       })
@@ -312,11 +308,11 @@ describe('AdminPage: the overview', () => {
   // #8003
   it('given merch is off, when the overview shows, then the shop contributes no count and its summary is never requested', async () => {
     const shop = seedOrderSummary(createOrderAdminSummary())
-    seedCompetitionSummary(createBjjEireCompetitionAdminSummary())
+    seedCompetitionSummary(createCompetitionAdminSummary())
 
     renderAdminRoute(paths.admin.path, {
       ...ALL_OFF,
-      BjjEireCompetitions: true,
+      Competitions: true,
     })
     await overview()
 
@@ -335,9 +331,7 @@ describe('AdminPage: the overview', () => {
   // #8003
   it('given BJJ Éire competitions are off, when the overview shows, then competitions contribute no count and their summary is never requested', async () => {
     seedOrderSummary(createOrderAdminSummary())
-    const competitions = seedCompetitionSummary(
-      createBjjEireCompetitionAdminSummary()
-    )
+    const competitions = seedCompetitionSummary(createCompetitionAdminSummary())
 
     renderAdminRoute(paths.admin.path, { ...ALL_OFF, Merch: true })
     await overview()
@@ -356,7 +350,7 @@ describe('AdminPage: each count leads to exactly what it counts', () => {
   beforeEach(() => {
     signedIn()
     seedOrderSummary(createOrderAdminSummary())
-    seedCompetitionSummary(createBjjEireCompetitionAdminSummary())
+    seedCompetitionSummary(createCompetitionAdminSummary())
   })
 
   // #8003
@@ -398,9 +392,7 @@ describe('AdminPage: each count leads to exactly what it counts', () => {
   // #8003
   it('given the overview, when the organiser follows competitions open for sign-up, then the list asks for those only and says it is filtered', async () => {
     const requested: URL[] = []
-    seedAdminBjjEireCompetitions([
-      createBjjEireCompetitionSummary({ name: 'Open Cup' }),
-    ])
+    seedAdminCompetitions([createCompetitionSummary({ name: 'Open Cup' })])
     server.events.on('request:start', ({ request }) => {
       requested.push(new URL(request.url))
     })
@@ -413,7 +405,7 @@ describe('AdminPage: each count leads to exactly what it counts', () => {
       await screen.findByTestId(AdminTestIds.OPEN_FILTER_NOTICE, {}, LAZY_PAGE)
     ).toHaveTextContent(copy.openFilter.showing)
     const list = requested.find(url =>
-      url.pathname.endsWith('/bjjeire-competition/admin')
+      url.pathname.endsWith(API_ROUTES.competitionsAdmin)
     )
     expect(list?.searchParams.get('openForSignUp')).toBe('true')
     server.events.removeAllListeners()
@@ -451,18 +443,12 @@ describe('AdminPage: each count leads to exactly what it counts', () => {
     expect(signUps.urls[0].searchParams.get('status')).toBe('AWAITING_PAYMENT')
     expect(
       await within(rows[0]).findByRole('link', { name: 'Open Cup' })
-    ).toHaveAttribute(
-      'href',
-      paths.adminBjjEireCompetition.getHref('competition-a')
-    )
+    ).toHaveAttribute('href', paths.adminCompetition.getHref('competition-a'))
     expect(
       within(rows[1]).getByRole('link', {
         name: copy.awaitingPayment.unknownCompetition,
       })
-    ).toHaveAttribute(
-      'href',
-      paths.adminBjjEireCompetition.getHref('competition-b')
-    )
+    ).toHaveAttribute('href', paths.adminCompetition.getHref('competition-b'))
     // The list sits under the Competitions tab.
     expect(
       screen.getByRole('link', { name: copy.tabs.competitions })
@@ -473,8 +459,8 @@ describe('AdminPage: each count leads to exactly what it counts', () => {
 describe('AdminPage: one sign-in for every tab', () => {
   beforeEach(() => {
     seedOrderSummary(createOrderAdminSummary())
-    seedCompetitionSummary(createBjjEireCompetitionAdminSummary())
-    seedAdminBjjEireCompetitions([])
+    seedCompetitionSummary(createCompetitionAdminSummary())
+    seedAdminCompetitions([])
     seedAdminProducts([])
   })
 
@@ -484,7 +470,7 @@ describe('AdminPage: one sign-in for every tab', () => {
     await user.click(
       await screen.findByRole(
         'button',
-        { name: uiContent.bjjEireCompetitionAdmin.signIn.button },
+        { name: uiContent.competitionAdmin.signIn.button },
         LAZY_PAGE
       )
     )
@@ -494,7 +480,7 @@ describe('AdminPage: one sign-in for every tab', () => {
     expect(
       await screen.findByRole(
         'heading',
-        { level: 1, name: uiContent.bjjEireCompetitionAdmin.listTitle },
+        { level: 1, name: uiContent.competitionAdmin.listTitle },
         LAZY_PAGE
       )
     ).toBeInTheDocument()
@@ -517,7 +503,7 @@ describe('AdminPage: one sign-in for every tab', () => {
 
   // #8004
   it.each([
-    paths.adminBjjEireCompetitions.path,
+    paths.adminCompetitions.path,
     paths.adminShop.path,
     paths.adminSignUpsAwaitingPayment.path,
   ])(
@@ -541,7 +527,7 @@ describe('AdminPage: one sign-in for every tab', () => {
   // #8004: tokens stay in memory, so a bookmark is a fresh page; Entra's own session signs it in silently.
   it.each([
     paths.admin.path,
-    paths.adminBjjEireCompetitions.path,
+    paths.adminCompetitions.path,
     paths.adminShop.path,
   ])(
     'given the organiser is still signed in to Microsoft, when a bookmark to %s opens a fresh page, then it opens without the sign-in',
@@ -568,11 +554,11 @@ describe('AdminPage: one sign-in for every tab', () => {
     {
       page: 'competition',
       name: 'Bookmarked Cup',
-      route: paths.adminBjjEireCompetition.getHref('competition-1'),
+      route: paths.adminCompetition.getHref('competition-1'),
       tab: copy.tabs.competitions,
       seed: (): void => {
-        seedAdminBjjEireCompetition(
-          createBjjEireCompetition({
+        seedAdminCompetition(
+          createCompetition({
             id: 'competition-1',
             name: 'Bookmarked Cup',
           })
@@ -619,7 +605,7 @@ describe('AdminPage: one sign-in for every tab', () => {
     await user.click(
       await screen.findByRole(
         'button',
-        { name: uiContent.bjjEireCompetitionAdmin.signIn.button },
+        { name: uiContent.competitionAdmin.signIn.button },
         LAZY_PAGE
       )
     )
@@ -651,7 +637,7 @@ describe('AdminPage: one sign-in for every tab', () => {
   })
 
   // #8004
-  it.each([paths.adminBjjEireCompetitions.path, paths.adminShop.path])(
+  it.each([paths.adminCompetitions.path, paths.adminShop.path])(
     'given the organiser signed out, when %s opens, then it asks for the sign-in again and does not sign them back in silently',
     async route => {
       signedIn()
@@ -731,7 +717,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
   beforeEach(() => {
     signedIn()
     seedOrderSummary(createOrderAdminSummary())
-    seedCompetitionSummary(createBjjEireCompetitionAdminSummary())
+    seedCompetitionSummary(createCompetitionAdminSummary())
   })
 
   // #8005
@@ -747,7 +733,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
       ],
     },
     {
-      flags: { ...ALL_OFF, BjjEireCompetitions: true },
+      flags: { ...ALL_OFF, Competitions: true },
       tabs: [copy.tabs.overview, copy.tabs.competitions, copy.tabs.accounts],
     },
     {
@@ -778,7 +764,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
   it.each([
     {
       flags: { ...ALL_OFF, Merch: true },
-      route: paths.adminBjjEireCompetitions.path,
+      route: paths.adminCompetitions.path,
       landing: paths.shop.path,
     },
     {
@@ -787,12 +773,12 @@ describe('AdminPage: tabs follow their feature flags', () => {
       landing: paths.shop.path,
     },
     {
-      flags: { ...ALL_OFF, BjjEireCompetitions: true },
+      flags: { ...ALL_OFF, Competitions: true },
       route: paths.adminShop.path,
       landing: paths.competitions.path,
     },
     {
-      flags: { ...ALL_OFF, BjjEireCompetitions: true },
+      flags: { ...ALL_OFF, Competitions: true },
       route: paths.adminDashboard.path,
       landing: paths.competitions.path,
     },
@@ -826,9 +812,7 @@ describe('AdminPage: only the organiser opens it', () => {
       { username: 'aoife@example.test' },
     ])
     const shop = seedOrderSummary(createOrderAdminSummary())
-    const competitions = seedCompetitionSummary(
-      createBjjEireCompetitionAdminSummary()
-    )
+    const competitions = seedCompetitionSummary(createCompetitionAdminSummary())
 
     renderAdminRoute(paths.admin.path)
 
@@ -843,7 +827,7 @@ describe('AdminPage: only the organiser opens it', () => {
 
   // #8006
   it.each([
-    paths.adminBjjEireCompetitions.path,
+    paths.adminCompetitions.path,
     paths.adminShop.path,
     paths.adminSignUpsAwaitingPayment.path,
   ])(

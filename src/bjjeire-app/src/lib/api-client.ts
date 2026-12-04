@@ -7,28 +7,22 @@ import { logger } from '@/lib/logger'
 /**
  * Reads are public and carry no token, except the organiser's reads, which
  * list drafts, stock or private details and answer 401 without one:
- * `/bjjeire-competition/admin…`, `/bjjeire-competition/{id}/registration`,
+ * `/competition/admin…`, `/competition/{id}/registration`,
  * the shop's `/product/admin…` and `/order/admin…` (ADR-0016), and the
  * account tools' `/account/admin…` (#7030).
  */
 function isAdminRead(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`
   const route = path.split('?')[0]
-  const {
-    bjjEireCompetitions,
-    bjjEireCompetitionsAdmin,
-    productsAdmin,
-    ordersAdmin,
-  } = API_RESOURCE_ROUTES
+  const { competitions, competitionsAdmin, productsAdmin, ordersAdmin } =
+    API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
-    [bjjEireCompetitionsAdmin, productsAdmin, ordersAdmin].some(
+    [competitionsAdmin, productsAdmin, ordersAdmin].some(
       admin => route === admin || route.startsWith(`${admin}/`)
     ) ||
-    (route.startsWith(`${bjjEireCompetitions}/`) &&
-      /^\/[^/]+\/registration(?:\/|$)/u.test(
-        route.slice(bjjEireCompetitions.length)
-      ))
+    (route.startsWith(`${competitions}/`) &&
+      /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))
   )
 }
 
@@ -49,7 +43,7 @@ function isAccountAdminRoute(route: string): boolean {
  */
 function isAccountRoute(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`.split('?')[0]
-  const { account, registration, bjjEireCompetitions } = API_RESOURCE_ROUTES
+  const { account, registration, competitions } = API_RESOURCE_ROUTES
   if (isAccountAdminRoute(path)) {
     return false
   }
@@ -57,8 +51,7 @@ function isAccountRoute(url: string | undefined): boolean {
     [account, registration].some(
       prefix => path === prefix || path.startsWith(`${prefix}/`)
     ) ||
-    (path.startsWith(`${bjjEireCompetitions}/`) &&
-      path.endsWith('/eligible-division'))
+    (path.startsWith(`${competitions}/`) && path.endsWith('/eligible-division'))
   )
 }
 

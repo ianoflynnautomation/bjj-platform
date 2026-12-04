@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button/button'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { AdminTestIds } from '@/constants/adminDataTestIds'
-import { getBjjEireCompetitionAdminSummary } from '@/features/bjjeire-competition-admin/api/bjjeire-competition-admin-api'
-import { BJJEIRE_COMPETITION_ADMIN_SUMMARY_KEY } from '@/features/bjjeire-competition-admin/api/query-keys'
+import { getCompetitionAdminSummary } from '@/features/competition-admin/api/competition-admin-api'
+import { COMPETITION_ADMIN_SUMMARY_KEY } from '@/features/competition-admin/api/query-keys'
 import { useFeatureFlag } from '@/features/feature-flags'
 import { getOrderAdminSummary } from '@/features/merch-admin/api/merch-admin-api'
 import { ORDER_ADMIN_SUMMARY_KEY } from '@/features/merch-admin/api/query-keys'
@@ -86,7 +86,7 @@ const Count = function Count({
  * the others showing. A part that is off contributes nothing.
  */
 export const AdminOverview = function AdminOverview(): JSX.Element {
-  const competitionsOn = useFeatureFlag('BjjEireCompetitions')
+  const competitionsOn = useFeatureFlag('Competitions')
   const shopOn = useFeatureFlag('Merch')
   const shop = useQuery({
     queryKey: ORDER_ADMIN_SUMMARY_KEY,
@@ -95,8 +95,8 @@ export const AdminOverview = function AdminOverview(): JSX.Element {
     retry: false,
   })
   const competitions = useQuery({
-    queryKey: BJJEIRE_COMPETITION_ADMIN_SUMMARY_KEY,
-    queryFn: getBjjEireCompetitionAdminSummary,
+    queryKey: COMPETITION_ADMIN_SUMMARY_KEY,
+    queryFn: getCompetitionAdminSummary,
     enabled: competitionsOn,
     retry: false,
   })
@@ -136,7 +136,7 @@ export const AdminOverview = function AdminOverview(): JSX.Element {
           <>
             <Count
               label={copy.counts.openForSignUp}
-              href={paths.adminBjjEireCompetitionsOpen.getHref()}
+              href={paths.adminCompetitionsOpen.getHref()}
               value={competitions.data?.openForSignUp}
               isLoading={competitions.isLoading}
               failed={competitions.isError}

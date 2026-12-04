@@ -18,7 +18,7 @@ const { directoryClosed } = uiContent
  */
 export default function DirectoryClosedPage(): JSX.Element {
   useDocumentTitle(directoryClosed.documentTitle)
-  const competitionsOn = useFeatureFlag('BjjEireCompetitions')
+  const competitionsOn = useFeatureFlag('Competitions')
   const shopOn = useFeatureFlag('Merch')
 
   return (

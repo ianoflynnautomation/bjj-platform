@@ -118,7 +118,7 @@ const Outcome = function Outcome({
       </h1>
       <p className="mt-3 text-sm text-fg-muted">{complete.failedMessage}</p>
       <Link
-        to={paths.bjjEireCompetitionSignUp.getHref(slug)}
+        to={paths.competitionSignUp.getHref(slug)}
         className={buttonVariants({ className: 'mt-4 inline-block' })}
         data-testid={SignUpCompleteTestIds.TRY_AGAIN}
       >
@@ -148,11 +148,8 @@ export default function SignUpCompletePage(): JSX.Element {
           <Outcome slug={slug} registrationId={registrationId} />
         </AccountSignInGate>
         <nav className="flex flex-wrap gap-4 text-sm">
-          <Link
-            to={paths.bjjEireCompetition.getHref(slug)}
-            className={linkClass}
-          >
-            {complete.bjjEireCompetitionLink}
+          <Link to={paths.competition.getHref(slug)} className={linkClass}>
+            {complete.competitionLink}
           </Link>
           <Link to={paths.accountSignUps.getHref()} className={linkClass}>
             {complete.mySignUpsLink}

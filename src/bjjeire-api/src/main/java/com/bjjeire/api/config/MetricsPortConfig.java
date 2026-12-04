@@ -69,8 +69,8 @@ public class MetricsPortConfig {
 
     /**
      * {@code /metrics} only on the metrics port, and only {@code /metrics} there. Anything else is a 404 problem,
-     * written here as {@code BjjEireCompetitionFeatureGateFilter} does: an error dispatch would reach the security
-     * chain first.
+     * written here as {@code CompetitionFeatureGateFilter} does: an error dispatch would reach the security chain
+     * first.
      */
     @Order(Ordered.HIGHEST_PRECEDENCE)
     static final class MetricsPortFilter extends OncePerRequestFilter {

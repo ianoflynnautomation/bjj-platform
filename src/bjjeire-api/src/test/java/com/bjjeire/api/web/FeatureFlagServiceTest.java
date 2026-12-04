@@ -21,9 +21,9 @@ class FeatureFlagServiceTest {
 
     @Test
     void shouldMatchExactWireName() {
-        FeatureFlagService service = service(Map.of("BjjEireCompetitions", true, "Merch", false));
+        FeatureFlagService service = service(Map.of("Competitions", true, "Merch", false));
 
-        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous()))
+        assertThat(service.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous()))
                 .isTrue();
         assertThat(service.isEnabled(FeatureFlag.MERCH, FeatureFlagContext.anonymous()))
                 .isFalse();
@@ -31,34 +31,32 @@ class FeatureFlagServiceTest {
 
     @Test
     void shouldMatchRelaxedConfigurationKey() {
-        FeatureFlagService service = service(Map.of("bjj-eire-competitions", true, "merch", true));
+        FeatureFlagService service = service(Map.of("competitions", true, "merch", true));
 
-        assertThat(service.frontendFlags())
-                .containsEntry("BjjEireCompetitions", true)
-                .containsEntry("Merch", true);
+        assertThat(service.frontendFlags()).containsEntry("Competitions", true).containsEntry("Merch", true);
     }
 
     @Test
     void shouldPreferExactKeyOverRelaxedKey() {
         Map<String, Boolean> configured = new LinkedHashMap<>();
-        configured.put("BjjEireCompetitions", false);
-        configured.put("bjj-eire-competitions", true);
+        configured.put("Competitions", false);
+        configured.put("competitions", true);
 
         FeatureFlagService service = service(configured);
 
-        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous()))
+        assertThat(service.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous()))
                 .isFalse();
     }
 
     @Test
     void shouldUseFirstRelaxedKeyInConfigurationOrder() {
         Map<String, Boolean> configured = new LinkedHashMap<>();
-        configured.put("bjj_eire_competitions", false);
-        configured.put("bjj-eire-competitions", true);
+        configured.put("COMPETITIONS", false);
+        configured.put("competitions", true);
 
         FeatureFlagService service = service(configured);
 
-        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous()))
+        assertThat(service.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous()))
                 .isFalse();
     }
 
@@ -67,25 +65,25 @@ class FeatureFlagServiceTest {
     @Tag("#9011")
     void shouldOmitUnknownConfigurationKeysFromTheFrontendSnapshot() {
         Map<String, Boolean> configured = new LinkedHashMap<>();
-        configured.put("BjjEireCompetitions", true);
+        configured.put("Competitions", true);
         configured.put("Gyms", true);
         configured.put("GymsMap", true);
 
-        assertThat(service(configured).frontendFlags().keySet()).containsExactly("BjjEireCompetitions", "Merch");
+        assertThat(service(configured).frontendFlags().keySet()).containsExactly("Competitions", "Merch");
         assertThat(service(configured).frontendFlags())
-                .containsEntry("BjjEireCompetitions", true)
+                .containsEntry("Competitions", true)
                 // #6026: unconfigured, merch fails closed.
                 .containsEntry("Merch", false);
     }
 
     @Test
     void shouldKeepTheSameResultForAnonymousAndOpaqueSubjects() {
-        FeatureFlagService service = service(Map.of("BjjEireCompetitions", true, "Merch", false));
+        FeatureFlagService service = service(Map.of("Competitions", true, "Merch", false));
         FeatureFlagContext subject = new FeatureFlagContext("principal-sub-1");
 
-        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous()))
+        assertThat(service.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous()))
                 .isTrue();
-        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, subject)).isTrue();
+        assertThat(service.isEnabled(FeatureFlag.COMPETITIONS, subject)).isTrue();
         assertThat(service.isEnabled(FeatureFlag.MERCH, subject)).isFalse();
         assertThat(service.frontendFlags()).doesNotContainKey("subjectKey");
         assertThat(service.frontendFlags().toString()).doesNotContain("principal-sub-1");

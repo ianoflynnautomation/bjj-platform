@@ -2,8 +2,8 @@
 feature: admin
 ssot: specs/features/admin.md
 database: none (reads the competition, shop and account documents)
-api_package: com.bjjeire.api.order (shop summary, refund filter), com.bjjeire.api.bjjeirecompetition (open-for-sign-up filter and count) and com.bjjeire.api.registration (competition summary and the sign-up list across competitions, because they count sign-ups); no admin package
-spa: src/bjjeire-app/src/features/admin (frame, tabs, overview, sign-in gate), src/bjjeire-app/src/features/bjjeire-competition-admin, src/bjjeire-app/src/features/merch-admin
+api_package: com.bjjeire.api.order (shop summary, refund filter), com.bjjeire.api.competition (open-for-sign-up filter and count) and com.bjjeire.api.registration (competition summary and the sign-up list across competitions, because they count sign-ups); no admin package
+spa: src/bjjeire-app/src/features/admin (frame, tabs, overview, sign-in gate), src/bjjeire-app/src/features/competition-admin, src/bjjeire-app/src/features/merch-admin
 acceptance: bjjeire-tests/tests/features/admin/
 status: living
 ---
@@ -17,7 +17,7 @@ status: living
 The organiser has one admin area at `/admin`: one organiser sign-in, an
 overview of what needs doing, and a tab for each part they manage
 (Competitions, Shop, Accounts, Dashboard), each only while its
-feature flag is on. It exists while `BjjEireCompetitions` or `Merch` is on.
+feature flag is on. It exists while `Competitions` or `Merch` is on.
 Account holders and visitors never see it. No API rule changes.
 
 Narrative SSOT: [specs/features/admin.md](../../features/admin.md).
@@ -48,7 +48,7 @@ And a visitor or an account holder never sees it.
 Given the organiser opens the admin area,
 When the overview shows,
 Then it shows counts of orders paid but not dispatched, refunds pending or failed, competitions open for sign-up and sign-ups awaiting payment, each linking to a list filtered to exactly what it counts,
-And each count comes from its own feature's summary route (`GET /api/v1/order/admin/summary`, `GET /api/v1/bjjeire-competition/admin/summary`), a part that is off contributes no count, a zero still shows, and a count that fails to load does not hide the others.
+And each count comes from its own feature's summary route (`GET /api/v1/order/admin/summary`, `GET /api/v1/competition/admin/summary`), a part that is off contributes no count, a zero still shows, and a count that fails to load does not hide the others.
 
 **Owns**: T2 ITs for each summary route (the counts against seeded states, writer scope only) and for each new list filter; T4 overview page integration test (counts, links, a failed count, a part switched off).
 
@@ -75,7 +75,7 @@ The token stays in memory (`.claude/rules/security-frontend.md`); the silent che
 
 Given the admin area,
 When the organiser looks at its tabs,
-Then Competitions shows only with `BjjEireCompetitions`, Shop only with `Merch`, Accounts only with either, and Dashboard only with `Merch`,
+Then Competitions shows only with `Competitions`, Shop only with `Merch`, Accounts only with either, and Dashboard only with `Merch`,
 And an absent tab's address lands on the default page.
 
 **Owns**: T4 SPA integration test (each flag combination).

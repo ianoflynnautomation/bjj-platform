@@ -13,3 +13,35 @@ GET /api/v1/competitor/me/history api path removed without deprecation
 GET /api/v1/order/{id} api path removed without deprecation
 POST /api/v1/order/{id}/checkout api path removed without deprecation
 POST /api/v1/order removed the optional property 'orderKey' from the response with the '201' status
+# Spec 007 slice 1 (#9161, research R2): competitions became simply "competitions". Every route moved to
+# /api/v1/competition and the old address was removed in the same release, with no alias (FR-029). Nothing is live.
+# Delete these lines once :latest no longer lists /api/v1/bjjeire-competition.
+GET /api/v1/bjjeire-competition api path removed without deprecation
+POST /api/v1/bjjeire-competition api path removed without deprecation
+GET /api/v1/bjjeire-competition/academies api path removed without deprecation
+GET /api/v1/bjjeire-competition/admin api path removed without deprecation
+GET /api/v1/bjjeire-competition/admin/registration api path removed without deprecation
+GET /api/v1/bjjeire-competition/admin/summary api path removed without deprecation
+GET /api/v1/bjjeire-competition/admin/{id} api path removed without deprecation
+GET /api/v1/bjjeire-competition/admin/{id}/result api path removed without deprecation
+PUT /api/v1/bjjeire-competition/{id} api path removed without deprecation
+POST /api/v1/bjjeire-competition/{id}/cancel api path removed without deprecation
+GET /api/v1/bjjeire-competition/{id}/competitor api path removed without deprecation
+DELETE /api/v1/bjjeire-competition/{id}/division/{divisionId}/result api path removed without deprecation
+PUT /api/v1/bjjeire-competition/{id}/division/{divisionId}/result api path removed without deprecation
+GET /api/v1/bjjeire-competition/{id}/eligible-division api path removed without deprecation
+POST /api/v1/bjjeire-competition/{id}/finish api path removed without deprecation
+GET /api/v1/bjjeire-competition/{id}/leaderboard api path removed without deprecation
+POST /api/v1/bjjeire-competition/{id}/publish api path removed without deprecation
+GET /api/v1/bjjeire-competition/{id}/registration api path removed without deprecation
+POST /api/v1/bjjeire-competition/{id}/registration/{registrationId}/cancel api path removed without deprecation
+PUT /api/v1/bjjeire-competition/{id}/registration/{registrationId}/division api path removed without deprecation
+POST /api/v1/bjjeire-competition/{id}/team-merge api path removed without deprecation
+GET /api/v1/bjjeire-competition/{slug} api path removed without deprecation
+# The same release dropped the BjjEire prefix from schema names. Fields are unchanged.
+components removed the schema 'BjjEireCompetitionAdminSummaryDto'
+components removed the schema 'BjjEireCompetitionDto'
+components removed the schema 'BjjEireCompetitionSummaryDto'
+components removed the schema 'CreateBjjEireCompetitionCommand'
+components removed the schema 'PagedResponseBjjEireCompetitionSummaryDto'
+components removed the schema 'UpdateBjjEireCompetitionCommand'

@@ -215,16 +215,16 @@ class AccountDeletionIT extends MongoIntegrationTest {
         String divisionId = "665624c1ad01ce465c6cf461";
         String gold = "665624c1ad01ce465c6cf462";
         String silver = "665624c1ad01ce465c6cf463";
-        mongoTemplate.insert(com.bjjeire.api.bjjeirecompetition.BjjEireCompetition.builder()
+        mongoTemplate.insert(com.bjjeire.api.competition.Competition.builder()
                 .id(competitionId)
                 .slug("finished-medal")
                 .name("Finished")
                 .date(java.time.LocalDate.parse("2026-05-02"))
-                .status(com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus.FINISHED)
+                .status(com.bjjeire.api.competition.CompetitionStatus.FINISHED)
                 .version(0L)
-                .divisions(java.util.List.of(com.bjjeire.api.bjjeirecompetition.Division.builder()
+                .divisions(java.util.List.of(com.bjjeire.api.competition.Division.builder()
                         .id(divisionId)
-                        .result(com.bjjeire.api.bjjeirecompetition.DivisionResult.builder()
+                        .result(com.bjjeire.api.competition.DivisionResult.builder()
                                 .goldRegistrationId(gold)
                                 .silverRegistrationId(silver)
                                 .confirmedCompetitors(2)
@@ -251,13 +251,13 @@ class AccountDeletionIT extends MongoIntegrationTest {
         assertThat(mongoTemplate.count(new Query(), Account.class)).isZero();
         JsonNode board = objectMapper.readTree(restTemplate
                 .exchange(
-                        com.bjjeire.api.common.ApiRoutes.BJJEIRE_COMPETITION + "/" + competitionId + "/leaderboard",
+                        com.bjjeire.api.common.ApiRoutes.COMPETITION + "/" + competitionId + "/leaderboard",
                         HttpMethod.GET,
                         jsonEntity(null, null),
                         String.class)
                 .getBody());
         assertThat(board.at("/podiums/0/gold/displayName").asString())
-                .isEqualTo(com.bjjeire.api.registration.BjjEireCompetitionRegistration.DELETED_DISPLAY_NAME);
+                .isEqualTo(com.bjjeire.api.registration.CompetitionRegistration.DELETED_DISPLAY_NAME);
         assertThat(board.at("/academyRanking/0/points").asInt()).isEqualTo(12);
     }
 
@@ -270,12 +270,12 @@ class AccountDeletionIT extends MongoIntegrationTest {
     void shouldDeleteTwoMedallistsOfTheSameFinishedDivision() {
         String competitionId = "665624c1ad01ce465c6cf480";
         String divisionId = "665624c1ad01ce465c6cf481";
-        mongoTemplate.insert(com.bjjeire.api.bjjeirecompetition.BjjEireCompetition.builder()
+        mongoTemplate.insert(com.bjjeire.api.competition.Competition.builder()
                 .id(competitionId)
                 .slug("finished-two")
                 .name("Finished")
                 .date(java.time.LocalDate.parse("2026-05-02"))
-                .status(com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus.FINISHED)
+                .status(com.bjjeire.api.competition.CompetitionStatus.FINISHED)
                 .version(0L)
                 .build());
         String ciaran = accountToken("ciaran-two");
@@ -312,12 +312,12 @@ class AccountDeletionIT extends MongoIntegrationTest {
         put(profileJson("Aoife"), AOIFE);
         String accountId = mongoTemplate.findAll(Account.class).getFirst().getId();
         String competitionId = "665624c1ad01ce465c6cf470";
-        mongoTemplate.insert(com.bjjeire.api.bjjeirecompetition.BjjEireCompetition.builder()
+        mongoTemplate.insert(com.bjjeire.api.competition.Competition.builder()
                 .id(competitionId)
                 .slug("published-still")
                 .name("Published")
                 .date(java.time.LocalDate.parse("2026-06-27"))
-                .status(com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus.PUBLISHED)
+                .status(com.bjjeire.api.competition.CompetitionStatus.PUBLISHED)
                 .version(0L)
                 .build());
         mongoTemplate.insert(

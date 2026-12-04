@@ -3,12 +3,12 @@ package com.bjjeire.api.registration;
 import static com.bjjeire.api.testsupport.RetiredNames.OLD_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.common.MailMessage;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
@@ -33,14 +33,14 @@ class RefundWebhookIT extends RegistrationIntegrationTest {
     @Tag("#5022")
     @Tag("#5027")
     void shouldMarkThePendingRefundRefundedAndMailTheCompetitorWhenStripeReportsItSucceeded() {
-        BjjEireCompetitionRegistration cancelled = cancelledWithPendingRefund("refund-ok");
+        CompetitionRegistration cancelled = cancelledWithPendingRefund("refund-ok");
         mailer.reset();
 
         ResponseEntity<String> response =
                 postSignedWebhook(refundEvent("evt_refund_ok", "refund.updated", "succeeded", cancelled));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        BjjEireCompetitionRegistration refunded = reload(cancelled);
+        CompetitionRegistration refunded = reload(cancelled);
         assertThat(refunded.getRefund().getStatus()).isEqualTo(RefundStatus.REFUNDED);
         assertThat(refunded.getRefund().getCompletedAt()).isEqualTo(FIXED_NOW);
         List<MailMessage> sent = mailer.awaitSent(1);
@@ -54,7 +54,7 @@ class RefundWebhookIT extends RegistrationIntegrationTest {
     @Test
     @Tag("#5022")
     void shouldChangeNothingAndSendNoSecondMailWhenTheRefundEventArrivesAgain() {
-        BjjEireCompetitionRegistration cancelled = cancelledWithPendingRefund("refund-twice");
+        CompetitionRegistration cancelled = cancelledWithPendingRefund("refund-twice");
         mailer.reset();
         postSignedWebhook(refundEvent("evt_refund_a", "refund.updated", "succeeded", cancelled));
         mailer.awaitSent(1);
@@ -69,14 +69,14 @@ class RefundWebhookIT extends RegistrationIntegrationTest {
 
     @Test
     void shouldRecordAFailedRefundRaiseTheAlertAndShowTheCompetitorRefundPending() {
-        BjjEireCompetitionRegistration cancelled = cancelledWithPendingRefund("refund-failed");
+        CompetitionRegistration cancelled = cancelledWithPendingRefund("refund-failed");
         double before = refundFailures();
 
         ResponseEntity<String> response =
                 postSignedWebhook(refundEvent("evt_refund_failed", "refund.failed", "failed", cancelled));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        BjjEireCompetitionRegistration failed = reload(cancelled);
+        CompetitionRegistration failed = reload(cancelled);
         assertThat(failed.getRefund().getStatus()).isEqualTo(RefundStatus.FAILED);
         assertThat(failed.getRefund().getFailureReason()).isEqualTo("expired_or_canceled_card");
         assertThat(refundFailures()).isEqualTo(before + 1);
@@ -88,7 +88,7 @@ class RefundWebhookIT extends RegistrationIntegrationTest {
 
     @Test
     void shouldIgnoreARefundEventForAnotherRefundOfTheSameSignUp() {
-        BjjEireCompetitionRegistration cancelled = cancelledWithPendingRefund("refund-other");
+        CompetitionRegistration cancelled = cancelledWithPendingRefund("refund-other");
         String payload = refundEvent("evt_refund_other", "refund.updated", "succeeded", cancelled)
                 .replace(cancelled.getRefund().getRefundId(), "re_someone_else");
 
@@ -100,18 +100,18 @@ class RefundWebhookIT extends RegistrationIntegrationTest {
 
     @Test
     void shouldLeaveARefundPendingWhileStripeStillReportsItPending() {
-        BjjEireCompetitionRegistration cancelled = cancelledWithPendingRefund("refund-still-pending");
+        CompetitionRegistration cancelled = cancelledWithPendingRefund("refund-still-pending");
 
         postSignedWebhook(refundEvent("evt_refund_created", "refund.created", "pending", cancelled));
 
         assertThat(reload(cancelled).getRefund().getStatus()).isEqualTo(RefundStatus.PENDING);
     }
 
-    private BjjEireCompetitionRegistration cancelledWithPendingRefund(String slug) {
+    private CompetitionRegistration cancelledWithPendingRefund(String slug) {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition(slug, null, division);
+        Competition competition = publishedCompetition(slug, null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
-        BjjEireCompetitionRegistration confirmed = confirmedSignUp(AOIFE, competition, division);
+        CompetitionRegistration confirmed = confirmedSignUp(AOIFE, competition, division);
         paymentGateway.reportRefundsPending(true);
         int mails = mailer.sent().size();
         assertThat(cancel(AOIFE, confirmed.getId()).getStatusCode()).isEqualTo(HttpStatus.OK);

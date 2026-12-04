@@ -41,11 +41,11 @@ publishes images and contracts to GHCR.
 
 ## API shape
 
-Package-by-feature under `com.bjjeire.api.{bjjeirecompetition,registration,account,product,order}`.
+Package-by-feature under `com.bjjeire.api.{competition,registration,account,product,order}`.
 
 | Feature | Route constant | Collection |
 |---|---|---|
-| BJJ Éire competitions (flag `BjjEireCompetitions`, default off; set-up, public pages, profiles and paid sign-up live) | `/api/v1/bjjeire-competition`, `/api/v1/account`, `/api/v1/registration` | `BjjEireCompetition`, `Account`, `DeletedAccount`, `BjjEireCompetitionRegistration`, `StripeEvent` |
+| Competitions (flag `Competitions`, default off; set-up, public pages, profiles and paid sign-up live) | `/api/v1/competition`, `/api/v1/account`, `/api/v1/registration` | `BjjEireCompetition`, `Account`, `DeletedAccount`, `BjjEireCompetitionRegistration`, `StripeEvent` |
 | BJJ Éire merch (flag `Merch`, default off) | `/api/v1/product`, `/api/v1/order` | `Product`, `MerchOrder`, `OrderStripeEvent`, `ShopSettings` |
 | Feature flags | `/api/v1/featureflag` | (config) |
 | Donate | `/api/v1/donate` | (static) |

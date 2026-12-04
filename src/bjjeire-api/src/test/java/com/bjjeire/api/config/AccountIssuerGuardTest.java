@@ -22,7 +22,7 @@ class AccountIssuerGuardTest {
             "https://6f1c2b3a-1111-2222-3333-444455556666.ciamlogin.com/" + "6f1c2b3a-1111-2222-3333-444455556666/v2.0";
 
     @ParameterizedTest
-    @ValueSource(strings = {"BjjEireCompetitions", "Merch"})
+    @ValueSource(strings = {"Competitions", "Merch"})
     void shouldRefuseToStartWithThePlaceholderIssuerWhileAFeatureThatUsesAccountsIsOn(String flag) {
         assertThatThrownBy(() -> AccountIssuerGuard.requireConfigured(
                         auth(PLACEHOLDER), Map.of(flag, true), profiles("production")))
@@ -31,14 +31,14 @@ class AccountIssuerGuardTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"BjjEireCompetitions", "Merch"})
+    @ValueSource(strings = {"Competitions", "Merch"})
     void shouldRefuseToStartWithNoIssuerWhileAFeatureThatUsesAccountsIsOn(String flag) {
         assertThatThrownBy(() -> AccountIssuerGuard.requireConfigured(auth(" "), Map.of(flag, true), profiles()))
                 .isInstanceOf(IllegalStateException.class);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"BjjEireCompetitions", "Merch"})
+    @ValueSource(strings = {"Competitions", "Merch"})
     void shouldStartWithARealIssuer(String flag) {
         assertThatCode(() ->
                         AccountIssuerGuard.requireConfigured(auth(REAL), Map.of(flag, true), profiles("production")))
@@ -49,7 +49,7 @@ class AccountIssuerGuardTest {
     void shouldStartWithThePlaceholderWhileBothFeaturesAreOff() {
         assertThatCode(() -> AccountIssuerGuard.requireConfigured(
                         auth(PLACEHOLDER),
-                        Map.of(FeatureFlag.BJJEIRE_COMPETITIONS.wireName(), false, FeatureFlag.MERCH.wireName(), false),
+                        Map.of(FeatureFlag.COMPETITIONS.wireName(), false, FeatureFlag.MERCH.wireName(), false),
                         profiles("production")))
                 .doesNotThrowAnyException();
     }
@@ -57,7 +57,7 @@ class AccountIssuerGuardTest {
     @org.junit.jupiter.api.Test
     void shouldStartWithThePlaceholderInLocalDevelopment() {
         assertThatCode(() -> AccountIssuerGuard.requireConfigured(
-                        auth(PLACEHOLDER), Map.of("Merch", true, "BjjEireCompetitions", true), profiles("local")))
+                        auth(PLACEHOLDER), Map.of("Merch", true, "Competitions", true), profiles("local")))
                 .doesNotThrowAnyException();
     }
 

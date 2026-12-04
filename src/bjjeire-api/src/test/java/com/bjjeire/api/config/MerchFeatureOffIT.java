@@ -17,11 +17,11 @@ import org.springframework.test.context.TestPropertySource;
  * #6026, #6027 in the assembled application: the merch shop switched off and read-only mode on, as production runs
  * until merch is released.
  *
- * <p>The properties match {@link BjjEireCompetitionFeatureOffIT} exactly, so both classes share one cached context.
+ * <p>The properties match {@link CompetitionFeatureOffIT} exactly, so both classes share one cached context.
  */
 @TestPropertySource(
         properties = {
-            "bjjeire.feature-flags.BjjEireCompetitions=false",
+            "bjjeire.feature-flags.Competitions=false",
             "bjjeire.feature-flags.Merch=false",
             "bjjeire.read-only-mode.enabled=true"
         })

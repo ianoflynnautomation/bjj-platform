@@ -1,15 +1,15 @@
 package com.bjjeire.api.registration;
 
-import com.bjjeire.api.bjjeirecompetition.AgeCategory;
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.bjjeirecompetition.Discipline;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.common.GeoCoordinates;
 import com.bjjeire.api.common.Location;
+import com.bjjeire.api.competition.AgeCategory;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.competition.Discipline;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -57,19 +57,18 @@ abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
         return division(Discipline.GI, Gender.MALE, AgeCategory.ADULT, Belt.WHITE, weight);
     }
 
-    BjjEireCompetition publishedBjjEireCompetition(String slug, Integer competitorLimit, Division... divisions) {
-        return insertBjjEireCompetition(
-                slug, BjjEireCompetitionStatus.PUBLISHED, OPENS_AT, CLOSES_AT, competitorLimit, divisions);
+    Competition publishedCompetition(String slug, Integer competitorLimit, Division... divisions) {
+        return insertCompetition(slug, CompetitionStatus.PUBLISHED, OPENS_AT, CLOSES_AT, competitorLimit, divisions);
     }
 
-    BjjEireCompetition insertBjjEireCompetition(
+    Competition insertCompetition(
             String slug,
-            BjjEireCompetitionStatus status,
+            CompetitionStatus status,
             Instant opensAt,
             Instant closesAt,
             Integer competitorLimit,
             Division... divisions) {
-        BjjEireCompetition competition = BjjEireCompetition.builder()
+        Competition competition = Competition.builder()
                 .slug(slug)
                 .name("BjjEire " + slug)
                 .description("An in-house competition.")
@@ -136,8 +135,8 @@ abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
         return restTemplate.exchange(ApiRoutes.REGISTRATION, HttpMethod.POST, jsonEntity(body, token), String.class);
     }
 
-    BjjEireCompetitionRegistration onlyRegistration() {
-        List<BjjEireCompetitionRegistration> all = mongoTemplate.findAll(BjjEireCompetitionRegistration.class);
+    CompetitionRegistration onlyRegistration() {
+        List<CompetitionRegistration> all = mongoTemplate.findAll(CompetitionRegistration.class);
         if (all.size() != 1) {
             throw new IllegalStateException("Expected one registration, found " + all.size());
         }
@@ -145,11 +144,11 @@ abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
     }
 
     int placesTaken(String competitionId) {
-        return mongoTemplate.findById(competitionId, BjjEireCompetition.class).getPlacesTaken();
+        return mongoTemplate.findById(competitionId, Competition.class).getPlacesTaken();
     }
 
     /** Signs {@code token} up for the division and has Stripe report the payment, so the sign-up is confirmed. */
-    BjjEireCompetitionRegistration confirmedSignUp(String token, BjjEireCompetition competition, Division division) {
+    CompetitionRegistration confirmedSignUp(String token, Competition competition, Division division) {
         ResponseEntity<String> started = signUp(token, competition.getId(), division.getId());
         if (started.getStatusCode().value() != 201) {
             throw new IllegalStateException("Sign-up failed: " + started.getBody());
@@ -159,8 +158,7 @@ abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
         if (!id.find()) {
             throw new IllegalStateException("No registrationId in " + started.getBody());
         }
-        BjjEireCompetitionRegistration registration =
-                mongoTemplate.findById(id.group(1), BjjEireCompetitionRegistration.class);
+        CompetitionRegistration registration = mongoTemplate.findById(id.group(1), CompetitionRegistration.class);
         int mailsBefore = mailer.sent().size();
         ResponseEntity<String> paid = postSignedWebhook(
                 checkoutEvent("evt_paid_" + registration.getId(), "checkout.session.completed", registration));
@@ -170,7 +168,7 @@ abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
         // The confirmation mail is queued on its own thread; wait for it so a test that resets the mailer sees only
         // what follows.
         mailer.awaitSent(mailsBefore + 1);
-        return mongoTemplate.findById(registration.getId(), BjjEireCompetitionRegistration.class);
+        return mongoTemplate.findById(registration.getId(), CompetitionRegistration.class);
     }
 
     /** Moves the competition's registration window so that it has closed by {@code FIXED_NOW}. */
@@ -181,12 +179,12 @@ abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
                                 .is(competitionId)),
                 new org.springframework.data.mongodb.core.query.Update()
                         .set("registrationClosesAt", FIXED_NOW.minusSeconds(60)),
-                BjjEireCompetition.class);
-        apiCache.removeByTag(com.bjjeire.api.common.ApiCache.BJJEIRE_COMPETITIONS_TAG);
+                Competition.class);
+        apiCache.removeByTag(com.bjjeire.api.common.ApiCache.COMPETITIONS_TAG);
     }
 
-    BjjEireCompetitionRegistration reload(BjjEireCompetitionRegistration registration) {
-        return mongoTemplate.findById(registration.getId(), BjjEireCompetitionRegistration.class);
+    CompetitionRegistration reload(CompetitionRegistration registration) {
+        return mongoTemplate.findById(registration.getId(), CompetitionRegistration.class);
     }
 
     ResponseEntity<String> cancel(String token, String registrationId) {
@@ -206,7 +204,7 @@ abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
     }
 
     /** A Stripe refund event for the sign-up's refund. */
-    static String refundEvent(String eventId, String type, String status, BjjEireCompetitionRegistration registration) {
+    static String refundEvent(String eventId, String type, String status, CompetitionRegistration registration) {
         return """
             {
               "id": "%s",
@@ -235,7 +233,7 @@ abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
 
     // ---- Stripe webhook ---------------------------------------------------------------------------------------
 
-    static String checkoutEvent(String eventId, String type, BjjEireCompetitionRegistration registration) {
+    static String checkoutEvent(String eventId, String type, CompetitionRegistration registration) {
         return """
             {
               "id": "%s",

@@ -2,11 +2,11 @@ package com.bjjeire.api.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.common.GeoCoordinates;
 import com.bjjeire.api.common.Location;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import com.bjjeire.api.testsupport.OpenApiResponseValidator;
 import java.nio.file.Files;
@@ -39,41 +39,39 @@ class OpenApiContractIT extends MongoIntegrationTest {
         assertThat(document.at("/components/securitySchemes/BearerAuth/scheme").asText())
                 .isEqualTo("bearer");
         assertThat(document.at("/paths").propertyNames())
-                .contains(ApiRoutes.DONATE + "/bitcoin/qr", ApiRoutes.BJJEIRE_COMPETITION + "/academies");
+                .contains(ApiRoutes.DONATE + "/bitcoin/qr", ApiRoutes.COMPETITION + "/academies");
 
         // #9013: academy suggestions are a public read.
-        assertThat(document.at(operationPointer(ApiRoutes.BJJEIRE_COMPETITION + "/academies", "get"))
+        assertThat(document.at(operationPointer(ApiRoutes.COMPETITION + "/academies", "get"))
                         .has("security"))
                 .isFalse();
     }
 
     @Test
-    void shouldPublishBjjEireCompetitionRoutesWithBearerAuthOnEveryAdminOperation() throws Exception {
+    void shouldPublishCompetitionRoutesWithBearerAuthOnEveryAdminOperation() throws Exception {
         JsonNode document = objectMapper.readTree(openApiDocument().getBody());
 
         assertThat(document.at("/paths").propertyNames())
                 .contains(
-                        ApiRoutes.BJJEIRE_COMPETITION,
-                        ApiRoutes.BJJEIRE_COMPETITION + "/{slug}",
-                        ApiRoutes.BJJEIRE_COMPETITION + "/admin",
-                        ApiRoutes.BJJEIRE_COMPETITION + "/admin/{id}",
-                        ApiRoutes.BJJEIRE_COMPETITION + "/{id}",
-                        ApiRoutes.BJJEIRE_COMPETITION + "/{id}/publish");
-        assertThat(document.at(operationPointer(ApiRoutes.BJJEIRE_COMPETITION, "get"))
-                        .has("security"))
+                        ApiRoutes.COMPETITION,
+                        ApiRoutes.COMPETITION + "/{slug}",
+                        ApiRoutes.COMPETITION + "/admin",
+                        ApiRoutes.COMPETITION + "/admin/{id}",
+                        ApiRoutes.COMPETITION + "/{id}",
+                        ApiRoutes.COMPETITION + "/{id}/publish");
+        assertThat(document.at(operationPointer(ApiRoutes.COMPETITION, "get")).has("security"))
                 .isFalse();
-        assertThat(document.at(operationPointer(ApiRoutes.BJJEIRE_COMPETITION + "/{slug}", "get"))
+        assertThat(document.at(operationPointer(ApiRoutes.COMPETITION + "/{slug}", "get"))
                         .has("security"))
                 .isFalse();
         // Admin reads are GETs, which the method-based rule alone would leave unmarked.
-        assertThat(hasBearerSecurity(document.at(operationPointer(ApiRoutes.BJJEIRE_COMPETITION + "/admin", "get"))))
+        assertThat(hasBearerSecurity(document.at(operationPointer(ApiRoutes.COMPETITION + "/admin", "get"))))
                 .isTrue();
-        assertThat(hasBearerSecurity(
-                        document.at(operationPointer(ApiRoutes.BJJEIRE_COMPETITION + "/admin/{id}", "get"))))
+        assertThat(hasBearerSecurity(document.at(operationPointer(ApiRoutes.COMPETITION + "/admin/{id}", "get"))))
                 .isTrue();
-        assertThat(hasBearerSecurity(document.at(operationPointer(ApiRoutes.BJJEIRE_COMPETITION, "post"))))
+        assertThat(hasBearerSecurity(document.at(operationPointer(ApiRoutes.COMPETITION, "post"))))
                 .isTrue();
-        assertThat(document.at(operationPointer(ApiRoutes.BJJEIRE_COMPETITION, "post") + "/security"))
+        assertThat(document.at(operationPointer(ApiRoutes.COMPETITION, "post") + "/security"))
                 .hasSize(1);
     }
 
@@ -114,8 +112,8 @@ class OpenApiContractIT extends MongoIntegrationTest {
     }
 
     @Test
-    void shouldReturnAPublicBjjEireCompetitionListingThatMatchesTheServedSchema() throws Exception {
-        mongoTemplate.insert(BjjEireCompetition.builder()
+    void shouldReturnAPublicCompetitionListingThatMatchesTheServedSchema() throws Exception {
+        mongoTemplate.insert(Competition.builder()
                 .slug("bjjeire")
                 .name("BjjEire")
                 .date(java.time.LocalDate.parse("2026-06-27"))
@@ -126,13 +124,13 @@ class OpenApiContractIT extends MongoIntegrationTest {
                 .entryFeeCents(2500)
                 .registrationOpensAt(Instant.parse("2026-05-01T09:00:00Z"))
                 .registrationClosesAt(Instant.parse("2026-06-20T20:00:00Z"))
-                .status(BjjEireCompetitionStatus.PUBLISHED)
+                .status(CompetitionStatus.PUBLISHED)
                 .build());
 
         OpenApiResponseValidator validator = new OpenApiResponseValidator(
                 objectMapper.readTree(openApiDocument().getBody()));
 
-        assertListingMatches(validator, ApiRoutes.BJJEIRE_COMPETITION);
+        assertListingMatches(validator, ApiRoutes.COMPETITION);
     }
 
     @Test

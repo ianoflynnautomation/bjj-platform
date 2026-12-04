@@ -2,7 +2,7 @@ import type { components } from '@/types/generated/api'
 import type {
   AdminCancelCommand,
   AdminRegistrationDto,
-  BjjEireCompetitionAdminSummaryDto,
+  CompetitionAdminSummaryDto,
   CancellationDto,
   ChangeDivisionCommand,
   CreateRegistrationCommand,
@@ -75,8 +75,8 @@ type AdminRowKeys = KeysArePublished<
   Schemas['AdminRegistrationDto']
 >
 type CompetitionSummaryKeys = KeysArePublished<
-  BjjEireCompetitionAdminSummaryDto,
-  Schemas['BjjEireCompetitionAdminSummaryDto']
+  CompetitionAdminSummaryDto,
+  Schemas['CompetitionAdminSummaryDto']
 >
 
 // Separate checks. An intersection of `true` is redundant, and the lint fixer deletes it.

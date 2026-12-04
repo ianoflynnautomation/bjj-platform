@@ -3,14 +3,14 @@ package com.bjjeire.api.testsupport;
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.account.DeletedAccount;
 import com.bjjeire.api.audit.AuditLogEntry;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.common.ApiCache;
+import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.order.ShopSettings;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.product.ProductPhotoStore;
-import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
+import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
 import com.mongodb.client.MongoClient;
 import java.time.Clock;
@@ -119,10 +119,10 @@ public abstract class MongoIntegrationTest {
     void resetPersistentState() {
         disableTtlMonitorOnce();
         for (Class<?> entityType : List.of(
-                BjjEireCompetition.class,
+                Competition.class,
                 Account.class,
                 DeletedAccount.class,
-                BjjEireCompetitionRegistration.class,
+                CompetitionRegistration.class,
                 StripeEvent.class,
                 Product.class,
                 MerchOrder.class,
@@ -134,7 +134,7 @@ public abstract class MongoIntegrationTest {
         for (String suffix : List.of(".files", ".chunks")) {
             mongoTemplate.getCollection(ProductPhotoStore.BUCKET + suffix).deleteMany(new org.bson.Document());
         }
-        for (String tag : List.of(ApiCache.BJJEIRE_COMPETITIONS_TAG, ApiCache.MERCH_TAG)) {
+        for (String tag : List.of(ApiCache.COMPETITIONS_TAG, ApiCache.MERCH_TAG)) {
             apiCache.removeByTag(tag);
         }
         identityDirectory.reset();

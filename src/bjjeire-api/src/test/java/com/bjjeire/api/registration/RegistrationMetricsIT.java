@@ -2,10 +2,10 @@ package com.bjjeire.api.registration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.Test;
@@ -34,7 +34,7 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
         double started = count(RegistrationMetrics.SIGNUP_STARTED);
         double confirmed = count(RegistrationMetrics.SIGNUP_CONFIRMED);
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("metrics-confirmed", null, division);
+        Competition competition = publishedCompetition("metrics-confirmed", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
 
         confirmedSignUp(AOIFE, competition, division);
@@ -47,11 +47,11 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
     void shouldCountASignUpWhoseCheckoutExpiredOnce() {
         double expired = count(RegistrationMetrics.SIGNUP_EXPIRED);
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("metrics-expired", null, division);
+        Competition competition = publishedCompetition("metrics-expired", null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         assertThat(signUp(AOIFE, competition.getId(), division.getId()).getStatusCode())
                 .isEqualTo(HttpStatus.CREATED);
-        BjjEireCompetitionRegistration registration = onlyRegistration();
+        CompetitionRegistration registration = onlyRegistration();
 
         postSignedWebhook(checkoutEvent("evt_metrics_expired", "checkout.session.expired", registration));
         postSignedWebhook(checkoutEvent("evt_metrics_expired_again", "checkout.session.expired", registration));
@@ -63,7 +63,7 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
     void shouldCountARefundRequestedAndSucceeded() {
         double requested = count(RegistrationMetrics.REFUND_REQUESTED);
         double succeeded = count(RegistrationMetrics.REFUND_SUCCEEDED);
-        BjjEireCompetitionRegistration confirmed = confirmed("metrics-refund");
+        CompetitionRegistration confirmed = confirmed("metrics-refund");
 
         assertThat(cancel(AOIFE, confirmed.getId()).getStatusCode()).isEqualTo(HttpStatus.OK);
 
@@ -74,11 +74,11 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
     @Test
     void shouldCountAPendingRefundAsSucceededOnlyWhenStripeReportsIt() {
         double succeeded = count(RegistrationMetrics.REFUND_SUCCEEDED);
-        BjjEireCompetitionRegistration confirmed = confirmed("metrics-refund-pending");
+        CompetitionRegistration confirmed = confirmed("metrics-refund-pending");
         paymentGateway.reportRefundsPending(true);
         cancel(AOIFE, confirmed.getId());
         assertThat(count(RegistrationMetrics.REFUND_SUCCEEDED)).isEqualTo(succeeded);
-        BjjEireCompetitionRegistration cancelled = reload(confirmed);
+        CompetitionRegistration cancelled = reload(confirmed);
 
         postSignedWebhook(refundEvent("evt_metrics_refund_ok", "refund.updated", "succeeded", cancelled));
         postSignedWebhook(refundEvent("evt_metrics_refund_ok_again", "refund.updated", "succeeded", cancelled));
@@ -89,7 +89,7 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
     @Test
     void shouldCountARefundStripeRefused() {
         double failed = count(RegistrationMetrics.REFUND_FAILED);
-        BjjEireCompetitionRegistration confirmed = confirmed("metrics-refund-failed");
+        CompetitionRegistration confirmed = confirmed("metrics-refund-failed");
         paymentGateway.failNextRefunds(true);
 
         cancel(AOIFE, confirmed.getId());
@@ -114,7 +114,7 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
     @Test
     void shouldCountALatePaymentConfirmedWithAFreePlace() {
         double confirmedBefore = count(RegistrationMetrics.SIGNUP_CONFIRMED);
-        BjjEireCompetitionRegistration registration = started("metrics-late-free", 2);
+        CompetitionRegistration registration = started("metrics-late-free", 2);
         expireByHand(registration);
 
         postSignedWebhook(checkoutEvent("evt_metrics_late_free", "checkout.session.completed", registration));
@@ -129,7 +129,7 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
         double failed = count(RegistrationMetrics.REFUND_FAILED);
         double succeeded = count(RegistrationMetrics.REFUND_SUCCEEDED);
         double confirmed = count(RegistrationMetrics.SIGNUP_CONFIRMED);
-        BjjEireCompetitionRegistration registration = started("metrics-late-full", 1);
+        CompetitionRegistration registration = started("metrics-late-full", 1);
         expireByHand(registration);
         saveProfile(CIARAN, "Ciaran", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         assertThat(signUp(CIARAN, registration.getCompetitionId(), registration.getDivisionId())
@@ -163,7 +163,7 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
     @Test
     void shouldCountTheHoldsEndedWhenACompetitionIsCancelled() {
         double expired = count(RegistrationMetrics.SIGNUP_EXPIRED);
-        BjjEireCompetitionRegistration registration = started("metrics-end-holds", null);
+        CompetitionRegistration registration = started("metrics-end-holds", null);
 
         assertThat(registrationService.endHolds(registration.getCompetitionId()))
                 .isEqualTo(1);
@@ -171,9 +171,9 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
         assertThat(count(RegistrationMetrics.SIGNUP_EXPIRED)).isEqualTo(expired + 1);
     }
 
-    private BjjEireCompetitionRegistration started(String slug, Integer limit) {
+    private CompetitionRegistration started(String slug, Integer limit) {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition(slug, limit, division);
+        Competition competition = publishedCompetition(slug, limit, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         assertThat(signUp(AOIFE, competition.getId(), division.getId()).getStatusCode())
                 .isEqualTo(HttpStatus.CREATED);
@@ -181,7 +181,7 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
     }
 
     /** What the hold sweep does when the expiry webhook never came (as in StripeWebhookIT). */
-    private void expireByHand(BjjEireCompetitionRegistration registration) {
+    private void expireByHand(CompetitionRegistration registration) {
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getId())),
                 new Update()
@@ -189,16 +189,16 @@ class RegistrationMetricsIT extends RegistrationIntegrationTest {
                         .unset("active")
                         .unset("unpaidSlot")
                         .unset("holdExpiresAt"),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getCompetitionId())),
                 new Update().inc("placesTaken", -1),
-                BjjEireCompetition.class);
+                Competition.class);
     }
 
-    private BjjEireCompetitionRegistration confirmed(String slug) {
+    private CompetitionRegistration confirmed(String slug) {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition(slug, null, division);
+        Competition competition = publishedCompetition(slug, null, division);
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         return confirmedSignUp(AOIFE, competition, division);
     }

@@ -66,7 +66,7 @@ class OperationalEndpointIT extends MongoIntegrationTest {
     void shouldRefuseAWriteRouteOnTheMetricsPortBeforeAuthentication() {
         // 404, not 401: the port filter runs ahead of Spring Security.
         ResponseEntity<String> response = restTemplate.exchange(
-                URI.create("http://localhost:" + metricsConnector.localPort() + "/api/v1/bjjeire-competition"),
+                URI.create("http://localhost:" + metricsConnector.localPort() + "/api/v1/competition"),
                 HttpMethod.POST,
                 new HttpEntity<>("{}"),
                 String.class);
@@ -77,7 +77,7 @@ class OperationalEndpointIT extends MongoIntegrationTest {
     @Test
     void shouldServeOnlyMetricsOnTheMetricsPort() {
         ResponseEntity<String> response = restTemplate.getForEntity(
-                "http://localhost:" + metricsConnector.localPort() + "/api/v1/bjjeire-competition", String.class);
+                "http://localhost:" + metricsConnector.localPort() + "/api/v1/competition", String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }

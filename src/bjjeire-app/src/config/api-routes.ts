@@ -3,9 +3,9 @@ export const API_BASE_PATH = `/api/${API_VERSION}`
 
 export const API_RESOURCE_ROUTES = {
   featureFlags: '/featureflag',
-  bjjEireCompetitions: '/bjjeire-competition',
-  bjjEireCompetitionsAdmin: '/bjjeire-competition/admin',
-  academySuggestions: '/bjjeire-competition/academies',
+  competitions: '/competition',
+  competitionsAdmin: '/competition/admin',
+  academySuggestions: '/competition/academies',
   account: '/account',
   accountAdmin: '/account/admin',
   registration: '/registration',
@@ -18,8 +18,8 @@ export const API_RESOURCE_ROUTES = {
 
 export const API_ROUTES = {
   featureFlags: `${API_BASE_PATH}${API_RESOURCE_ROUTES.featureFlags}`,
-  bjjEireCompetitions: `${API_BASE_PATH}${API_RESOURCE_ROUTES.bjjEireCompetitions}`,
-  bjjEireCompetitionsAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.bjjEireCompetitionsAdmin}`,
+  competitions: `${API_BASE_PATH}${API_RESOURCE_ROUTES.competitions}`,
+  competitionsAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.competitionsAdmin}`,
   academySuggestions: `${API_BASE_PATH}${API_RESOURCE_ROUTES.academySuggestions}`,
   account: `${API_BASE_PATH}${API_RESOURCE_ROUTES.account}`,
   accountAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.accountAdmin}`,

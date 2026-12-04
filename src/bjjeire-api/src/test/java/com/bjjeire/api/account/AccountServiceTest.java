@@ -9,8 +9,8 @@ import static org.mockito.Mockito.verify;
 
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.Gender;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Gender;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -112,7 +112,7 @@ class AccountServiceTest {
                 auditInfoProvider,
                 auditRecorder,
                 event -> {},
-                org.mockito.Mockito.mock(com.bjjeire.api.bjjeirecompetition.ResultService.class),
+                org.mockito.Mockito.mock(com.bjjeire.api.competition.ResultService.class),
                 org.springframework.transaction.support.TransactionOperations.withoutTransaction(),
                 new AccountDeletionBlockers(new org.springframework.beans.factory.support.StaticListableBeanFactory()
                         .getBeanProvider(AccountDeletionBlocker.class)),

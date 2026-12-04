@@ -9,7 +9,7 @@ package com.bjjeire.api.common;
 public final class StripeMetadata {
     /** The metadata key on Checkout Sessions and Refunds. */
     public static final String KIND = "bjjeireKind";
-    /** A BJJ Éire competition sign-up. Objects made before the shop have no kind and are registration's too. */
+    /** A competition sign-up. Objects made before the shop have no kind and are registration's too. */
     public static final String KIND_REGISTRATION = "registration";
     /** A merch order. */
     public static final String KIND_ORDER = "order";

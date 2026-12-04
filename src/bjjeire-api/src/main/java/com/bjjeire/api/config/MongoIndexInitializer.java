@@ -2,12 +2,12 @@ package com.bjjeire.api.config;
 
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.account.DeletedAccount;
-import com.bjjeire.api.bjjeirecompetition.AcademyNames;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
+import com.bjjeire.api.competition.AcademyNames;
+import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.product.Product;
-import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
+import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
 import java.time.Duration;
 import java.util.List;
@@ -63,7 +63,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
     }
 
     private void ensureIndexes() {
-        ensureBjjEireCompetitionIndexes();
+        ensureCompetitionIndexes();
         ensureProductIndexes();
         ensureOrderIndexes();
         ensureAccountIndexes();
@@ -75,12 +75,12 @@ public class MongoIndexInitializer implements ApplicationRunner {
         // ones would see every renamed sign-up as having no competitor and refuse a second account in a division, and
         // one shares a name the renamed index used to take. Remove one release after specs/004-accounts-order-history.
         for (String retired : RETIRED_COMPETITOR_REGISTRATION_INDEXES) {
-            dropObsolete(BjjEireCompetitionRegistration.ENTITY_NAME, retired);
+            dropObsolete(CompetitionRegistration.ENTITY_NAME, retired);
         }
 
         // FR-020: one active sign-up per competitor and division. Partial, so ended sign-ups do not count.
         ensure(
-                BjjEireCompetitionRegistration.ENTITY_NAME,
+                CompetitionRegistration.ENTITY_NAME,
                 new Index()
                         .on("accountId", Sort.Direction.ASC)
                         .on("competitionId", Sort.Direction.ASC)
@@ -91,7 +91,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
 
         // FR-041: at most two unpaid sign-ups per competitor and competition. Slot 0 or 1 while awaiting payment.
         ensure(
-                BjjEireCompetitionRegistration.ENTITY_NAME,
+                CompetitionRegistration.ENTITY_NAME,
                 new Index()
                         .on("accountId", Sort.Direction.ASC)
                         .on("competitionId", Sort.Direction.ASC)
@@ -102,7 +102,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
                                 Criteria.where("unpaidSlot").exists(true))));
 
         ensure(
-                BjjEireCompetitionRegistration.ENTITY_NAME,
+                CompetitionRegistration.ENTITY_NAME,
                 new Index()
                         .on("competitionId", Sort.Direction.ASC)
                         .on("divisionId", Sort.Direction.ASC)
@@ -110,28 +110,28 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .named("ix_registration_competition_division_status"));
 
         ensure(
-                BjjEireCompetitionRegistration.ENTITY_NAME,
+                CompetitionRegistration.ENTITY_NAME,
                 new Index()
                         .on("accountId", Sort.Direction.ASC)
                         .on("createdAt", Sort.Direction.ASC)
                         .named("ix_registration_account"));
 
         ensure(
-                BjjEireCompetitionRegistration.ENTITY_NAME,
+                CompetitionRegistration.ENTITY_NAME,
                 new Index()
                         .on("status", Sort.Direction.ASC)
                         .on("holdExpiresAt", Sort.Direction.ASC)
                         .named("ix_registration_status_holdExpiresAt"));
 
         ensure(
-                BjjEireCompetitionRegistration.ENTITY_NAME,
+                CompetitionRegistration.ENTITY_NAME,
                 new Index()
                         .on("financialRecordsExpireAt", Sort.Direction.ASC)
                         .named("ix_registration_financialRecordsExpireAt")
                         .sparse());
 
         ensure(
-                BjjEireCompetitionRegistration.ENTITY_NAME,
+                CompetitionRegistration.ENTITY_NAME,
                 new Index()
                         .on("payment.checkoutSessionId", Sort.Direction.ASC)
                         .named("ix_registration_checkoutSessionId"));
@@ -320,16 +320,16 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .expire(EXPIRE_AT_STORED_DATE));
     }
 
-    private void ensureBjjEireCompetitionIndexes() {
+    private void ensureCompetitionIndexes() {
         ensure(
-                BjjEireCompetition.ENTITY_NAME,
+                Competition.ENTITY_NAME,
                 new Index()
                         .on("slug", Sort.Direction.ASC)
                         .named("ix_bjjeire_competition_slug_unique")
                         .unique());
 
         ensure(
-                BjjEireCompetition.ENTITY_NAME,
+                Competition.ENTITY_NAME,
                 new Index()
                         .on("status", Sort.Direction.ASC)
                         .on("date", Sort.Direction.ASC)
@@ -337,10 +337,10 @@ public class MongoIndexInitializer implements ApplicationRunner {
     }
 
     public void migrate() {
-        long versionedBjjEireCompetitions = initializeVersion(BjjEireCompetition.ENTITY_NAME);
+        long versionedCompetitions = initializeVersion(Competition.ENTITY_NAME);
         long teamKeys = rekeyTeamsByName();
         log.info("Stored-document migration rekeyed {} sign-up(s) by academy and affiliation name", teamKeys);
-        log.info("Stored-document migration updated {} competition versions", versionedBjjEireCompetitions);
+        log.info("Stored-document migration updated {} competition versions", versionedCompetitions);
     }
 
     // Remove one release after specs/002-merge-tournaments-competitions (ADR-0015, research R4).
@@ -366,8 +366,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
         Query everySignUp = new Query();
         everySignUp.fields().include("_id", "academy.name", "academyKey", "affiliation", "affiliationKey");
         long rekeyed = 0;
-        for (Document signUp :
-                mongoTemplate.find(everySignUp, Document.class, BjjEireCompetitionRegistration.ENTITY_NAME)) {
+        for (Document signUp : mongoTemplate.find(everySignUp, Document.class, CompetitionRegistration.ENTITY_NAME)) {
             Document academy = signUp.get("academy", Document.class);
             String academyKey = AcademyNames.academyKey(academy == null ? null : academy.getString("name"));
             String affiliationKey = AcademyNames.normalise(signUp.getString("affiliation"));
@@ -378,7 +377,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
             mongoTemplate.updateFirst(
                     Query.query(Criteria.where("_id").is(signUp.get("_id"))),
                     new Update().set("academyKey", academyKey).set("affiliationKey", affiliationKey),
-                    BjjEireCompetitionRegistration.ENTITY_NAME);
+                    CompetitionRegistration.ENTITY_NAME);
             rekeyed++;
         }
         return rekeyed;

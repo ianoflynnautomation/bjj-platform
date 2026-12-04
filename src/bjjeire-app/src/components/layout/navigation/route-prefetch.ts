@@ -1,8 +1,8 @@
 import { noop, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import {
-  getUpcomingBjjEireCompetitions,
-  UPCOMING_BJJEIRE_COMPETITIONS_KEY,
-} from '@/features/bjjeire-competitions/hooks/useUpcomingBjjEireCompetitions'
+  getUpcomingCompetitions,
+  UPCOMING_COMPETITIONS_KEY,
+} from '@/features/competitions/hooks/useUpcomingCompetitions'
 import {
   useFeatureFlagClient,
   type FeatureFlagClient,
@@ -19,11 +19,11 @@ const registry: Partial<
   >
 > = {
   competitions: (queryClient, flags) =>
-    flags.isEnabled('BjjEireCompetitions')
+    flags.isEnabled('Competitions')
       ? queryClient
           .query({
-            queryKey: UPCOMING_BJJEIRE_COMPETITIONS_KEY,
-            queryFn: getUpcomingBjjEireCompetitions,
+            queryKey: UPCOMING_COMPETITIONS_KEY,
+            queryFn: getUpcomingCompetitions,
             staleTime: PREFETCH_STALE_TIME,
           })
           // Discard the data and swallow errors, as prefetchQuery did.

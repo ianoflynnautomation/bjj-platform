@@ -67,7 +67,7 @@ describe('AdminShopPage: orders', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: uiContent.bjjEireCompetitionAdmin.signIn.heading,
+        name: uiContent.competitionAdmin.signIn.heading,
       })
     ).toBeInTheDocument()
     expect(list.requests).toHaveLength(0)

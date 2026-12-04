@@ -1,4 +1,4 @@
-import type { Belt, DivisionDto, Gender } from './bjjeire-competitions'
+import type { Belt, DivisionDto, Gender } from './competitions'
 
 export type RegistrationStatus =
   'AWAITING_PAYMENT' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED'
@@ -72,7 +72,7 @@ export interface AdminCancelCommand {
 
 export type TeamKind = 'ACADEMY' | 'AFFILIATION'
 
-/** Body of `POST /bjjeire-competition/{id}/team-merge`. */
+/** Body of `POST /competition/{id}/team-merge`. */
 export interface MergeTeamsCommand {
   kind: TeamKind
   fromKeys: string[]
@@ -112,7 +112,7 @@ export interface AdminRegistrationDto {
 }
 
 /** What BJJ Éire competitions have waiting for the organiser (#8003). */
-export interface BjjEireCompetitionAdminSummaryDto {
+export interface CompetitionAdminSummaryDto {
   /** Competitions taking sign-ups now. */
   openForSignUp: number
   /** Sign-ups in any competition not yet paid. */

@@ -13,11 +13,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 /**
- * The writer-only catch-all (constitution principle V), driven through creating a BJJ Éire competition: a write no
- * other rule names.
+ * The writer-only catch-all (constitution principle V), driven through creating a competition: a write no other rule
+ * names.
  */
 class WriteAuthorizationIT extends MongoIntegrationTest {
-    private static final String CREATE = ApiRoutes.BJJEIRE_COMPETITION;
+    private static final String CREATE = ApiRoutes.COMPETITION;
 
     @Test
     void shouldRejectAnonymousCreateWithUnauthorized() {

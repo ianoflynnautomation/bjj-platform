@@ -1,6 +1,6 @@
 import { api } from '@/lib/api-client'
 import { API_RESOURCE_ROUTES } from '@/config/api-routes'
-import type { DivisionDto } from '@/types/bjjeire-competitions'
+import type { DivisionDto } from '@/types/competitions'
 import type {
   CancellationDto,
   ChangeDivisionCommand,
@@ -10,20 +10,20 @@ import type {
   RegistrationDto,
 } from '@/types/registrations'
 
-const bjjEireCompetitionPath = (competitionId: string): string =>
-  `${API_RESOURCE_ROUTES.bjjEireCompetitions}/${encodeURIComponent(competitionId)}`
+const competitionPath = (competitionId: string): string =>
+  `${API_RESOURCE_ROUTES.competitions}/${encodeURIComponent(competitionId)}`
 
 /** Competitor token: the divisions the caller may enter. */
 export const getEligibleDivisions = (
   competitionId: string
 ): Promise<DivisionDto[]> =>
-  api.get(`${bjjEireCompetitionPath(competitionId)}/eligible-division`)
+  api.get(`${competitionPath(competitionId)}/eligible-division`)
 
 /** Public: confirmed competitors by division. */
-export const getBjjEireCompetitionCompetitors = (
+export const getCompetitionCompetitors = (
   competitionId: string
 ): Promise<DivisionCompetitorsDto[]> =>
-  api.get(`${bjjEireCompetitionPath(competitionId)}/competitor`)
+  api.get(`${competitionPath(competitionId)}/competitor`)
 
 export const createRegistration = (
   command: CreateRegistrationCommand

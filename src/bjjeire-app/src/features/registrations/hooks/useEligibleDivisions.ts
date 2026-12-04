@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
-import type { DivisionDto } from '@/types/bjjeire-competitions'
+import type { DivisionDto } from '@/types/competitions'
 import { getEligibleDivisions } from '../api/registration-api'
 import { eligibleDivisionsKey } from '../api/query-keys'
 

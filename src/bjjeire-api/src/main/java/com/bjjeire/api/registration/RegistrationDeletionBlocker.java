@@ -2,8 +2,8 @@ package com.bjjeire.api.registration;
 
 import com.bjjeire.api.account.AccountDeletedBy;
 import com.bjjeire.api.account.AccountDeletionBlocker;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -23,8 +23,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 class RegistrationDeletionBlocker implements AccountDeletionBlocker {
     /** Competitions whose sign-ups no longer hold an account. */
-    private static final Set<BjjEireCompetitionStatus> OVER =
-            Set.of(BjjEireCompetitionStatus.FINISHED, BjjEireCompetitionStatus.CANCELLED);
+    private static final Set<CompetitionStatus> OVER = Set.of(CompetitionStatus.FINISHED, CompetitionStatus.CANCELLED);
 
     private final MongoTemplate mongoTemplate;
 
@@ -43,7 +42,7 @@ class RegistrationDeletionBlocker implements AccountDeletionBlocker {
                 Query.query(Criteria.where("accountId").in(ids).and("active").is(true));
         active.fields().include("competitionId");
         Set<String> competitionIds = new HashSet<>();
-        for (Document signUp : mongoTemplate.find(active, Document.class, BjjEireCompetitionRegistration.ENTITY_NAME)) {
+        for (Document signUp : mongoTemplate.find(active, Document.class, CompetitionRegistration.ENTITY_NAME)) {
             Object competitionId = signUp.get("competitionId");
             if (competitionId == null) {
                 return true;
@@ -56,7 +55,7 @@ class RegistrationDeletionBlocker implements AccountDeletionBlocker {
         long over = mongoTemplate.count(
                 Query.query(
                         Criteria.where("_id").in(competitionIds).and("status").in(OVER)),
-                BjjEireCompetition.class);
+                Competition.class);
         return over < competitionIds.size();
     }
 }

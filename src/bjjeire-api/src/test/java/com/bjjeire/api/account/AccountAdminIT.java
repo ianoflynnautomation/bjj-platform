@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditLogEntry;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
 import com.bjjeire.api.common.ApiRoutes;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.CompetitionStatus;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStatus;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
@@ -47,12 +47,12 @@ class AccountAdminIT extends MongoIntegrationTest {
     void shouldFindTheAccountByItsExactEmailWithItsDetailsSignUpsAndLinkedOrders() throws Exception {
         String accountId = saveAccount(AOIFE);
         String competitionId = "665624c1ad01ce465c6cf490";
-        mongoTemplate.insert(BjjEireCompetition.builder()
+        mongoTemplate.insert(Competition.builder()
                 .id(competitionId)
                 .slug("summer-open")
                 .name("Summer Open")
                 .date(LocalDate.parse("2026-06-27"))
-                .status(BjjEireCompetitionStatus.PUBLISHED)
+                .status(CompetitionStatus.PUBLISHED)
                 .version(0L)
                 .build());
         mongoTemplate.insert(

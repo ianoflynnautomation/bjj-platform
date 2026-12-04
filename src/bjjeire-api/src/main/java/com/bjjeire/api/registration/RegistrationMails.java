@@ -1,15 +1,15 @@
 package com.bjjeire.api.registration;
 
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
 import com.bjjeire.api.common.MailMessage;
+import com.bjjeire.api.competition.CompetitionDto;
+import com.bjjeire.api.competition.DivisionDto;
 import java.util.Locale;
 
 /** The text of sign-up mails. Plain text; the site is English only. */
 final class RegistrationMails {
     private RegistrationMails() {}
 
-    static MailMessage confirmed(String to, BjjEireCompetitionDto competition, DivisionDto division, int amountCents) {
+    static MailMessage confirmed(String to, CompetitionDto competition, DivisionDto division, int amountCents) {
         String body = """
                 Your sign-up is confirmed.
 
@@ -24,8 +24,7 @@ final class RegistrationMails {
         return new MailMessage(to, "Sign-up confirmed: " + competition.name(), body);
     }
 
-    static MailMessage refundedNoPlace(
-            String to, BjjEireCompetitionDto competition, DivisionDto division, int amountCents) {
+    static MailMessage refundedNoPlace(String to, CompetitionDto competition, DivisionDto division, int amountCents) {
         String body = """
                 Your payment arrived after your place was released, and the competition had no place left.
 
@@ -37,7 +36,7 @@ final class RegistrationMails {
     }
 
     /** FR-024, #5027: says whether a refund was issued and for how much. */
-    static MailMessage cancelled(String to, BjjEireCompetitionDto competition, DivisionDto division, Refund refund) {
+    static MailMessage cancelled(String to, CompetitionDto competition, DivisionDto division, Refund refund) {
         String outcome;
         if (refund == null) {
             outcome = "No refund is due: the sign-up was cancelled after registration closed.";
@@ -65,8 +64,7 @@ final class RegistrationMails {
     }
 
     /** Stripe reported the refund of a cancelled sign-up as completed. */
-    static MailMessage refundCompleted(
-            String to, BjjEireCompetitionDto competition, DivisionDto division, int amountCents) {
+    static MailMessage refundCompleted(String to, CompetitionDto competition, DivisionDto division, int amountCents) {
         String body = """
                 Your refund has been completed.
 
@@ -78,8 +76,8 @@ final class RegistrationMails {
     }
 
     /** FR-024, #5026: the organiser cancelled the whole competition. */
-    static MailMessage bjjEireCompetitionCancelled(
-            String to, BjjEireCompetitionDto competition, DivisionDto division, int amountCents) {
+    static MailMessage competitionCancelled(
+            String to, CompetitionDto competition, DivisionDto division, int amountCents) {
         String body = """
                 The organiser has cancelled this competition.
 
@@ -99,7 +97,7 @@ final class RegistrationMails {
         }
         return "%s, %s, %s, %s belt, %s"
                 .formatted(
-                        division.discipline() == com.bjjeire.api.bjjeirecompetition.Discipline.NO_GI ? "No-gi" : "Gi",
+                        division.discipline() == com.bjjeire.api.competition.Discipline.NO_GI ? "No-gi" : "Gi",
                         capitalise(division.gender().name()),
                         capitalise(division.ageCategory().name().replace('_', ' ')),
                         capitalise(division.belt().name()),

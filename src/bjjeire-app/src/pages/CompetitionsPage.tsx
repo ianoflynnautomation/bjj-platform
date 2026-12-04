@@ -3,9 +3,9 @@ import PageErrorBoundary from '@/components/error/page-error-boundary'
 import PageLayout from '@/components/layout/page-layout'
 import { ContentRenderer } from '@/components/ui/state/content-renderer-state'
 import { uiContent } from '@/config/ui-content'
-import { CompetitionsPageHeader } from '@/features/bjjeire-competitions/components/competitions-page-header'
-import { FeaturedBjjEireCompetitions } from '@/features/bjjeire-competitions/components/featured-bjjeire-competitions'
-import { useUpcomingBjjEireCompetitions } from '@/features/bjjeire-competitions/hooks/useUpcomingBjjEireCompetitions'
+import { CompetitionsPageHeader } from '@/features/competitions/components/competitions-page-header'
+import { FeaturedCompetitions } from '@/features/competitions/components/featured-competitions'
+import { useUpcomingCompetitions } from '@/features/competitions/hooks/useUpcomingCompetitions'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 const { errors, noData } = uiContent.competitions
@@ -17,7 +17,7 @@ const { errors, noData } = uiContent.competitions
  */
 export default function CompetitionsPage(): JSX.Element {
   useDocumentTitle(uiContent.competitions.documentTitle)
-  const upcoming = useUpcomingBjjEireCompetitions()
+  const upcoming = useUpcomingCompetitions()
 
   return (
     <PageErrorBoundary errorMessage={errors.loadFailed}>
@@ -32,7 +32,7 @@ export default function CompetitionsPage(): JSX.Element {
             onRetry={() => void upcoming.refetch()}
             data={upcoming.data?.data}
             renderDataComponent={competitions => (
-              <FeaturedBjjEireCompetitions upcoming={competitions} />
+              <FeaturedCompetitions upcoming={competitions} />
             )}
             noDataTitle={noData.title}
             noDataMessageLine1={noData.messageLine1}

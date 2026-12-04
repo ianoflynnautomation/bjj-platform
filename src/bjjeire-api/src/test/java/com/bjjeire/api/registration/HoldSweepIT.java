@@ -2,10 +2,10 @@ package com.bjjeire.api.registration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bjjeire.api.bjjeirecompetition.Belt;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.bjjeirecompetition.Division;
-import com.bjjeire.api.bjjeirecompetition.Gender;
+import com.bjjeire.api.competition.Belt;
+import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.competition.Division;
+import com.bjjeire.api.competition.Gender;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Tag;
@@ -30,15 +30,14 @@ class HoldSweepIT extends RegistrationIntegrationTest {
     @Test
     void shouldExpireALapsedHoldAndReleaseItsPlaceExactlyOnceWhenSweptTwice() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("sweep", 5, division);
-        BjjEireCompetitionRegistration lapsed = signUpAs(AOIFE, "Aoife", competition, division);
+        Competition competition = publishedCompetition("sweep", 5, division);
+        CompetitionRegistration lapsed = signUpAs(AOIFE, "Aoife", competition, division);
         lapse(lapsed);
 
         holdSweep.sweep();
         holdSweep.sweep();
 
-        BjjEireCompetitionRegistration expired =
-                mongoTemplate.findById(lapsed.getId(), BjjEireCompetitionRegistration.class);
+        CompetitionRegistration expired = mongoTemplate.findById(lapsed.getId(), CompetitionRegistration.class);
         assertThat(expired.getStatus()).isEqualTo(RegistrationStatus.EXPIRED);
         assertThat(expired.getActive()).isNull();
         assertThat(placesTaken(competition.getId())).isZero();
@@ -47,7 +46,7 @@ class HoldSweepIT extends RegistrationIntegrationTest {
     @Test
     void shouldReleaseThePlaceOnceWhenTwoInstancesSweepAtTheSameTime() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("sweep-race", 5, division);
+        Competition competition = publishedCompetition("sweep-race", 5, division);
         lapse(signUpAs(AOIFE, "Aoife", competition, division));
         lapse(signUpAs(CIARAN, "Ciaran", competition, division));
 
@@ -58,18 +57,18 @@ class HoldSweepIT extends RegistrationIntegrationTest {
                 .join();
 
         assertThat(placesTaken(competition.getId())).isZero();
-        assertThat(mongoTemplate.findAll(BjjEireCompetitionRegistration.class))
+        assertThat(mongoTemplate.findAll(CompetitionRegistration.class))
                 .allSatisfy(registration -> assertThat(registration.getStatus()).isEqualTo(RegistrationStatus.EXPIRED));
     }
 
     @Test
     void shouldLeaveConfirmedSignUpsAndUnexpiredHoldsAlone() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("sweep-keep", 5, division);
-        BjjEireCompetitionRegistration confirmed = signUpAs(AOIFE, "Aoife", competition, division);
+        Competition competition = publishedCompetition("sweep-keep", 5, division);
+        CompetitionRegistration confirmed = signUpAs(AOIFE, "Aoife", competition, division);
         postSignedWebhook(checkoutEvent("evt_keep", "checkout.session.completed", confirmed));
-        BjjEireCompetitionRegistration holding = signUpAs(CIARAN, "Ciaran", competition, division);
-        BjjEireCompetitionRegistration lapsed = signUpAs(NIAMH, "Niamh", competition, division);
+        CompetitionRegistration holding = signUpAs(CIARAN, "Ciaran", competition, division);
+        CompetitionRegistration lapsed = signUpAs(NIAMH, "Niamh", competition, division);
         lapse(lapsed);
 
         holdSweep.sweep();
@@ -84,8 +83,8 @@ class HoldSweepIT extends RegistrationIntegrationTest {
     @Tag("#5015")
     void shouldNeverExpireAHoldWhoseCheckoutStripeReportsPaidAndRaiseOneAlert() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("sweep-paid", 5, division);
-        BjjEireCompetitionRegistration paid = signUpAs(AOIFE, "Aoife", competition, division);
+        Competition competition = publishedCompetition("sweep-paid", 5, division);
+        CompetitionRegistration paid = signUpAs(AOIFE, "Aoife", competition, division);
         lapse(paid);
         paymentGateway.setCheckoutStatus(paid.getPayment().getCheckoutSessionId(), PaymentGateway.CheckoutStatus.PAID);
         double alertsBefore = meterRegistry
@@ -95,8 +94,7 @@ class HoldSweepIT extends RegistrationIntegrationTest {
         holdSweep.sweep();
         holdSweep.sweep();
 
-        BjjEireCompetitionRegistration kept =
-                mongoTemplate.findById(paid.getId(), BjjEireCompetitionRegistration.class);
+        CompetitionRegistration kept = mongoTemplate.findById(paid.getId(), CompetitionRegistration.class);
         assertThat(kept.getStatus()).isEqualTo(RegistrationStatus.AWAITING_PAYMENT);
         assertThat(kept.getPayment().getStatus()).isEqualTo(PaymentStatus.PENDING);
         assertThat(kept.getPayment().getUnconfirmedAlertedAt()).isEqualTo(FIXED_NOW);
@@ -115,12 +113,12 @@ class HoldSweepIT extends RegistrationIntegrationTest {
     @Test
     void shouldWaitForTheCheckoutToCloseBeforeExpiringAHold() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("sweep-margin", 5, division);
-        BjjEireCompetitionRegistration justLapsed = signUpAs(AOIFE, "Aoife", competition, division);
+        Competition competition = publishedCompetition("sweep-margin", 5, division);
+        CompetitionRegistration justLapsed = signUpAs(AOIFE, "Aoife", competition, division);
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(justLapsed.getId())),
                 Update.update("holdExpiresAt", FIXED_NOW.minus(Duration.ofMinutes(1))),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
 
         holdSweep.sweep();
 
@@ -131,8 +129,8 @@ class HoldSweepIT extends RegistrationIntegrationTest {
     @Test
     void shouldLeaveAHoldForTheNextSweepWhenStripeCannotBeAsked() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("sweep-unknown", 5, division);
-        BjjEireCompetitionRegistration lapsed = signUpAs(AOIFE, "Aoife", competition, division);
+        Competition competition = publishedCompetition("sweep-unknown", 5, division);
+        CompetitionRegistration lapsed = signUpAs(AOIFE, "Aoife", competition, division);
         lapse(lapsed);
         paymentGateway.failStatusLookups(true);
 
@@ -146,8 +144,8 @@ class HoldSweepIT extends RegistrationIntegrationTest {
     @Tag("#5016")
     void shouldReleaseAHoldWhoseSessionStripeNoLongerKnowsSoTheCompetitorCanSignUpAgain() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("sweep-gone", 5, division);
-        BjjEireCompetitionRegistration orphan = signUpAs(AOIFE, "Aoife", competition, division);
+        Competition competition = publishedCompetition("sweep-gone", 5, division);
+        CompetitionRegistration orphan = signUpAs(AOIFE, "Aoife", competition, division);
         lapse(orphan);
         // What StripePaymentGateway answers for resource_missing.
         paymentGateway.setCheckoutStatus(
@@ -164,12 +162,12 @@ class HoldSweepIT extends RegistrationIntegrationTest {
     @Test
     void shouldAlertOnceAndStopAskingWhenStripeCannotReportAHoldForADay() {
         Division division = maleWhiteAdult("-76 kg");
-        BjjEireCompetition competition = publishedBjjEireCompetition("sweep-unknown-day", 5, division);
-        BjjEireCompetitionRegistration stuck = signUpAs(AOIFE, "Aoife", competition, division);
+        Competition competition = publishedCompetition("sweep-unknown-day", 5, division);
+        CompetitionRegistration stuck = signUpAs(AOIFE, "Aoife", competition, division);
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(stuck.getId())),
                 Update.update("holdExpiresAt", FIXED_NOW.minus(Duration.ofHours(25))),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         paymentGateway.failStatusLookups(true);
         double alertsBefore = meterRegistry
                 .counter(RegistrationServiceImpl.UNCONFIRMED_PAYMENT_METRIC)
@@ -179,8 +177,7 @@ class HoldSweepIT extends RegistrationIntegrationTest {
         int lookupsAfterFirst = paymentGateway.statusLookups();
         holdSweep.sweep();
 
-        BjjEireCompetitionRegistration kept =
-                mongoTemplate.findById(stuck.getId(), BjjEireCompetitionRegistration.class);
+        CompetitionRegistration kept = mongoTemplate.findById(stuck.getId(), CompetitionRegistration.class);
         // It may have been paid: never expired blind. The organiser resolves it.
         assertThat(kept.getStatus()).isEqualTo(RegistrationStatus.AWAITING_PAYMENT);
         assertThat(kept.getPayment().getUnconfirmedAlertedAt()).isEqualTo(FIXED_NOW);
@@ -193,25 +190,24 @@ class HoldSweepIT extends RegistrationIntegrationTest {
         assertThat(paymentGateway.statusLookups()).isEqualTo(lookupsAfterFirst);
     }
 
-    private BjjEireCompetitionRegistration signUpAs(
-            String token, String name, BjjEireCompetition competition, Division division) {
+    private CompetitionRegistration signUpAs(String token, String name, Competition competition, Division division) {
         saveProfile(token, name, Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         String body = signUp(token, competition.getId(), division.getId()).getBody();
         String id = body.replaceAll("(?s).*\"registrationId\"\\s*:\\s*\"([0-9a-f]{24})\".*", "$1");
-        return mongoTemplate.findById(id, BjjEireCompetitionRegistration.class);
+        return mongoTemplate.findById(id, CompetitionRegistration.class);
     }
 
-    private void lapse(BjjEireCompetitionRegistration registration) {
+    private void lapse(CompetitionRegistration registration) {
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(registration.getId())),
                 // Past the hold and the 2-minute Checkout margin: Stripe has closed the session too.
                 Update.update("holdExpiresAt", FIXED_NOW.minus(Duration.ofMinutes(5))),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
     }
 
-    private RegistrationStatus status(BjjEireCompetitionRegistration registration) {
+    private RegistrationStatus status(CompetitionRegistration registration) {
         return mongoTemplate
-                .findById(registration.getId(), BjjEireCompetitionRegistration.class)
+                .findById(registration.getId(), CompetitionRegistration.class)
                 .getStatus();
     }
 }

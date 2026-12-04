@@ -1,10 +1,10 @@
 package com.bjjeire.api.seeder;
 
 import com.bjjeire.api.account.Account;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
+import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.product.Product;
-import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
+import com.bjjeire.api.registration.CompetitionRegistration;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -27,10 +27,10 @@ public record SeederCollection(
         boolean prunable) {
     public static final List<SeederCollection> ALL = List.of(
             new SeederCollection(
-                    BjjEireCompetition.ENTITY_NAME,
+                    Competition.ENTITY_NAME,
                     "bjjeire-competitions",
-                    BjjEireCompetition.class,
-                    entity -> ((BjjEireCompetition) entity).getId(),
+                    Competition.class,
+                    entity -> ((Competition) entity).getId(),
                     entity -> {},
                     true,
                     true),
@@ -63,10 +63,10 @@ public record SeederCollection(
                     true,
                     false),
             new SeederCollection(
-                    BjjEireCompetitionRegistration.ENTITY_NAME,
+                    CompetitionRegistration.ENTITY_NAME,
                     "bjjeire-competition-registrations",
-                    BjjEireCompetitionRegistration.class,
-                    entity -> ((BjjEireCompetitionRegistration) entity).getId(),
+                    CompetitionRegistration.class,
+                    entity -> ((CompetitionRegistration) entity).getId(),
                     entity -> {},
                     true,
                     false));

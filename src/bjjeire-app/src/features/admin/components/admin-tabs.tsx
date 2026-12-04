@@ -20,7 +20,7 @@ const inactiveClass = 'text-fg-muted hover:bg-surface-solid hover:text-fg'
  * while either is on. A tab stays marked on the detail pages under it.
  */
 export const AdminTabs = function AdminTabs(): JSX.Element {
-  const competitions = useFeatureFlag('BjjEireCompetitions')
+  const competitions = useFeatureFlag('Competitions')
   const shop = useFeatureFlag('Merch')
   const items = [
     {
@@ -31,7 +31,7 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       shown: true,
     },
     {
-      to: paths.adminBjjEireCompetitions.getHref(),
+      to: paths.adminCompetitions.getHref(),
       label: tabs.competitions,
       testId: AdminTestIds.TAB_COMPETITIONS,
       end: false,

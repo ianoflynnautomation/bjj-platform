@@ -8,7 +8,7 @@ package com.bjjeire.api.web;
  */
 public enum FeatureFlag {
     /** In-house competitions, accounts and sign-ups. Off unless an environment enables it (ADR-0013). */
-    BJJEIRE_COMPETITIONS("BjjEireCompetitions"),
+    COMPETITIONS("Competitions"),
     /** BJJ Éire merch: products, basket, guest checkout and the organiser's shop admin. Off by default (ADR-0016). */
     MERCH("Merch");
 

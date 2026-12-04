@@ -7,7 +7,7 @@ import { formatDublinDateTime } from '@/utils/dublin-time'
 import type { AdminAccountDto, PostalAddressDto } from '@/types/account'
 
 const copy = uiContent.accountAdmin
-const { genders, belts } = uiContent.bjjEireCompetitions
+const { genders, belts } = uiContent.competition
 
 interface FieldProps {
   label: string

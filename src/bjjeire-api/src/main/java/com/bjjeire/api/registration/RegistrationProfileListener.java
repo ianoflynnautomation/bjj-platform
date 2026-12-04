@@ -3,11 +3,11 @@ package com.bjjeire.api.registration;
 import com.bjjeire.api.account.AccountSaved;
 import com.bjjeire.api.account.AccountService;
 import com.bjjeire.api.account.SignUpProfile;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionDto;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionService;
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.bjjeirecompetition.DivisionDto;
 import com.bjjeire.api.common.ApiCache;
+import com.bjjeire.api.competition.CompetitionDto;
+import com.bjjeire.api.competition.CompetitionService;
+import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.competition.DivisionDto;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,7 +33,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 class RegistrationProfileListener {
     private final MongoTemplate mongoTemplate;
-    private final BjjEireCompetitionService bjjEireCompetitionService;
+    private final CompetitionService competitionService;
     private final ApiCache cache;
     private final AccountService accountService;
 
@@ -44,24 +44,24 @@ class RegistrationProfileListener {
     }
 
     private void propagate(SignUpProfile profile) {
-        List<BjjEireCompetitionRegistration> active = mongoTemplate.find(
+        List<CompetitionRegistration> active = mongoTemplate.find(
                 Query.query(Criteria.where("accountId")
                         .is(profile.accountId())
                         .and("active")
                         .is(true)),
-                BjjEireCompetitionRegistration.class);
+                CompetitionRegistration.class);
         if (active.isEmpty()) {
             return;
         }
-        Map<String, Optional<BjjEireCompetitionDto>> competitions = active.stream()
-                .map(BjjEireCompetitionRegistration::getCompetitionId)
+        Map<String, Optional<CompetitionDto>> competitions = active.stream()
+                .map(CompetitionRegistration::getCompetitionId)
                 .distinct()
-                .collect(Collectors.toMap(id -> id, bjjEireCompetitionService::getForAdmin));
-        for (BjjEireCompetitionRegistration registration : active) {
-            Optional<BjjEireCompetitionDto> competition = competitions.get(registration.getCompetitionId());
+                .collect(Collectors.toMap(id -> id, competitionService::getForAdmin));
+        for (CompetitionRegistration registration : active) {
+            Optional<CompetitionDto> competition = competitions.get(registration.getCompetitionId());
             if (competition.isEmpty()
-                    || competition.get().status() == BjjEireCompetitionStatus.FINISHED
-                    || competition.get().status() == BjjEireCompetitionStatus.CANCELLED) {
+                    || competition.get().status() == CompetitionStatus.FINISHED
+                    || competition.get().status() == CompetitionStatus.CANCELLED) {
                 continue;
             }
             boolean mismatch = competition.get().divisions().stream()
@@ -81,9 +81,9 @@ class RegistrationProfileListener {
                             .set("academyKey", TeamKeys.academyKey(profile.academy()))
                             .set("affiliationKey", TeamKeys.affiliationKey(profile.affiliation()))
                             .set("profileMismatch", mismatch),
-                    BjjEireCompetitionRegistration.class);
+                    CompetitionRegistration.class);
         }
-        cache.removeByTag(ApiCache.BJJEIRE_COMPETITIONS_TAG);
+        cache.removeByTag(ApiCache.COMPETITIONS_TAG);
     }
 
     private static boolean fits(DivisionDto division, SignUpProfile profile) {

@@ -1,6 +1,6 @@
 package com.bjjeire.api.account;
 
-import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
+import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.util.List;
@@ -104,18 +104,16 @@ class AccountAdminServiceImpl implements AccountAdminService {
                 .map(String::valueOf)
                 .distinct()
                 .toList();
-        Map<String, BjjEireCompetition> competitions = competitionIds.isEmpty()
+        Map<String, Competition> competitions = competitionIds.isEmpty()
                 ? Map.of()
-                : mongoTemplate
-                        .find(Query.query(Criteria.where("_id").in(competitionIds)), BjjEireCompetition.class)
-                        .stream()
-                        .collect(Collectors.toMap(BjjEireCompetition::getId, Function.identity()));
+                : mongoTemplate.find(Query.query(Criteria.where("_id").in(competitionIds)), Competition.class).stream()
+                        .collect(Collectors.toMap(Competition::getId, Function.identity()));
         return documents.stream()
                 .map(document -> {
                     String competitionId = document.get("competitionId") == null
                             ? null
                             : String.valueOf(document.get("competitionId"));
-                    BjjEireCompetition competition = competitionId == null ? null : competitions.get(competitionId);
+                    Competition competition = competitionId == null ? null : competitions.get(competitionId);
                     return new AdminAccountDto.AdminAccountSignUpDto(
                             AccountServiceImpl.hex(document.get("_id")),
                             competitionId,

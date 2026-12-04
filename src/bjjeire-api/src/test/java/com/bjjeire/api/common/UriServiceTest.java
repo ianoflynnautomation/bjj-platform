@@ -24,9 +24,9 @@ class UriServiceTest {
         request.setServerPort(443);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
 
-        String uri = uriService.pageUri(ApiRoutes.BJJEIRE_COMPETITION, 2, 20);
+        String uri = uriService.pageUri(ApiRoutes.COMPETITION, 2, 20);
 
-        assertThat(uri).isEqualTo("https://bjjeire.com" + ApiRoutes.BJJEIRE_COMPETITION + "?page=2&pageSize=20");
+        assertThat(uri).isEqualTo("https://bjjeire.com" + ApiRoutes.COMPETITION + "?page=2&pageSize=20");
     }
 
     @Test
@@ -44,10 +44,10 @@ class UriServiceTest {
         filters.add("types", "Camp");
         filters.add("includeInactive", "true");
 
-        String uri = uriService.pageUri(ApiRoutes.BJJEIRE_COMPETITION, 2, 20, filters);
+        String uri = uriService.pageUri(ApiRoutes.COMPETITION, 2, 20, filters);
 
         assertThat(uri)
-                .isEqualTo("https://bjjeire.com" + ApiRoutes.BJJEIRE_COMPETITION
+                .isEqualTo("https://bjjeire.com" + ApiRoutes.COMPETITION
                         + "?page=2&pageSize=20&county=Dublin&types=OpenMat&types=Camp&includeInactive=true");
     }
 

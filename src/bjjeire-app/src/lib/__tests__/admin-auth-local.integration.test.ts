@@ -87,26 +87,23 @@ describe('admin auth with local sign-in (ADR-0014)', () => {
     await signInAdmin()
     const seen: Record<string, string | null> = {}
     server.use(
-      http.get(
-        testApiUrl(API_ROUTES.bjjEireCompetitionsAdmin),
-        ({ request }) => {
-          seen.adminRead = request.headers.get('Authorization')
-          return HttpResponse.json({})
-        }
-      ),
-      http.post(testApiUrl(API_ROUTES.bjjEireCompetitions), ({ request }) => {
+      http.get(testApiUrl(API_ROUTES.competitionsAdmin), ({ request }) => {
+        seen.adminRead = request.headers.get('Authorization')
+        return HttpResponse.json({})
+      }),
+      http.post(testApiUrl(API_ROUTES.competitions), ({ request }) => {
         seen.write = request.headers.get('Authorization')
         return HttpResponse.json({})
       }),
-      http.get(testApiUrl(API_ROUTES.bjjEireCompetitions), ({ request }) => {
+      http.get(testApiUrl(API_ROUTES.competitions), ({ request }) => {
         seen.publicRead = request.headers.get('Authorization')
         return HttpResponse.json({})
       })
     )
 
-    await api.get('bjjeire-competition/admin')
-    await api.post('bjjeire-competition', {})
-    await api.get('bjjeire-competition')
+    await api.get('competition/admin')
+    await api.post('competition', {})
+    await api.get('competition')
 
     expect(seen).toEqual({
       adminRead: 'Bearer local-token',
