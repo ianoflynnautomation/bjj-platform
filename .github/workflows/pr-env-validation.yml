@@ -251,7 +251,7 @@ jobs:
 
       - name: Wait for HelmRelease Ready
         id: wait
-        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/flux-wait-helmrelease@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/flux-wait-helmrelease@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           namespace: ${{ env.PREVIEW_NS }}
           name: bjj-eire
