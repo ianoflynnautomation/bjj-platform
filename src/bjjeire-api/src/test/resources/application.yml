@@ -53,7 +53,14 @@ bjjeire:
     webhook-secret: whsec_integration_test_secret
     # The shop's own endpoint (ADR-0016). OrderIntegrationTest.SHOP_WEBHOOK_SECRET must match.
     shop-webhook-secret: whsec_shop_integration_test_secret
-    success-url-base: http://localhost:5173
+    # Diverges from the organisation public URL so a checkout that still uses this base fails #9140.
+    success-url-base: http://old-stripe-base.invalid
+  organisation:
+    slug: bjjeire
+    name: Test Organisation
+    public-url: http://localhost:5173
+    mail-sender-name: Test Desk
+    contact-email: desk@example.test
   registration:
     hold-sweep-initial-delay: PT24H
   order:

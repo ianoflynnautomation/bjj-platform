@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('DirectoryClosedPage', () => {
   // #9002, #9010
-  it('given both features on, when a visitor opens the closure page, then it says the directory has closed and links to Competitions, Shop and About', async () => {
+  it('given both features on, when a visitor opens the closure page, then it says the directory has closed and links to Competitions and Shop', async () => {
     renderClosurePage({ Competitions: true, Merch: true })
 
     expect(
@@ -41,8 +41,8 @@ describe('DirectoryClosedPage', () => {
       screen.getByTestId(DirectoryClosedTestIds.SHOP_LINK)
     ).toHaveAttribute('href', paths.shop.getHref())
     expect(
-      screen.getByTestId(DirectoryClosedTestIds.ABOUT_LINK)
-    ).toHaveAttribute('href', paths.about.getHref())
+      screen.queryByRole('link', { name: /about/i })
+    ).not.toBeInTheDocument()
   })
 
   // #9010: a link to a page that is switched off would be a dead end.
@@ -65,8 +65,8 @@ describe('DirectoryClosedPage', () => {
       expect(await screen.findByTestId(shown)).toBeInTheDocument()
       expect(screen.queryByTestId(hidden)).not.toBeInTheDocument()
       expect(
-        screen.getByTestId(DirectoryClosedTestIds.ABOUT_LINK)
-      ).toBeInTheDocument()
+        screen.queryByRole('link', { name: /about/i })
+      ).not.toBeInTheDocument()
     }
   )
 

@@ -49,6 +49,7 @@ class AccountInactivitySweep {
     private final AuditRecorder auditRecorder;
     private final Clock clock;
     private final String siteUrl;
+    private final String organisationName;
     private final FeatureFlagService featureFlags;
 
     AccountInactivitySweep(
@@ -66,7 +67,8 @@ class AccountInactivitySweep {
         this.mailSender = mailSender;
         this.auditRecorder = auditRecorder;
         this.clock = clock;
-        this.siteUrl = properties.stripe().successUrlBase();
+        this.siteUrl = properties.publicSiteUrl();
+        this.organisationName = properties.organisation().name();
         this.featureFlags = featureFlags;
     }
 
@@ -145,7 +147,8 @@ class AccountInactivitySweep {
             return false;
         }
         if (claimed.getEmail() != null) {
-            mailSender.send(AccountMails.inactivityWarning(claimed.getEmail(), siteUrl, now.plus(WARNING_NOTICE)));
+            mailSender.send(AccountMails.inactivityWarning(
+                    claimed.getEmail(), siteUrl, now.plus(WARNING_NOTICE), organisationName));
         } else {
             // The sign-in never vouched for an email, so there is nowhere to send the warning. The 30 days still run.
             log.warn("Account {} is inactive and has no verified email to warn", claimed.getId());

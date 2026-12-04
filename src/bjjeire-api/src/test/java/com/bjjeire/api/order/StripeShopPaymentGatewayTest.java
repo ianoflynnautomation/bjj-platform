@@ -31,7 +31,7 @@ class StripeShopPaymentGatewayTest {
     @Test
     @Tag("#6006")
     void shouldChargeEachLineAtTheShopsPricePlusOneDeliveryLine() {
-        SessionCreateParams params = StripeShopPaymentGateway.checkoutParams(REQUEST);
+        SessionCreateParams params = StripeShopPaymentGateway.checkoutParams(REQUEST, "Northside Grappling");
 
         assertThat(params.getMode()).isEqualTo(SessionCreateParams.Mode.PAYMENT);
         assertThat(params.getLineItems()).hasSize(3);
@@ -67,26 +67,30 @@ class StripeShopPaymentGatewayTest {
                 REQUEST.cancelUrl(),
                 REQUEST.idempotencyKey());
 
-        assertThat(StripeShopPaymentGateway.checkoutParams(free).getLineItems()).hasSize(2);
+        assertThat(StripeShopPaymentGateway.checkoutParams(free, "Northside Grappling")
+                        .getLineItems())
+                .hasSize(2);
     }
 
     @Test
     @Tag("#6007")
     void shouldMarkTheSessionAndItsPaymentAsAnOrder() {
-        SessionCreateParams params = StripeShopPaymentGateway.checkoutParams(REQUEST);
+        SessionCreateParams params = StripeShopPaymentGateway.checkoutParams(REQUEST, "Northside Grappling");
 
         assertThat(params.getClientReferenceId()).isEqualTo("order1");
         assertThat(params.getMetadata()).containsEntry("bjjeireKind", "order").containsEntry("orderId", "order1");
         assertThat(params.getPaymentIntentData().getMetadata())
                 .containsEntry("bjjeireKind", "order")
                 .containsEntry("orderId", "order1");
-        assertThat(params.getPaymentIntentData().getDescription()).isEqualTo("BJJ Éire order BJE-20260531-ABCDEF");
+        assertThat(params.getPaymentIntentData().getDescription())
+                .isEqualTo("Northside Grappling order BJE-20260531-ABCDEF");
     }
 
     @Test
     @Tag("#6006")
     void shouldPassTheCheckedAddressAsTheShippingAddress() {
-        SessionCreateParams.PaymentIntentData.Shipping shipping = StripeShopPaymentGateway.checkoutParams(REQUEST)
+        SessionCreateParams.PaymentIntentData.Shipping shipping = StripeShopPaymentGateway.checkoutParams(
+                        REQUEST, "Northside Grappling")
                 .getPaymentIntentData()
                 .getShipping();
 

@@ -4,6 +4,7 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.concurrent.Executor;
+import java.util.function.UnaryOperator;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -21,6 +22,7 @@ public class RetryingMailSender {
     private final Duration backoff;
     private final Counter failures;
     private final String kind;
+    private final UnaryOperator<MailMessage> stamp;
 
     /**
      * @param failureMetric the counter incremented when every attempt failed
@@ -33,10 +35,26 @@ public class RetryingMailSender {
             Duration backoff,
             String failureMetric,
             String kind) {
+        this(mailer, meterRegistry, executor, backoff, failureMetric, kind, UnaryOperator.identity());
+    }
+
+    /**
+     * @param stamp applied once, before the first attempt, so a retry sends the same mail. Identity leaves the mail
+     *     unchanged.
+     */
+    protected RetryingMailSender(
+            Mailer mailer,
+            MeterRegistry meterRegistry,
+            Executor executor,
+            Duration backoff,
+            String failureMetric,
+            String kind,
+            UnaryOperator<MailMessage> stamp) {
         this.mailer = mailer;
         this.executor = executor;
         this.backoff = backoff;
         this.kind = kind;
+        this.stamp = stamp == null ? UnaryOperator.identity() : stamp;
         this.failures = Counter.builder(failureMetric)
                 .description(kind + " mails given up on after every attempt failed")
                 .register(meterRegistry);
@@ -44,7 +62,8 @@ public class RetryingMailSender {
 
     /** Queues a mail. Call only once the state change it reports has been saved. */
     public void send(MailMessage message) {
-        executor.execute(() -> deliver(message));
+        MailMessage stamped = stamp.apply(message);
+        executor.execute(() -> deliver(stamped));
     }
 
     private void deliver(MailMessage message) {

@@ -1,10 +1,10 @@
-// BJJ Éire merch on the Shop page (specs/003-bjjeire-merch-shop). Shown only
+// {orgName} merch on the Shop page (specs/003-bjjeire-merch-shop). Shown only
 // while the Merch flag is on; filled in as each merch slice ships.
 export const merch = {
   section: {
-    title: 'BJJ Éire merch',
-    intro: 'Rashguards, shorts and t-shirts from BJJ Éire.',
-    ariaLabel: 'BJJ Éire merch',
+    title: '{orgName} merch',
+    intro: 'Rashguards, shorts and t-shirts from {orgName}.',
+    ariaLabel: '{orgName} merch',
   },
   kinds: {
     RASHGUARD: 'Rashguard',
@@ -18,8 +18,8 @@ export const merch = {
     viewButton: 'View product',
   },
   product: {
-    documentTitle: 'BJJ Éire merch | BJJ Éire',
-    documentTitleSuffix: '| BJJ Éire merch',
+    documentTitle: '{orgName} merch | {orgName}',
+    documentTitleSuffix: '| {orgName} merch',
     backLink: 'Back to Shop',
     photosLabel: 'Photos',
     photoAlt: (name: string, position: number, total: number): string =>
@@ -56,10 +56,10 @@ export const merch = {
       units === 0 ? 'Basket' : `Basket (${units})`,
   },
   basket: {
-    documentTitle: 'Basket | BJJ Éire',
+    documentTitle: 'Basket | {orgName}',
     title: 'Your basket',
     empty: 'Your basket is empty.',
-    emptyLink: 'Browse BJJ Éire merch',
+    emptyLink: 'Browse {orgName} merch',
     resume: {
       message: (number: string, time: string): string =>
         `Order ${number} is waiting for payment. Its items are held for you until ${time}.`,
@@ -83,7 +83,7 @@ export const merch = {
     limits: 'Up to 10 of one size and 20 items in one order.',
   },
   checkout: {
-    documentTitle: 'Checkout | BJJ Éire',
+    documentTitle: 'Checkout | {orgName}',
     title: 'Checkout',
     summaryHeading: 'Your order',
     items: 'Items',
@@ -122,7 +122,7 @@ export const merch = {
     submit: (total: string): string => `Pay ${total}`,
     submitting: 'Going to payment…',
     secureNote:
-      'You pay on Stripe’s secure page. Your card details never reach BJJ Éire.',
+      'You pay on Stripe’s secure page. Your card details never reach {orgName}.',
     changedHeading: 'Your basket changed',
     changedIntro:
       'Some items changed since you added them. Your basket has been updated; check it and pay again. Nothing was charged.',
@@ -165,7 +165,7 @@ export const merch = {
     },
   },
   checkoutComplete: {
-    documentTitle: 'Thank you | BJJ Éire',
+    documentTitle: 'Thank you | {orgName}',
     heading: 'Thank you',
     number: (number: string): string => `Order ${number}`,
     states: {
@@ -184,7 +184,7 @@ export const merch = {
     backToBasket: 'Back to basket',
   },
   order: {
-    documentTitle: 'Your order | BJJ Éire',
+    documentTitle: 'Your order | {orgName}',
     title: (number: string): string => `Order ${number}`,
     loadFailed: 'Your order could not be loaded.',
     notFound: {
@@ -248,8 +248,8 @@ export const merch = {
 
 // The organiser's shop admin (User Story 4). Organiser-only screens.
 export const merchAdmin = {
-  documentTitle: 'Manage shop | BJJ Éire',
-  productDocumentTitle: 'Manage product | BJJ Éire',
+  documentTitle: 'Manage shop | {orgName}',
+  productDocumentTitle: 'Manage product | {orgName}',
   listTitle: 'Shop products',
   signInMessage: 'Sign in with the organiser account to manage the shop.',
   backLink: 'All products',
@@ -345,7 +345,7 @@ export const merchAdmin = {
     settings: 'Settings',
   },
   dashboard: {
-    documentTitle: 'Sales dashboard | BJJ Éire',
+    documentTitle: 'Sales dashboard | {orgName}',
     heading: 'Sales and stock',
     intro:
       'Sales count on the day they were paid, and refunds on the day they completed, in Irish time, as the orders list shows them. Stock is what is left to sell now.',

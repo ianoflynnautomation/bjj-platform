@@ -62,7 +62,7 @@ const COMPETITION_ROUTES = [
 describe('AppRoutes: the account', () => {
   // #7001: the account pages exist while either feature that uses accounts is on.
   it.each([paths.accountProfile.path, paths.accountOrders.path])(
-    'given Competitions and Merch both off, when a visitor opens %s, then they are redirected to About and no account request is made',
+    'given Competitions and Merch both off, when a visitor opens %s, then they are redirected to the unavailable page and no account request is made',
     async route => {
       const requested = vi.fn()
       server.use(
@@ -77,7 +77,7 @@ describe('AppRoutes: the account', () => {
       expect(
         await screen.findByRole(
           'heading',
-          { level: 1, name: uiContent.about.title },
+          { level: 1, name: uiContent.unavailable.title },
           LAZY_PAGE
         )
       ).toBeInTheDocument()
@@ -87,7 +87,7 @@ describe('AppRoutes: the account', () => {
 
   // #7001, #7002: a shop-only site keeps the account and its orders, without sign-ups.
   it.each([paths.accountProfile.path, paths.accountOrders.path])(
-    'given only Merch on, when a visitor opens %s, then they are not sent to About',
+    'given only Merch on, when a visitor opens %s, then they are not sent to the unavailable page',
     async route => {
       renderAppRoutes(route, { ...ALL_OFF, Merch: true })
 
@@ -95,7 +95,10 @@ describe('AppRoutes: the account', () => {
         await screen.findByTestId(AccountTabsTestIds.ROOT, {}, LAZY_PAGE)
       ).toBeInTheDocument()
       expect(
-        screen.queryByRole('heading', { level: 1, name: uiContent.about.title })
+        screen.queryByRole('heading', {
+          level: 1,
+          name: uiContent.unavailable.title,
+        })
       ).not.toBeInTheDocument()
     }
   )
@@ -144,7 +147,7 @@ describe('AppRoutes: the admin area', () => {
     paths.adminSignUpsAwaitingPayment.path,
     paths.adminShop.path,
   ])(
-    'given Competitions and Merch both off, when anyone opens %s, then they land on About and nothing is requested from the API',
+    'given Competitions and Merch both off, when anyone opens %s, then they land on the unavailable page and nothing is requested from the API',
     async route => {
       const requested = vi.fn()
       server.events.on('request:start', requested)
@@ -154,7 +157,7 @@ describe('AppRoutes: the admin area', () => {
       expect(
         await screen.findByRole(
           'heading',
-          { level: 1, name: uiContent.about.title },
+          { level: 1, name: uiContent.unavailable.title },
           LAZY_PAGE
         )
       ).toBeInTheDocument()
@@ -167,7 +170,7 @@ describe('AppRoutes: the admin area', () => {
 describe('AppRoutes: BJJ Éire competitions', () => {
   // #5038, #3014
   it.each(COMPETITION_ROUTES)(
-    'given the Competitions flag is off, when a visitor opens %s, then they are redirected to About and no BJJ Éire competition request is made',
+    'given the Competitions flag is off, when a visitor opens %s, then they are redirected to the unavailable page and no BJJ Éire competition request is made',
     async route => {
       const requested = vi.fn()
       server.use(
@@ -186,7 +189,7 @@ describe('AppRoutes: BJJ Éire competitions', () => {
       expect(
         await screen.findByRole(
           'heading',
-          { level: 1, name: uiContent.about.title },
+          { level: 1, name: uiContent.unavailable.title },
           LAZY_PAGE
         )
       ).toBeInTheDocument()
@@ -227,7 +230,7 @@ describe('AppRoutes: BJJ Éire competitions', () => {
     paths.competitionSignUp.getHref('bjjeire'),
     paths.adminCompetitions.path,
   ])(
-    'given Competitions on, when a visitor opens %s, then they are not sent to About',
+    'given Competitions on, when a visitor opens %s, then they are not sent to the unavailable page',
     async route => {
       renderAppRoutes(route, { ...ALL_OFF, Competitions: true })
 
@@ -237,7 +240,7 @@ describe('AppRoutes: BJJ Éire competitions', () => {
         { level: 1 },
         LAZY_PAGE
       )
-      expect(heading).not.toHaveTextContent(uiContent.about.title)
+      expect(heading).not.toHaveTextContent(uiContent.unavailable.title)
     }
   )
 
@@ -294,7 +297,7 @@ describe('AppRoutes: BJJ Éire competitions', () => {
 })
 
 describe('AppRoutes: the home address', () => {
-  // #9008: the first of Competitions, Shop, About that is on.
+  // #9008, #9163: the first of Competitions or Shop that is on, otherwise /unavailable.
   it.each([
     { flags: BOTH_ON, expected: paths.competitions.path },
     {
@@ -302,7 +305,7 @@ describe('AppRoutes: the home address', () => {
       expected: paths.competitions.path,
     },
     { flags: { ...ALL_OFF, Merch: true }, expected: paths.shop.path },
-    { flags: ALL_OFF, expected: paths.about.path },
+    { flags: ALL_OFF, expected: paths.unavailable.path },
   ])(
     'given $flags, when a visitor opens the home address, then they land on $expected',
     async ({ flags, expected }) => {
@@ -318,14 +321,24 @@ describe('AppRoutes: the home address', () => {
     }
   )
 
-  // #9008: an unknown address follows the same rule, never a retired page.
+  // #9008, #9163: an unknown address, including /about, follows the same rule.
   it.each([
-    { flags: BOTH_ON, expected: paths.competitions.path },
-    { flags: ALL_OFF, expected: paths.about.path },
+    {
+      route: '/no-such-page',
+      flags: BOTH_ON,
+      expected: paths.competitions.path,
+    },
+    { route: '/about', flags: BOTH_ON, expected: paths.competitions.path },
+    {
+      route: '/no-such-page',
+      flags: ALL_OFF,
+      expected: paths.unavailable.path,
+    },
+    { route: '/about', flags: ALL_OFF, expected: paths.unavailable.path },
   ])(
-    'given $flags, when a visitor opens an unknown address, then they land on $expected',
-    async ({ flags, expected }) => {
-      renderAppRoutes('/no-such-page', flags)
+    'given $flags, when a visitor opens $route, then they land on $expected',
+    async ({ route, flags, expected }) => {
+      renderAppRoutes(route, flags)
 
       await waitFor(
         () =>
@@ -382,14 +395,14 @@ describe('AppRoutes: the retired directory', () => {
   })
 
   // #9002: the redirect replaces the old entry, so Back skips it.
-  it('given a visitor came from About, when they follow /gyms and go back, then they return to About, not to /gyms', async () => {
+  it('given a visitor came from Competitions, when they follow /gyms and go back, then they return to Competitions, not to /gyms', async () => {
     const { user } = renderWithProviders(
       <Suspense fallback={null}>
         <AppRoutes />
         <RouterProbe />
       </Suspense>,
       {
-        initialRoutes: [paths.about.path, '/gyms'],
+        initialRoutes: [paths.competitions.path, '/gyms'],
         featureFlags: BOTH_ON,
       }
     )
@@ -405,7 +418,7 @@ describe('AppRoutes: the retired directory', () => {
     await user.click(screen.getByRole('button', { name: 'Router back' }))
 
     expect(screen.getByTestId(LOCATION_TEST_ID)).toHaveTextContent(
-      paths.about.path
+      paths.competitions.path
     )
   })
 })
@@ -460,13 +473,13 @@ describe('AppRoutes: Shop', () => {
   })
 
   // #9007: with Merch off there is no Shop.
-  it('given the Merch flag is off, when a visitor opens /shop, then they land on About', async () => {
+  it('given the Merch flag is off, when a visitor opens /shop, then they land on the unavailable page', async () => {
     renderAppRoutes(paths.shop.path, ALL_OFF)
 
     expect(
       await screen.findByRole(
         'heading',
-        { level: 1, name: uiContent.about.title },
+        { level: 1, name: uiContent.unavailable.title },
         LAZY_PAGE
       )
     ).toBeInTheDocument()
@@ -486,7 +499,7 @@ const MERCH_ROUTES = [
 describe('AppRoutes: Merch', () => {
   // #6026
   it.each(MERCH_ROUTES)(
-    'given the Merch flag is off, when a visitor opens %s, then they are redirected to About and no product or order request is made',
+    'given the Merch flag is off, when a visitor opens %s, then they are redirected to the unavailable page and no product or order request is made',
     async route => {
       const requested = vi.fn()
       server.use(
@@ -505,7 +518,7 @@ describe('AppRoutes: Merch', () => {
       expect(
         await screen.findByRole(
           'heading',
-          { level: 1, name: uiContent.about.title },
+          { level: 1, name: uiContent.unavailable.title },
           LAZY_PAGE
         )
       ).toBeInTheDocument()

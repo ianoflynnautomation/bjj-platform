@@ -1,7 +1,7 @@
 {
-  "name": "BJJ Éire",
-  "short_name": "BJJ Éire",
-  "description": "Find BJJ events and gyms across Ireland.",
+  "name": "__ORGANISATION_NAME__",
+  "short_name": "__ORGANISATION_NAME__",
+  "description": "Competitions and merch.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0e0e0e",

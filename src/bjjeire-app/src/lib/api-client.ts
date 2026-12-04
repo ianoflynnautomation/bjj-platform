@@ -98,6 +98,8 @@ class ApiService {
 
   private setupRequestInterceptor(): void {
     this.instance.interceptors.request.use(async config => {
+      // The client is built before /config.json is applied, so the origin is read per request.
+      config.baseURL = `${env.API_URL}${API_BASE_PATH}`
       const method = (config.method ?? 'get').toLowerCase()
 
       if (isAccountRoute(config.url)) {

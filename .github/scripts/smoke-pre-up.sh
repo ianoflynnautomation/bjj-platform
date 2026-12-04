@@ -36,11 +36,18 @@ OTEL_SERVICE_NAME=BjjEire.Api.Smoke
 OTEL_EXPORTER_OTLP_ENDPOINT=
 PORT=80
 SERVICES_API_HTTP_0=http://api:80
-VITE_APP_MSAL_CLIENT_ID=smoke-client-id
-VITE_APP_MSAL_AUTHORITY=https://login.microsoftonline.com/smoke-tenant-id
-VITE_APP_MSAL_API_SCOPE=api://smoke-client-id/.default
-VITE_APP_CF_BEACON_TOKEN=
-VITE_APP_APP_URL=http://localhost:3000
+BJJEIRE_ORGANISATION_SLUG=bjjeire
+BJJEIRE_ORGANISATION_NAME=BJJ Éire
+BJJEIRE_ORGANISATION_PUBLIC_URL=http://localhost:3000
+BJJEIRE_ORGANISATION_CONTACT_EMAIL=info@bjjeire.com
+APP_API_URL=
+APP_URL=http://localhost:3000
+APP_ORGANISATION_NAME=BJJ Éire
+APP_CONTACT_EMAIL=info@bjjeire.com
+APP_LOCAL_SIGN_IN=false
+APP_MSAL_CLIENT_ID=smoke-client-id
+APP_MSAL_AUTHORITY=https://login.microsoftonline.com/smoke-tenant-id
+APP_MSAL_API_SCOPE=api://smoke-client-id/.default
 EOF
 
 echo "smoke-pre-up: env exported"

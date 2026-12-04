@@ -10,6 +10,10 @@ export function baseTestConfig(): UserConfig {
     test: {
       globals: true,
       restoreMocks: true,
+      env: {
+        VITE_APP_ORGANISATION_NAME: 'BJJ Éire',
+        VITE_APP_CONTACT_EMAIL: 'info@bjj-eire.com',
+      },
     },
   }
 }

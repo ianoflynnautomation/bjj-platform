@@ -60,7 +60,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
 
     /** The order in the account (FR-015); null for a released order (#7025). */
     private String link(MerchOrder order) {
-        return OrderMails.accountLink(properties.stripe().successUrlBase(), order);
+        return OrderMails.accountLink(properties.publicSiteUrl(), order);
     }
 
     // ---- Orders list ----------------------------------------------------------------------------------------------

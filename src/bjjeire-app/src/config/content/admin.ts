@@ -1,8 +1,8 @@
 // The organiser's one admin area (specs/features/admin.md).
 export const admin = {
-  documentTitle: 'Admin | BJJ Éire',
+  documentTitle: 'Admin | {orgName}',
   heading: 'Admin',
-  signInMessage: 'Sign in with the organiser account to manage BJJ Éire.',
+  signInMessage: 'Sign in with the organiser account to manage {orgName}.',
   headerLink: 'Admin',
   signOut: 'Sign out',
   signingOut: 'Signing out...',
@@ -31,7 +31,7 @@ export const admin = {
     },
   },
   awaitingPayment: {
-    documentTitle: 'Sign-ups awaiting payment | BJJ Éire',
+    documentTitle: 'Sign-ups awaiting payment | {orgName}',
     heading: 'Sign-ups awaiting payment',
     intro:
       'Sign-ups in any competition whose entry fee has not been paid yet. An unpaid hold ends on its own.',

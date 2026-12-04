@@ -95,16 +95,18 @@ MONGODB_PASSWORD=your-password
 MONGODB_DB=bjjeire_dev
 ENTRA_ISSUER_URI=https://login.microsoftonline.com/your-tenant-id/v2.0
 ENTRA_AUDIENCE=api://your-api-client-id
-VITE_APP_MSAL_CLIENT_ID=your-spa-client-id
-VITE_APP_MSAL_AUTHORITY=https://login.microsoftonline.com/your-tenant-id
-VITE_APP_MSAL_API_SCOPE=api://your-api-client-id/access_as_writer
-VITE_APP_CF_BEACON_TOKEN=your-cf-beacon-token
+APP_ORGANISATION_NAME=BJJ Éire
+APP_URL=http://localhost:3000
+APP_CONTACT_EMAIL=info@bjjeire.com
+APP_MSAL_CLIENT_ID=your-spa-client-id
+APP_MSAL_AUTHORITY=https://login.microsoftonline.com/your-tenant-id
+APP_MSAL_API_SCOPE=api://your-api-client-id/access_as_writer
 GHCR_OWNER=your-github-username-or-org
 API_IMAGE_TAG=latest
 FRONTEND_IMAGE_TAG=latest
 ```
 
-`VITE_APP_*` variables are injected as Docker build arguments and embedded into the frontend bundle at image build time.
+The frontend image reads `APP_*` when the container starts and serves them at `/config.json`. `VITE_APP_*` is only the fallback for the Vite dev server and tests, when that file is absent.
 
 ## Local Development
 

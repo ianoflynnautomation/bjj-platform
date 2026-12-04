@@ -39,4 +39,13 @@ Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 | `#9014` | T2 IT (owner) | `registration/AdminRegistrationIT.shouldRefuseAMergeTargetThatNamesADirectoryGym` | `registration/MergeTeamsCommand`, `registration/RegistrationAdminServiceImpl.mergeTeams` |
 | `#9015` | Run-book | `docs/directory-archive.md` § 1–3 | operator |
 | `#9016` | Run-book | `docs/directory-archive.md` § 4 | `tools/directory-archive/drop-directory-collections.sh` (refuses without a matching restore check, or when live counts differ from the archive's) |
+| `#9140` | T6 (owner) | `bjjeire-tests/specs/features/platform.md` (planned) | running images; mails and Stripe return URLs |
+| `#9140` | T2 IT | `order/OrganisationBrandingIT.java` | `common/OrganisationMail`, `common/RetryingMailSender`, `config/BjjEireProperties.publicSiteUrl` |
+| `#9141` | T4 SPA (owner) | `pages/__tests__/branding.integration.test.tsx` | `config/branding.ts`, `config/content/index.ts`, `components/layout/navigation/navigation.tsx`, `components/layout/footer.tsx` |
+| `#9142` | T3 SPA (owner) | `config/__tests__/runtime-config.unit.test.ts` | `config/runtime-config.ts` |
+| `#9142` | T3 SPA | `config/__tests__/brand-literals.unit.test.ts` (no literal organisation name in components or copy) | `config/content/` |
+| `#9142` | T2 IT | `config/OrganisationSettingsIT.java` | `config/OrganisationSettingsGuard`, `config/SecurityConfig` |
+| `#9142` | T4 SPA | `pages/__tests__/configuration-error.integration.test.tsx` | `bootstrap.tsx`, `pages/ConfigurationErrorPage.tsx` |
+| `#9163` | T6 (owner) | `bjjeire-tests/specs/features/platform.md` (planned) | `App.tsx`, `pages/UnavailablePage.tsx` |
+| `#9163` | T4 SPA | `__tests__/app-routes.integration.test.tsx` (home and unknown addresses; the behaviour change of `#9008`) | `App.tsx`, `config/paths.ts` |
 | `#9001`–`#9003`, `#9005`–`#9010`, `#9012`, `#9013` | T6 | `bjjeire-tests/specs/features/platform.md` (planned) | running images |

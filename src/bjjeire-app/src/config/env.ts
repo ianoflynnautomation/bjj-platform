@@ -33,6 +33,17 @@ const EnvSchema = z.object({
     false
   ),
   CONTACT_EMAIL: z._default(z.email(), 'info@bjj-eire.com'),
+  // Empty is allowed in a production bundle: the image has no baked name, and /config.json supplies it.
+  // Vite dev and tests still require a name (see createEnv).
+  ORGANISATION_NAME: z._default(
+    z.union([
+      z.literal(''),
+      z.string().check(z.trim(), z.minLength(1), z.maxLength(80)),
+    ]),
+    ''
+  ),
+  LOGO_URL: optionalUrl,
+  FAVICON_URL: optionalUrl,
   SOCIAL_INSTAGRAM_URL: optionalUrl,
   SOCIAL_FACEBOOK_URL: optionalUrl,
   GITHUB_URL: optionalUrl,
@@ -66,6 +77,12 @@ const createEnv = (): Env => {
       )
         .map(([k, v]) => `- ${k}: ${v.join(', ')}`)
         .join('\n')}`
+    )
+  }
+
+  if (!import.meta.env.PROD && parsedEnv.data.ORGANISATION_NAME === '') {
+    throw new Error(
+      'Invalid environment variables provided.\nThe following variables are missing or invalid:\n- ORGANISATION_NAME: required'
     )
   }
 

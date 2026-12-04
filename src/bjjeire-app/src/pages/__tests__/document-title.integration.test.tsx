@@ -1,6 +1,5 @@
 import { waitFor } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import AboutPage from '@/pages/AboutPage'
 import DirectoryClosedPage from '@/pages/DirectoryClosedPage'
 import { renderWithProviders } from '@/testing/render-utils'
 import {
@@ -28,13 +27,6 @@ const PAGES: [string, () => void, string][] = [
       renderShopPage()
     },
     'Shop | BJJ Éire',
-  ],
-  [
-    'About',
-    (): void => {
-      renderWithProviders(<AboutPage />)
-    },
-    'About | BJJ Éire',
   ],
   [
     'Directory closed',

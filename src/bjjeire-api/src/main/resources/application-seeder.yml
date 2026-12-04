@@ -3,6 +3,12 @@ spring:
     web-application-type: none
 
 bjjeire:
+  # The seeder is not the local profile, so it needs an organisation or it refuses to start (#9142).
+  organisation:
+    slug: ${BJJEIRE_ORGANISATION_SLUG:bjjeire}
+    name: ${BJJEIRE_ORGANISATION_NAME:BJJ Éire}
+    public-url: ${BJJEIRE_ORGANISATION_PUBLIC_URL:http://localhost:3000}
+    contact-email: ${BJJEIRE_ORGANISATION_CONTACT_EMAIL:info@bjjeire.com}
   deactivation:
     enabled: false
   seeder:

@@ -12,7 +12,7 @@ import { ShopPageHeader } from '@/features/merch/components/shop-page-header'
 const STALE_DIRECTORY_PARAMS = ['search', 'q', 'page', 'pageSize', 'county']
 
 /**
- * Shop: BJJ Éire merch only, since the store directory was retired (spec 006,
+ * Shop: this organisation's merch only, since the store directory was retired (spec 006,
  * #9007). With no product published it shows the heading and no placeholder
  * (#6003). An old link's directory search or page is dropped from the address,
  * replacing the entry (#9009); any other query, such as campaign tags, stays.

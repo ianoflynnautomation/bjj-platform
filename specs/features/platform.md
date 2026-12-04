@@ -1,12 +1,12 @@
 # Feature: Platform
 
-**Status**: Living. Sub-record 006 of [specs/005-bjj-gym-platform/](../005-bjj-gym-platform/spec.md) is built: the Irish directory is retired ([specs/006-retire-irish-directory/](../006-retire-irish-directory/spec.md), [ADR-0020](../../docs/adr/0020-retire-the-irish-directory.md)). Later sub-records (organisations, locations, staff, Stripe Connect) add to this spec.
+**Status**: Living. Sub-record 006 of [specs/005-bjj-gym-platform/](../005-bjj-gym-platform/spec.md) is built: the Irish directory is retired ([specs/006-retire-irish-directory/](../006-retire-irish-directory/spec.md), [ADR-0020](../../docs/adr/0020-retire-the-irish-directory.md)). Spec 007 slice 2 is built: one frontend image, the organisation's name, logo and contact from runtime `/config.json` ([ADR-0026](../../docs/adr/0026-runtime-spa-config-and-tenant-branding.md)). Later slices (several copies, locations, staff, Stripe Connect) add to this spec.
 **Database**: none of its own. Academy keys on `BjjEireCompetitionRegistration` ([bjjeire-competition-registration.md](../database-contracts/bjjeire-competition-registration.md)) and the academy on the account ([account.md](../database-contracts/account.md)). The directory's collections are withdrawn ([gym.md](../database-contracts/gym.md), [bjj-event.md](../database-contracts/bjj-event.md), [competition.md](../database-contracts/competition.md), [store.md](../database-contracts/store.md)) and archived by the operator ([docs/directory-archive.md](../../docs/directory-archive.md)).
-**API**: `/api/v1/gym`, `/api/v1/bjjevent` and `/api/v1/store` answered `410 Gone` (`urn:bjjeire:directory-closed`) for release 2.0.0 and were then removed (tasks.md T055): they answer as any address that never existed. Spec 007 slice 1 gave `/api/v1/competition` to the competitions feature (`#9161`), including `GET /api/v1/competition/academies?q=`. `GET /api/v1/featureflag` lists `Competitions` and `Merch` only (`#9162`).
-**SPA routes**: `/directory-closed` (the closure page); `/gyms/*`, `/events/*`, `/stores/*` redirect there; `/` and unknown paths go to the first of `/competitions`, `/shop`, `/about` that is on.
-**Feature flags**: none of its own. The Competitions page follows the `Competitions` flag (`#9162`); Shop follows `Merch`. The directory's flags (`BjjEvents`, `Gyms`, `Stores`, `GymsMap`, `EventsMap`, and the directory's own `Competitions` switch) are removed.
+**API**: `/api/v1/gym`, `/api/v1/bjjevent` and `/api/v1/store` answered `410 Gone` (`urn:bjjeire:directory-closed`) for release 2.0.0 and were then removed (tasks.md T055): they answer as any address that never existed. Spec 007 slice 1 gave `/api/v1/competition` to the competitions feature (`#9161`), including `GET /api/v1/competition/academies?q=`. `GET /api/v1/featureflag` lists `Competitions` and `Merch` only (`#9162`). Outside the `local` profile the API refuses to start without `bjjeire.organisation` name, slug, public URL and contact email (`#9142`). Order and sign-up mails and Stripe return URLs use those settings (`#9140`).
+**SPA routes**: `/directory-closed` (the closure page); `/gyms/*`, `/events/*`, `/stores/*` redirect there; `/` and unknown paths, including `/about`, go to the first of `/competitions` and `/shop` that is on, otherwise `/unavailable` (`#9008`, `#9163`). `/config.json` is public runtime configuration (`#9141`, `#9142`).
+**Feature flags**: none of its own. The Competitions page follows the `Competitions` flag (`#9162`); Shop follows `Merch`. The directory's flags (`BjjEvents`, `Gyms`, `Stores`, `GymsMap`, `EventsMap`, and the directory's own `Competitions` switch) are removed. Both off, or a switch list that fails to load, shows `/unavailable` (`#9163`).
 **Acceptance**: `bjjeire-tests/specs/features/platform.md` (scenarios written; not yet automated)
-**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016`, provisional). Overlay: [specs/stc/platform/](../stc/platform/spec.md)
+**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for the retired directory; `#9140`–`#9142` and `#9163` for runtime branding). Overlay: [specs/stc/platform/](../stc/platform/spec.md)
 
 BJJ Éire began as a directory of other people's gyms, events, competitions and
 stores in Ireland. It now runs its own competitions and sells its own merch,
@@ -22,18 +22,18 @@ explain what happened, and the data is kept in an archive.
 
 ## User Story 1 — The site no longer shows the directory (P1)
 
-1. **`#9001`**: **Given** a visitor on any page, **When** they look at the navigation, **Then** there's no entry for Gyms or Events. Competitions shows while `Competitions` is on, Shop while `Merch` is on, and About always.
+1. **`#9001`**: **Given** a visitor on any page, **When** they look at the navigation, **Then** there's no entry for Gyms, Events or About. Competitions shows while `Competitions` is on, and Shop while `Merch` is on.
 2. **`#9003`**: **Given** published BJJ Éire competitions and merch, **When** a visitor opens Competitions or Shop, **Then** they see only BJJ Éire's own competitions or merch, and sign-up and checkout work as before.
 3. **`#9006`**: **Given** Competitions, **When** a visitor opens it, **Then** there's no list of other organisers' competitions and no search over them. The page shows BJJ Éire competitions, earliest first, or "No Competitions Found" when none are upcoming, or an error with a retry when they can't be loaded.
 4. **`#9007`**: **Given** Shop, **When** a visitor opens it, **Then** there's no list of other stores and no store search. The page shows merch, or only its heading when no product is published (`#6003`).
-5. **`#9008`**: **Given** a visitor opens `/` or an unknown address, **When** the site decides where to send them, **Then** they land on Competitions, Shop or About, whichever comes first among those switched on, never on a retired page.
+5. **`#9008`**: **Given** a visitor opens `/` or an unknown address (including `/about`), **When** the site decides where to send them, **Then** they land on Competitions or Shop, whichever comes first among those switched on, and otherwise on `/unavailable`. Never on a retired page, and never on an About page.
 
 ## User Story 2 — Old links and search results land somewhere useful (P1)
 
 1. **`#9002`**: **Given** an old link to Gyms, Events or Stores, or anything under them, **When** a visitor follows it, **Then** they land on `/directory-closed`, which says "The BJJ Éire directory has closed" and links to Competitions and Shop. The old entry is replaced, so Back skips it. It works whichever switches are on.
 2. **`#9009`**: **Given** an old link to Shop with a directory search or page in it, **When** a visitor follows it, **Then** they land on `/shop` without the directory's search or paging (any other query, such as a campaign tag, is kept), and see no error.
-3. **`#9005`**: **Given** the site map and the instructions to search engines, **When** they're read, **Then** the site map lists `/`, `/competitions`, `/shop` and `/about` only, and the closure page and the old addresses are marked not to be indexed (a `robots` meta tag on the page and an `X-Robots-Tag: noindex` header from the web server).
-4. **`#9010`**: **Given** the closure page, **When** a visitor opens it in the light, dark or competition theme or on a phone, **Then** it's readable. It links to Competitions and Shop only while each is on, and always to About.
+3. **`#9005`**: **Given** the site map and the instructions to search engines, **When** they're read, **Then** the site map lists `/`, `/competitions` and `/shop` only. It does not list `/about` or `/unavailable`. The closure page and the old addresses are marked not to be indexed (a `robots` meta tag on the page and an `X-Robots-Tag: noindex` header from the web server).
+4. **`#9010`**: **Given** the closure page, **When** a visitor opens it in the light, dark or competition theme or on a phone, **Then** it's readable. It links to Competitions and Shop only while each is on, and it does not link to About.
 
 ## User Story 3 — Programs that called the directory are told it's gone (P2)
 
@@ -51,9 +51,18 @@ explain what happened, and the data is kept in an archive.
 1. **`#9015`**: **Given** the release that retires the directory, **When** it's prepared, **Then** an archive of every gym, event, directory competition and store exists, and its counts match the live data at that moment ([docs/directory-archive.md](../../docs/directory-archive.md)).
 2. **`#9016`**: **Given** the archive exists and a later release confirms nothing reads the directory data, **When** the organiser removes the live copies, **Then** the archive remains and can be restored. The drop script refuses to run without an archive record.
 
+## User Story 6 — The site wears the organisation's name (P1)
+
+Spec 007 slice 2 ([ADR-0026](../../docs/adr/0026-runtime-spa-config-and-tenant-branding.md)). One frontend image. The public file `GET /config.json` carries `organisationName`, `logoUrl`, `faviconUrl`, `contactEmail`, `appUrl` and `apiUrl` (the origin in front of `/api/v1`; empty when the page and the API share a host), plus the public athlete, staff-issuer, social, beacon and local-sign-in settings. No secret. A missing file falls back to the Vite development variables. A file that is present but missing the organisation name or contact email, or that carries an invalid URL or email, is rejected.
+
+1. **`#9140`**: **Given** an organisation's name and logo, **When** a visitor opens its site, **Then** the header, page titles and emails show that name, and nothing says "BJJ Éire" unless that is the configured name. When no logo is set, the header shows the name and no image. Order and sign-up mails use the configured sender name and organisation name. Stripe return URLs use `bjjeire.organisation.public-url`.
+2. **`#9141`**: **Given** a valid `/config.json`, **When** the site starts, **Then** the header, the document title and the footer contact use `organisationName`, `logoUrl` and `contactEmail`. Copy written with `{orgName}` is filled with the organisation name.
+3. **`#9142`**: **Given** `/config.json` is missing the organisation name or contact email, or a URL or email in it is not valid, **When** the browser loads it, **Then** the visitor sees a configuration error and nothing else. Outside the `local` profile the API refuses to start when the organisation name, slug, public URL or contact email is missing or not valid, and the failure names the property. An absent logo or favicon does not stop the site. A logo or favicon that is present but not a valid URL does.
+4. **`#9163`**: **Given** competitions and the shop are both switched off, or the switch list fails to load, **When** a visitor opens the home address, **Then** they see a short page at `/unavailable` that only says the site is unavailable. The menu and the site map have no About entry. `/about` is an unknown address. The closure page does not link to About.
+
 ## Edge cases
 
-- Both BJJ Éire competitions and merch switched off: `/` lands on About; the closure page still opens, linking to About only.
+- Both competitions and merch switched off, or the switch list fails to load: `/` and an unknown address land on `/unavailable`. The page does not tell an organisation story and is not in the site map. The closure page still opens, with no About link (`#9163`, `#9010`).
 - A saved academy whose directory gym no longer exists: the stored name is shown as stored.
 - Two directory gyms with the same name now count as one academy; the organiser can split them with the team tools.
 - The site map is a static file that lists `/competitions` and `/shop`. It is right only while both are on, so production switches competitions and merch on together; an environment with one of them off lists a page that redirects (`#9005`).
@@ -61,4 +70,4 @@ explain what happened, and the data is kept in an archive.
 
 ## Out of scope
 
-Organisations, locations, staff logins, Stripe Connect (sub-records 007 onward); renaming the BJJ Éire competitions package or routes; using the archive.
+Locations, staff logins, Stripe Connect, and running the scheduled work once across several copies (later slices of spec 007). Using the directory archive. The competitions rename shipped in spec 007 slice 1.

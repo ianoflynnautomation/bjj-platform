@@ -1,4 +1,4 @@
-import { AboutPage, features } from '@/config/features'
+import { UnavailablePage, features } from '@/config/features'
 import { paths } from '@/config/paths'
 import { logger } from '@/lib/logger'
 import type { PreloadableComponent } from '@/lib/lazy-with-preload'
@@ -10,8 +10,8 @@ function componentForPath(pathname: string): PreloadableComponent | undefined {
   if (pathname === paths.home.path) {
     return features[0].Component
   }
-  if (pathname === paths.about.path) {
-    return AboutPage
+  if (pathname === paths.unavailable.path) {
+    return UnavailablePage
   }
   return features.find(feature => feature.path === pathname)?.Component
 }

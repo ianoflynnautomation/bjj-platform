@@ -46,9 +46,20 @@ export const FooterTestIds = {
   ROOT: 'footer',
   QUICK_LINKS_HEADING: 'footer-quick-links-heading',
   QUICK_LINK: 'footer-quick-link',
+  CONTACT: 'footer-contact',
   COPYRIGHT: 'footer-copyright',
   GITHUB_LINK: 'footer-github-link',
   GITHUB_STARS: 'footer-github-stars',
+}
+
+export const UnavailablePageTestIds = {
+  PAGE: 'unavailable-page',
+  HEADING: 'unavailable-heading',
+}
+
+export const ConfigurationErrorTestIds = {
+  PAGE: 'configuration-error-page',
+  HEADING: 'configuration-error-heading',
 }
 
 export const SupportModalTestIds = {

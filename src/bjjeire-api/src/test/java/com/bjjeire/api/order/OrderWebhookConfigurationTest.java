@@ -60,6 +60,7 @@ class OrderWebhookConfigurationTest {
                 new BjjEireProperties.Stripe("sk_test_real", "whsec_real", "https://bjjeire.com", shopSecret),
                 null,
                 null,
+                null,
                 null);
     }
 }

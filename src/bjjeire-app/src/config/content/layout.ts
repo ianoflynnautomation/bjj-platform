@@ -1,6 +1,6 @@
 export const brand = {
-  name: 'BJJ Eire',
-  displayName: 'BJJ Éire',
+  name: '{orgName}',
+  displayName: '{orgName}',
 } as const
 
 export const navigation = {
@@ -15,6 +15,7 @@ export const navigation = {
 
 export const footer = {
   quickLinksTitle: 'Quick Links',
+  contactLabel: 'Contact',
   copyrightSuffix: 'All rights reserved.',
   githubTitle: 'Contribute',
   githubLinkLabel: 'View on GitHub',

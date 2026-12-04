@@ -22,7 +22,10 @@ class MailConfig {
         String host = environment.getProperty("spring.mail.host", "");
         JavaMailSender sender = host.isBlank() ? null : senders.getIfAvailable();
         if (sender != null) {
-            return new SmtpMailer(sender, properties.mail().from());
+            return new SmtpMailer(
+                    sender,
+                    OrganisationMail.fromHeader(
+                            properties.mail().from(), properties.organisation().mailSenderName()));
         }
         log.warn("No SMTP relay configured (spring.mail.host): mail is logged, not sent");
         return message -> log.info("Mail not sent, no relay configured: subject \"{}\"", message.subject());

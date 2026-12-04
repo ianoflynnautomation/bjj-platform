@@ -5,8 +5,8 @@ import Footer from '@/components/layout/footer'
 import { PageSuspenseFallback } from '@/components/layout/page-suspense-fallback'
 import { legacyRedirects, paths } from '@/config/paths'
 import {
-  AboutPage,
   DirectoryClosedPage,
+  UnavailablePage,
   features,
   featureSubRoutes,
 } from '@/config/features'
@@ -17,13 +17,13 @@ import {
 import '@/index.css'
 
 export function AppRoutes(): ReactElement {
-  // Flags are resolved before the first render (main.tsx → loadFeatureFlags).
+  // Flags are resolved before the first render (bootstrap → loadFeatureFlags).
   // The first paint is the final one, so a disabled route never mounts.
   const client = useFeatureFlagClient()
 
   const defaultPath =
     features.find(feature => isRequirementEnabled(client, feature.flag))
-      ?.path ?? paths.about.path
+      ?.path ?? paths.unavailable.path
 
   return (
     <Routes>
@@ -52,7 +52,7 @@ export function AppRoutes(): ReactElement {
         path={paths.directoryClosed.path}
         element={<DirectoryClosedPage />}
       />
-      <Route path={paths.about.path} element={<AboutPage />} />
+      <Route path={paths.unavailable.path} element={<UnavailablePage />} />
       <Route path="*" element={<Navigate to={defaultPath} replace />} />
     </Routes>
   )

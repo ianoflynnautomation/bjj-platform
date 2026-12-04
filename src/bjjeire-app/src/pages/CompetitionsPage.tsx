@@ -11,7 +11,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 const { errors, noData } = uiContent.competitions
 
 /**
- * Competitions: BJJ Éire's own upcoming competitions only, with no list of
+ * Competitions: this organisation's own upcoming competitions only, with no list of
  * other organisers' and no search over them (spec 006, #9006). When none is
  * upcoming it shows the page's empty state.
  */

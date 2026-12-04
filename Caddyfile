@@ -17,6 +17,7 @@
 		not path *.js *.css *.png *.jpg *.jpeg *.gif *.ico *.svg *.webp *.woff *.woff2 *.ttf *.eot *.wasm
 		not path /health
 		not path /api/*
+		not path /config.json
 	}
 	header @notAssets Cache-Control "no-cache"
 
@@ -33,6 +34,34 @@
 
 	handle /api/* {
 		reverse_proxy {$SERVICES_API_HTTP_0:http://api:80}
+	}
+
+	# Written by docker-entrypoint.sh under /tmp (the root filesystem is read-only in the cluster).
+	handle /config.json {
+		header Cache-Control "no-store"
+		header Content-Type "application/json"
+		root * /tmp
+		rewrite * /runtime-config.json
+		file_server
+	}
+
+	handle /sitemap.xml {
+		root * /tmp
+		rewrite * /runtime-sitemap.xml
+		file_server
+	}
+
+	handle /robots.txt {
+		root * /tmp
+		rewrite * /runtime-robots.txt
+		file_server
+	}
+
+	handle /site.webmanifest {
+		header Content-Type "application/manifest+json"
+		root * /tmp
+		rewrite * /runtime-site.webmanifest
+		file_server
 	}
 
 	handle {

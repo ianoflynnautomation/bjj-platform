@@ -89,6 +89,7 @@ class StripeConfigurationTest {
                 new BjjEireProperties.Stripe(key, webhookSecret, "https://bjjeire.com", ""),
                 null,
                 null,
+                null,
                 null);
     }
 

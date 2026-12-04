@@ -12,6 +12,7 @@ import {
 import SupportModal from '@/components/support/support-modal'
 import { BitcoinIcon } from '@/components/ui/icons/bitcoin-icon'
 import { GitHubIcon } from '@/components/ui/icons/github-icon'
+import { branding } from '@/config/branding'
 import { paths } from '@/config/paths'
 import { NavigationTestIds } from '@/constants/commonDataTestIds'
 import { AccountNavTestIds } from '@/constants/accountDataTestIds'
@@ -42,8 +43,9 @@ const Navigation = function Navigation(): JSX.Element {
     closeMobileMenu,
   } = useNavigationState()
   const { theme, cycleTheme } = useTheme()
-  // #7001: one account entry point while BJJ Éire competitions or merch is on, none while both are off.
+  // #7001: one account entry point while competitions or merch is on, none while both are off.
   const flags = useFeatureFlagClient()
+  const { organisationName, logoUrl } = branding()
   const showAccount = isRequirementEnabled(flags, ['Competitions', 'Merch'])
   // #8002: the admin area's only entry, for the organiser signed in in this browser, while the area exists.
   const organiserSignedIn = useAdminSignedIn()
@@ -97,7 +99,15 @@ const Navigation = function Navigation(): JSX.Element {
                   className="display-expanded text-xl font-bold sm:text-2xl text-fg transition-colors hover:text-primary-700 dark:hover:text-primary-300"
                   data-testid={NavigationTestIds.LOGO_LINK}
                 >
-                  {uiContent.brand.displayName}
+                  {logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt={organisationName}
+                      className="h-8 w-auto"
+                    />
+                  ) : (
+                    organisationName
+                  )}
                 </Link>
               </div>
               <DesktopNavLinks />

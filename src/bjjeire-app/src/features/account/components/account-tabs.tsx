@@ -15,8 +15,8 @@ const activeClass =
 const inactiveClass = 'text-fg-muted hover:bg-surface-solid hover:text-fg'
 
 /**
- * The account's sections (#7002): details always, sign-ups while BJJ Éire
- * competitions are on, orders while merch is on.
+ * The account's sections (#7002): details always, sign-ups while competitions
+ * are on, orders while merch is on.
  */
 export const AccountTabs = function AccountTabs(): JSX.Element {
   const signUps = useFeatureFlag('Competitions')

@@ -1,6 +1,6 @@
 // The organiser's account tools (specs/features/accounts.md User Story 7).
 export const accountAdmin = {
-  documentTitle: 'Accounts | BJJ Éire',
+  documentTitle: 'Accounts | {orgName}',
   heading: 'Accounts',
   intro:
     'Answer a request to see or delete an account. Search by the whole email address the request came from.',

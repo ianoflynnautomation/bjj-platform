@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { firstFeature, secondFeature, about, warn } = vi.hoisted(() => ({
+const { firstFeature, secondFeature, unavailable, warn } = vi.hoisted(() => ({
   firstFeature: vi.fn<() => Promise<void>>(),
   secondFeature: vi.fn<() => Promise<void>>(),
-  about: vi.fn<() => Promise<void>>(),
+  unavailable: vi.fn<() => Promise<void>>(),
   warn: vi.fn(),
 }))
 
@@ -12,7 +12,7 @@ vi.mock('@/config/features', () => ({
     { path: '/events', Component: { preload: firstFeature } },
     { path: '/gyms', Component: { preload: secondFeature } },
   ],
-  AboutPage: { preload: about },
+  UnavailablePage: { preload: unavailable },
 }))
 
 vi.mock('@/lib/logger', () => ({ logger: { warn } }))
@@ -21,7 +21,7 @@ const { preloadRoute, ROUTE_PRELOAD_TIMEOUT_MS } =
   await import('@/config/route-preload')
 
 beforeEach(() => {
-  for (const preload of [firstFeature, secondFeature, about]) {
+  for (const preload of [firstFeature, secondFeature, unavailable]) {
     preload.mockReset()
     preload.mockResolvedValue()
   }
@@ -46,10 +46,10 @@ describe('preloadRoute', () => {
     expect(firstFeature).toHaveBeenCalledOnce()
   })
 
-  it('given the about path, when preloading, then the about chunk is loaded', async () => {
-    await preloadRoute('/about')
+  it('given the unavailable path, when preloading, then that chunk is loaded', async () => {
+    await preloadRoute('/unavailable')
 
-    expect(about).toHaveBeenCalledOnce()
+    expect(unavailable).toHaveBeenCalledOnce()
   })
 
   it('given an unknown path, when preloading, then nothing is loaded and it resolves', async () => {
@@ -57,7 +57,7 @@ describe('preloadRoute', () => {
 
     expect(firstFeature).not.toHaveBeenCalled()
     expect(secondFeature).not.toHaveBeenCalled()
-    expect(about).not.toHaveBeenCalled()
+    expect(unavailable).not.toHaveBeenCalled()
   })
 
   it('given a chunk that fails to load, when preloading, then it resolves so the app can still render', async () => {

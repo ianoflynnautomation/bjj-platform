@@ -1,5 +1,6 @@
 import type { JSX } from 'react'
 import { Link } from 'react-router'
+import { branding } from '@/config/branding'
 import { env } from '@/config/env'
 import { FooterTestIds } from '@/constants/commonDataTestIds'
 import { uiContent } from '@/config/ui-content'
@@ -17,6 +18,7 @@ const Footer = function Footer({
   const rootTestId = dataTestIdFromProp ?? FooterTestIds.ROOT
   const { stars } = useGitHubRepo(env.GITHUB_URL || undefined)
   const navItems = useNavItems()
+  const { contactEmail } = branding()
 
   return (
     <footer
@@ -77,6 +79,18 @@ const Footer = function Footer({
             </div>
           )}
         </div>
+
+        {contactEmail && (
+          <p className="mt-8 text-center">
+            <a
+              href={`mailto:${contactEmail}`}
+              className="font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+              data-testid={FooterTestIds.CONTACT}
+            >
+              {uiContent.footer.contactLabel} {contactEmail}
+            </a>
+          </p>
+        )}
 
         <div className="mt-8 border-t border-hairline pt-8 text-center">
           <p

@@ -24,11 +24,13 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
 
     private final StripeClient client;
     private final boolean configured;
+    private final String organisationName;
 
     public StripeShopPaymentGateway(BjjEireProperties properties) {
         String key = properties.stripe().secretKey();
         this.configured = StripeSecrets.isConfigured(key);
         this.client = new StripeClient(configured ? key : "sk_unconfigured");
+        this.organisationName = properties.organisation().name();
     }
 
     @Override
@@ -38,7 +40,7 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
             Session session = client.v1()
                     .checkout()
                     .sessions()
-                    .create(checkoutParams(request), idempotent(request.idempotencyKey()));
+                    .create(checkoutParams(request, organisationName), idempotent(request.idempotencyKey()));
             return new CheckoutSession(session.getId(), session.getUrl());
         } catch (StripeException failed) {
             throw new PaymentGatewayException("Stripe refused the Checkout Session: " + failed.getMessage(), failed);
@@ -90,6 +92,14 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
         }
     }
 
+    /** The payment a shopper sees. The organisation name is the configured one, never a baked-in brand (#9140). */
+    static String paymentDescription(String organisationName, String number) {
+        if (organisationName == null || organisationName.isBlank()) {
+            return "Order " + number;
+        }
+        return organisationName + " order " + number;
+    }
+
     private static RequestOptions idempotent(String key) {
         return RequestOptions.builder().setIdempotencyKey(key).build();
     }
@@ -99,7 +109,7 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
      * checked goes to Stripe as the shipping address; Stripe's own address collection is not used, because it cannot
      * tell Northern Ireland from the rest of GB (research R3).
      */
-    static SessionCreateParams checkoutParams(ShopCheckoutRequest request) {
+    static SessionCreateParams checkoutParams(ShopCheckoutRequest request, String organisationName) {
         String currency = request.currency().toLowerCase(Locale.ROOT);
         DeliveryAddressDto address = request.address();
         SessionCreateParams.Builder builder = SessionCreateParams.builder()
@@ -112,7 +122,7 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
                 .setSuccessUrl(request.successUrl())
                 .setCancelUrl(request.cancelUrl())
                 .setPaymentIntentData(SessionCreateParams.PaymentIntentData.builder()
-                        .setDescription("BJJ Éire order " + request.number())
+                        .setDescription(paymentDescription(organisationName, request.number()))
                         .putMetadata(StripeMetadata.KIND, StripeMetadata.KIND_ORDER)
                         .putMetadata("orderId", request.orderId())
                         .setShipping(SessionCreateParams.PaymentIntentData.Shipping.builder()

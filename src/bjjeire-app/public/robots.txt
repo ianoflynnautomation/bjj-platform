@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bjjeire.com/sitemap.xml
+Sitemap: https://example.invalid/sitemap.xml

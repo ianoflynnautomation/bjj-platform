@@ -1,6 +1,6 @@
-/** Shop: BJJ Éire merch (spec 006, #9007). */
+/** Shop: {orgName} merch (spec 006, #9007). */
 export const shop = {
-  documentTitle: 'Shop | BJJ Éire',
+  documentTitle: 'Shop | {orgName}',
   pageTitle: {
     all: 'Shop',
   },
