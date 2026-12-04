@@ -97,7 +97,7 @@ _GATE: must pass before research. Re-checked after design._
 | Principle IV: test-first, deterministic tests | **Pass, with an advisory tier** | AI safety tests are deterministic and gate PRs. Model-quality tests run advisory, outside the aggregator, as ADR-0005 does for flakes (ADR-0030) |
 | A new external dependency on an AI model provider | **Needs an ADR** | ADR-0029. Organisation data stays in its region (FR-077) |
 
-**Gate result**: passes, provided ADR-0021 to ADR-0030 and constitution amendment **1.5.0** (which adds principle VI, "AI acts as the user") are merged **before** the first `/build-feature` of sub-record 007. Sub-record 006 (retiring the directory) shipped as release 2.0.0 with ADR-0020 and the constitution patch 1.4.1, which changed no principle.
+**Gate result**: passes, provided each sub-record's decisions are merged before its first `/build-feature`: ADR-0021 to ADR-0026 and constitution amendment **1.5.0** (principles II and V, the frontend and cloud sections) before **007**; ADR-0027 (release rings) before **008**; ADR-0028 (offline competition-day commands) before **009**; ADR-0029, ADR-0030 and amendment **1.6.0** (which adds principle VI, "AI acts as the user") before **012**. Sub-record 006 shipped as release 2.0.0 with ADR-0020 and the constitution patch 1.4.1, which changed no principle. (Aligned 2026-12-04: the gate had asked for all ten ADRs and principle VI before 007, while the delivery table needs only 0021–0026 for it, and ADR-0029 depends on 012's provider spike.)
 
 **Post-design re-check (after Phase 1)**:
 - `data-model.md` keeps one database per tenant and stores no cross-tenant data outside the control plane.
@@ -121,7 +121,7 @@ _GATE: must pass before research. Re-checked after design._
 | 0029 | AI-native foundation: tools from `x-ai-tool` OpenAPI markings, the assistant uses the caller's token, proposal + confirmation for writes, an MCP endpoint per tenant, a regional Claude provider, metering per organisation | New principle VI |
 | 0030 | AI tests: deterministic safety tests gate PRs; model-quality tests are advisory and nightly | Extends 0005's advisory pattern |
 
-Each needs a row in the `AGENTS.md` table. Constitution amendment 1.5.0 updates principles II and V and the cloud section, and gives the migration line for in-flight specs: "004 finishes as single-tenant; its account becomes the athlete account in 007".
+Each needs a row in the `AGENTS.md` table. Constitution amendment 1.5.0 updates principles II and V and the frontend and cloud sections, and gives the migration line for in-flight specs: "004 finishes as single-tenant; its account becomes the athlete account in 007". Amendment 1.6.0 adds principle VI with ADR-0029 and ADR-0030, before 012.
 
 ## Delivery: sub-records
 

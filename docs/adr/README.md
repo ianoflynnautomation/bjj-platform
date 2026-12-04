@@ -30,6 +30,12 @@ and flipping the old one's status — not editing it.
 | [0018](0018-order-access-key-kept-until-confirmed.md) | An order's access key is kept until the order is confirmed, so the confirmation mail can link to it | Superseded by [0019](0019-one-account-orders-read-through-it.md) |
 | [0019](0019-one-account-orders-read-through-it.md) | One BJJ Éire account for competitions and merch; orders are read only through it | Accepted |
 | [0020](0020-retire-the-irish-directory.md) | Retire the Irish directory; Competitions and Shop are BJJ Éire's own, old links land on a closure page | Accepted |
+| [0021](0021-control-plane-second-deployable.md) | A control plane as a second deployable; the tenant API stays single-tenant | Proposed |
+| [0022](0022-namespace-and-database-per-organisation.md) | A namespace per organisation on a regional cluster, a database per organisation on a regional replica set | Proposed |
+| [0023](0023-platform-athlete-identity.md) | One platform-wide athlete identity; the athlete–organisation index in the control plane | Proposed |
+| [0024](0024-per-tenant-staff-issuer.md) | A per-tenant staff issuer with passkeys and one-time links; location-scoped roles; Entra for operators only | Proposed |
+| [0025](0025-stripe-connect-standard-direct-charges.md) | Stripe Connect Standard with direct charges and an application fee; Connect events forwarded by id and fetched by the tenant | Proposed |
+| [0026](0026-runtime-spa-config-and-tenant-branding.md) | Runtime SPA config and tenant branding | Proposed |
 
 ## Adding one
 
