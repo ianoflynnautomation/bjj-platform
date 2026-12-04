@@ -314,7 +314,7 @@ They are kept small, and they hold no member data.
   - **Giving the model a service account**: it would bypass role checks.
   - **Hand-written tools per feature**: they drift from the API.
   - **Letting the model transform every import row**: costly, slow, and it sends all member data to the model.
-- **Constitution**: amendment 1.5.0 adds principle **VI. AI acts as the user**: every capability is a typed tool from the API, the assistant uses the caller's own token, every write needs confirmation, and organisation data stays in its region. ADR-0029 covers the provider, regions, tools and confirmation. ADR-0030 covers the AI test split between a PR gate and advisory runs.
+- **Constitution**: amendment 1.6.0 (before sub-record 012) adds principle **VI. AI acts as the user**: every capability is a typed tool from the API, the assistant uses the caller's own token, every write needs confirmation, and organisation data stays in its region. ADR-0029 covers the provider, regions, tools and confirmation. ADR-0030 covers the AI test split between a PR gate and advisory runs.
 
 ## Deferred
 

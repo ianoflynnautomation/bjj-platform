@@ -25,6 +25,15 @@ domain, mapper, validator, and repository together. Shared code lives only in
 `common`, `audit`, `web`, `config`, and `seeder`. New backend types go in their
 feature package. See ADR-0001.
 
+From sub-record 007 there are two deployables. The tenant API
+(`src/bjjeire-api`) stays single-tenant: one deployment and one database per
+organisation, so no query filters by tenant. The control plane
+(`src/bjjeire-platform`, ADR-0021) holds only cross-tenant data: the
+organisation registry, plans, provisioning, the operator console, Stripe
+Connect routing, the public competition catalogue and the athlete index. It
+never holds member, competitor or order data, and no tenant image contains its
+routes.
+
 ### III. Contracts are artifacts, not comments
 
 The served OpenAPI document and the SPA Pact file are published to GHCR and
@@ -83,6 +92,25 @@ not by read-only mode.
 Feature flags fail closed: a failed flag fetch redirects feature routes to
 `/about`. Agents must not "fix" that by stubbing flags in production code.
 
+From sub-record 007, three issuers replace the single admin identity, and none
+grants another's authority:
+
+- **Staff** sign in to their own organisation's tenant, which is their issuer
+  (passkeys or a one-time link; ADR-0024). Roles are owner, manager, coach and
+  front desk, organisation-wide or scoped to locations; a location-scoped role
+  never reads another location's records. The staff issuer becomes the
+  catch-all for writes not named above.
+- **Athletes** sign in with the one platform athlete identity (ADR-0023), which
+  replaces the account issuer and still maps to `ROLE_ACCOUNT` and nothing else.
+- **Operators** sign in to the control plane with Entra only. Their access to a
+  tenant is a time-boxed, audited grant from the control plane, never a standing
+  login (ADR-0021, ADR-0024).
+
+Stripe Connect events reach a tenant only as an event id forwarded by the
+control plane on `/internal/v1/*`; the tenant fetches the event from Stripe
+before acting, so the forward alone confirms nothing (ADR-0025). Internal routes
+are reachable only from the platform namespace.
+
 ## Additional Constraints
 
 ### Data
@@ -100,7 +128,10 @@ Feature flags fail closed: a failed flag fetch redirects feature routes to
   `src/bjjeire-app/src/index.css`. `PageLayout` stays transparent.
 - All user-visible strings live in `src/bjjeire-app/src/config/ui-content.ts`.
 - Data test IDs live in `src/bjjeire-app/src/constants/*DataTestIds.ts`.
-- `VITE_APP_*` values are baked at image build time (ADR-0006).
+- `VITE_APP_*` values are baked at image build time (ADR-0006) until sub-record
+  007 ships. Then one image serves every organisation and reads its public
+  configuration from `/config.json` at runtime (ADR-0026, superseding ADR-0006).
+  Neither holds a secret.
 
 ### Delivery
 
@@ -117,6 +148,14 @@ commands that assume `azure.yaml` + Bicep + Container Apps do **not** apply
 as-is. Deploy is Flux reconciliation from `bjjeire-gitops`. Local verify is
 `docker-compose` / minikube, not Azurite. Document Azure topology in
 `specs/system-architecture.md`; do not generate a parallel stack.
+
+From sub-record 007 (ADR-0022): one production cluster per region, a namespace
+per organisation rendered by a Flux `ResourceSet`, and one MongoDB replica set
+per region (Percona Operator, Percona Backup for MongoDB) holding one database
+and one database user per organisation. MongoDB stays in-cluster and stays a
+replica set. Tenant isolation is the namespace, the network policies and the
+database credentials, never a tenant id in a query. Money goes to each gym's own
+Stripe Connect account (ADR-0025); the platform never holds it.
 
 ## Development Workflow
 
@@ -184,4 +223,18 @@ the read-only-mode clause that named the directory; the admin catch-all
 stays for the remaining admin writes. Migration: in-flight specs no longer
 reference gym, event, store or the competition directory.
 
-**Version**: 1.4.1 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-12-03
+### Amendment 1.5.0 (2026-12-04)
+
+The platform (spec 005), ahead of sub-record 007. Principle II gains the
+control plane as a second deployable and keeps the tenant API single-tenant
+(ADR-0021). Principle V gains the per-tenant staff issuer with location-scoped
+roles, the platform athlete identity and Entra for operators only (ADR-0023,
+ADR-0024), and Connect events forwarded by id and fetched from Stripe
+(ADR-0025). The frontend section moves `VITE_APP_*` to runtime configuration
+(ADR-0026); the cloud section records a namespace and database per organisation
+(ADR-0022). Each platform rule applies as sub-record 007 ships; today's rules
+hold until then. Migration for in-flight specs: 004 finishes as single-tenant;
+its account becomes the athlete account in 007. Principle VI ("AI acts as the
+user") follows as amendment 1.6.0, with ADR-0029 and ADR-0030, before sub-record 012.
+
+**Version**: 1.5.0 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-12-04
