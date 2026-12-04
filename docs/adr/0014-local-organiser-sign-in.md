@@ -1,6 +1,6 @@
 # ADR-0014: Local development signs the organiser in without Entra
 
-- **Status:** Accepted
+- **Status:** Accepted; its scope is superseded by [ADR-0024](0024-per-tenant-staff-issuer.md) as sub-record 007 ships: local sign-in becomes the staff issuer's development mode
 - **Note (2026-11-16):** renamed by [ADR-0015](0015-bjjeire-competitions-inside-competitions.md). The decision stands; the feature, package, routes, flag and collections it names now use the BJJ Éire competition names.
 - **Note (2026-11-29):** renamed by [ADR-0019](0019-one-account-orders-read-through-it.md). The local competitor sign-in is now the local account sign-in: `POST /api/v1/local-sign-in/account`, `LocalSignInTokens.ACCOUNT_ISSUER`, `lib/account-auth.ts`. The decision stands.
 - **Date:** 2026-11-14
