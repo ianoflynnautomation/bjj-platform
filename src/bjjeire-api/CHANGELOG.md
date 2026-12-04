@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v0.1.45...api-v2.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* retire the Irish directory ([#309](https://github.com/ianoflynnautomation/bjj-platform/issues/309))
+
+### Features
+
+* retire the Irish directory ([#309](https://github.com/ianoflynnautomation/bjj-platform/issues/309)) ([c33ffbc](https://github.com/ianoflynnautomation/bjj-platform/commit/c33ffbc03292edd52c6025d40a337f84f2d9d732))
+
 ## [0.1.45](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.44...api-v0.1.45) (2026-12-03)
 
 
