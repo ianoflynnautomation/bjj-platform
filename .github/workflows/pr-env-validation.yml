@@ -81,7 +81,7 @@ jobs:
         with:
           persist-credentials: false
       - id: changes
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/detect-changes@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/detect-changes@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
         with:
           filters: .github/path-filters.yml
       - id: preview
@@ -130,9 +130,9 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
-      image-name: bjjeire-api
+      image-name: bjj-platform-api
       dockerfile: ./src/bjjeire-api/Dockerfile
       context: ./src/bjjeire-api
       platforms: linux/arm64
@@ -141,9 +141,9 @@ jobs:
       attest: false
       tags: |
         type=raw,value=pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
-      cache-scope: bjjeire-api-arm64
+      cache-scope: bjj-platform-api-arm64
       labels: |
-        org.opencontainers.image.title=bjjeire-api
+        org.opencontainers.image.title=bjj-platform-api
 
   build_frontend_image:
     if: needs.detect_changes.outputs.mode == 'deploy'
@@ -155,9 +155,9 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
-      image-name: bjjeire-frontend
+      image-name: bjj-platform-frontend
       dockerfile: ./src/bjjeire-app/Dockerfile
       platforms: linux/arm64
       runs-on: ubuntu-24.04-arm
@@ -165,9 +165,9 @@ jobs:
       attest: false
       tags: |
         type=raw,value=pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
-      cache-scope: bjjeire-frontend-arm64
+      cache-scope: bjj-platform-frontend-arm64
       labels: |
-        org.opencontainers.image.title=bjjeire-frontend
+        org.opencontainers.image.title=bjj-platform-frontend
     secrets:
       SECRET_BUILD_ARGS: |
         VITE_APP_MSAL_CLIENT_ID=${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
@@ -190,9 +190,9 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
-      image-name: bjjeire-seeder
+      image-name: bjj-platform-seeder
       dockerfile: ./src/bjjeire-api/seeder.Dockerfile
       context: .
       platforms: linux/arm64
@@ -201,9 +201,9 @@ jobs:
       attest: false
       tags: |
         type=raw,value=pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
-      cache-scope: bjjeire-seeder-arm64
+      cache-scope: bjj-platform-seeder-arm64
       labels: |
-        org.opencontainers.image.title=bjjeire-seeder
+        org.opencontainers.image.title=bjj-platform-seeder
 
   wait_preview_ready:
     if: needs.detect_changes.outputs.mode == 'deploy'
@@ -222,7 +222,7 @@ jobs:
       namespace: ${{ steps.wait.outputs.namespace }}
     steps:
       - name: Log in to AKS
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/azure-aks-login@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/azure-aks-login@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -251,7 +251,7 @@ jobs:
 
       - name: Wait for HelmRelease Ready
         id: wait
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/flux-wait-helmrelease@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/flux-wait-helmrelease@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
         with:
           namespace: ${{ env.PREVIEW_NS }}
           name: bjj-eire
@@ -261,7 +261,7 @@ jobs:
 
       - name: Collect diagnostics
         if: failure()
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/collect-k8s-diagnostics@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/collect-k8s-diagnostics@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           namespace: ${{ env.PREVIEW_NS }}
           helm-release: bjj-eire
@@ -279,14 +279,14 @@ jobs:
       packages: read
       id-token: write
       pages: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/playwright-tests.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/playwright-tests.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
       app-env: staging
       base-url: ${{ needs.wait_preview_ready.outputs.base_url }}
       api-url: ${{ needs.wait_preview_ready.outputs.api_base_url }}
       env-vars: |
         PIN_CLUSTER_GATEWAY=true
-      test-repo: ianoflynnautomation/bjjeire-tests
+      test-repo: ianoflynnautomation/bjj-platform-tests
       test-tags: "@smoke|@acceptance"
       shard-total: 4
       playwright-projects: |
@@ -455,7 +455,7 @@ jobs:
 
       - name: Post PR env link
         if: steps.comment_body.outputs.skip != 'true'
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/sticky-comment@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/sticky-comment@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           marker: "<!-- pr-env-validation -->"
           body: ${{ steps.comment_body.outputs.body }}
@@ -476,7 +476,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Post removal comment
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/sticky-comment@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/sticky-comment@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           marker: "<!-- pr-env-validation -->"
           issue-number: ${{ github.event.pull_request.number }}
@@ -523,7 +523,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/flux-ephemeral-teardown.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/flux-ephemeral-teardown.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
       env-id: pr-${{ github.event.pull_request.number }}
       cluster-resource-group: ${{ vars.AKS_RESOURCE_GROUP }}

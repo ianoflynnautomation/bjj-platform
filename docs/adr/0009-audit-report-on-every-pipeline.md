@@ -67,7 +67,7 @@ Retention encodes the audience: **14 days for PR reports, 90 days for main**.
   They are cheap and run in parallel, but they are surface area to maintain.
 - Adding a test source means adding a `package_*` job and its glob mapping, or
   its results silently never appear in the report.
-- The report's schema is defined by `bjjeire-ci-templates`, so changes to it
+- The report's schema is defined by `bjj-platform-ci-templates`, so changes to it
   land through that repository's SHA pin.
 
 ## Alternatives considered

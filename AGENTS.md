@@ -115,5 +115,5 @@ Detail is in `.claude/rules/`. These hold on every harness:
 Detail is in `.claude/rules/github-actions.md` and [docs/ci-cd.md](docs/ci-cd.md).
 
 - A job gates nothing until it is in `pr_complete.needs` or `main_complete.needs`. `atest_analyze` stays out. `java_api_image` is narrower than `java_api`.
-- SHA-pin every action. Template pins: `bjjeire-ci-templates` v1.6.2, and `node-build-test.yml` at `f69cd6a`.
+- SHA-pin every action. Template pins: `bjj-platform-ci-templates` v1.6.2, and `node-build-test.yml` at `f69cd6a`.
 - This repo publishes images and contracts. Flux deploys them from `bjjeire-gitops`. Tags: `api-v*`, `frontend-v*`. Commits: `feat:`, `fix:`, `feat!:`.

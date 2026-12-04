@@ -16,7 +16,7 @@ let Flux reconcile.
 
 ## Phase 1 — CI and artifact readiness
 
-- [ ] Push `bjjeire-ci-templates` with `maven-build-test.yml`; re-pin the
+- [ ] Push `bjj-platform-ci-templates` with `maven-build-test.yml`; re-pin the
       `@main` references in `ci-pr.yml` / `ci-main.yml` to the new commit SHA
       (search for `TODO: re-pin`).
 - [ ] Merge the Java CI changes; confirm on a PR touching `src/bjjeire-api/**`

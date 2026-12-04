@@ -83,7 +83,7 @@ jobs:
         with:
           persist-credentials: false
       - id: changes
-        uses: ianoflynnautomation/bjjeire-ci-templates/actions/detect-changes@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/detect-changes@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
         with:
           filters: .github/path-filters.yml
 
@@ -104,13 +104,13 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
-      image-name: bjjeire-api
+      image-name: bjj-platform-api
       dockerfile: ./src/bjjeire-api/Dockerfile
       context: ./src/bjjeire-api
       platforms: ${{ inputs.platforms || 'linux/amd64,linux/arm64' }}
-      cache-scope: bjjeire-api
+      cache-scope: bjj-platform-api
       push: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
       tags: |
         type=sha,format=short
@@ -118,7 +118,7 @@ jobs:
         type=semver,pattern={{version}}
         type=semver,pattern={{major}}.{{minor}}
       labels: |
-        org.opencontainers.image.title=bjjeire-api
+        org.opencontainers.image.title=bjj-platform-api
         org.opencontainers.image.description=BjjEire Spring Boot 4 Java 25 API
         org.opencontainers.image.vendor=BjjEire
         org.opencontainers.image.licenses=MIT
@@ -141,12 +141,12 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
-      image-name: bjjeire-frontend
+      image-name: bjj-platform-frontend
       dockerfile: ./src/bjjeire-app/Dockerfile
       platforms: ${{ inputs.platforms || 'linux/amd64,linux/arm64' }}
-      cache-scope: bjjeire-frontend
+      cache-scope: bjj-platform-frontend
       push: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
       tags: |
         type=sha,format=short
@@ -154,7 +154,7 @@ jobs:
         type=semver,pattern={{version}}
         type=semver,pattern={{major}}.{{minor}}
       labels: |
-        org.opencontainers.image.title=bjjeire-frontend
+        org.opencontainers.image.title=bjj-platform-frontend
         org.opencontainers.image.description=BjjEire React 19 + Vite + Caddy frontend
         org.opencontainers.image.vendor=BjjEire
         org.opencontainers.image.licenses=MIT
@@ -190,13 +190,13 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
     with:
-      image-name: bjjeire-seeder
+      image-name: bjj-platform-seeder
       dockerfile: ./src/bjjeire-api/seeder.Dockerfile
       context: .
       platforms: ${{ inputs.platforms || 'linux/amd64,linux/arm64' }}
-      cache-scope: bjjeire-seeder
+      cache-scope: bjj-platform-seeder
       push: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
       tags: |
         type=sha,format=short
@@ -204,7 +204,7 @@ jobs:
         type=semver,pattern={{version}}
         type=semver,pattern={{major}}.{{minor}}
       labels: |
-        org.opencontainers.image.title=bjjeire-seeder
+        org.opencontainers.image.title=bjj-platform-seeder
         org.opencontainers.image.description=BjjEire MongoDB seeder
         org.opencontainers.image.vendor=BjjEire
         org.opencontainers.image.licenses=MIT

@@ -59,7 +59,7 @@ updates:
           - "@testing-library/*"
           - "@vitest/*"
 
-  # Composite actions now live in bjjeire-ci-templates, which runs its own
+  # Composite actions now live in bjj-platform-ci-templates, which runs its own
   # Dependabot over them — only this repo's workflows need scanning here.
   - package-ecosystem: github-actions
     directories:
@@ -73,8 +73,8 @@ updates:
       prefix: ci
     ignore:
       # Held on v1.6.2 in ci-pr.yml: v1.8.0's actionlint step fails posting reviewdog's check run (404).
-      # Remove once a bjjeire-ci-templates release fixes it.
-      - dependency-name: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/lint-workflows.yml
+      # Remove once a bjj-platform-ci-templates release fixes it.
+      - dependency-name: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/lint-workflows.yml
 
   - package-ecosystem: docker
     directory: /src/bjjeire-api

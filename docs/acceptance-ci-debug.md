@@ -3,10 +3,10 @@
 How to turn a red GitHub Actions job in the BJJ Éire acceptance pipelines into a
 cause, without re-running the whole matrix first.
 
-The Playwright suites live in [`bjjeire-tests`](https://github.com/ianoflynnautomation/bjjeire-tests).
-Reusable workflows live in [`bjjeire-ci-templates`](https://github.com/ianoflynnautomation/bjjeire-ci-templates).
-Preview environments are created by Flux in [`bjjeire-gitops`](https://github.com/ianoflynnautomation/bjjeire-gitops).
-Identities and GitHub OIDC secrets are owned by [`bjjeire-terraform-azurerm-aks`](https://github.com/ianoflynnautomation/bjjeire-terraform-azurerm-aks).
+The Playwright suites live in [`bjjeire-tests`](https://github.com/ianoflynnautomation/bjj-platform-tests).
+Reusable workflows live in [`bjj-platform-ci-templates`](https://github.com/ianoflynnautomation/bjj-platform-ci-templates).
+Preview environments are created by Flux in [`bjjeire-gitops`](https://github.com/ianoflynnautomation/bjj-platform-gitops).
+Identities and GitHub OIDC secrets are owned by [`bjjeire-terraform-azurerm-aks`](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks).
 
 Run `az` and `terraform` in that repo's dev container, and `kubectl` in the
 bjjeire-gitops or bjjeire-deploy dev container. This container has `gh` and
@@ -58,7 +58,7 @@ Confirm:
 ```bash
 az identity show -g rg-bjjeire-dev-sdc-01 -n uami-gha-prenv-dev-sdc --query clientId -o tsv
 terraform -chdir=/path/to/bjjeire-terraform-azurerm-aks output -raw gha_pr_env_identity_client_id
-gh secret list --repo ianoflynnautomation/bjjeire   # UpdatedAt older than the last AKS apply is a smell
+gh secret list --repo ianoflynnautomation/bjj-platform   # UpdatedAt older than the last AKS apply is a smell
 ```
 
 The federated credential subject for PR jobs is immutable OIDC:
@@ -86,7 +86,7 @@ Same teardown class of bug as 700016.
 
 ```bash
 terraform -chdir=bjjeire-terraform-azurerm-aks output -raw bjjeire_tests_client_secret \
-  | gh secret set AZURE_TESTS_CLIENT_SECRET --repo ianoflynnautomation/bjjeire
+  | gh secret set AZURE_TESTS_CLIENT_SECRET --repo ianoflynnautomation/bjj-platform
 ```
 
 Also refresh `AZURE_API_SCOPE` (`<api-audience>/.default`) if the API app was

@@ -1,10 +1,10 @@
 services:
   api:
-    image: ${GHCR_REGISTRY:-ghcr.io}/${GHCR_OWNER}/bjjeire-api:${API_IMAGE_TAG:-latest}
+    image: ${GHCR_REGISTRY:-ghcr.io}/${GHCR_OWNER}/bjj-platform-api:${API_IMAGE_TAG:-latest}
     pull_policy: always
     environment:
       SPRING_PROFILES_ACTIVE: "staging"
 
   frontend:
-    image: ${GHCR_REGISTRY:-ghcr.io}/${GHCR_OWNER}/bjjeire-frontend:${FRONTEND_IMAGE_TAG:-latest}
+    image: ${GHCR_REGISTRY:-ghcr.io}/${GHCR_OWNER}/bjj-platform-frontend:${FRONTEND_IMAGE_TAG:-latest}
     pull_policy: always

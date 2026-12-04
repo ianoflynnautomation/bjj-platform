@@ -2,7 +2,7 @@
 
 One document is the contract: the OpenAPI file the running API serves at
 `/v3/api-docs`. CI stores that file as
-`ghcr.io/<owner>/bjjeire-openapi-contract`. Every other check either compares
+`ghcr.io/<owner>/bjj-platform-openapi-contract`. Every other check either compares
 a new document with the last published one, generates a consumer from it, or
 parses a real response with a schema that came from it.
 
@@ -48,7 +48,7 @@ published `:latest`, not with the base branch's files.
    examples in `specs/database-contracts/`. Keep them in sync anyway.
 3. **Let the breaking-change job judge the document.**
    `check_openapi_breaking` runs `oasdiff` against
-   `ghcr.io/<owner>/bjjeire-openapi-contract:latest`. A red log lists each
+   `ghcr.io/<owner>/bjj-platform-openapi-contract:latest`. A red log lists each
    break. An additive field does not appear. A break you intend to ship is
    one line in [`contracts/openapi-accepted-breaks.txt`](../contracts/openapi-accepted-breaks.txt),
    copied from that log. The line must contain both the location and the
@@ -118,8 +118,8 @@ Pact consumer tests belong with the consumer:
 ## Pulling the published contract
 
 ```bash
-oras pull ghcr.io/ianoflynnautomation/bjjeire-openapi-contract:main -o contracts/openapi
-oras pull ghcr.io/ianoflynnautomation/bjjeire-web-pacts:main -o contracts/pacts
+oras pull ghcr.io/ianoflynnautomation/bjj-platform-openapi-contract:main -o contracts/openapi
+oras pull ghcr.io/ianoflynnautomation/bjj-platform-web-pacts:main -o contracts/pacts
 ```
 
 Use the OpenAPI file as the input to `gen:api-types` in the SPA and to

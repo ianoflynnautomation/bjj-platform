@@ -25,12 +25,12 @@ conventions a change must follow.
 - Repository instructions for these workflows are in `.github/aw/instructions.md`. Use the `agentic-workflows` skill to create, debug, or upgrade one
 
 ## Reuse
-- Shared jobs and composites come from `ianoflynnautomation/bjjeire-ci-templates` (`detect-changes`, `maven-build-test`, `node-build-test`, `docker-build-push`, `check-required-jobs`, `maven-openapi-export`, …). Do not recreate them under `.github/actions/`
+- Shared jobs and composites come from `ianoflynnautomation/bjj-platform-ci-templates` (`detect-changes`, `maven-build-test`, `node-build-test`, `docker-build-push`, `check-required-jobs`, `maven-openapi-export`, …). Do not recreate them under `.github/actions/`
 - Extract a local composite only with two or more callers or logic worth hiding
-- E2E comes from `ianoflynnautomation/bjjeire-tests`
+- E2E comes from `ianoflynnautomation/bjj-platform-tests`
 
 ## Pinning
-- Pin every third-party action and every `bjjeire-ci-templates` reference to a full commit SHA with a trailing version comment. Never `@main` or a bare tag
+- Pin every third-party action and every `bjj-platform-ci-templates` reference to a full commit SHA with a trailing version comment. Never `@main` or a bare tag
 - Dependabot bumps the SHAs weekly. Bump a template pin deliberately; the pins currently in use are listed in `AGENTS.md`
 
 ## Job naming

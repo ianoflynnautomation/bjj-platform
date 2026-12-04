@@ -40,7 +40,7 @@ fi
 ```
 
 So a frontend-only change promotes only the frontend and leaves
-`bjjeire-api:main` pointing where it was.
+`bjj-platform-api:main` pointing where it was.
 
 `promote_images` requires `build_push` to have succeeded and
 `acceptance_ephemeral` to be `success` **or** `skipped`.
