@@ -64,24 +64,6 @@ class MerchFeatureOffIT extends MongoIntegrationTest {
         }
     }
 
-    /** #6027: with merch off, the directory reads as it always did, with no account. */
-    @ParameterizedTest
-    @Tag("#6027")
-    @ValueSource(strings = {ApiRoutes.GYM, ApiRoutes.BJJ_EVENT, ApiRoutes.COMPETITION, ApiRoutes.STORE})
-    void shouldServeDirectoryListsToAnonymousVisitors(String route) {
-        assertThat(restTemplate.getForEntity(route, String.class).getStatusCode())
-                .isEqualTo(HttpStatus.OK);
-    }
-
-    /** Read-only mode still protects the store directory, even from the organiser. */
-    @Test
-    @Tag("#6027")
-    void shouldKeepAnsweringMethodNotAllowedForStoreDirectoryWrites() {
-        ResponseEntity<String> response = exchange(HttpMethod.POST, ApiRoutes.STORE, "integration-test-token");
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
-    }
-
     /** The feature flag endpoint tells the SPA merch is off. */
     @Test
     @Tag("#6026")

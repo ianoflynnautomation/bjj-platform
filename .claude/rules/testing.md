@@ -41,9 +41,9 @@ A bare `*.test.tsx` matches no project and never runs. Tests live in `__tests__/
 ```typescript
 import { renderWithProviders } from '@/testing/render-utils'
 
-const { user } = renderWithProviders(<GymsPage />, {
-  initialRoutes: ['/gyms'],
-  featureFlags: { Gyms: true },
+const { user } = renderWithProviders(<ShopPage />, {
+  initialRoutes: ['/shop'],
+  featureFlags: { Merch: true },
 })
 ```
 - It wraps a fresh `QueryClient`, `FeatureFlagProvider`, and `MemoryRouter`
@@ -53,13 +53,13 @@ const { user } = renderWithProviders(<GymsPage />, {
 ### API responses use MSW
 - Integration tests share the server in `@/testing/msw/server`. `setup-integration-tests.ts` starts it, resets handlers, and closes it. Do not call `setupServer`, `listen`, or `close` in a test file
 - An unhandled request fails the test (`onUnhandledFrame: 'error'`). The integration jsdom document URL is `http://localhost/` so API calls stay same-origin
-- Page tests use the feature helpers in `src/features/{feature}/testing/*-test-helpers.tsx` (`renderGymsPage`, `seedGyms`, `seedGymsError`). A new feature gets its `testing/` folder before its page tests
+- Page tests use the feature helpers in `src/features/{feature}/testing/*-test-helpers.tsx` (`renderShopPage`, `seedProducts`, `seedProductsError`). A new feature gets its `testing/` folder before its page tests
 - Override a response with `server.use(...)` and the helpers in `@/testing/utils/msw-helpers`. Build URLs with `testApiUrl(API_ROUTES.x)`, never a literal
 - Do not `vi.mock('@/lib/api-client')`
 
 ### Data and style
-- Test data comes from `src/testing/factories/` (`createGym`, `createPaginatedGyms`, …). Do not inline a DTO literal
-- Factories auto-increment IDs. The integration setup resets the counters; a unit test that depends on IDs calls `resetGymIdCounter()` in `beforeEach`
+- Test data comes from `src/testing/factories/` (`createProductSummary`, `createPaginatedProducts`, …). Do not inline a DTO literal
+- Factories auto-increment IDs. The integration setup resets the counters; a unit test that depends on IDs calls `resetProductIdCounter()` in `beforeEach`
 - Use `describe` + `it`, not `test`
 - Test IDs are the constants in `src/constants/*DataTestIds.ts`
 - No axe library is installed. Do not import `jest-axe`
@@ -80,7 +80,7 @@ const { user } = renderWithProviders(<GymsPage />, {
 
 ### Naming
 - Class: `{ClassUnderTest}Test`, `{ClassUnderTest}IT`, or `{Area}IT`
-- Method: `should{ExpectedBehaviour}`, for example `shouldReturnNotFoundWhenGymMissing`
+- Method: `should{ExpectedBehaviour}`, for example `shouldReturnNotFoundWhenProductMissing`
 - Tests sit in the same feature package as the code under test
 
 ## End-to-end

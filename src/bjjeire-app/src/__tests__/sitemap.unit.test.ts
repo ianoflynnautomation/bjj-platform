@@ -6,9 +6,10 @@ const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
 )
 
 describe('sitemap.xml', () => {
-  // #4007
-  it('given the site map, when its addresses are read, then it lists /shop and not /stores', () => {
-    expect(locations).toContain('/shop')
-    expect(locations.filter(path => path.startsWith('/stores'))).toEqual([])
+  // #9005: live pages only; no retired directory page and not the closure page.
+  it('given the site map, when its addresses are read, then it lists exactly the home page, Competitions, Shop and About', () => {
+    expect([...locations].sort()).toEqual(
+      ['/', '/about', '/competitions', '/shop'].sort()
+    )
   })
 })

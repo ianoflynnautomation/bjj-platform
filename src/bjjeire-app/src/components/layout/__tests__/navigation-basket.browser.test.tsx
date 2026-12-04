@@ -8,10 +8,6 @@ import { makeFeatureFlagWrapper } from '@/testing/render-utils'
 
 // Every flag that adds an item to the bar, as on a stack with the shop open.
 const wrapper = makeFeatureFlagWrapper({
-  BjjEvents: true,
-  Gyms: true,
-  Competitions: true,
-  Stores: true,
   BjjEireCompetitions: true,
   Merch: true,
 })

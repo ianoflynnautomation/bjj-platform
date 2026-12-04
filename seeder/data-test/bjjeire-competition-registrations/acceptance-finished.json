@@ -6,7 +6,6 @@
     "status": "CONFIRMED",
     "displayName": "Seán Murphy",
     "academy": {
-      "gymId": null,
       "name": "Lee Valley Jiu-Jitsu"
     },
     "affiliation": "Celtic Collective",
@@ -33,7 +32,6 @@
     "status": "CONFIRMED",
     "displayName": "Cian Walsh",
     "academy": {
-      "gymId": null,
       "name": "Liffey BJJ"
     },
     "affiliation": "Atlantic Alliance",
@@ -84,7 +82,6 @@
     "status": "CONFIRMED",
     "displayName": "Oisín Byrne",
     "academy": {
-      "gymId": null,
       "name": "Shannon Combat Club"
     },
     "affiliation": null,
@@ -111,7 +108,6 @@
     "status": "CANCELLED",
     "displayName": "Fionn Daly",
     "academy": {
-      "gymId": null,
       "name": "Liffey BJJ"
     },
     "affiliation": "Atlantic Alliance",
@@ -147,7 +143,6 @@
     "status": "CONFIRMED",
     "displayName": "Aoife Ní Bhriain",
     "academy": {
-      "gymId": null,
       "name": "Liffey BJJ"
     },
     "affiliation": "Atlantic Alliance",
@@ -174,7 +169,6 @@
     "status": "CONFIRMED",
     "displayName": "Róisín Doyle",
     "academy": {
-      "gymId": null,
       "name": "Corrib Grappling"
     },
     "affiliation": "Atlantic Alliance",
@@ -201,7 +195,6 @@
     "status": "CONFIRMED",
     "displayName": "Niamh Brennan",
     "academy": {
-      "gymId": null,
       "name": "Lee Valley Jiu-Jitsu"
     },
     "affiliation": "Celtic Collective",
@@ -228,7 +221,6 @@
     "status": "CONFIRMED",
     "displayName": "Eoin Fitzgerald",
     "academy": {
-      "gymId": null,
       "name": "Corrib Grappling"
     },
     "affiliation": "Atlantic Alliance",
@@ -255,7 +247,6 @@
     "status": "CONFIRMED",
     "displayName": "Pádraig Ryan",
     "academy": {
-      "gymId": null,
       "name": "Lee Valley Jiu-Jitsu"
     },
     "affiliation": "Celtic Collective",
@@ -282,7 +273,6 @@
     "status": "CONFIRMED",
     "displayName": "Ciarán O'Neill",
     "academy": {
-      "gymId": null,
       "name": "Shannon Combat Club"
     },
     "affiliation": null,
@@ -309,7 +299,6 @@
     "status": "CONFIRMED",
     "displayName": "Niamh Brennan",
     "academy": {
-      "gymId": null,
       "name": "Lee Valley Jiu-Jitsu"
     },
     "affiliation": "Celtic Collective",
@@ -338,7 +327,6 @@
     "status": "CONFIRMED",
     "displayName": "Aoife Ní Bhriain",
     "academy": {
-      "gymId": null,
       "name": "Liffey BJJ"
     },
     "affiliation": "Atlantic Alliance",
@@ -365,7 +353,6 @@
     "status": "CONFIRMED",
     "displayName": "Tadhg Quinn",
     "academy": {
-      "gymId": null,
       "name": "Shannon Combat Club"
     },
     "affiliation": null,

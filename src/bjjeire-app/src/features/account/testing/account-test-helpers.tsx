@@ -4,10 +4,8 @@ import { paths } from '@/config/paths'
 import { server } from '@/testing/msw/server'
 import { renderWithProviders } from '@/testing/render-utils'
 import { testApiUrl } from '@/testing/seed-helpers'
-import { createPaginatedGyms } from '@/testing/factories/gym.factory'
 import { createUnsavedAccount } from '@/testing/factories/account.factory'
 import type { FeatureFlagName } from '@/features/feature-flags/types'
-import type { GymDto } from '@/types/gyms'
 import type {
   AccountDto,
   CompetitorHistoryDto,
@@ -16,7 +14,7 @@ import type {
 import ProfilePage from '@/pages/ProfilePage'
 
 export const ACCOUNT_ME_API = testApiUrl(`${API_ROUTES.account}/me`)
-export const GYMS_API = testApiUrl(API_ROUTES.gyms)
+export const ACADEMY_SUGGESTIONS_API = testApiUrl(API_ROUTES.academySuggestions)
 
 export interface Captured<T> {
   calls: T[]
@@ -112,10 +110,16 @@ export function seedAccountDataExport(body: string | 429): Captured<null> {
   return captured
 }
 
-export function seedDirectoryGyms(gyms: GymDto[]): void {
+/** Academy names the suggestions route offers (#9013); records each query it was asked. */
+export function seedAcademySuggestions(names: string[]): { queries: string[] } {
+  const captured = { queries: [] as string[] }
   server.use(
-    http.get(GYMS_API, () => HttpResponse.json(createPaginatedGyms(gyms, 1, 1)))
+    http.get(ACADEMY_SUGGESTIONS_API, ({ request }) => {
+      captured.queries.push(new URL(request.url).searchParams.get('q') ?? '')
+      return HttpResponse.json(names.map(name => ({ name })))
+    })
   )
+  return captured
 }
 
 export function renderProfilePage(

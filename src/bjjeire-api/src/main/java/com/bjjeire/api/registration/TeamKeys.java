@@ -1,34 +1,20 @@
 package com.bjjeire.api.registration;
 
 import com.bjjeire.api.account.Academy;
-import java.util.Locale;
+import com.bjjeire.api.bjjeirecompetition.AcademyNames;
 
 /**
- * Grouping keys for academy and affiliation points (research R8): a directory gym by its id, otherwise the name
- * trimmed, case-folded and with runs of whitespace collapsed, so "Team X" and " team x" count together.
+ * Grouping keys for academy and affiliation points (research R8; spec 006 research R3): the name trimmed, case-folded,
+ * with runs of whitespace collapsed and accents stripped, so "Team X" and " téam x" count together.
  */
 final class TeamKeys {
     private TeamKeys() {}
 
     static String academyKey(Academy academy) {
-        if (academy == null) {
-            return null;
-        }
-        if (academy.gymId() != null) {
-            return "gym:" + academy.gymId();
-        }
-        String name = normalise(academy.name());
-        return name == null ? null : "name:" + name;
+        return academy == null ? null : AcademyNames.academyKey(academy.name());
     }
 
     static String affiliationKey(String affiliation) {
-        return normalise(affiliation);
-    }
-
-    private static String normalise(String name) {
-        if (name == null || name.isBlank()) {
-            return null;
-        }
-        return name.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+        return AcademyNames.normalise(affiliation);
     }
 }

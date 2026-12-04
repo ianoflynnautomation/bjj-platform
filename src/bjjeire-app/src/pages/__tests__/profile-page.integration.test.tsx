@@ -9,18 +9,14 @@ import {
   createCompetitorHistory,
   createCompetitionMedals,
 } from '@/testing/factories/account.factory'
-import { http, HttpResponse } from 'msw'
-import { server } from '@/testing/msw/server'
-import { createGym, createPaginatedGyms } from '@/testing/factories/gym.factory'
 import {
   renderProfilePage,
   seedAccountDataExport,
   seedDeleteAccount,
-  seedDirectoryGyms,
+  seedAcademySuggestions,
   seedOwnHistory,
   seedOwnProfile,
   seedSaveProfile,
-  GYMS_API,
 } from '@/features/account/testing/account-test-helpers'
 
 interface MockMsal {
@@ -187,78 +183,84 @@ describe('ProfilePage', () => {
     expect(save.calls).toHaveLength(0)
   })
 
-  // #5008
-  it('given the gym directory, when the competitor searches and picks a gym, then that gym is sent as their academy', async () => {
+  // #9013: the directory is retired; academies are typed, with names other competitors already used.
+  it('given academy names other competitors used, when the competitor types two letters and picks a suggestion, then that name is sent as their academy', async () => {
     signedIn()
     seedOwnProfile(
       createAccount({
         competitorDetails: createCompetitorDetails({ academy: null }),
       })
     )
-    seedDirectoryGyms([
-      createGym({ id: 'gym-1', name: 'Dublin Grappling' }),
-      createGym({ id: 'gym-2', name: 'Cork BJJ' }),
+    const suggestions = seedAcademySuggestions([
+      'Dublin Grappling',
+      'Dún Laoghaire BJJ',
     ])
     const save = seedSaveProfile(() => createAccount())
     const { user } = renderProfilePage()
 
-    await user.click(await screen.findByLabelText(form.academyDirectory))
-    await user.type(screen.getByLabelText(form.academySearch), 'dublin')
+    await user.click(await screen.findByLabelText(form.academyTyped))
+    await user.type(screen.getByLabelText(form.academyName), 'd')
+    expect(
+      screen.queryByTestId(AccountProfileTestIds.ACADEMY_SUGGESTIONS)
+    ).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText(form.academyName), 'u')
+
     const options = await screen.findAllByTestId(
       AccountProfileTestIds.ACADEMY_OPTION
     )
-    expect(options).toHaveLength(1)
+    expect(options.map(option => option.textContent)).toEqual([
+      'Dublin Grappling',
+      'Dún Laoghaire BJJ',
+    ])
+    expect(suggestions.queries).toContain('du')
     await user.click(options[0])
-    expect(
-      screen.getByTestId(AccountProfileTestIds.ACADEMY_SELECTED)
-    ).toHaveTextContent('Dublin Grappling')
+    expect(screen.getByLabelText(form.academyName)).toHaveValue(
+      'Dublin Grappling'
+    )
     await user.click(screen.getByRole('button', { name: profile.submit }))
 
     await waitFor(() => expect(save.calls).toHaveLength(1))
-    expect(save.calls[0].competitorDetails?.academy).toEqual({ gymId: 'gym-1' })
+    expect(save.calls[0].competitorDetails?.academy).toEqual({
+      name: 'Dublin Grappling',
+    })
   })
 
-  // #5008: the directory comes in pages; each gym is offered once, from every page.
-  it('given a gym directory over several pages, when the competitor searches, then every matching gym is offered exactly once', async () => {
+  // #9013: a suggestion is only an offer; the competitor's own text is kept.
+  it('given suggestions are offered, when the competitor keeps typing their own name, then their text is sent as their academy', async () => {
     signedIn()
     seedOwnProfile(
       createAccount({
         competitorDetails: createCompetitorDetails({ academy: null }),
       })
     )
-    const matching = ['Alpha Grappling', 'Bravo Grappling', 'Charlie Grappling']
-    const pages = matching.map((name, index) => [
-      createGym({ id: `gym-match-${index}`, name }),
-      ...Array.from({ length: 99 }, (_, filler) =>
-        createGym({
-          id: `gym-${index}-${filler}`,
-          name: `Open Mat ${index}-${filler}`,
-        })
-      ),
-    ])
-    const requested: number[] = []
-    server.use(
-      http.get(GYMS_API, ({ request }) => {
-        const page = Number(new URL(request.url).searchParams.get('page'))
-        requested.push(page)
-        return HttpResponse.json(
-          createPaginatedGyms(pages[page - 1] ?? [], page, pages.length)
-        )
-      })
-    )
+    seedAcademySuggestions(['Dublin Grappling'])
+    const save = seedSaveProfile(() => createAccount())
     const { user } = renderProfilePage()
 
-    await user.click(await screen.findByLabelText(form.academyDirectory))
-    await user.type(screen.getByLabelText(form.academySearch), 'grappling')
+    await user.click(await screen.findByLabelText(form.academyTyped))
+    await user.type(screen.getByLabelText(form.academyName), 'Dublin Garage')
+    await user.click(screen.getByRole('button', { name: profile.submit }))
 
-    const options = await screen.findAllByTestId(
-      AccountProfileTestIds.ACADEMY_OPTION
-    )
-    expect(options.map(option => option.textContent)).toEqual(matching)
-    expect(requested).toEqual([1, 2, 3])
+    await waitFor(() => expect(save.calls).toHaveLength(1))
+    expect(save.calls[0].competitorDetails?.academy).toEqual({
+      name: 'Dublin Garage',
+    })
   })
 
-  // #5008
+  // #9013: no hidden copy of the gym directory, and no gym choice left to make.
+  it('given the academy field, when it opens, then it offers no gym directory choice', async () => {
+    signedIn()
+    seedOwnProfile(createAccount())
+    renderProfilePage()
+
+    expect(await screen.findByLabelText(form.academyTyped)).toBeInTheDocument()
+    expect(screen.getByLabelText(form.academyNone)).toBeInTheDocument()
+    expect(screen.queryAllByRole('radio', { name: /directory/i })).toHaveLength(
+      0
+    )
+  })
+
+  // #9013
   it('given a saved academy, when the competitor chooses no academy and clears the affiliation, then neither is sent', async () => {
     signedIn()
     seedOwnProfile(createAccount())

@@ -1,45 +1,22 @@
 import { waitFor } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import AboutPage from '@/pages/AboutPage'
+import DirectoryClosedPage from '@/pages/DirectoryClosedPage'
 import { renderWithProviders } from '@/testing/render-utils'
 import {
-  renderEventsPage,
-  seedEvents,
-} from '@/features/bjjevents/testing/bjj-events-test-helpers'
-import {
   renderCompetitionsPage,
-  seedCompetitions,
-} from '@/features/competitions/testing/competitions-test-helpers'
-import {
-  renderGymsPage,
-  seedGyms,
-} from '@/features/gyms/testing/gyms-test-helpers'
+  seedBjjEireCompetitions,
+} from '@/features/bjjeire-competitions/testing/bjjeire-competitions-test-helpers'
 import {
   renderShopPage,
-  seedStores,
-} from '@/features/stores/testing/stores-test-helpers'
+  seedProducts,
+} from '@/features/merch/testing/merch-test-helpers'
 
 const PAGES: [string, () => void, string][] = [
   [
-    'Events',
-    (): void => {
-      seedEvents([])
-      renderEventsPage()
-    },
-    'BJJ Events in Ireland | BJJ Éire',
-  ],
-  [
-    'Gyms',
-    (): void => {
-      seedGyms([])
-      renderGymsPage()
-    },
-    'BJJ Gyms in Ireland | BJJ Éire',
-  ],
-  [
     'Competitions',
     (): void => {
-      seedCompetitions([])
+      seedBjjEireCompetitions([])
       renderCompetitionsPage()
     },
     'BJJ Competitions | BJJ Éire',
@@ -47,7 +24,7 @@ const PAGES: [string, () => void, string][] = [
   [
     'Shop',
     (): void => {
-      seedStores([])
+      seedProducts([])
       renderShopPage()
     },
     'Shop | BJJ Éire',
@@ -58,6 +35,13 @@ const PAGES: [string, () => void, string][] = [
       renderWithProviders(<AboutPage />)
     },
     'About | BJJ Éire',
+  ],
+  [
+    'Directory closed',
+    (): void => {
+      renderWithProviders(<DirectoryClosedPage />)
+    },
+    'Directory closed | BJJ Éire',
   ],
 ]
 

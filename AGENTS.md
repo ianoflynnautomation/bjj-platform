@@ -21,6 +21,7 @@ lives in [docs/adr/](docs/adr/); read the relevant record before reversing one.
 | Test reporting jobs                                                                                                                             | [ADR-0009](docs/adr/0009-audit-report-on-every-pipeline.md)                                                                                                                   |
 | Authentication, `SecurityConfig`, anything a competitor can call                                                                                | [ADR-0012](docs/adr/0012-competitor-identity-second-issuer.md) — two issuers; competitor tokens never get scope authorities                                                   |
 | Payments, the Stripe webhook, read-only mode, the `BjjEireCompetitions` flag                                                                    | [ADR-0013](docs/adr/0013-stripe-hosted-checkout-and-webhooks.md) — the webhook is the only confirmer                                                                          |
+| Anything gym, event, store or "directory", `/directory-closed`, `RetiredDirectoryController`, academy names or `ACADEMY_GYM_RETIRED`, `legacyRedirects` | [ADR-0020](docs/adr/0020-retire-the-irish-directory.md) — the directory is retired; its flags, routes and packages stay gone |
 | BJJ Éire competitions, `bjjeirecompetition`, the `BjjEireCompetitions` flag, the featured section on `/competitions`, any old "tournament" name | [ADR-0015](docs/adr/0015-bjjeire-competitions-inside-competitions.md) — one Competitions feature; the retired name stays retired                                              |
 | Local organiser or account sign-in, `LOCAL_SIGN_IN_*`, `VITE_APP_LOCAL_SIGN_IN`, `lib/admin-auth.ts`, `lib/account-auth.ts`                     | [ADR-0014](docs/adr/0014-local-organiser-sign-in.md) — local profile only; the API refuses to start otherwise                                                                 |
 | BJJ Éire merch, guest checkout, the `product` or `order` packages, the `Merch` flag, the shop's Stripe webhook                                  | [ADR-0016](docs/adr/0016-bjjeire-merch-guest-checkout.md) — guests write with no token; each Stripe object carries `bjjeireKind`; admin rules come before the public patterns |
@@ -61,7 +62,7 @@ One instruction file, one skill tree. Harness folders are links, not copies.
 
 ## Project Overview
 
-Full-stack BJJ directory for Ireland:
+Full-stack site for BJJ Éire competitions and merch. The Irish directory of gyms, events and stores was retired (spec 006, ADR-0020).
 
 - Java 25 Spring Boot API in `src/bjjeire-api`
 - React 19 + TypeScript SPA in `src/bjjeire-app`

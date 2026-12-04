@@ -2,13 +2,9 @@ package com.bjjeire.api.seeder;
 
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.event.BjjEvent;
-import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
-import com.bjjeire.api.store.Store;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -30,20 +26,6 @@ public record SeederCollection(
         boolean testDatasetOnly,
         boolean prunable) {
     public static final List<SeederCollection> ALL = List.of(
-            directory("Gym", "gyms", Gym.class, entity -> ((Gym) entity).getId(), entity -> {}),
-            directory(
-                    "BjjEvent",
-                    "bjj-events",
-                    BjjEvent.class,
-                    entity -> ((BjjEvent) entity).getId(),
-                    entity -> ((BjjEvent) entity).stampExpiry()),
-            directory(
-                    "Competition",
-                    "competitions",
-                    Competition.class,
-                    entity -> ((Competition) entity).getId(),
-                    entity -> ((Competition) entity).stampExpiry()),
-            directory("Store", "stores", Store.class, entity -> ((Store) entity).getId(), entity -> {}),
             new SeederCollection(
                     BjjEireCompetition.ENTITY_NAME,
                     "bjjeire-competitions",
@@ -88,9 +70,4 @@ public record SeederCollection(
                     entity -> {},
                     true,
                     false));
-
-    private static SeederCollection directory(
-            String name, String slug, Class<?> type, Function<Object, String> idOf, Consumer<Object> stampExpiry) {
-        return new SeederCollection(name, slug, type, idOf, stampExpiry, false, true);
-    }
 }

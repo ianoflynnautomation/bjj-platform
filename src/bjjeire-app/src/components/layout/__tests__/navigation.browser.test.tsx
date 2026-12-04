@@ -5,7 +5,10 @@ import Navigation from '../navigation'
 import { NavigationTestIds } from '@/constants/commonDataTestIds'
 import { makeFeatureFlagWrapper } from '@/testing/render-utils'
 
-const wrapper = makeFeatureFlagWrapper({ BjjEvents: true, Gyms: true })
+const wrapper = makeFeatureFlagWrapper({
+  BjjEireCompetitions: true,
+  Merch: true,
+})
 
 describe('Navigation (browser)', () => {
   it('given page load, when Tab is pressed, then the logo link is focused', async () => {

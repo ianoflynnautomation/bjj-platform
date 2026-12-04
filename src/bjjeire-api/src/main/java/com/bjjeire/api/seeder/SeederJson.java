@@ -2,12 +2,8 @@ package com.bjjeire.api.seeder;
 
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.event.BjjEvent;
-import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
-import com.bjjeire.api.store.Store;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
@@ -35,9 +31,6 @@ public final class SeederJson {
         }
 
         ObjectMapper mapper = builder.build();
-        for (Class<?> entityType : List.of(Gym.class, BjjEvent.class, Competition.class, Store.class)) {
-            mapper.addMixIn(entityType, EntityJsonMixin.class);
-        }
         for (Class<?> auditedType :
                 List.of(BjjEireCompetition.class, Account.class, BjjEireCompetitionRegistration.class)) {
             mapper.addMixIn(auditedType, AuditJsonMixin.class);
@@ -56,26 +49,6 @@ public final class SeederJson {
     }
 
     private interface AuditJsonMixin {
-        @JsonProperty("createdAt")
-        Instant getCreatedOnUtc();
-
-        @JsonProperty("createdAt")
-        void setCreatedOnUtc(Instant value);
-
-        @JsonProperty("updatedAt")
-        Instant getUpdatedOnUtc();
-
-        @JsonProperty("updatedAt")
-        void setUpdatedOnUtc(Instant value);
-    }
-
-    private interface EntityJsonMixin {
-        @JsonProperty("isActive")
-        boolean isActive();
-
-        @JsonProperty("isActive")
-        void setActive(boolean value);
-
         @JsonProperty("createdAt")
         Instant getCreatedOnUtc();
 

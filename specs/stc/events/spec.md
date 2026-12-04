@@ -5,12 +5,12 @@ database: specs/database-contracts/bjj-event.md
 api_package: com.bjjeire.api.event
 spa: src/bjjeire-app/src/features/bjjevents
 acceptance: bjjeire-tests/tests/features/events/
-status: living
+status: withdrawn
 ---
 
 # STC: Events
 
-**Requirements**: `bjjeire/requirements` · epic `&2`
+**Requirements**: `bjjeire/requirements` · epic `&2` · **Withdrawn by spec 006 (2026-12-03).** Every issue (`#2001`–`#2017`) keeps its id with this note; none is tested and the tests below were removed with the code. See [platform](../platform/spec.md) `#9002`, `#9004`.
 
 ## User intent
 

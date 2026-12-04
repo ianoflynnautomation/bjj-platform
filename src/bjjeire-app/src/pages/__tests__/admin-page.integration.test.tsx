@@ -789,17 +789,17 @@ describe('AdminPage: tabs follow their feature flags', () => {
     {
       flags: { ...ALL_OFF, BjjEireCompetitions: true },
       route: paths.adminShop.path,
-      landing: paths.about.path,
+      landing: paths.competitions.path,
     },
     {
       flags: { ...ALL_OFF, BjjEireCompetitions: true },
       route: paths.adminDashboard.path,
-      landing: paths.about.path,
+      landing: paths.competitions.path,
     },
   ])(
     'given $flags, when the organiser opens the absent tab $route, then they land on the default page',
     async ({ flags, route, landing }) => {
-      // The shop is the default page while merch is on.
+      // The default page is Competitions while competitions are on, else Shop (#9008).
       server.use(
         http.get(testApiUrl(API_ROUTES.products), () =>
           HttpResponse.json(createPaginatedProducts([], 1, 1))

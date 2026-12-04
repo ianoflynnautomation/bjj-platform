@@ -8,4 +8,3 @@ export const OWN_PROFILE_KEY = [...ACCOUNT_KEY, 'profile'] as const
 export const OWN_HISTORY_KEY = [...ACCOUNT_KEY, 'history'] as const
 export const OWN_ORDERS_KEY = [...ACCOUNT_KEY, 'orders'] as const
 export const CHECKOUT_ACCOUNT_KEY = [...ACCOUNT_KEY, 'checkout'] as const
-export const DIRECTORY_GYMS_KEY = ['directory-gyms'] as const

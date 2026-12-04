@@ -21,7 +21,7 @@ paths:
 
 ## Rendering
 - Do not use `dangerouslySetInnerHTML`. There is no sanitizer in the dependencies; adding raw HTML rendering means adding one and getting it reviewed
-- Links to URLs that come from the API (gym websites, social media) open with `target="_blank" rel="noopener noreferrer"`
+- Links to URLs that come from the API (social media, Stripe Checkout) open with `target="_blank" rel="noopener noreferrer"`
 - Navigate with React Router, not `window.location.href = value`
 
 ## Scripts and headers

@@ -15,10 +15,10 @@ src/testing/
       index.ts              # composes all feature handlers
       shared.ts             # options passthrough
       feature-flags.ts
-      gyms.ts
-      bjj-events.ts
-      competitions.ts
-  factories/                # test data builders (createGym, createEvent, ...)
+      bjjeire-competitions.ts
+      account.ts
+      registrations.ts
+  factories/                # test data builders (createProductSummary, createAccount, ...)
   seed-helpers.ts           # createListSeeds + testApiUrl (URL from API_ROUTES)
   utils/
     queries.ts              # waitForLoaded, expectNoError, getButton, ...
@@ -42,8 +42,8 @@ will not be picked up. Name the file right or it won't run.
 import { renderWithProviders } from '@/testing/render-utils'
 
 const { user } = renderWithProviders(<MyPage />, {
-  initialRoutes: ['/gyms'],
-  featureFlags: { Gyms: true },
+  initialRoutes: ['/shop'],
+  featureFlags: { Merch: true },
 })
 ```
 
@@ -54,13 +54,20 @@ Providers applied: `QueryClientProvider` (retry:false, staleTime:0, gcTime:0),
 
 All test data comes from factories under `src/testing/factories/` — never inline
 literal DTOs in tests. Factories auto-increment IDs; call
-`resetGymIdCounter()` / `resetEventIdCounter()` in `beforeEach` when order
+`resetProductIdCounter()` / `resetOrderIdCounter()` in `beforeEach` when order
 matters. The integration setup resets counters automatically in `afterEach`.
 
 ```ts
-import { createGym, createPaginatedGyms } from '@/testing/factories/gym.factory'
+import {
+  createPaginatedProducts,
+  createProductSummary,
+} from '@/testing/factories/product.factory'
 
-const page = createPaginatedGyms([createGym({ name: 'Origin BJJ' })], 1, 1)
+const page = createPaginatedProducts(
+  [createProductSummary({ name: 'Harp Rashguard' })],
+  1,
+  1
+)
 ```
 
 ## MSW
@@ -80,7 +87,7 @@ overrides:
 ```ts
 import { server } from '@/testing/msw/server'
 
-server.use(errorHandler('*/api/gym', 500))
+server.use(errorHandler('*/api/v1/product', 500))
 ```
 
 ### Per-feature testing helpers
@@ -94,14 +101,13 @@ instead of writing raw MSW handlers:
 
 ```ts
 import {
-  renderGymsPage,
-  seedGyms,
-  seedGymsByCounty,
-  seedGymsError,
-} from '@/features/gyms/testing/gyms-test-helpers'
+  renderShopPage,
+  seedProducts,
+  seedProductsError,
+} from '@/features/merch/testing/merch-test-helpers'
 
-seedGyms([createGym({ name: 'Renzo Gracie Dublin' })])
-renderGymsPage()
+seedProducts([createProductSummary({ name: 'Harp Rashguard' })])
+renderShopPage()
 ```
 
 When adding a new feature, create `<feature>/testing/` before writing page

@@ -9,7 +9,23 @@ public final class ApiProblems {
     private static final URI NOT_FOUND = ProblemTypes.NOT_FOUND;
     private static final URI VALIDATION = ProblemTypes.VALIDATION;
 
+    /**
+     * An academy that names a gym from the retired Irish directory (spec 006, #9013, #9014). Academies are typed names
+     * only.
+     */
+    public static final String ACADEMY_GYM_RETIRED = "ACADEMY_GYM_RETIRED";
+
     private ApiProblems() {}
+
+    /**
+     * A 400 for a request that still names a directory gym as an academy.
+     *
+     * @param field PascalCase field path
+     * @return the exception to throw
+     */
+    public static ResponseStatusException academyGymRetired(String field) {
+        return validation(field, "The Irish directory has closed. Type the academy name instead.", ACADEMY_GYM_RETIRED);
+    }
 
     public static ResponseStatusException notFound() {
         return problem(HttpStatus.NOT_FOUND, NOT_FOUND, "Resource Not Found", "The requested resource was not found.");

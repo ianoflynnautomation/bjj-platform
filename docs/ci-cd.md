@@ -28,7 +28,6 @@ README. Do not paste these CI sequences into the README.
 | [`audit-release.yml`](../.github/workflows/audit-release.yml) | release | Compliance pack + PDF |
 | [`destroy-ephemeral-env.yml`](../.github/workflows/destroy-ephemeral-env.yml) | manual / cleanup | Tear down preview namespaces |
 | [`validate-data.yml`](../.github/workflows/validate-data.yml) | PR on seed data | Seeder JSON validation |
-| [`issue-to-pr.yml`](../.github/workflows/issue-to-pr.yml) | issue forms | Turn gym/event/store issue forms into PRs |
 | [`cleanup-artifacts.yml`](../.github/workflows/cleanup-artifacts.yml) | schedule | Artifact retention |
 | [`labels.yml`](../.github/workflows/labels.yml) | push | Label sync |
 | [`pr-labels.yml`](../.github/workflows/pr-labels.yml) | pull request open, push, reopen, title edit | Area labels from the diff, type label from the title |

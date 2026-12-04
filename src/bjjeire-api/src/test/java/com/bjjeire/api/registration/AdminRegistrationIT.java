@@ -12,6 +12,7 @@ import com.bjjeire.api.common.ApiRoutes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.query.Query;
@@ -271,6 +272,39 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
         }
         assertThat(reload(elsewhere).getAcademy().name()).isEqualTo("team x BJJ");
         assertThat(reload(elsewhere).getAffiliation()).isEqualTo("alliance bjj");
+    }
+
+    /** The directory is retired: a merge target is a typed name, on the same terms as a competitor's own choice. */
+    @Test
+    @Tag("#9014")
+    void shouldRefuseAMergeTargetThatNamesADirectoryGym() {
+        Division division = maleWhiteAdult("-76 kg");
+        BjjEireCompetition competition = publishedBjjEireCompetition("admin-merge-gym", null, division);
+        saveProfile(
+                AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE, "{ \"name\": \"Gym X\" }", "\"Alliance\"");
+        BjjEireCompetitionRegistration aoife = confirmedSignUp(AOIFE, competition, division);
+
+        for (String kind : new String[] {"ACADEMY", "AFFILIATION"}) {
+            ResponseEntity<String> refused = merge(
+                    competition.getId(),
+                    "{ \"kind\": \"%s\", \"fromKeys\": [\"name:gym x\"], \"target\": \"Gym Y\",".formatted(kind)
+                            + " \"targetGymId\": \"665624c1ad01ce465c6cf456\" }");
+
+            assertThat(refused.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(objectMapper
+                            .readTree(refused.getBody())
+                            .at("/errors/0/errorCode")
+                            .asString())
+                    .isEqualTo("ACADEMY_GYM_RETIRED");
+        }
+        assertThat(reload(aoife).getAcademy().name()).isEqualTo("Gym X");
+
+        ResponseEntity<String> typed = merge(
+                competition.getId(),
+                "{ \"kind\": \"ACADEMY\", \"fromKeys\": [\"name:gym x\"], \"target\": \"Gým Y\" }");
+        assertThat(typed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(reload(aoife).getAcademy().name()).isEqualTo("Gým Y");
+        assertThat(reload(aoife).getAcademyKey()).isEqualTo("name:gym y");
     }
 
     @Test

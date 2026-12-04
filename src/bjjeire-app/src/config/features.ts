@@ -13,24 +13,14 @@ export interface FeatureConfig {
 
 export const features = [
   {
-    flag: 'BjjEvents',
-    path: paths.events.path,
-    Component: lazyWithPreload(() => import('@/pages/EventsPage')),
-  },
-  {
-    flag: 'Gyms',
-    path: paths.gyms.path,
-    Component: lazyWithPreload(() => import('@/pages/GymsPage')),
-  },
-  {
-    flag: 'Competitions',
+    // BJJ Éire's own competitions (spec 006, #9006): the directory of other organisers' was retired.
+    flag: 'BjjEireCompetitions',
     path: paths.competitions.path,
     Component: lazyWithPreload(() => import('@/pages/CompetitionsPage')),
   },
   {
-    // The directory keeps its Stores flag; only the visible name and address became Shop.
-    // Shop stays while either the directory or merch is on (#6028), unlike Competitions (#3015).
-    flag: ['Stores', 'Merch'],
+    // BJJ Éire merch only (spec 006, #9007): the store directory was retired.
+    flag: 'Merch',
     path: paths.shop.path,
     Component: lazyWithPreload(() => import('@/pages/ShopPage')),
   },
@@ -39,8 +29,8 @@ export const features = [
 /**
  * Pages reached from a feature's landing page. They are never a navigation
  * entry or the default landing path. BJJ Éire competition pages sit under
- * /competitions but follow BjjEireCompetitions, not Competitions (#3015).
- * Merch pages sit under /shop and /admin/shop and follow Merch (#6026).
+ * /competitions and follow BjjEireCompetitions (#3015). Merch pages sit under
+ * /shop and /admin/shop and follow Merch (#6026).
  */
 export const featureSubRoutes = [
   {
@@ -151,3 +141,8 @@ export const featureSubRoutes = [
 ] as const satisfies readonly FeatureConfig[]
 
 export const AboutPage = lazyWithPreload(() => import('@/pages/AboutPage'))
+
+/** The retired directory's closure page (spec 006, #9002). Open whichever features are on. */
+export const DirectoryClosedPage = lazyWithPreload(
+  () => import('@/pages/DirectoryClosedPage')
+)

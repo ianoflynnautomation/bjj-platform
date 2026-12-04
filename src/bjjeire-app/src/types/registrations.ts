@@ -77,7 +77,6 @@ export interface MergeTeamsCommand {
   kind: TeamKind
   fromKeys: string[]
   target: string
-  targetGymId?: string | null
 }
 
 export interface TeamMergeDto {

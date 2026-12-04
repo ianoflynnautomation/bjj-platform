@@ -87,7 +87,7 @@ class LocalSignInIT extends MongoIntegrationTest {
                 .doesNotContain("Aoife");
     }
 
-    /** A local competitor is a competitor and nothing more: no competition set-up, no directory write. */
+    /** A local competitor is a competitor and nothing more: no competition set-up, no merch admin. */
     @Test
     void shouldNeverTreatALocalCompetitorAsAnOrganiser() throws Exception {
         String token = signInAccount("aoife@example.test");
@@ -108,7 +108,7 @@ class LocalSignInIT extends MongoIntegrationTest {
                         .getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(restTemplate
-                        .postForEntity(ApiRoutes.GYM, jsonEntity("{}", token), String.class)
+                        .postForEntity(ApiRoutes.PRODUCT + "/admin", jsonEntity("{}", token), String.class)
                         .getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
     }

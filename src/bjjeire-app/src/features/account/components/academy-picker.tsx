@@ -1,61 +1,35 @@
-import { useState, type JSX } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Button } from '@/components/ui/button/button'
-import { FormField } from '@/components/ui/form/form-field'
+import type { JSX } from 'react'
 import { uiContent } from '@/config/ui-content'
 import { AccountProfileTestIds } from '@/constants/accountDataTestIds'
-import { textMatchesSearch } from '@/utils/search-text'
-import { getAllDirectoryGyms } from '../api/account-api'
-import { DIRECTORY_GYMS_KEY } from '../api/query-keys'
+import { AcademyNameField } from '@/features/bjjeire-competitions/components/academy-name-field'
 import type { AcademyMode, ProfileFormErrors } from '../utils/profile-form'
 
 const { form } = uiContent.account
-const MAX_MATCHES = 8
 
 interface AcademyPickerProps {
   mode: AcademyMode
-  gymId: string
   name: string
   errors: ProfileFormErrors
   onModeChange: (mode: AcademyMode) => void
-  onGymChange: (gymId: string, name: string) => void
   onNameChange: (name: string) => void
 }
 
 const MODES: readonly { mode: AcademyMode; label: string }[] = [
-  { mode: 'directory', label: form.academyDirectory },
   { mode: 'typed', label: form.academyTyped },
   { mode: 'none', label: form.academyNone },
 ]
 
 /**
- * The competitor's academy (#5008): a gym from the BJJ Éire directory, a
- * typed name when theirs is not listed, or no academy.
+ * The competitor's academy (#9013, amending #5008): a name they type, with
+ * names other competitors already used offered as suggestions, or no academy.
  */
 export const AcademyPicker = function AcademyPicker({
   mode,
-  gymId,
   name,
   errors,
   onModeChange,
-  onGymChange,
   onNameChange,
 }: AcademyPickerProps): JSX.Element {
-  const [search, setSearch] = useState('')
-  const gyms = useQuery({
-    queryKey: DIRECTORY_GYMS_KEY,
-    queryFn: getAllDirectoryGyms,
-    enabled: mode === 'directory',
-    staleTime: 10 * 60 * 1000,
-  })
-  const term = search.trim()
-  const matches =
-    term === ''
-      ? []
-      : (gyms.data ?? [])
-          .filter(gym => textMatchesSearch(gym.name, term))
-          .slice(0, MAX_MATCHES)
-
   return (
     <fieldset className="space-y-3">
       <legend className="text-sm font-semibold text-fg-muted">
@@ -79,81 +53,17 @@ export const AcademyPicker = function AcademyPicker({
         ))}
       </div>
 
-      {mode === 'directory' && (
-        <div className="space-y-2">
-          {gymId === '' ? (
-            <>
-              <FormField
-                id="competitor-academy-search"
-                label={form.academySearch}
-                type="search"
-                value={search}
-                onChange={setSearch}
-                hint={form.academySearchPlaceholder}
-                error={errors.academyGymId}
-              />
-              {gyms.isError && (
-                <p role="alert" className="text-sm text-fg-subtle">
-                  {form.academyLoadFailed}
-                </p>
-              )}
-              {term !== '' && gyms.isSuccess && matches.length === 0 && (
-                <p className="text-sm text-fg-subtle">
-                  {form.academySearchEmpty}
-                </p>
-              )}
-              {matches.length > 0 && (
-                <ul
-                  className="divide-y divide-hairline rounded-lg ring-1 ring-hairline"
-                  data-testid={AccountProfileTestIds.ACADEMY_SEARCH}
-                >
-                  {matches.map(gym => (
-                    <li key={gym.id}>
-                      <button
-                        type="button"
-                        className="flex min-h-11 w-full items-center px-3 text-left text-sm text-fg hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus"
-                        onClick={() => {
-                          onGymChange(gym.id ?? '', gym.name)
-                          setSearch('')
-                        }}
-                        data-testid={AccountProfileTestIds.ACADEMY_OPTION}
-                      >
-                        {gym.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          ) : (
-            <div className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2">
-              <p
-                className="text-sm text-fg"
-                data-testid={AccountProfileTestIds.ACADEMY_SELECTED}
-              >
-                <span className="font-semibold">{form.academySelected}: </span>
-                {name}
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onGymChange('', '')}
-              >
-                {form.academyChange}
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-
       {mode === 'typed' && (
-        <FormField
+        <AcademyNameField
           id="competitor-academy-name"
           label={form.academyName}
           value={name}
           onChange={onNameChange}
           error={errors.academyName}
+          hint={form.academyNameHint}
+          suggestionsLabel={form.academySuggestions}
+          suggestionsTestId={AccountProfileTestIds.ACADEMY_SUGGESTIONS}
+          optionTestId={AccountProfileTestIds.ACADEMY_OPTION}
         />
       )}
     </fieldset>

@@ -3,8 +3,12 @@
 .github/
 .ado/
 
+# Nested too: src/bjjeire-app/node_modules from the dev container would otherwise overwrite what `npm ci` installed
+# in the image, mixing a stale bundler with the lockfile's native binding.
 node_modules/
+**/node_modules/
 dist/
+**/dist/
 coverage/
 .vite/
 .eslintcache

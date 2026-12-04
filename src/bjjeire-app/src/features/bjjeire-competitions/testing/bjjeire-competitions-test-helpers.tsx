@@ -15,6 +15,7 @@ import type {
   LeaderboardDto,
 } from '@/types/bjjeire-competitions'
 import BjjEireCompetitionPage from '@/pages/BjjEireCompetitionPage'
+import CompetitionsPage from '@/pages/CompetitionsPage'
 
 export const BJJEIRE_COMPETITIONS_API = testApiUrl(
   API_ROUTES.bjjEireCompetitions
@@ -82,4 +83,16 @@ export function seedBjjEireCompetitionLeaderboard(
       HttpResponse.json(leaderboard)
     )
   )
+}
+
+/** Competitions: BJJ Éire's own competitions only (#9006). */
+export function renderCompetitionsPage(
+  featureFlags: Partial<Record<'BjjEireCompetitions' | 'Merch', boolean>> = {
+    BjjEireCompetitions: true,
+  }
+): ReturnType<typeof renderWithProviders> {
+  return renderWithProviders(<CompetitionsPage />, {
+    initialRoutes: [paths.competitions.path],
+    featureFlags,
+  })
 }

@@ -7,7 +7,7 @@ import { ProductCard } from './product-card'
 const { section } = uiContent.merch
 
 /**
- * BJJ Éire's own merch, shown above the store directory on Shop (#6001).
+ * BJJ Éire's own merch, the whole of Shop (#6001, #9007).
  * Renders nothing while loading, on error or when no product is published
  * (#6003): there is no placeholder.
  */

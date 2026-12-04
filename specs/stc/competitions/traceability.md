@@ -5,17 +5,7 @@ Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
-| `#3001` | T2 IT | `CompetitionMongoRepositoryIT.java` (`shouldExcludeExpiredAndInactiveCompetitionsWhenListingByDefault`, `shouldListUpcomingCompetitionsOrderedByStartDate`) | `CompetitionService` |
-| `#3001` | T1 unit | `CompetitionControllerTest.java` (`shouldReturnPagedCompetitionsWhenListing`) | `CompetitionController` |
-| `#3001` | T0 Pact | `src/bjjeire-app/src/contracts/pact/competition.pact.test.ts` | `get-competitions.ts` |
-| `#3001` | T4 SPA | `src/bjjeire-app/src/pages/__tests__/competitions-page.integration.test.tsx` | `CompetitionsPage` |
-| `#3001` | T6 | `bjjeire-tests/tests/features/competitions/` | running images |
-| `#3002` | T2 IT | `CompetitionMongoRepositoryIT.java` (`shouldIncludeExpiredAndInactiveCompetitionsWhenRequested`) | `CompetitionService` |
-| `#3002` | T1 unit | `CompetitionControllerTest.java` (`shouldRejectListingWhenIncludeInactiveIsNotBoolean`) | `CompetitionController` |
-| `#3003` | T4 SPA | `competitions-page.integration.test.tsx` (search) | `useListPageSearch` |
-| `#3004` | T4 SPA | `competitions-page.integration.test.tsx` (empty, error) | `ListPageShell` |
-| `#3005` | T2 IT | `DeactivationInfrastructureIT.java` (unique slug index, TTL, deactivate expired) | `MongoIndexInitializer`, `CompetitionDeactivator` |
-| `#3005` | T1 unit | `CompetitionExpiryTest.java` | `Competition.stampExpiry` |
+| `#3001`–`#3005`, `#5036` | — | Withdrawn by spec 006 (2026-12-03): the competition directory is retired; its tests were removed with the code | [platform](../platform/traceability.md) `#9004`, `#9006` |
 
 ## The merge — `#3006`–`#3017`
 
@@ -291,10 +281,7 @@ Supporting tests with no requirement issue: `registration/RegistrationStatusTest
 | `#5007` | T3 SPA | `features/account/utils/__tests__/problem-message.unit.test.ts` (validation messages named by field) | `features/account/utils/problem-message.ts` |
 | `#5007` | T3 SPA | `features/account/utils/__tests__/profile-form.unit.test.ts` | `features/account/utils/profile-form.ts` |
 | `#5007` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (create and save; empty form errors; incomplete-profile notice) | `pages/ProfilePage`, `features/account/components/profile-form.tsx` |
-| `#5008` | T1 unit | `account/SaveAccountCommandTest.java` (`shouldAcceptNoAcademyAndNoAffiliation`, `shouldNeedAnAcademyNameOrADirectoryGym`) | `SaveAccountCommand.AcademyChoice`, `NameOrGym` |
-| `#5008` | T2 IT | `account/AccountIT.java` (`shouldTakeTheAcademyNameFromTheDirectoryGym`, `shouldRefuseAGymThatIsNotInTheDirectory`, `shouldAcceptATypedAcademyNameOrNoAcademyAndAnOptionalAffiliation`, `shouldRefuseAGymThatIsNotPublicInTheDirectory`, `shouldKeepAChosenGymThatHasSinceLeftTheDirectory`) | `AccountServiceImpl.resolveAcademy` (active gyms only; a kept gym stays) |
-| `#5008` | T3 SPA | `features/account/utils/__tests__/profile-form.unit.test.ts` (academy modes) | `features/account/utils/profile-form.ts` |
-| `#5008` | T4 SPA | `pages/__tests__/profile-page.integration.test.tsx` (search and pick a directory gym; every matching gym offered once over a directory of several pages, added 2026-12-01 after the mutation audit; no academy and empty affiliation) | `features/account/components/academy-picker.tsx`, `features/account/api/account-api.ts` (`getAllDirectoryGyms`) |
+| `#5008` | — | Superseded by `#9013` (typed academy with suggestions; spec 006) | [platform](../platform/traceability.md) `#9012`, `#9013` |
 | `#5009` | T2 IT | `account/AccountPrivacyIT.java` (`shouldNeverShowOneCompetitorAnotherCompetitorsProfile`, `shouldNeverLetOneCompetitorChangeOrDeleteAnotherCompetitorsProfile`, `shouldRefuseVisitorsAndTheOrganiser`, `shouldOfferNoRouteThatNamesACompetitor`) | `AccountController` (caller from the token only), `config/SecurityConfig` |
 | `#5009` | T2 IT | `config/BjjEireCompetitionRouteAuthorizationIT.java` (`shouldReserveCompetitorRoutesForSignedInCompetitors`) | `config/SecurityConfig` |
 | `#5010` | T2 IT | `account/AccountIT.java` (`shouldNeverCreateTwoProfilesForOneIdentity`) | `ux_account_identity`, `AccountServiceImpl.saveOwn` (upsert, one retry) |
@@ -359,11 +346,7 @@ dataset only, never pruned in production), `BjjEireCompetitionControllerTest` (u
 
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
-| `#5036` | T2 IT | `config/WriteAuthorizationIT.java` (`shouldServeDirectoryListsToAnonymousVisitors`) | `config/SecurityConfig` |
-| `#5036` | T2 IT | `config/BjjEireCompetitionFeatureOffIT.java` (`shouldServeDirectoryListsToAnonymousVisitors`) | `config/SecurityConfig` |
-| `#5036` | T1 unit | `web/BjjEireCompetitionFeatureGateFilterTest.java` (`shouldLeaveDirectoryRoutesAloneWhenFlagIsOff`) | `web/BjjEireCompetitionFeatureGateFilter`, `common/ApiRoutes.isBjjEireCompetitionFeaturePath` |
-| `#5036` | T6 | `bjjeire-tests/tests/features/{gyms,events,competitions,stores}/` (unchanged) | running images |
-| `#5037` | T2 IT | `config/WriteAuthorizationIT.java` (`shouldForbidEveryDirectoryWriteForCompetitorTokens`) | `config/SecurityConfig` (catch-all writer rule) |
+| `#5037` | T2 IT | `config/WriteAuthorizationIT.java` (`shouldForbidOrganiserWritesForCompetitorTokens`; the directory writes it covered are retired, spec 006) | `config/SecurityConfig` (catch-all writer rule) |
 | `#5037` | T1 unit | `config/IssuerAwareAuthoritiesConverterTest.java` (`shouldNeverTurnCompetitorTenantScopesOrRolesIntoAuthorities`) | `config/IssuerAwareAuthoritiesConverter` |
 | `#5038` | T1 unit | `web/BjjEireCompetitionFeatureGateFilterTest.java` (`shouldAnswerNotFoundOnReadsWhenFlagIsOff`, `shouldAnswerNotFoundOnWritesWhenFlagIsOff`) | `web/BjjEireCompetitionFeatureGateFilter` |
 | `#5038` | T1 unit | `web/FeatureFlagDefaultsTest.java` (`shouldDefaultBjjEireCompetitionsToOffInApplicationConfiguration`) | `application.yml`, `web/FeatureFlag.BJJEIRE_COMPETITIONS` |

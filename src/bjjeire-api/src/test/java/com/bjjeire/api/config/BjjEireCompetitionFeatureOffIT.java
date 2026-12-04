@@ -62,22 +62,24 @@ class BjjEireCompetitionFeatureOffIT extends MongoIntegrationTest {
         }
     }
 
-    /** #5036: with the feature off, the directory reads as it always did. */
-    @ParameterizedTest
-    @Tag("#5036")
-    @ValueSource(strings = {ApiRoutes.GYM, ApiRoutes.BJJ_EVENT, ApiRoutes.COMPETITION, ApiRoutes.STORE})
-    void shouldServeDirectoryListsToAnonymousVisitors(String route) {
-        assertThat(restTemplate.getForEntity(route, String.class).getStatusCode())
-                .isEqualTo(HttpStatus.OK);
+    /** #9013: academy suggestions are part of the BJJ Éire competitions feature. */
+    @Test
+    @Tag("#9013")
+    void shouldAnswerNotFoundForAcademySuggestionsWhenTheFeatureIsOff() {
+        assertFeatureAbsent(exchange(HttpMethod.GET, ApiRoutes.BJJEIRE_COMPETITION + "/academies?q=gym", null));
     }
 
-    /** Read-only mode still protects the directory, even from the admin. */
-    @Test
-    void shouldKeepAnsweringMethodNotAllowedForAdminDirectoryWrites() {
-        ResponseEntity<String> response = exchange(HttpMethod.POST, ApiRoutes.GYM, "integration-test-token");
+    /** #9004: read-only mode does not turn a retired directory write into 405; it is gone, for everyone. */
+    @ParameterizedTest
+    @Tag("#9004")
+    @ValueSource(strings = {"/api/v1/gym", "/api/v1/bjjevent/x", "/api/v1/store", "/api/v1/competition/x"})
+    void shouldAnswerGoneForRetiredDirectoryWritesInReadOnlyMode(String path) {
+        for (String token : new String[] {null, "integration-test-token"}) {
+            ResponseEntity<String> response = exchange(HttpMethod.POST, path, token);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
-        assertThat(response.getBody()).contains("urn:bjjeire:method-not-allowed");
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.GONE);
+            assertThat(response.getBody()).contains("urn:bjjeire:directory-closed");
+        }
     }
 
     /** The feature flag endpoint tells the SPA the feature is off. */

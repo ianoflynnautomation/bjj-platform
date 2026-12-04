@@ -5,12 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetitionStatus;
-import com.bjjeire.api.common.OpenEndedInstant;
-import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.config.LocalSignInTokens;
 import com.bjjeire.api.config.SeederProperties;
-import com.bjjeire.api.event.BjjEvent;
-import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.product.ProductKind;
 import com.bjjeire.api.product.ProductPhotoStore;
@@ -18,7 +14,6 @@ import com.bjjeire.api.product.ProductStatus;
 import com.bjjeire.api.product.SizeId;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
 import com.bjjeire.api.registration.RegistrationStatus;
-import com.bjjeire.api.store.Store;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
@@ -59,63 +54,54 @@ class SeederIT extends MongoIntegrationTest {
         assertThat(runner.getExitCode()).isZero();
     }
 
+    /**
+     * FR-012 of spec 006: production has no seed since the Irish directory was retired. Seeding and pruning there write
+     * nothing, and leave the directory's archived collections alone until the operator drops them.
+     */
     @Test
-    void shouldUpsertAllCollectionsAndStampExpiryWhenSeeding() {
-        runner.run("--force");
+    void shouldSeedNothingAndLeaveTheRetiredDirectoryCollectionsAloneOutsideTheTestDataset() {
+        org.bson.Document gym = new org.bson.Document("_id", "old-gym").append("name", "Old Gym");
+        mongoTemplate.insert(gym, "Gym");
+
+        runner.run("--force", "--prune");
 
         assertThat(runner.getExitCode()).isZero();
-        assertThat(mongoTemplate.count(new Query(), Gym.class)).isPositive();
-        assertThat(mongoTemplate.count(new Query(), BjjEvent.class)).isPositive();
-        assertThat(mongoTemplate.count(new Query(), Competition.class)).isPositive();
-        assertThat(mongoTemplate.count(new Query(), Store.class)).isPositive();
-
-        List<BjjEvent> events = mongoTemplate.findAll(BjjEvent.class);
-        assertThat(events).allSatisfy(event -> {
-            assertThat(event.getTypes()).isNotEmpty();
-            assertThat(event.getPricingOptions()).isNotEmpty();
-            if (event.getSchedule() != null && event.getSchedule().endDate() != null) {
-                if (OpenEndedInstant.isOpen(event.getSchedule().endDate())) {
-                    assertThat(event.getExpiresAt()).isNull();
-                } else {
-                    assertThat(event.getExpiresAt())
-                            .isEqualTo(event.getSchedule().endDate().plus(BjjEvent.EXPIRY_GRACE));
-                }
-            }
-        });
-        assertThat(mongoTemplate.findAll(Competition.class)).allSatisfy(competition -> {
-            if (OpenEndedInstant.isOpen(competition.getEndDate())) {
-                assertThat(competition.getExpiresAt()).isNull();
-            } else {
-                assertThat(competition.getExpiresAt())
-                        .isEqualTo(competition.getEndDate().plus(Competition.EXPIRY_GRACE));
-            }
-        });
+        for (SeederCollection collection : SeederCollection.ALL) {
+            assertThat(mongoTemplate.count(new Query(), collection.type()))
+                    .as(collection.name())
+                    .isZero();
+        }
+        assertThat(mongoTemplate.findById("old-gym", org.bson.Document.class, "Gym"))
+                .isNotNull();
+        mongoTemplate.dropCollection("Gym");
     }
 
     @Test
     void shouldBeIdempotentWhenSeedingTwice() {
-        runner.run("--force");
-        long firstCount = mongoTemplate.count(new Query(), Competition.class);
+        SeederRunner testRunner = testDatasetRunner();
+        testRunner.run("--force");
+        long firstCount = mongoTemplate.count(new Query(), Product.class);
 
-        runner.run("--force");
+        testRunner.run("--force");
 
-        assertThat(runner.getExitCode()).isZero();
-        assertThat(mongoTemplate.count(new Query(), Competition.class)).isEqualTo(firstCount);
+        assertThat(testRunner.getExitCode()).isZero();
+        assertThat(mongoTemplate.count(new Query(), Product.class)).isEqualTo(firstCount);
     }
 
     @Test
     void shouldRemoveDocumentsAbsentFromSourcesWhenPruning() {
-        Gym stale = new Gym();
-        stale.setId("202607180000000000000001");
-        stale.setName("Stale Gym");
-        mongoTemplate.save(stale);
+        mongoTemplate.save(Product.builder()
+                .id("202607180000000000000001")
+                .name("Stale Product")
+                .build());
 
-        runner.run("--force", "--prune", "--collection", "Gym");
+        SeederRunner testRunner = testDatasetRunner();
+        testRunner.run("--force", "--prune", "--collection", Product.ENTITY_NAME);
 
-        assertThat(runner.getExitCode()).isZero();
-        assertThat(mongoTemplate.findById("202607180000000000000001", Gym.class))
+        assertThat(testRunner.getExitCode()).isZero();
+        assertThat(mongoTemplate.findById("202607180000000000000001", Product.class))
                 .isNull();
-        assertThat(mongoTemplate.count(new Query(), Gym.class)).isPositive();
+        assertThat(mongoTemplate.count(new Query(), Product.class)).isPositive();
     }
 
     @Test
@@ -208,7 +194,6 @@ class SeederIT extends MongoIntegrationTest {
      * test must not depend on what another test created. One record per state, named in bjjeire-tests' seeded.ts.
      */
     @Test
-    @Tag("#4003")
     @Tag("#6002")
     @Tag("#6014")
     @Tag("#6018")
@@ -220,10 +205,6 @@ class SeederIT extends MongoIntegrationTest {
         testRunner.run("--force");
         assertThat(testRunner.getExitCode()).isZero();
         java.time.Instant now = clock.instant();
-
-        // #4003: more published stores than the directory's default page of 20, so there is a second page.
-        assertThat(mongoTemplate.count(Query.query(Criteria.where("isActive").is(true)), Store.class))
-                .isGreaterThan(20);
 
         // #6002, #6024: a product sold out in every size, one with several photos, one hidden and a draft with none.
         Product foundersTee = mongoTemplate.findById("202611190000000000000004", Product.class);
@@ -459,11 +440,12 @@ class SeederIT extends MongoIntegrationTest {
 
     @Test
     void shouldWriteNothingWhenDryRunning() {
-        runner.run("--force", "--dry-run");
+        SeederRunner testRunner = testDatasetRunner();
+        testRunner.run("--force", "--dry-run");
 
-        assertThat(runner.getExitCode()).isZero();
-        assertThat(mongoTemplate.count(new Query(), Gym.class)).isZero();
-        assertThat(mongoTemplate.count(new Query(), BjjEvent.class)).isZero();
+        assertThat(testRunner.getExitCode()).isZero();
+        assertThat(mongoTemplate.count(new Query(), BjjEireCompetition.class)).isZero();
+        assertThat(mongoTemplate.count(new Query(), Product.class)).isZero();
     }
 
     @Test
@@ -476,7 +458,7 @@ class SeederIT extends MongoIntegrationTest {
     @Test
     void shouldResolveRelativeDatesInTestDataset() throws Exception {
         List<Path> testEventFiles = new ArrayList<>();
-        Path testDir = DATA_ROOT.resolve("data-test/bjj-events");
+        Path testDir = DATA_ROOT.resolve("data-test/bjjeire-competitions");
         if (Files.isDirectory(testDir)) {
             try (var stream = Files.list(testDir)) {
                 stream.filter(f -> f.toString().endsWith(".json"))
@@ -488,8 +470,9 @@ class SeederIT extends MongoIntegrationTest {
 
         ObjectMapper mapper = SeederJson.mapper(false, true, clock);
         for (Path file : testEventFiles) {
-            List<BjjEvent> events = mapper.readValue(
-                    file.toFile(), mapper.getTypeFactory().constructCollectionType(List.class, BjjEvent.class));
+            List<BjjEireCompetition> events = mapper.readValue(
+                    file.toFile(),
+                    mapper.getTypeFactory().constructCollectionType(List.class, BjjEireCompetition.class));
             assertThat(events).isNotEmpty();
         }
     }

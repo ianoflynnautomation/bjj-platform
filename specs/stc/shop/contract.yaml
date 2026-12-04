@@ -1,12 +1,10 @@
 feature: shop
+# The store directory (/api/v1/store, flag Stores) is withdrawn by spec 006 (2026-12-03): for one release every method
+# answers 410 urn:bjjeire:directory-closed (specs/stc/platform/contract.yaml), then the route goes. Shop is merch only.
 openapi:
   served: /v3/api-docs
   artifact: ghcr.io/<owner>/bjjeire-openapi-contract
   routes:
-    - method: GET
-      path: /api/v1/store
-      auth: public
-      response: PagedResponse<StoreDto>
     # ---- Merch (flag Merch; ADR-0016). Enum values UPPER_SNAKE. ----
     - method: GET
       path: /api/v1/product
@@ -173,13 +171,10 @@ openapi:
 spa:
   routes:
     - path: /shop
-      flag: Stores
-      page: ShopPage
-    - path: /stores/*
-      redirect: /shop (replace; then Shop's own Stores gate)
-    - path: /shop (featured slot)
       flag: Merch
-      component: FeaturedMerch # one request, page 1 of 100; nothing while Merch is off
+      page: ShopPage # heading and FeaturedMerch (one request, page 1 of 100); any query is dropped (#9007, #9009)
+    - path: /stores/*
+      redirect: /directory-closed (replace; #9002)
     - path: /shop/products/:slug
       flag: Merch
       page: ProductPage
@@ -205,15 +200,7 @@ spa:
       flag: Merch
       page: AdminShopProductPage
   sitemap: lists /shop, never /stores
-pagination:
-  page: 1-based
-  pageSize: max 100
-filters:
-  name_search: client-side only
-sort: name ascending
 invariants:
-  - listing_excludes: isActive != true
-  - feature_flag: Stores fail-closed
   - merch_flag: Merch fail-closed (FEATURE_MERCH=false); with it off /api/v1/product/** and /api/v1/order/** answer 404 before authentication (#6026, ADR-0016). Organiser order routes are added here as slices 4-5 ship
   - merch_cache_tag: MERCH_TAG, evicted by every product write on the replica that served it; expires after 30 s elsewhere; SPA staleTime 30 s (SC-006)
   - product_writes: findAndModify guarded by version, status and each size's held value; audit-logged
@@ -221,11 +208,8 @@ invariants:
   - order_status_changes: findAndModify guarded on the status left; the signed webhook is the only confirmer (FR-012)
   - unpaid_limit: each unpaid order holds emailSlot and ipSlot 0-2, unique per email and per address (ux_order_unpaid_email_slot, ux_order_unpaid_ip_slot); freed on any change of state (research R7)
   - order_access_key: 32 random bytes; SHA-256 stored; the key itself kept until confirmed or refunded (ADR-0018)
-  - cache_tag: STORES_TAG
-  - writes: not mapped on StoreController (living spec FR-003 is ahead of the API)
-  - rename: only the visible name and SPA address are Shop; API path, collection, flag and test ids keep store names (#4005-#4007)
+  - name: the section is Shop (#4005); Shop's heading keeps the stores-page-header test ids
 pointers:
-  database: specs/database-contracts/store.md
   database_product: specs/database-contracts/product.md
   database_order: specs/database-contracts/merch-order.md
   database_shop_settings: specs/database-contracts/shop-settings.md
@@ -233,8 +217,6 @@ pointers:
   pact_product: src/bjjeire-app/src/contracts/pact/product.pact.test.ts
   test_ids_merch: src/bjjeire-app/src/constants/merchDataTestIds.ts
   feature_spec: specs/features/shop.md
-  pact: src/bjjeire-app/src/contracts/pact/store.pact.test.ts
   generated_types: src/bjjeire-app/src/types/generated/api.ts
   ui_strings: src/bjjeire-app/src/config/ui-content.ts
-  test_ids: src/bjjeire-app/src/constants/storeDataTestIds.ts
   api_routes_spa: src/bjjeire-app/src/config/api-routes.ts

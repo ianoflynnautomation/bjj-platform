@@ -11,6 +11,7 @@ import {
 } from '@/testing/factories/product.factory'
 import type { ProductDto, ProductSummaryDto } from '@/types/products'
 import ProductPage from '@/pages/ProductPage'
+import ShopPage from '@/pages/ShopPage'
 
 export const PRODUCTS_API = testApiUrl(API_ROUTES.products)
 
@@ -56,4 +57,16 @@ export function renderProductPage(
       featureFlags: { Merch: true },
     }
   )
+}
+
+/** Shop: BJJ Éire merch only (#9007). */
+export function renderShopPage(
+  featureFlags: Partial<Record<'BjjEireCompetitions' | 'Merch', boolean>> = {
+    Merch: true,
+  }
+): ReturnType<typeof renderWithProviders> {
+  return renderWithProviders(<ShopPage />, {
+    initialRoutes: [paths.shop.path],
+    featureFlags,
+  })
 }

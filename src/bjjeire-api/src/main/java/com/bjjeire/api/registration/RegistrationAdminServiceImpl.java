@@ -13,7 +13,6 @@ import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
 import com.bjjeire.api.common.UriService;
-import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.util.List;
@@ -135,20 +134,14 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
         competition(competitionId);
         Criteria matching = Criteria.where("competitionId").is(competitionId);
         Update update = support.audited(new Update());
+        if (command.targetGymId() != null) {
+            throw ApiProblems.academyGymRetired("TargetGymId");
+        }
         if (command.kind() == TeamKind.ACADEMY) {
-            if (command.targetGymId() != null && mongoTemplate.findById(command.targetGymId(), Gym.class) == null) {
-                throw ApiProblems.validation(
-                        "TargetGymId", "There is no gym with this id in the directory.", "UNKNOWN_GYM");
-            }
-            Academy academy =
-                    new Academy(command.targetGymId(), command.target().trim());
+            Academy academy = new Academy(command.target().trim());
             matching.and("academyKey").in(command.fromKeys());
             update.set("academy", academy).set("academyKey", TeamKeys.academyKey(academy));
         } else {
-            if (command.targetGymId() != null) {
-                throw ApiProblems.validation(
-                        "TargetGymId", "An affiliation is not a directory gym.", "GYM_NOT_ALLOWED");
-            }
             String affiliation = command.target().trim();
             matching.and("affiliationKey").in(command.fromKeys());
             update.set("affiliation", affiliation).set("affiliationKey", TeamKeys.affiliationKey(affiliation));

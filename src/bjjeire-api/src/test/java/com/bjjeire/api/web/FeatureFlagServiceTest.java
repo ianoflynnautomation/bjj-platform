@@ -21,146 +21,83 @@ class FeatureFlagServiceTest {
 
     @Test
     void shouldMatchExactWireName() {
-        FeatureFlagService service = service(Map.of(
-                "BjjEvents", true,
-                "Gyms", false,
-                "Competitions", true,
-                "Stores", true));
+        FeatureFlagService service = service(Map.of("BjjEireCompetitions", true, "Merch", false));
 
-        assertThat(service.isEnabled(FeatureFlag.BJJ_EVENTS, FeatureFlagContext.anonymous()))
+        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous()))
                 .isTrue();
-        assertThat(service.isEnabled(FeatureFlag.GYMS, FeatureFlagContext.anonymous()))
+        assertThat(service.isEnabled(FeatureFlag.MERCH, FeatureFlagContext.anonymous()))
                 .isFalse();
-        assertThat(service.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous()))
-                .isTrue();
-        assertThat(service.isEnabled(FeatureFlag.STORES, FeatureFlagContext.anonymous()))
-                .isTrue();
     }
 
     @Test
     void shouldMatchRelaxedConfigurationKey() {
-        FeatureFlagService service = service(Map.of(
-                "bjj-events", true,
-                "gyms", true,
-                "competitions", true,
-                "stores", true));
+        FeatureFlagService service = service(Map.of("bjj-eire-competitions", true, "merch", true));
 
         assertThat(service.frontendFlags())
-                .containsEntry("BjjEvents", true)
-                .containsEntry("Gyms", true)
-                .containsEntry("Competitions", true)
-                .containsEntry("Stores", true);
+                .containsEntry("BjjEireCompetitions", true)
+                .containsEntry("Merch", true);
     }
 
     @Test
     void shouldPreferExactKeyOverRelaxedKey() {
         Map<String, Boolean> configured = new LinkedHashMap<>();
-        configured.put("BjjEvents", false);
-        configured.put("bjj-events", true);
+        configured.put("BjjEireCompetitions", false);
+        configured.put("bjj-eire-competitions", true);
 
         FeatureFlagService service = service(configured);
 
-        assertThat(service.isEnabled(FeatureFlag.BJJ_EVENTS, FeatureFlagContext.anonymous()))
+        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous()))
                 .isFalse();
     }
 
     @Test
     void shouldUseFirstRelaxedKeyInConfigurationOrder() {
         Map<String, Boolean> configured = new LinkedHashMap<>();
-        configured.put("bjj_events", false);
-        configured.put("bjj-events", true);
+        configured.put("bjj_eire_competitions", false);
+        configured.put("bjj-eire-competitions", true);
 
         FeatureFlagService service = service(configured);
 
-        assertThat(service.isEnabled(FeatureFlag.BJJ_EVENTS, FeatureFlagContext.anonymous()))
+        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous()))
                 .isFalse();
     }
 
+    /** #9011: a switch of the retired directory left in an environment's values is not served. */
     @Test
+    @Tag("#9011")
     void shouldOmitUnknownConfigurationKeysFromTheFrontendSnapshot() {
         Map<String, Boolean> configured = new LinkedHashMap<>();
-        configured.put("BjjEvents", true);
-        configured.put("RetiredFlag", true);
-        configured.put("gyms", true);
+        configured.put("BjjEireCompetitions", true);
+        configured.put("Gyms", true);
+        configured.put("GymsMap", true);
 
-        assertThat(service(configured).frontendFlags().keySet())
-                .containsExactly(
-                        "BjjEvents",
-                        "Gyms",
-                        "Competitions",
-                        "Stores",
-                        "GymsMap",
-                        "EventsMap",
-                        "BjjEireCompetitions",
-                        "Merch");
+        assertThat(service(configured).frontendFlags().keySet()).containsExactly("BjjEireCompetitions", "Merch");
         assertThat(service(configured).frontendFlags())
-                .containsEntry("BjjEvents", true)
-                .containsEntry("Gyms", true)
-                .containsEntry("Competitions", false)
-                .containsEntry("Stores", false)
+                .containsEntry("BjjEireCompetitions", true)
                 // #6026: unconfigured, merch fails closed.
                 .containsEntry("Merch", false);
     }
 
     @Test
     void shouldKeepTheSameResultForAnonymousAndOpaqueSubjects() {
-        FeatureFlagService service = service(Map.of("Gyms", true, "Stores", false));
+        FeatureFlagService service = service(Map.of("BjjEireCompetitions", true, "Merch", false));
         FeatureFlagContext subject = new FeatureFlagContext("principal-sub-1");
 
-        assertThat(service.isEnabled(FeatureFlag.GYMS, FeatureFlagContext.anonymous()))
+        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, FeatureFlagContext.anonymous()))
                 .isTrue();
-        assertThat(service.isEnabled(FeatureFlag.GYMS, subject)).isTrue();
-        assertThat(service.isEnabled(FeatureFlag.STORES, subject)).isFalse();
+        assertThat(service.isEnabled(FeatureFlag.BJJEIRE_COMPETITIONS, subject)).isTrue();
+        assertThat(service.isEnabled(FeatureFlag.MERCH, subject)).isFalse();
         assertThat(service.frontendFlags()).doesNotContainKey("subjectKey");
         assertThat(service.frontendFlags().toString()).doesNotContain("principal-sub-1");
     }
 
-    /** #1014: the map flag is on the wire and stays off unless an environment enables it. */
-    @Test
-    @Tag("#1014")
-    void shouldServeGymsMapAsFalseWhenConfigurationDoesNotEnableIt() {
-        FeatureFlagService service = service(Map.of("Gyms", true));
-
-        assertThat(service.frontendFlags()).containsEntry("GymsMap", false).containsEntry("Gyms", true);
-    }
-
-    /** #1014: an environment turns the map on with a relaxed or exact key. */
-    @Test
-    @Tag("#1014")
-    void shouldServeGymsMapAsTrueWhenConfigurationEnablesIt() {
-        assertThat(service(Map.of("GymsMap", true)).frontendFlags()).containsEntry("GymsMap", true);
-        assertThat(service(Map.of("gyms-map", true)).frontendFlags()).containsEntry("GymsMap", true);
-    }
-
-    /** #2015: the events map flag is on the wire and stays off unless an environment enables it. */
-    @Test
-    @Tag("#2015")
-    void shouldServeEventsMapAsFalseWhenConfigurationDoesNotEnableIt() {
-        FeatureFlagService service = service(Map.of("BjjEvents", true, "GymsMap", true));
-
-        assertThat(service.frontendFlags())
-                .containsEntry("EventsMap", false)
-                .containsEntry("GymsMap", true)
-                .containsEntry("BjjEvents", true);
-    }
-
-    /** #2015: EventsMap is enabled independently of GymsMap, by exact or relaxed key. */
-    @Test
-    @Tag("#2015")
-    void shouldServeEventsMapIndependentlyOfGymsMap() {
-        assertThat(service(Map.of("EventsMap", true)).frontendFlags())
-                .containsEntry("EventsMap", true)
-                .containsEntry("GymsMap", false);
-        assertThat(service(Map.of("events-map", true)).frontendFlags()).containsEntry("EventsMap", true);
-    }
-
     @Test
     void shouldRejectMutationOfTheFrontendSnapshot() {
-        FeatureFlagService service = service(Map.of("Gyms", true));
+        FeatureFlagService service = service(Map.of("Merch", true));
         Map<String, Boolean> snapshot = service.frontendFlags();
 
-        assertThatThrownBy(() -> snapshot.put("Gyms", false)).isInstanceOf(UnsupportedOperationException.class);
-        assertThat(service.frontendFlags()).containsEntry("Gyms", true);
+        assertThatThrownBy(() -> snapshot.put("Merch", false)).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(service.frontendFlags()).containsEntry("Merch", true);
     }
 
     @Test
@@ -169,7 +106,7 @@ class FeatureFlagServiceTest {
 
         assertThatThrownBy(() -> service.isEnabled(null, FeatureFlagContext.anonymous()))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> service.isEnabled(FeatureFlag.GYMS, null)).isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> service.isEnabled(FeatureFlag.MERCH, null)).isInstanceOf(NullPointerException.class);
     }
 
     @Test

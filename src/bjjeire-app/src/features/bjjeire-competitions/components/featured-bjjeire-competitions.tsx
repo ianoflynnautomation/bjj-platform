@@ -1,23 +1,23 @@
 import type { CSSProperties, JSX } from 'react'
 import { uiContent } from '@/config/ui-content'
 import { BjjEireCompetitionsFeaturedTestIds } from '@/constants/bjjEireCompetitionDataTestIds'
-import { useUpcomingBjjEireCompetitions } from '../hooks/useUpcomingBjjEireCompetitions'
+import type { BjjEireCompetitionSummaryDto } from '@/types/bjjeire-competitions'
 import { BjjEireCompetitionCard } from './bjjeire-competition-card'
 
 const { featured } = uiContent.bjjEireCompetitions
 
+interface FeaturedBjjEireCompetitionsProps {
+  upcoming: BjjEireCompetitionSummaryDto[]
+}
+
 /**
- * BJJ Éire's own upcoming competitions, shown above the Competitions directory
- * (#3006). Renders nothing while loading, on error or when none is upcoming
- * (#3007): there is no placeholder.
+ * BJJ Éire's own upcoming competitions, earliest first (#3006). The page owns
+ * loading, error and the empty state (spec 006, #9006).
  */
 export const FeaturedBjjEireCompetitions =
-  function FeaturedBjjEireCompetitions(): JSX.Element | null {
-    const upcoming = useUpcomingBjjEireCompetitions()
-    if (upcoming.length === 0) {
-      return null
-    }
-
+  function FeaturedBjjEireCompetitions({
+    upcoming,
+  }: FeaturedBjjEireCompetitionsProps): JSX.Element {
     return (
       <section
         className="mb-8"

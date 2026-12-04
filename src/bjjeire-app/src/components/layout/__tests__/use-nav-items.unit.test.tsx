@@ -6,12 +6,6 @@ import { paths } from '@/config/paths'
 import { RETIRED_NAME_PATTERN } from '@/testing/retired-name'
 
 const ALL_OFF = {
-  BjjEvents: false,
-  Gyms: false,
-  Competitions: false,
-  Stores: false,
-  GymsMap: false,
-  EventsMap: false,
   BjjEireCompetitions: false,
   Merch: false,
 }
@@ -26,111 +20,56 @@ function renderNavItems(
 }
 
 describe('useNavItems', () => {
-  it('given every feature flag is disabled, when the nav items are built, then only About remains', () => {
-    const items = renderNavItems({})
-
-    expect(items.map(i => i.id)).toEqual(['about'])
-  })
-
-  // #5038, #3015: BJJ Éire competitions have no header entry of their own, whichever switches are on.
+  // #9001
   it.each([
-    { BjjEireCompetitions: false, Competitions: false },
-    { BjjEireCompetitions: true, Competitions: false },
-    { BjjEireCompetitions: false, Competitions: true },
-    { BjjEireCompetitions: true, Competitions: true },
+    { BjjEireCompetitions: false, Merch: false, expected: ['about'] },
+    {
+      BjjEireCompetitions: true,
+      Merch: false,
+      expected: ['competitions', 'about'],
+    },
+    { BjjEireCompetitions: false, Merch: true, expected: ['shop', 'about'] },
+    {
+      BjjEireCompetitions: true,
+      Merch: true,
+      expected: ['competitions', 'shop', 'about'],
+    },
   ])(
-    'given BjjEireCompetitions $BjjEireCompetitions and Competitions $Competitions, when the nav items are built, then no item carries the retired name and only the directory entry leads to /competitions',
-    flags => {
-      const items = renderNavItems({ ...flags, Gyms: true })
-
-      for (const item of items) {
-        expect(item.label).not.toMatch(RETIRED_NAME_PATTERN)
-        expect(item.to).not.toMatch(RETIRED_NAME_PATTERN)
-      }
-      expect(items.map(i => i.id)).toEqual(
-        flags.Competitions
-          ? ['gyms', 'competitions', 'about']
-          : ['gyms', 'about']
-      )
-    }
-  )
-
-  it.each([
-    { flag: 'BjjEvents', expected: ['events', 'about'] },
-    { flag: 'Gyms', expected: ['gyms', 'about'] },
-    { flag: 'Competitions', expected: ['competitions', 'about'] },
-    { flag: 'Stores', expected: ['shop', 'about'] },
-  ] as const)(
-    'given only the $flag flag is enabled, when the nav items are built, then its item appears before About',
-    ({ flag, expected }) => {
-      const items = renderNavItems({ [flag]: true })
+    'given BjjEireCompetitions $BjjEireCompetitions and Merch $Merch, when the nav items are built, then they are $expected, with no Gyms or Events entry',
+    ({ expected, ...flags }) => {
+      const items = renderNavItems(flags)
 
       expect(items.map(i => i.id)).toEqual(expected)
+      for (const item of items) {
+        expect(item.label).not.toMatch(/gyms|events/i)
+        expect(item.to).not.toMatch(/\/(gyms|events|stores)/)
+      }
     }
   )
 
-  it('given every feature flag is enabled, when the nav items are built, then all items appear in order with About last', () => {
-    const items = renderNavItems({
-      BjjEvents: true,
-      Gyms: true,
-      Competitions: true,
-      Stores: true,
-      GymsMap: false,
-      EventsMap: false,
-    })
+  // #5038, #3015: the retired name never comes back.
+  it('given every feature is on, when the nav items are built, then no item carries the retired name', () => {
+    const items = renderNavItems({ BjjEireCompetitions: true, Merch: true })
 
-    expect(items.map(i => i.id)).toEqual([
-      'events',
-      'gyms',
-      'competitions',
-      'shop',
-      'about',
-    ])
+    for (const item of items) {
+      expect(item.label).not.toMatch(RETIRED_NAME_PATTERN)
+      expect(item.to).not.toMatch(RETIRED_NAME_PATTERN)
+    }
   })
 
-  it('given all nav items, when they are built, then each links to its route with the configured label', () => {
-    const items = renderNavItems({
-      BjjEvents: true,
-      Gyms: true,
-      Competitions: true,
-      Stores: true,
-      GymsMap: false,
-      EventsMap: false,
-    })
+  it('given every feature is on, when the nav items are built, then each links to its route with the configured label', () => {
+    const items = renderNavItems({ BjjEireCompetitions: true, Merch: true })
 
     const itemMap = Object.fromEntries(items.map(i => [i.id, i]))
-    for (const id of [
-      'events',
-      'gyms',
-      'competitions',
-      'shop',
-      'about',
-    ] as const) {
+    for (const id of ['competitions', 'shop', 'about'] as const) {
       expect(itemMap[id].to).toBe(paths[id].getHref())
       expect(itemMap[id].label).toBe(paths[id].label)
     }
   })
 
-  // #6028: Shop is reachable while either the directory or merch is on.
-  it.each([
-    { Stores: false, Merch: true, expected: ['shop', 'about'] },
-    { Stores: true, Merch: true, expected: ['shop', 'about'] },
-    { Stores: false, Merch: false, expected: ['about'] },
-  ])(
-    'given Stores $Stores and Merch $Merch, when the nav items are built, then they are $expected',
-    ({ expected, ...flags }) => {
-      const items = renderNavItems(flags)
-
-      expect(items.map(i => i.id)).toEqual(expected)
-      if (expected.includes('shop')) {
-        expect(items.find(i => i.id === 'shop')?.to).toBe(paths.shop.getHref())
-      }
-    }
-  )
-
   // #4005
-  it('given the Stores flag is on, when the nav items are built, then the entry says Shop, opens /shop and no entry says Stores', () => {
-    const items = renderNavItems({ Stores: true })
+  it('given Merch is on, when the nav items are built, then the entry says Shop, opens /shop and no entry says Stores', () => {
+    const items = renderNavItems({ Merch: true })
 
     const shop = items.find(i => i.id === 'shop')
     expect(shop?.label).toBe('Shop')

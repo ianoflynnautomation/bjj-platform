@@ -18,10 +18,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class ApiCache {
-    public static final String BJJ_EVENTS_TAG = "bjjevents";
-    public static final String GYMS_TAG = "gyms";
-    public static final String COMPETITIONS_TAG = "competitions";
-    public static final String STORES_TAG = "stores";
     public static final String BJJEIRE_COMPETITIONS_TAG = "bjjeire-competitions";
     /** BJJ Éire merch: the public catalogue. Every product write and stock change clears it (SC-006). */
     public static final String MERCH_TAG = "merch";
@@ -44,10 +40,6 @@ public class ApiCache {
     @Autowired
     public ApiCache(MeterRegistry meterRegistry) {
         regions = Map.of(
-                BJJ_EVENTS_TAG, region(BJJ_EVENTS_TAG, meterRegistry),
-                GYMS_TAG, region(GYMS_TAG, meterRegistry),
-                COMPETITIONS_TAG, region(COMPETITIONS_TAG, meterRegistry),
-                STORES_TAG, region(STORES_TAG, meterRegistry),
                 BJJEIRE_COMPETITIONS_TAG, region(BJJEIRE_COMPETITIONS_TAG, meterRegistry),
                 MERCH_TAG, region(MERCH_TAG, MERCH_EXPIRATION, meterRegistry));
     }

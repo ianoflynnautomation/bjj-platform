@@ -1,8 +1,7 @@
 import { shared } from './shared'
-import { events } from './events'
-import { gyms } from './gyms'
 import { competitions } from './competitions'
 import { shop } from './shop'
+import { directoryClosed } from './directory-closed'
 import { merch, merchAdmin } from './merch'
 import { brand, navigation, footer } from './layout'
 import { about } from './about'
@@ -18,10 +17,9 @@ import { accountAdmin } from './account-admin'
 
 export const uiContent = {
   shared,
-  events,
-  gyms,
   competitions,
   shop,
+  directoryClosed,
   merch,
   merchAdmin,
   brand,

@@ -53,8 +53,8 @@ step asks for all of them.
 
 | Field | Type | Notes |
 |---|---|---|
-| `gymId` | ObjectId string \| null | a `Gym` id when chosen from the directory; must be an `Active` gym when sent (400 `UNKNOWN_GYM`), except that the gym already in the competitor details is kept even after it leaves the directory |
-| `name` | string | ≤ 80. Copied from the gym when `gymId` is set (the typed name is ignored); otherwise the typed name, trimmed |
+| `gymId` | ObjectId string \| null | **Write: not accepted** (400 `ACADEMY_GYM_RETIRED`, spec 006). Stored values kept as history. Not returned. Nothing reads it |
+| `name` | string | ≤ 80, typed (trimmed), or the whole academy `null` for "no academy". Unchanged for stored data, including names once copied from a directory gym (`#9012`) |
 
 ### PostalAddress (embedded)
 

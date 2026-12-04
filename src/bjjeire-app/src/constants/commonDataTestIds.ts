@@ -11,20 +11,6 @@ export const NavigationTestIds = {
   GITHUB_LINK: 'navigation-github-link',
 }
 
-export const ButtonGroupFilterTestIds = {
-  ROOT: 'button-group-filter',
-  LABEL: 'button-group-filter-label',
-  BUTTON: 'button-group-filter-button',
-}
-
-export const SelectFilterTestIds = {
-  ROOT: 'select-filter',
-  LABEL: 'select-filter-label',
-  ICON: 'select-filter-icon',
-  SELECT: 'select-filter-select',
-  OPTION: 'select-filter-option',
-}
-
 export const SocialMediaLinksTestIds = {
   ROOT: 'social-media-links',
   LINK: 'social-media-link',
@@ -82,7 +68,6 @@ export const ListSearchInputTestIds = {
 
 export const BadgeTestIds = { ROOT: 'badge' }
 export const CloseIconTestIds = { ROOT: 'close-icon' }
-export const DetailItemTestIds = { ROOT: 'detail-item' }
 export const SpinnerTestIds = { ROOT: 'spinner' }
 export const LoadingStateTestIds = { ROOT: 'loading-state' }
 export const BackgroundFetchingIndicatorTestIds = {

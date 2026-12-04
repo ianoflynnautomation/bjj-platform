@@ -1,54 +1,46 @@
 import type { JSX } from 'react'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { CompetitionsList } from '@/features/competitions/components/competitions-list'
-import { CompetitionsPageHeader } from '@/features/competitions/components/competitions-page-header'
-import { ListSearchInput } from '@/components/ui/search/list-search-input'
-import { ListPageShell } from '@/components/layout/list-page-shell'
+import PageErrorBoundary from '@/components/error/page-error-boundary'
+import PageLayout from '@/components/layout/page-layout'
+import { ContentRenderer } from '@/components/ui/state/content-renderer-state'
 import { uiContent } from '@/config/ui-content'
-import { useCompetitionsPage } from '@/features/competitions/hooks/useCompetitionsPage'
-import { CompetitionsPageTestIds } from '@/constants/competitionDataTestIds'
+import { CompetitionsPageHeader } from '@/features/bjjeire-competitions/components/competitions-page-header'
 import { FeaturedBjjEireCompetitions } from '@/features/bjjeire-competitions/components/featured-bjjeire-competitions'
+import { useUpcomingBjjEireCompetitions } from '@/features/bjjeire-competitions/hooks/useUpcomingBjjEireCompetitions'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
-const { search, errors, noData } = uiContent.competitions
+const { errors, noData } = uiContent.competitions
 
+/**
+ * Competitions: BJJ Éire's own upcoming competitions only, with no list of
+ * other organisers' and no search over them (spec 006, #9006). When none is
+ * upcoming it shows the page's empty state.
+ */
 export default function CompetitionsPage(): JSX.Element {
   useDocumentTitle(uiContent.competitions.documentTitle)
-  const page = useCompetitionsPage()
-  const {
-    filteredItems: filteredCompetitions,
-    paginationInfo,
-    isLoading,
-    search: competitionSearch,
-  } = page
+  const upcoming = useUpcomingBjjEireCompetitions()
 
   return (
-    <ListPageShell
-      content={{ errorMessage: errors.loadFailed, search, noData }}
-      page={page}
-      renderList={data => <CompetitionsList competitions={data} />}
-      header={
-        <CompetitionsPageHeader
-          totalCompetitions={
-            competitionSearch.isSearchActive
-              ? filteredCompetitions.length
-              : paginationInfo?.totalItems
-          }
-        />
-      }
-      featured={<FeaturedBjjEireCompetitions />}
-      filterBar={
-        <div className="w-full sm:max-w-160">
-          <ListSearchInput
-            inputId="competition-search"
-            content={search}
-            value={competitionSearch.searchTerm}
-            onChange={competitionSearch.setSearchTerm}
-            onClear={competitionSearch.clearSearch}
-            disabled={isLoading}
-            dataTestId={CompetitionsPageTestIds.SEARCH}
+    <PageErrorBoundary errorMessage={errors.loadFailed}>
+      <PageLayout>
+        <CompetitionsPageHeader />
+        <section aria-live="polite" aria-busy={upcoming.isFetching}>
+          <ContentRenderer
+            isLoading={upcoming.isLoading}
+            isFetching={upcoming.isFetching}
+            fetchError={upcoming.error}
+            formattedErrorMessage={errors.loadFailed}
+            onRetry={() => void upcoming.refetch()}
+            data={upcoming.data?.data}
+            renderDataComponent={competitions => (
+              <FeaturedBjjEireCompetitions upcoming={competitions} />
+            )}
+            noDataTitle={noData.title}
+            noDataMessageLine1={noData.messageLine1}
+            noDataMessageLine2={noData.messageLine2}
+            isInitialLoad={upcoming.isLoading}
           />
-        </div>
-      }
-    />
+        </section>
+      </PageLayout>
+    </PageErrorBoundary>
   )
 }

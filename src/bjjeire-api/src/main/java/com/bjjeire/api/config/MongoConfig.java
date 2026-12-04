@@ -1,6 +1,5 @@
 package com.bjjeire.api.config;
 
-import com.bjjeire.api.gym.ClassCategory;
 import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -36,52 +35,12 @@ public class MongoConfig {
     @Bean
     MongoCustomConversions mongoCustomConversions() {
         return new MongoCustomConversions(List.of(
-                new IntegerClassCategoryReadConverter(),
-                new LongClassCategoryReadConverter(),
-                new StringClassCategoryReadConverter(),
-                new ClassCategoryWriteConverter(),
                 new BigDecimalWriteConverter(),
                 new Decimal128BigDecimalReadConverter(),
                 new StringBigDecimalReadConverter(),
                 new DoubleBigDecimalReadConverter(),
                 new LocalTimeWriteConverter(),
                 new StringLocalTimeReadConverter()));
-    }
-
-    @ReadingConverter
-    public static class IntegerClassCategoryReadConverter implements Converter<Integer, ClassCategory> {
-        @Override
-        public ClassCategory convert(Integer source) {
-            return ClassCategory.fromStoredValue(source);
-        }
-    }
-
-    @ReadingConverter
-    public static class LongClassCategoryReadConverter implements Converter<Long, ClassCategory> {
-        @Override
-        public ClassCategory convert(Long source) {
-            return ClassCategory.fromStoredValue(source.intValue());
-        }
-    }
-
-    @ReadingConverter
-    public static class StringClassCategoryReadConverter implements Converter<String, ClassCategory> {
-        @Override
-        public ClassCategory convert(String source) {
-            try {
-                return ClassCategory.valueOf(source);
-            } catch (IllegalArgumentException exception) {
-                return ClassCategory.Other;
-            }
-        }
-    }
-
-    @WritingConverter
-    public static class ClassCategoryWriteConverter implements Converter<ClassCategory, Integer> {
-        @Override
-        public Integer convert(ClassCategory source) {
-            return source.storedValue();
-        }
     }
 
     @WritingConverter

@@ -161,28 +161,9 @@ export const ProfileForm = function ProfileForm({
             <h2 className="text-lg font-bold text-fg">{form.teamHeading}</h2>
             <AcademyPicker
               mode={values.academyMode}
-              gymId={values.academyGymId}
               name={values.academyName}
               errors={errors}
-              onModeChange={mode =>
-                setValues(current => ({
-                  ...current,
-                  academyMode: mode,
-                  academyGymId:
-                    mode === 'directory' ? current.academyGymId : '',
-                  academyName:
-                    mode === 'directory' && current.academyGymId === ''
-                      ? ''
-                      : current.academyName,
-                }))
-              }
-              onGymChange={(gymId, name) =>
-                setValues(current => ({
-                  ...current,
-                  academyGymId: gymId,
-                  academyName: name,
-                }))
-              }
+              onModeChange={mode => set('academyMode', mode)}
               onNameChange={name => set('academyName', name)}
             />
             {text('affiliation', form.affiliation, {

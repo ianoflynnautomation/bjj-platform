@@ -1,3 +1,6 @@
+# Withdrawn by spec 006 (2026-12-03): the routes below are not served. For one release every method on /api/v1/gym and /api/v1/gym/** answers
+# 410 urn:bjjeire:directory-closed (specs/stc/platform/contract.yaml), then the routes go. Kept as a record only.
+status: withdrawn
 feature: gyms
 openapi:
   served: /v3/api-docs

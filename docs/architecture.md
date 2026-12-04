@@ -1,7 +1,8 @@
 # Architecture
 
-A community directory of Brazilian Jiu-Jitsu events, gyms, competitions, and
-stores across Ireland. React SPA served by Caddy, Java Spring Boot REST API,
+BJJ Éire's own Brazilian Jiu-Jitsu competitions, with sign-up and payment, and
+BJJ Éire merch. The Irish directory of gyms, events and stores was retired
+(spec 006, [ADR-0020](adr/0020-retire-the-irish-directory.md)). React SPA served by Caddy, Java Spring Boot REST API,
 MongoDB persistence, deployed to AKS by Flux from a separate GitOps repo.
 
 ## Runtime topology
@@ -35,12 +36,12 @@ A detailed, editable version is
 
 ## End user flow
 
-A visitor reads the public catalogue. `GET` of `/api/v1/featureflag` and of
-the event, gym, competition, store, and donate resources needs no account.
-`/` redirects to the first enabled section among events, gyms, competitions,
-and stores, or to `/about` when none are enabled. `POST`, `PUT`, `PATCH`, and
-`DELETE` require an Entra bearer token with the writer role. The SPA attaches
-that token only on a non-GET request when an MSAL account is present.
+A visitor reads BJJ Éire competitions and merch. `GET` of
+`/api/v1/featureflag`, `/api/v1/bjjeire-competition`, `/api/v1/product` and
+the donate resource needs no account. `/` redirects to Competitions or Shop,
+whichever comes first among those switched on, or to `/about` when neither is.
+Sign-ups and orders read through the account need an account token; the
+organiser's writes need an Entra bearer token with the writer role.
 
 ```mermaid
 sequenceDiagram
@@ -54,9 +55,9 @@ sequenceDiagram
     Edge->>SPA: Serve the bundle through Istio
     SPA->>API: GET /api/v1/featureflag
     API-->>SPA: Return the enabled sections
-    SPA-->>User: Show events, gyms, competitions, or stores
-    User->>SPA: Open a list
-    SPA->>API: GET /api/v1/gym, bjjevent, competition, or store
+    SPA-->>User: Show Competitions, Shop or About
+    User->>SPA: Open Competitions or Shop
+    SPA->>API: GET /api/v1/bjjeire-competition or /api/v1/product
     API->>DB: Read the page
     DB-->>API: Return documents
     API-->>SPA: Return JSON
@@ -94,16 +95,15 @@ and repository together:
 
 ```
 com/bjjeire/api/
-  event/          competition/     gym/          store/
-  common/         audit/           deactivation/
-  web/            config/          seeder/
+  bjjeirecompetition/   registration/   account/
+  product/              order/
+  common/               audit/          web/      config/      seeder/
 ```
 
-A feature package is self-contained. `event/` holds `BjjEventController`,
-`BjjEventService` and `BjjEventServiceImpl`, `BjjEventRepository`, `BjjEvent`, `BjjEventDto`,
-`BjjEventMapper`, `BjjEventDtoValidator`, the command/response records, and the
-feature's enums (`EventStatus`, `PricingType`, `WeekDay`) — roughly 25 types
-that only that feature uses.
+A feature package is self-contained. `product/` holds its controllers, the
+`ProductService` interface and `ProductServiceImpl`, the `Product` document,
+its DTOs and command records, and the feature's enums (`ProductKind`,
+`ProductStatus`) — types that only that feature uses.
 
 **New backend code goes in its feature package**, never in a shared layered
 package. See [ADR-0001](adr/0001-package-by-feature-api.md).
@@ -111,10 +111,9 @@ package. See [ADR-0001](adr/0001-package-by-feature-api.md).
 | Shared package | Holds |
 |---|---|
 | `common` | `County`, `Location`, `GeoCoordinates`, `PagedResponse`, `PaginationRequest`, `ApiRoutes`, `ApiCache`, `ValidObjectId` |
-| `web` | `ApiExceptionHandler`, `FeatureFlagController`, `DonateController`, `OperationalEndpointController` |
+| `web` | `ApiExceptionHandler`, `FeatureFlagController`, `DonateController`, `OperationalEndpointController`, and for one release `RetiredDirectoryController` (410 on retired routes, ADR-0020) |
 | `config` | Security, Mongo, OpenAPI, rate limiting, read-only mode, request logging, security headers |
 | `audit` | Audit trail |
-| `deactivation` | Soft-delete / deactivation across features |
 | `seeder` | Seed loading, run under the `seeder` Spring profile |
 
 Controllers stay thin and delegate to services.
@@ -126,12 +125,12 @@ request: `SecurityConfig` (Entra JWT validation), `RateLimitFilter`,
 `ReadOnlyModeFilter`, `SecurityHeadersFilter`, `RequestLoggingFilter`, and
 `ClientIps` for resolving the caller behind Cloudflare.
 
-`MongoIndexInitializer` creates the compound indexes the list queries use and
-rewrites a missing `endDate` to a sentinel so those queries stay one range. A
-failure to build any of those indexes stops startup.
+`MongoIndexInitializer` creates the indexes the queries use and runs the
+stored-document migrations, such as rekeying academies by name. A failure to
+build any of those indexes stops startup.
 
-`ApiCache` is an in-process cache with a five-minute write expiry. A write or
-deactivation sweep evicts entries only on the replica that performed it. Other
+`ApiCache` is an in-process cache with a five-minute write expiry. A write
+evicts entries only on the replica that performed it. Other
 replicas can serve the previous page until that entry expires.
 
 ### Conventions
@@ -139,13 +138,12 @@ replicas can serve the previous page until that entry expires.
 - **GeoJSON coordinates are `[longitude, latitude]`.** This is the opposite of
   how people say it, and it is the most common data bug in this codebase.
 - Paginated endpoints return `PagedResponse` with `PaginationMetadata`.
-- Seeder JSON uses `"isAvailable": false`, never `null`.
 
 ## Frontend
 
 ```
 src/bjjeire-app/src/
-  features/       bjjevents · competitions · gyms · stores · feature-flags
+  features/       bjjeire-competitions · registrations · account · merch · admin · feature-flags
   pages/          one page component per route
   components/     shared UI
   hooks/          usePaginatedQuery and friends

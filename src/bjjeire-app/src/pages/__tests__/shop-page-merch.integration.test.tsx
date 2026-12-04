@@ -1,36 +1,30 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { http } from 'msw'
 import { describe, it, expect, vi } from 'vitest'
+import { API_BASE_PATH } from '@/config/api-routes'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import {
   MerchCardTestIds,
   MerchFeaturedTestIds,
 } from '@/constants/merchDataTestIds'
-import { StoresPageTestIds } from '@/constants/storeDataTestIds'
 import {
   PRODUCTS_API,
+  renderShopPage,
   seedProducts,
   seedProductsError,
   seedProductsPending,
 } from '@/features/merch/testing/merch-test-helpers'
 import {
-  renderShopPage,
-  seedStores,
-  seedStoresPaged,
-} from '@/features/stores/testing/stores-test-helpers'
-import {
   createProductSummary,
   photoHash,
 } from '@/testing/factories/product.factory'
-import {
-  createPaginatedStores,
-  createStore,
-} from '@/testing/factories/store.factory'
 import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 
 const { merch } = uiContent
 const ON = { Merch: true }
+const RETIRED_STORES_ROUTE = `${API_BASE_PATH}/store`
 
 function catalogue(): ReturnType<typeof createProductSummary>[] {
   // The API returns them by kind, then name; the page keeps that order.
@@ -58,9 +52,8 @@ async function findSection(): Promise<HTMLElement> {
 
 describe('ShopPage: BJJ Éire merch section', () => {
   // #6001
-  it('given published products, when a visitor opens Shop, then a "BJJ Éire merch" section above the directory search shows each product with photo, name, kind, euro price and an Out of stock mark when no size is in stock', async () => {
+  it('given published products, when a visitor opens Shop, then a "BJJ Éire merch" section shows each product with photo, name, kind, euro price and an Out of stock mark when no size is in stock', async () => {
     seedProducts(catalogue())
-    seedStores([createStore({ name: 'Grappling Store' })])
     renderShopPage(ON)
 
     const section = await findSection()
@@ -100,12 +93,6 @@ describe('ShopPage: BJJ Éire merch section', () => {
     expect(
       within(cards[1]).getByTestId(MerchCardTestIds.OUT_OF_STOCK)
     ).toHaveTextContent(merch.card.outOfStock)
-
-    const search = await screen.findByTestId(StoresPageTestIds.SEARCH)
-    expect(
-      section.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy()
-    expect(await screen.findByText('Grappling Store')).toBeInTheDocument()
   })
 
   // #6001: each card shows its own product's kind, price and stock mark, not a neighbour's.
@@ -130,7 +117,6 @@ describe('ShopPage: BJJ Éire merch section', () => {
         soldOut: true,
       }),
     ])
-    seedStores([])
     renderShopPage(ON)
 
     const section = await findSection()
@@ -172,7 +158,6 @@ describe('ShopPage: BJJ Éire merch section', () => {
   // #6001: a product saved without a photo yet still has a card.
   it('given a product with no photo, when its card renders, then it shows no broken image', async () => {
     seedProducts([createProductSummary({ name: 'Logo Tee', photo: null })])
-    seedStores([])
     renderShopPage(ON)
 
     const section = await findSection()
@@ -182,125 +167,92 @@ describe('ShopPage: BJJ Éire merch section', () => {
     expect(within(section).getByText('Logo Tee')).toBeInTheDocument()
   })
 
-  // #6003
-  it('given no product is published, when a visitor opens Shop, then there is no merch section and no placeholder, and the directory shows as before', async () => {
+  // #6003, #9007: the existing empty state: the heading only, no placeholder.
+  it('given no product is published, when a visitor opens Shop, then there is no merch section and no placeholder', async () => {
     seedProducts([])
-    seedStores([createStore({ name: 'Grappling Store' })])
     renderShopPage(ON)
 
-    expect(await screen.findByText('Grappling Store')).toBeInTheDocument()
     expect(
-      screen.queryByTestId(MerchFeaturedTestIds.SECTION)
-    ).not.toBeInTheDocument()
+      await screen.findByRole('heading', {
+        level: 1,
+        name: uiContent.shop.pageTitle.all,
+      })
+    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId(MerchFeaturedTestIds.SECTION)
+      ).not.toBeInTheDocument()
+    )
     expect(screen.queryByText(merch.section.title)).not.toBeInTheDocument()
   })
 
+  // #9007: no list of other stores, no store search, no store request.
+  it('given published products, when a visitor opens Shop, then there is no store list, no store search and no store request', async () => {
+    const storesRequested = vi.fn()
+    server.use(
+      // The retired store directory's route, which no longer has an API_ROUTES entry (spec 006).
+      http.get(testApiUrl(RETIRED_STORES_ROUTE), () => {
+        storesRequested()
+      })
+    )
+    seedProducts(catalogue())
+    renderShopPage(ON)
+
+    await findSection()
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(screen.queryByText(/stores?\b/i)).not.toBeInTheDocument()
+    expect(storesRequested).not.toHaveBeenCalled()
+  })
+
   // #6026: with Merch off nothing is requested.
-  it('given the Merch flag is off, when a visitor opens Shop, then no product is requested and the directory shows as before', async () => {
+  it('given the Merch flag is off, when Shop renders, then no product is requested', async () => {
     const requested = vi.fn()
     server.use(
       http.get(PRODUCTS_API, () => {
         requested()
       })
     )
-    seedStores([createStore({ name: 'Grappling Store' })])
     renderShopPage({ Merch: false })
 
-    expect(await screen.findByText('Grappling Store')).toBeInTheDocument()
     expect(
-      screen.queryByTestId(MerchFeaturedTestIds.SECTION)
-    ).not.toBeInTheDocument()
+      await screen.findByRole('heading', {
+        level: 1,
+        name: uiContent.shop.pageTitle.all,
+      })
+    ).toBeInTheDocument()
     expect(requested).not.toHaveBeenCalled()
   })
 
-  // Spec edge case: one feature failing must not hide the other.
-  it('given the products request fails, when a visitor opens Shop, then the directory shows and the merch section is left out with no error', async () => {
+  it('given the products request fails, when a visitor opens Shop, then the merch section is left out with no error', async () => {
     seedProductsError()
-    seedStores([createStore({ name: 'Grappling Store' })])
     renderShopPage(ON)
 
-    expect(await screen.findByText('Grappling Store')).toBeInTheDocument()
     expect(
-      screen.queryByTestId(MerchFeaturedTestIds.SECTION)
-    ).not.toBeInTheDocument()
+      await screen.findByRole('heading', {
+        level: 1,
+        name: uiContent.shop.pageTitle.all,
+      })
+    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId(MerchFeaturedTestIds.SECTION)
+      ).not.toBeInTheDocument()
+    )
     expect(screen.queryAllByRole('button', { name: /retry/i })).toHaveLength(0)
   })
 
-  it('given the products request is still loading, when the directory has loaded, then the directory shows without the merch section', async () => {
+  it('given the products request is still loading, when Shop opens, then the heading shows without the merch section', async () => {
     seedProductsPending()
-    seedStores([createStore({ name: 'Grappling Store' })])
     renderShopPage(ON)
 
-    expect(await screen.findByText('Grappling Store')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: uiContent.shop.pageTitle.all,
+      })
+    ).toBeInTheDocument()
     expect(
       screen.queryByTestId(MerchFeaturedTestIds.SECTION)
     ).not.toBeInTheDocument()
-  })
-
-  // #6004
-  it('given the merch section is shown, when the visitor searches the directory for something that matches nothing, then the directory shows its empty state, the merch cards stay, and the products were fetched once', async () => {
-    const productRequests: URLSearchParams[] = []
-    seedProducts(catalogue())
-    // Registered last so it sees each request first, then falls through to the seed.
-    server.use(
-      http.get(PRODUCTS_API, ({ request }) => {
-        productRequests.push(new URL(request.url).searchParams)
-      })
-    )
-    seedStores([createStore({ name: 'Grappling Store' })])
-    const { user } = renderShopPage(ON)
-
-    await findSection()
-    await screen.findByText('Grappling Store')
-    await user.type(screen.getByRole('searchbox'), 'Harp Rashguard')
-
-    const SEARCH_SETTLES = { timeout: 5000 }
-    await waitFor(
-      () =>
-        expect(screen.queryByText('Grappling Store')).not.toBeInTheDocument(),
-      SEARCH_SETTLES
-    )
-    await waitFor(() => {
-      expect(
-        within(screen.getByTestId(MerchFeaturedTestIds.SECTION)).getAllByTestId(
-          MerchFeaturedTestIds.CARD
-        )
-      ).toHaveLength(2)
-    }, SEARCH_SETTLES)
-    expect(productRequests).toHaveLength(1)
-    expect(productRequests[0].get('page')).toBe('1')
-    expect(productRequests[0].get('pageSize')).toBe('100')
-  })
-
-  // #6004: paging belongs to the directory.
-  it('given the merch section is shown, when the visitor moves to the next directory page, then only the directory changes and the products were fetched once', async () => {
-    const productRequests: URLSearchParams[] = []
-    seedProducts(catalogue())
-    server.use(
-      http.get(PRODUCTS_API, ({ request }) => {
-        productRequests.push(new URL(request.url).searchParams)
-      })
-    )
-    seedStoresPaged({
-      1: createPaginatedStores(
-        [createStore({ name: 'Tatami Fightwear' })],
-        1,
-        2
-      ),
-      2: createPaginatedStores([createStore({ name: 'Scramble Brand' })], 2, 2),
-    })
-    const { user } = renderShopPage(ON)
-
-    await findSection()
-    expect(await screen.findByText('Tatami Fightwear')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /next page/i }))
-
-    expect(await screen.findByText('Scramble Brand')).toBeInTheDocument()
-    expect(
-      within(screen.getByTestId(MerchFeaturedTestIds.SECTION)).getAllByTestId(
-        MerchFeaturedTestIds.CARD
-      )
-    ).toHaveLength(2)
-    expect(productRequests).toHaveLength(1)
   })
 })

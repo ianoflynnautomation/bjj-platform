@@ -1,11 +1,11 @@
 # Feature: Shop
 
-**Status**: Living. Part 1 (the directory, renamed from Stores) and Part 2 (BJJ Éire merch) are shipped, from the design record [specs/003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md): the plumbing, the catalogue with the organiser's product admin, the basket, guest checkout and order page, the organiser's orders, refunds and delivery fee, the sales and stock dashboard, and Shop with only merch on.
+**Status**: Living. Part 1 (the store directory) and User Story 4: Withdrawn by spec 006 (2026-12-03); Shop is BJJ Éire merch only ([platform.md](platform.md) `#9007`). Part 2 (BJJ Éire merch) is shipped, from the design record [specs/003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md): the plumbing, the catalogue with the organiser's product admin, the basket, guest checkout and order page, the organiser's orders, refunds and delivery fee, the sales and stock dashboard, and Shop with only merch on.
 **Design record**: [../003-bjjeire-merch-shop/](../003-bjjeire-merch-shop/spec.md)
-**Database**: [store.md](../database-contracts/store.md) (directory), [product.md](../database-contracts/product.md), [merch-order.md](../database-contracts/merch-order.md), [shop-settings.md](../database-contracts/shop-settings.md) (merch)
-**API**: `/api/v1/store` (directory, unchanged by the rename), `/api/v1/product` (merch catalogue and product admin), `/api/v1/order` (guest orders, the delivery fee and the shop's Stripe webhook)
-**SPA route**: `/shop`. The old `/stores` address, and anything under it, redirects to `/shop`. Merch: `/shop/products/:slug`, `/shop/basket`, `/shop/checkout`, `/shop/checkout/complete`, `/admin/shop`, `/admin/shop/products/:id`.
-**Feature flags**: `Stores` (the directory, fail-closed). The flag keeps its name. `Merch` (BJJ Éire merch, `FEATURE_MERCH`, fail-closed, off by default; ADR-0016). Shop and its navigation entry are there while either is on.
+**Database**: [store.md](../database-contracts/store.md) (directory, withdrawn), [product.md](../database-contracts/product.md), [merch-order.md](../database-contracts/merch-order.md), [shop-settings.md](../database-contracts/shop-settings.md) (merch)
+**API**: `/api/v1/store` (directory: 410 Gone for one release, then removed; `#9004`), `/api/v1/product` (merch catalogue and product admin), `/api/v1/order` (guest orders, the delivery fee and the shop's Stripe webhook)
+**SPA route**: `/shop` (merch only; a stale query is dropped, `#9009`). The old `/stores` address, and anything under it, redirects to the closure page `/directory-closed` (`#9002`). Merch: `/shop/products/:slug`, `/shop/basket`, `/shop/checkout`, `/shop/checkout/complete`, `/admin/shop`, `/admin/shop/products/:id`.
+**Feature flags**: `Merch` (BJJ Éire merch, `FEATURE_MERCH`, fail-closed, off by default; ADR-0016). Shop and its navigation entry are there while it is on. `Stores` is removed by spec 006 (`#9011`).
 **Acceptance**: `bjjeire-tests/specs/features/shop.md`, `bjjeire-tests/tests/features/stores/`
 **Requirements**: `bjjeire/requirements` · epic `&4` (`#4001`–`#4007`) · merch epic (`#6001`–`#6028`, provisional)
 
@@ -14,6 +14,8 @@ visible name and the address changed. The directory's API, collection, flag
 and test ids keep their store names, so no published contract moved.
 
 # Part 1: Directory
+
+> **Withdrawn by spec 006 (2026-12-03).** The store directory is retired ([platform.md](platform.md), ADR-0020). `#4001`–`#4007` keep their ids and are not tested; User Story 4's `/stores` redirect now leads to the closure page (`#9002`). The Shop name (`#4005`) stands.
 
 ## User Story 1 — Browse stores (P1)
 
@@ -32,6 +34,8 @@ Search matches the store name only and is client-side. No county filter.
 Same empty / network / server-error pattern as gyms.
 
 ## User Story 4 — Stores becomes Shop (P1)
+
+> Withdrawn by spec 006 (2026-12-03), except the name Shop (`#4005`). Old `/stores` links land on the closure page (`#9002`).
 
 1. `#4005`: Given a visitor on any page, when they look at the site navigation, then the entry that said "Stores" says "Shop" and opens the Shop page; no visible text calls the section "Stores"
 2. `#4006`: Given published directory stores, when a visitor opens Shop, then they see the same store cards, order, search, empty state and error handling that Stores had
@@ -156,6 +160,8 @@ Rules:
 - The Settings tab sets the flat delivery fee, between €0 and €50. It applies to orders made from then on; an order keeps the fee it was made with. A change saved from an old copy is refused and the organiser reloads.
 
 ## User Story 9 — Merch and the directory switch on and off apart (P1)
+
+> Amended by spec 006: there is no directory. `#6026` reads "with merch off there is no Shop"; `#6027`'s directory clause and `#6028` are Withdrawn by spec 006 (2026-12-03); Shop is merch only (`#9007`).
 
 1. `#6026`: Given merch is switched off, when a visitor uses the site, then Shop shows only the directory, and no merch section, basket, product page or merch admin screen can be reached
 2. `#6027`: Given merch is switched on, when a visitor who only browses gyms, events, competitions or the store directory uses the site, then nothing they did before needs an account or has changed

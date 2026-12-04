@@ -66,8 +66,9 @@ async function organiserSignsIn(): Promise<void> {
   })
 }
 
-// Both flags enabled so the nav has Events + Gyms + About links to interact with.
-const featureFlags = { BjjEvents: true, Gyms: true }
+// Both flags enabled so the nav has Competitions + Shop + About links to interact with.
+const featureFlags = { BjjEireCompetitions: true, Merch: true }
+const BOTH_OFF = { BjjEireCompetitions: false, Merch: false }
 
 describe('Navigation', () => {
   describe('Admin link', () => {
@@ -204,7 +205,7 @@ describe('Navigation', () => {
 
     // #8002, #8001: no admin area, so no entry to it, while both parts are off.
     it('given the organiser is signed in but both parts are off, when the nav renders, then there is no Admin link', async () => {
-      renderWithProviders(<Navigation />, { featureFlags })
+      renderWithProviders(<Navigation />, { featureFlags: BOTH_OFF })
 
       await organiserSignsIn()
 
@@ -217,7 +218,7 @@ describe('Navigation', () => {
   describe('Account entry point', () => {
     // #7001 (was #5038): one entry point while either feature that uses accounts is on, none while both are off.
     it('given BjjEireCompetitions and Merch are both off, when the nav renders, then there is no account link', () => {
-      renderWithProviders(<Navigation />, { featureFlags })
+      renderWithProviders(<Navigation />, { featureFlags: BOTH_OFF })
 
       expect(
         screen.queryByTestId(AccountNavTestIds.ACCOUNT_LINK)
@@ -246,7 +247,9 @@ describe('Navigation', () => {
   describe('Basket', () => {
     // #6026: no basket while merch is off.
     it('given the Merch flag is off, when the nav renders and the menu opens, then there is no basket link', async () => {
-      const { user } = renderWithProviders(<Navigation />, { featureFlags })
+      const { user } = renderWithProviders(<Navigation />, {
+        featureFlags: BOTH_OFF,
+      })
 
       await user.click(screen.getByTestId(NavigationTestIds.MOBILE_TOGGLE))
 

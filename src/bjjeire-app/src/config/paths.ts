@@ -4,16 +4,6 @@ export const paths = {
     label: 'Home',
     getHref: () => '/',
   },
-  events: {
-    path: '/events',
-    label: 'Events',
-    getHref: () => '/events',
-  },
-  gyms: {
-    path: '/gyms',
-    label: 'Gyms',
-    getHref: () => '/gyms',
-  },
   competitions: {
     path: '/competitions',
     label: 'Competitions',
@@ -147,13 +137,22 @@ export const paths = {
     label: 'About',
     getHref: () => '/about',
   },
+  /** Where old links to the retired Irish directory land (spec 006, #9002). Not in the site map; noindex. */
+  directoryClosed: {
+    path: '/directory-closed',
+    label: 'Directory closed',
+    getHref: () => '/directory-closed',
+  },
 } as const
 
 /**
- * Old addresses that still lead somewhere. Stores became Shop (#4007), so a
- * bookmark or search result for /stores, or anything under it, lands on /shop.
- * The redirect goes through Shop's own feature gate.
+ * Old addresses that still lead somewhere. The Irish directory of gyms, events
+ * and stores was retired (spec 006, #9002): a bookmark or search result for any
+ * of them, or anything under them, lands on the closure page, whichever
+ * features are on. No replacement for the item is looked for.
  */
 export const legacyRedirects = [
-  { from: '/stores/*', to: paths.shop.path },
+  { from: '/gyms/*', to: paths.directoryClosed.path },
+  { from: '/events/*', to: paths.directoryClosed.path },
+  { from: '/stores/*', to: paths.directoryClosed.path },
 ] as const

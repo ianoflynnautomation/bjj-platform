@@ -12,7 +12,7 @@ public record SeederArgs(
           --dry-run               Report what would change without writing to the database.
           --prune                 Delete documents not present in the JSON sources.
           --force                 Allow running outside the Development environment.
-          --collection <Name>     Restrict to one collection: Gym | BjjEvent | Competition | Store.
+          --collection <Name>     Restrict to one collection, e.g. Product.
           --help, -h              Show this help.
         """;
 
@@ -35,7 +35,8 @@ public record SeederArgs(
                 case "--help", "-h" -> help = true;
                 case "--collection" -> {
                     if (i + 1 >= args.length || args[i + 1].startsWith("--")) {
-                        return new ParseResult(null, "Option '--collection' requires a value (e.g. --collection Gym).");
+                        return new ParseResult(
+                                null, "Option '--collection' requires a value (e.g. --collection Product).");
                     }
                     collection = args[++i];
                 }

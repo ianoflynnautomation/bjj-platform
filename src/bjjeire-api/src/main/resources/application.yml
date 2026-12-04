@@ -115,12 +115,6 @@ bjjeire:
   read-only-mode:
     enabled: ${READ_ONLY_MODE_ENABLED:${ReadOnlyMode__Enabled:true}}
   feature-flags:
-    BjjEvents: ${FEATURE_BJJ_EVENTS:true}
-    Gyms: ${FEATURE_GYMS:true}
-    Competitions: ${FEATURE_COMPETITIONS:true}
-    Stores: ${FEATURE_STORES:true}
     BjjEireCompetitions: ${FEATURE_BJJEIRE_COMPETITIONS:false}
-    GymsMap: ${FEATURE_GYMS_MAP:false}
-    EventsMap: ${FEATURE_EVENTS_MAP:false}
     # BJJ Éire merch (ADR-0016): products, basket, guest checkout, shop admin. Fails closed.
     Merch: ${FEATURE_MERCH:false}

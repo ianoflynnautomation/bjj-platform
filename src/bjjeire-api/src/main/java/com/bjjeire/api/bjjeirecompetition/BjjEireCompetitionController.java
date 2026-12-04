@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +24,31 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(ApiRoutes.BJJEIRE_COMPETITION)
 public class BjjEireCompetitionController {
 
+    /** The query's length bounds, after trimming (spec 006, #9013). */
+    static final int ACADEMY_QUERY_MIN = 2;
+
+    static final int ACADEMY_QUERY_MAX = 40;
+
     private final BjjEireCompetitionService bjjEireCompetitionService;
+    private final AcademySuggestionService academySuggestionService;
+
+    @GetMapping("/academies")
+    @Operation(
+            summary = "Suggest academy names",
+            description = "Up to 10 academy names already shown on confirmed sign-ups whose name contains q, with case,"
+                    + " spacing and accents ignored. Ordered by number of confirmed sign-ups, then name. Names only,"
+                    + " never who uses them, and never a name held only on a private profile. q must be 2 to 40"
+                    + " characters after trimming. Cached for up to five minutes.")
+    public ResponseEntity<List<AcademySuggestionDto>> suggestAcademies(@RequestParam String q) {
+        String query = q.trim();
+        if (query.length() < ACADEMY_QUERY_MIN || query.length() > ACADEMY_QUERY_MAX) {
+            throw ApiProblems.validation(
+                    "Q",
+                    "The query must be %d to %d characters long.".formatted(ACADEMY_QUERY_MIN, ACADEMY_QUERY_MAX),
+                    "VALUE_OUT_OF_RANGE");
+        }
+        return ResponseEntity.ok(academySuggestionService.suggest(query));
+    }
 
     @GetMapping
     @Operation(

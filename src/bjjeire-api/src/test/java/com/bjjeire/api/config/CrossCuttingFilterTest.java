@@ -40,10 +40,11 @@ class CrossCuttingFilterTest {
     }
 
     /**
-     * ADR-0013: read-only mode protects the directory; competition routes obey the BjjEireCompetitions flag instead.
+     * ADR-0013: competition routes obey the BjjEireCompetitions flag, not read-only mode; spec 006: the retired
+     * directory answers 410 to every method.
      */
     @Test
-    void readOnlyModeLetsBjjEireCompetitionFeatureWritesThroughAndStillBlocksTheDirectory() throws Exception {
+    void readOnlyModeLetsBjjEireCompetitionFeatureAndRetiredDirectoryWritesThroughAndBlocksTheRest() throws Exception {
         BjjEireProperties properties =
                 properties(new BjjEireProperties.RateLimit(false, 0, 0, 429), new BjjEireProperties.ReadOnlyMode(true));
 
@@ -62,17 +63,19 @@ class CrossCuttingFilterTest {
         // The router matches the decoded path, so the exemption does too.
         mockMvc.perform(post(java.net.URI.create("/api/v1/%62jjeire-competition")))
                 .andExpect(status().isOk());
-        for (String path :
-                new String[] {"/api/v1/gym", "/api/v1/competition", "/api/v1/accounts", "/api/v1/bjjeire-competitions"
-                }) {
+        for (String path : new String[] {"/api/v1/accounts", "/api/v1/bjjeire-competitions"}) {
             mockMvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
+        }
+        // #9004: the retired directory answers 410 itself, so read-only mode lets its writes through too.
+        for (String path : new String[] {"/api/v1/gym", "/api/v1/competition", "/api/v1/store", "/api/v1/bjjevent"}) {
+            mockMvc.perform(post(path)).andExpect(status().isOk());
         }
     }
 
-    /** ADR-0016: merch routes obey the Merch flag, not read-only mode; the directory stays protected. */
+    /** ADR-0016: merch routes obey the Merch flag, not read-only mode; other writes stay protected. */
     @Test
     @org.junit.jupiter.api.Tag("#6026")
-    void readOnlyModeLetsMerchWritesThroughAndStillBlocksTheDirectory() throws Exception {
+    void readOnlyModeLetsMerchWritesThroughAndBlocksTheRest() throws Exception {
         BjjEireProperties properties =
                 properties(new BjjEireProperties.RateLimit(false, 0, 0, 429), new BjjEireProperties.ReadOnlyMode(true));
 
@@ -97,7 +100,7 @@ class CrossCuttingFilterTest {
                             .as(path)
                             .isNotEqualTo(405));
         }
-        for (String path : new String[] {"/api/v1/store", "/api/v1/orders", "/api/v1/products"}) {
+        for (String path : new String[] {"/api/v1/orders", "/api/v1/products"}) {
             mockMvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
         }
     }
@@ -241,6 +244,7 @@ class CrossCuttingFilterTest {
             "/api/v1/order",
             "/api/v1/order/stripe-webhook",
             "/api/v1/store",
+            "/api/v1/bjjevent",
             "/api/v1/orders",
             "/api/v1/products"
         })

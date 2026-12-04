@@ -9,8 +9,8 @@ import type {
 
 const { validation } = uiContent.account
 
-/** How the competitor names their academy (#5008). */
-export type AcademyMode = 'directory' | 'typed' | 'none'
+/** How the competitor names their academy: typed, or none (#9013). */
+export type AcademyMode = 'typed' | 'none'
 
 /**
  * Which details a form asks for: `basic` the names only, which is all an
@@ -29,8 +29,7 @@ export interface ProfileFormValues {
   gender: Gender | ''
   belt: Belt | ''
   academyMode: AcademyMode
-  academyGymId: string
-  /** The typed name, or the chosen gym's name for display. */
+  /** The typed name. An academy once picked from the retired directory opens as its name (#9012). */
   academyName: string
   affiliation: string
   phone: string
@@ -64,7 +63,6 @@ export function emptyProfileForm(): ProfileFormValues {
     gender: '',
     belt: '',
     academyMode: 'typed',
-    academyGymId: '',
     academyName: '',
     affiliation: '',
     phone: '',
@@ -86,10 +84,7 @@ export function profileFormFrom(account: AccountDto): ProfileFormValues {
     }
   }
   const { academy, address } = details
-  let academyMode: AcademyMode = 'none'
-  if (academy) {
-    academyMode = academy.gymId ? 'directory' : 'typed'
-  }
+  const academyMode: AcademyMode = academy ? 'typed' : 'none'
   return {
     firstName: account.firstName ?? '',
     middleName: details.middleName ?? '',
@@ -99,7 +94,6 @@ export function profileFormFrom(account: AccountDto): ProfileFormValues {
     gender: details.gender ?? '',
     belt: details.belt ?? '',
     academyMode,
-    academyGymId: academy?.gymId ?? '',
     academyName: academy?.name ?? '',
     affiliation: details.affiliation ?? '',
     phone: details.phone ?? '',
@@ -164,9 +158,7 @@ export function validateProfileForm(
   required('gender', validation.genderRequired)
   required('belt', validation.beltRequired)
 
-  if (values.academyMode === 'directory') {
-    required('academyGymId', validation.academyGymRequired)
-  } else if (
+  if (
     values.academyMode === 'typed' &&
     required('academyName', validation.academyNameRequired)
   ) {
@@ -212,12 +204,8 @@ export function toSaveAccountCommand(
     // No competitorDetails: the API keeps whatever is stored.
     return names
   }
-  let academy: SaveCompetitorDetailsCommand['academy'] = null
-  if (values.academyMode === 'directory') {
-    academy = { gymId: values.academyGymId }
-  } else if (values.academyMode === 'typed') {
-    academy = { name: values.academyName.trim() }
-  }
+  const academy: SaveCompetitorDetailsCommand['academy'] =
+    values.academyMode === 'typed' ? { name: values.academyName.trim() } : null
   return {
     ...names,
     competitorDetails: {

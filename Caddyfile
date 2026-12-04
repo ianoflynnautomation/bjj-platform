@@ -20,6 +20,13 @@
 	}
 	header @notAssets Cache-Control "no-cache"
 
+	# The retired Irish directory (spec 006, #9005): its old addresses and the closure page they land on are not
+	# indexed. A header, because crawlers may not run the SPA's script.
+	@retiredDirectory {
+		path /directory-closed /directory-closed/* /gyms /gyms/* /events /events/* /stores /stores/*
+	}
+	header @retiredDirectory X-Robots-Tag "noindex"
+
 	handle /health {
 		respond "OK" 200
 	}

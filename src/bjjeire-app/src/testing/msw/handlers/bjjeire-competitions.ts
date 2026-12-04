@@ -9,6 +9,8 @@ import { createPaginatedAdminRegistrations } from '../../factories/registration.
 import { createEmptyLeaderboard } from '../../factories/result.factory'
 
 export const bjjEireCompetitionsHandlers = [
+  // Academy suggestions (#9013): none unless a test seeds some. Before the slug route: `academies` is not a slug.
+  http.get(`*${API_ROUTES.academySuggestions}`, () => HttpResponse.json([])),
   // Registered before the slug route: `admin` is not a slug.
   http.get(`*${API_ROUTES.bjjEireCompetitionsAdmin}`, () =>
     HttpResponse.json(

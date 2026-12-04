@@ -7,8 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditLogEntry;
 import com.bjjeire.api.common.ApiRoutes;
-import com.bjjeire.api.gym.Gym;
-import com.bjjeire.api.gym.GymStatus;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -196,72 +194,53 @@ class AccountIT extends MongoIntegrationTest {
         assertThat(profiles).isEqualTo(1);
     }
 
+    /** The directory is retired: an academy is a typed name, and a gym id is refused, not silently dropped. */
     @Test
-    @Tag("#5008")
-    void shouldTakeTheAcademyNameFromTheDirectoryGym() throws Exception {
-        Gym gym = mongoTemplate.insert(
-                Gym.builder().name("Directory Gym").status(GymStatus.Active).build());
+    @Tag("#9013")
+    void shouldRefuseAnAcademyThatNamesADirectoryGym() throws Exception {
+        // With a typed name, and as an old client sent it: the gym id alone.
+        for (String academy : new String[] {
+            "{ \"gymId\": \"665624c1ad01ce465c6cf456\", \"name\": \"Gym X\" }",
+            "{ \"gymId\": \"665624c1ad01ce465c6cf456\" }"
+        }) {
+            ResponseEntity<String> saved = put(profileJson("Aoife", academy, "null"), ACCOUNT_TOKEN);
 
-        ResponseEntity<String> saved = put(
-                profileJson("Aoife", "{ \"gymId\": \"%s\", \"name\": \"typed over\" }".formatted(gym.getId()), "null"),
-                ACCOUNT_TOKEN);
-
-        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.OK);
-        JsonNode body = objectMapper.readTree(saved.getBody());
-        assertThat(body.at("/competitorDetails/academy/gymId").asString()).isEqualTo(gym.getId());
-        assertThat(body.at("/competitorDetails/academy/name").asString()).isEqualTo("Directory Gym");
-        assertThat(absent(body.at("/competitorDetails/affiliation"))).isTrue();
-    }
-
-    @Test
-    @Tag("#5008")
-    void shouldRefuseAGymThatIsNotInTheDirectory() throws Exception {
-        ResponseEntity<String> saved =
-                put(profileJson("Aoife", "{ \"gymId\": \"665624c1ad01ce465c6cf456\" }", "null"), ACCOUNT_TOKEN);
-
-        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(objectMapper
-                        .readTree(saved.getBody())
-                        .at("/errors/0/errorCode")
-                        .asString())
-                .isEqualTo("UNKNOWN_GYM");
+            assertThat(saved.getStatusCode()).as(academy).isEqualTo(HttpStatus.BAD_REQUEST);
+            JsonNode body = objectMapper.readTree(saved.getBody());
+            assertThat(body.at("/type").asString()).isEqualTo("urn:bjjeire:validation-error");
+            assertThat(body.at("/errors").size()).as(academy).isEqualTo(1);
+            assertThat(body.at("/errors/0/errorCode").asString()).as(academy).isEqualTo("ACADEMY_GYM_RETIRED");
+        }
         assertThat(mongoTemplate.count(new Query(), Account.class)).isZero();
     }
 
-    /** A gym visitors cannot see (draft, rejected, closed) is not in the directory for this purpose either. */
+    /** An academy picked from the directory before it closed keeps its name, and the gym id stays as history only. */
     @Test
-    @Tag("#5008")
-    void shouldRefuseAGymThatIsNotPublicInTheDirectory() throws Exception {
-        Gym draft = mongoTemplate.insert(
-                Gym.builder().name("Hidden Draft Gym").status(GymStatus.Draft).build());
+    @Tag("#9012")
+    void shouldKeepTheNameOfAnAcademyPickedFromTheRetiredDirectory() throws Exception {
+        put(profileJson("Aoife", "{ \"name\": \"Directory Gym\" }", "null"), ACCOUNT_TOKEN);
+        mongoTemplate.updateFirst(
+                new Query(),
+                new org.springframework.data.mongodb.core.query.Update()
+                        .set("competitorDetails.academy.gymId", "665624c1ad01ce465c6cf456"),
+                Account.class);
 
-        ResponseEntity<String> saved =
-                put(profileJson("Aoife", "{ \"gymId\": \"%s\" }".formatted(draft.getId()), "null"), ACCOUNT_TOKEN);
+        JsonNode read = objectMapper.readTree(get(ACCOUNT_TOKEN).getBody());
+        assertThat(read.at("/competitorDetails/academy/name").asString()).isEqualTo("Directory Gym");
+        assertThat(absent(read.at("/competitorDetails/academy/gymId"))).isTrue();
 
-        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(saved.getBody()).doesNotContain("Hidden Draft Gym");
-    }
-
-    /** A gym removed from the directory after it was chosen must not stop the competitor saving other changes. */
-    @Test
-    @Tag("#5008")
-    void shouldKeepAChosenGymThatHasSinceLeftTheDirectory() throws Exception {
-        Gym gym = mongoTemplate.insert(
-                Gym.builder().name("Closing Gym").status(GymStatus.Active).build());
-        String academy = "{ \"gymId\": \"%s\" }".formatted(gym.getId());
-        put(profileJson("Aoife", academy, "null"), ACCOUNT_TOKEN);
-        mongoTemplate.remove(gym);
-
-        ResponseEntity<String> resaved = put(profileJson("Aoibhinn", academy, "null"), ACCOUNT_TOKEN);
-
+        ResponseEntity<String> resaved =
+                put(profileJson("Aoibhinn", "{ \"name\": \"Directory Gym\" }", "null"), ACCOUNT_TOKEN);
         assertThat(resaved.getStatusCode()).isEqualTo(HttpStatus.OK);
-        JsonNode body = objectMapper.readTree(resaved.getBody());
-        assertThat(body.at("/firstName").asString()).isEqualTo("Aoibhinn");
-        assertThat(body.at("/competitorDetails/academy/name").asString()).isEqualTo("Closing Gym");
+        assertThat(objectMapper
+                        .readTree(resaved.getBody())
+                        .at("/competitorDetails/academy/name")
+                        .asString())
+                .isEqualTo("Directory Gym");
     }
 
     @Test
-    @Tag("#5008")
+    @Tag("#9013")
     void shouldAcceptATypedAcademyNameOrNoAcademyAndAnOptionalAffiliation() throws Exception {
         JsonNode typed = objectMapper.readTree(
                 put(profileJson("Aoife", "{ \"name\": \"  My Garage  \" }", "\"  \""), ACCOUNT_TOKEN)

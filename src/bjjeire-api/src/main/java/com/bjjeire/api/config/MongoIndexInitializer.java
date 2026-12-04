@@ -2,21 +2,19 @@ package com.bjjeire.api.config;
 
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.account.DeletedAccount;
+import com.bjjeire.api.bjjeirecompetition.AcademyNames;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
-import com.bjjeire.api.common.OpenEndedInstant;
-import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.event.BjjEvent;
-import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
-import com.bjjeire.api.store.Store;
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.bson.Document;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -60,101 +58,11 @@ public class MongoIndexInitializer implements ApplicationRunner {
 
         dropLegacyCollections();
         migrate();
-        dropObsolete("BjjEvent", "ix_event_county_status_endDate");
         ensureIndexes();
         log.info("All Mongo indexes ensured");
     }
 
     private void ensureIndexes() {
-        ensure(
-                Gym.ENTITY_NAME,
-                new Index()
-                        .on("status", Sort.Direction.ASC)
-                        .on("county", Sort.Direction.ASC)
-                        .on("name", Sort.Direction.ASC)
-                        .named("ix_gym_status_county_name"));
-
-        ensure(
-                Gym.ENTITY_NAME,
-                new Index()
-                        .on("status", Sort.Direction.ASC)
-                        .on("name", Sort.Direction.ASC)
-                        .named("ix_gym_status_name"));
-
-        ensure(
-                BjjEvent.ENTITY_NAME,
-                new Index()
-                        .on("isActive", Sort.Direction.ASC)
-                        .on("schedule.endDate", Sort.Direction.ASC)
-                        .named("ix_event_isActive_endDate"));
-
-        ensure(
-                BjjEvent.ENTITY_NAME,
-                new Index()
-                        .on("county", Sort.Direction.ASC)
-                        .on("isActive", Sort.Direction.ASC)
-                        .named("ix_event_county_isActive"));
-
-        ensure(
-                BjjEvent.ENTITY_NAME,
-                new Index()
-                        .on("isActive", Sort.Direction.ASC)
-                        .on("status", Sort.Direction.ASC)
-                        .on("createdAt", Sort.Direction.ASC)
-                        .named("ix_event_isActive_status_createdAt"));
-
-        ensure(
-                BjjEvent.ENTITY_NAME,
-                new Index()
-                        .on("county", Sort.Direction.ASC)
-                        .on("isActive", Sort.Direction.ASC)
-                        .on("status", Sort.Direction.ASC)
-                        .on("createdAt", Sort.Direction.ASC)
-                        .named("ix_event_county_isActive_status_createdAt"));
-
-        ensure(
-                BjjEvent.ENTITY_NAME,
-                new Index()
-                        .on("expiresAt", Sort.Direction.ASC)
-                        .named("ttl_event_expiresAt")
-                        .expire(EXPIRE_AT_STORED_DATE));
-
-        ensure(
-                Competition.ENTITY_NAME,
-                new Index()
-                        .on("isActive", Sort.Direction.ASC)
-                        .on("endDate", Sort.Direction.ASC)
-                        .named("ix_competition_isActive_endDate"));
-
-        ensure(
-                Competition.ENTITY_NAME,
-                new Index()
-                        .on("isActive", Sort.Direction.ASC)
-                        .on("startDate", Sort.Direction.ASC)
-                        .on("name", Sort.Direction.ASC)
-                        .named("ix_competition_isActive_startDate_name"));
-
-        ensure(
-                Competition.ENTITY_NAME,
-                new Index()
-                        .on("slug", Sort.Direction.ASC)
-                        .named("ix_competition_slug_unique")
-                        .unique());
-
-        ensure(
-                Competition.ENTITY_NAME,
-                new Index()
-                        .on("expiresAt", Sort.Direction.ASC)
-                        .named("ttl_competition_expiresAt")
-                        .expire(EXPIRE_AT_STORED_DATE));
-
-        ensure(
-                Store.ENTITY_NAME,
-                new Index()
-                        .on("isActive", Sort.Direction.ASC)
-                        .on("name", Sort.Direction.ASC)
-                        .named("ix_store_isActive_name"));
-
         ensureBjjEireCompetitionIndexes();
         ensureProductIndexes();
         ensureOrderIndexes();
@@ -429,32 +337,10 @@ public class MongoIndexInitializer implements ApplicationRunner {
     }
 
     public void migrate() {
-        long events = mongoTemplate
-                .updateMulti(
-                        Query.query(new Criteria()
-                                .andOperator(
-                                        Criteria.where("schedule").ne(null),
-                                        Criteria.where("schedule.endDate").is(null))),
-                        Update.update("schedule.endDate", OpenEndedInstant.VALUE),
-                        BjjEvent.ENTITY_NAME)
-                .getModifiedCount();
-        long competitions = mongoTemplate
-                .updateMulti(
-                        Query.query(Criteria.where("endDate").is(null)),
-                        Update.update("endDate", OpenEndedInstant.VALUE),
-                        Competition.ENTITY_NAME)
-                .getModifiedCount();
-        long gyms = initializeVersion(Gym.ENTITY_NAME);
-        long versionedEvents = initializeVersion(BjjEvent.ENTITY_NAME);
         long versionedBjjEireCompetitions = initializeVersion(BjjEireCompetition.ENTITY_NAME);
-        log.info(
-                "Stored-document migration updated {} open-ended events, {} open-ended competitions, {} gym versions, {} event"
-                        + " versions, {} competition versions",
-                events,
-                competitions,
-                gyms,
-                versionedEvents,
-                versionedBjjEireCompetitions);
+        long teamKeys = rekeyTeamsByName();
+        log.info("Stored-document migration rekeyed {} sign-up(s) by academy and affiliation name", teamKeys);
+        log.info("Stored-document migration updated {} competition versions", versionedBjjEireCompetitions);
     }
 
     // Remove one release after specs/002-merge-tournaments-competitions (ADR-0015, research R4).
@@ -468,6 +354,34 @@ public class MongoIndexInitializer implements ApplicationRunner {
             mongoTemplate.dropCollection(legacy);
             log.info("Dropped legacy collection {} holding {} document(s)", legacy, documents);
         }
+    }
+
+    /**
+     * Spec 006 research R3: academies picked from the retired Irish directory were grouped by {@code gym:<id>}, and
+     * names were compared without ignoring accents. Every sign-up's {@code academyKey} and {@code affiliationKey} is
+     * recomputed from its stored name, so the same academy typed later joins the same team. Idempotent: a second run
+     * finds every key already equal to the recomputed one. The stored {@code academy.gymId} is left as history.
+     */
+    private long rekeyTeamsByName() {
+        Query everySignUp = new Query();
+        everySignUp.fields().include("_id", "academy.name", "academyKey", "affiliation", "affiliationKey");
+        long rekeyed = 0;
+        for (Document signUp :
+                mongoTemplate.find(everySignUp, Document.class, BjjEireCompetitionRegistration.ENTITY_NAME)) {
+            Document academy = signUp.get("academy", Document.class);
+            String academyKey = AcademyNames.academyKey(academy == null ? null : academy.getString("name"));
+            String affiliationKey = AcademyNames.normalise(signUp.getString("affiliation"));
+            if (Objects.equals(academyKey, signUp.getString("academyKey"))
+                    && Objects.equals(affiliationKey, signUp.getString("affiliationKey"))) {
+                continue;
+            }
+            mongoTemplate.updateFirst(
+                    Query.query(Criteria.where("_id").is(signUp.get("_id"))),
+                    new Update().set("academyKey", academyKey).set("affiliationKey", affiliationKey),
+                    BjjEireCompetitionRegistration.ENTITY_NAME);
+            rekeyed++;
+        }
+        return rekeyed;
     }
 
     private long initializeVersion(String collection) {

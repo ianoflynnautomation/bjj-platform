@@ -8,40 +8,38 @@ Contracts: `specs/database-contracts/`.
 
 | Collection | Java type | Seeder dir |
 |---|---|---|
-| `Gym` | `gym.Gym` | `seeder/data/gyms/` |
-| `BjjEvent` | `event.BjjEvent` | `seeder/data/bjj-events/` |
-| `Competition` | `competition.Competition` | `seeder/data/competitions/` |
-| `Store` | `store.Store` | `seeder/data/stores/` |
 | `BjjEireCompetition` | `bjjeirecompetition.BjjEireCompetition` | `seeder/data-test/bjjeire-competitions/` only |
-| `Competitor` | `competitor.Competitor` | (runtime; no seed) |
-| `DeletedCompetitor` | `competitor.DeletedCompetitor` | (runtime; no seed) |
-| `BjjEireCompetitionRegistration` | `registration.BjjEireCompetitionRegistration` | (runtime; no seed yet) |
+| `Account` | `account.Account` | `seeder/data-test/accounts/` only |
+| `DeletedAccount` | `account.DeletedAccount` | (runtime; no seed) |
+| `BjjEireCompetitionRegistration` | `registration.BjjEireCompetitionRegistration` | `seeder/data-test/bjjeire-competition-registrations/` only |
 | `StripeEvent` | `registration.StripeEvent` | (runtime; 30-day TTL) |
+| `Product` | `product.Product` | `seeder/data-test/products/` only |
+| `MerchOrder` | `order.MerchOrder` | `seeder/data-test/orders/` only |
+| `OrderStripeEvent`, `ShopSettings` | `order.*` | (runtime) |
 | `AuditLog` | `audit.AuditLogEntry` | (runtime) |
 
-The BJJ Éire competition collections are described in `specs/database-contracts/`
-(`bjjeire-competition.md`, `competitor.md`, `bjjeire-competition-registration.md`).
+The Irish directory's `Gym`, `BjjEvent`, `Competition` and `Store` were retired
+(spec 006, ADR-0020). The API no longer reads, writes, indexes or seeds them; they
+stay in the database until the operator archives and drops them
+(`docs/directory-archive.md`). Do not bring them back.
 
-Test environments seed from `seeder/data-test/` as well as `seeder/data/`. `BjjEireCompetition` has no
-production seed, so a production seeder run skips it entirely, prune included.
+Production has no seed: `seeder/data/` is empty. Test environments seed from `seeder/data-test/`.
 
 ## Invariants
 
 - `_id` is a 24-char hex ObjectId string.
 - GeoJSON `coordinates` are `[longitude, latitude]`. Dublin is
   `[-6.26, 53.35]`, never `[53.35, -6.26]`.
-- `trialOffer.isAvailable` is a boolean, never `null`.
-- Competition `slug` is unique (`ix_competition_slug_unique` is critical).
-- Events and competitions stamp `expiresAt` (end date + 2-year grace) for TTL.
+- `ix_bjjeire_competition_slug_unique` keeps BJJ Éire competition slugs unique.
+- Sign-up `academyKey` is `name:<normalised>` and `affiliationKey` the bare
+  normalised name (trim, collapse spaces, lower-case, strip accents;
+  `bjjeirecompetition.AcademyNames`).
 
 ## Indexes (source of truth: `MongoIndexInitializer`)
 
 Read `MongoIndexInitializer` for the current list; it is not copied here.
-
-- `ix_competition_slug_unique` is unique and critical.
-- `ttl_event_expiresAt` and `ttl_competition_expiresAt` are the TTL indexes.
-- There is **no** `2dsphere` and no text index. Do not document or depend on
-  one until it is added with a contract update.
+There is **no** `2dsphere` and no text index. Do not document or depend on
+one until it is added with a contract update.
 
 ## Writes
 

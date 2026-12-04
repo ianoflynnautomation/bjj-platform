@@ -13,7 +13,6 @@
       "gender": "FEMALE",
       "belt": "BLUE",
       "academy": {
-        "gymId": null,
         "name": "Liffey BJJ"
       },
       "affiliation": "Atlantic Alliance",

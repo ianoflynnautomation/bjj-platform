@@ -53,7 +53,7 @@ abstract class ResultsIntegrationTest extends MongoIntegrationTest {
                 .status(status)
                 .active(active ? Boolean.TRUE : null)
                 .displayName(name)
-                .academy(academy == null ? null : new Academy(null, academy))
+                .academy(academy == null ? null : new Academy(academy))
                 .academyKey(academy == null ? null : "name:" + academy.toLowerCase(Locale.ROOT))
                 .affiliation(affiliation)
                 .affiliationKey(affiliation == null ? null : affiliation.toLowerCase(Locale.ROOT))

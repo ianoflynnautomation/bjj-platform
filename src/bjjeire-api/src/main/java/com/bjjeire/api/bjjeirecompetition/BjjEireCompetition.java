@@ -14,7 +14,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
-/** A competition BjjEire runs itself. Distinct from {@code Competition}, the directory of other organisers' events. */
+/** A competition BjjEire runs itself. */
 @Getter
 @Setter
 @Builder

@@ -5,10 +5,6 @@ import com.bjjeire.api.account.DeletedAccount;
 import com.bjjeire.api.audit.AuditLogEntry;
 import com.bjjeire.api.bjjeirecompetition.BjjEireCompetition;
 import com.bjjeire.api.common.ApiCache;
-import com.bjjeire.api.competition.Competition;
-import com.bjjeire.api.deactivation.DeactivationLock;
-import com.bjjeire.api.event.BjjEvent;
-import com.bjjeire.api.gym.Gym;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.order.ShopSettings;
@@ -16,7 +12,6 @@ import com.bjjeire.api.product.Product;
 import com.bjjeire.api.product.ProductPhotoStore;
 import com.bjjeire.api.registration.BjjEireCompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
-import com.bjjeire.api.store.Store;
 import com.mongodb.client.MongoClient;
 import java.time.Clock;
 import java.time.Instant;
@@ -124,10 +119,6 @@ public abstract class MongoIntegrationTest {
     void resetPersistentState() {
         disableTtlMonitorOnce();
         for (Class<?> entityType : List.of(
-                Gym.class,
-                BjjEvent.class,
-                Competition.class,
-                Store.class,
                 BjjEireCompetition.class,
                 Account.class,
                 DeletedAccount.class,
@@ -137,20 +128,13 @@ public abstract class MongoIntegrationTest {
                 MerchOrder.class,
                 OrderStripeEvent.class,
                 ShopSettings.class,
-                DeactivationLock.class,
                 AuditLogEntry.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {
             mongoTemplate.getCollection(ProductPhotoStore.BUCKET + suffix).deleteMany(new org.bson.Document());
         }
-        for (String tag : List.of(
-                ApiCache.GYMS_TAG,
-                ApiCache.BJJ_EVENTS_TAG,
-                ApiCache.COMPETITIONS_TAG,
-                ApiCache.STORES_TAG,
-                ApiCache.BJJEIRE_COMPETITIONS_TAG,
-                ApiCache.MERCH_TAG)) {
+        for (String tag : List.of(ApiCache.BJJEIRE_COMPETITIONS_TAG, ApiCache.MERCH_TAG)) {
             apiCache.removeByTag(tag);
         }
         identityDirectory.reset();
