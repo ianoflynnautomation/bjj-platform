@@ -13,21 +13,3 @@ GET /api/v1/competitor/me/history api path removed without deprecation
 GET /api/v1/order/{id} api path removed without deprecation
 POST /api/v1/order/{id}/checkout api path removed without deprecation
 POST /api/v1/order removed the optional property 'orderKey' from the response with the '201' status
-# Spec 006 (specs/006-retire-irish-directory): the Irish directory is retired. Nothing is live, so no client is
-# protected. For one release the routes answer 410 Gone, hidden from this document (web.RetiredDirectoryController).
-# The same release also drops, as oasdiff warnings that do not fail the gate: competitorDetails.academy.gymId on
-# PUT /api/v1/account/me and targetGymId on team-merge (now 400 ACADEMY_GYM_RETIRED), academy.gymId from responses,
-# and the feature-flag keys BjjEvents, Gyms, Competitions, Stores, GymsMap and EventsMap. Delete these lines once
-# :latest no longer lists /api/v1/gym, /api/v1/bjjevent, /api/v1/competition or /api/v1/store.
-GET /api/v1/bjjevent api path removed without deprecation
-POST /api/v1/bjjevent api path removed without deprecation
-DELETE /api/v1/bjjevent/{id} api path removed without deprecation
-GET /api/v1/bjjevent/{id} api path removed without deprecation
-PUT /api/v1/bjjevent/{id} api path removed without deprecation
-GET /api/v1/competition api path removed without deprecation
-GET /api/v1/gym api path removed without deprecation
-POST /api/v1/gym api path removed without deprecation
-DELETE /api/v1/gym/{id} api path removed without deprecation
-GET /api/v1/gym/{id} api path removed without deprecation
-PUT /api/v1/gym/{id} api path removed without deprecation
-GET /api/v1/store api path removed without deprecation

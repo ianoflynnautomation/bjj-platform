@@ -39,12 +39,9 @@ class CrossCuttingFilterTest {
                 .andExpect(jsonPath("$.type").value("urn:bjjeire:method-not-allowed"));
     }
 
-    /**
-     * ADR-0013: competition routes obey the BjjEireCompetitions flag, not read-only mode; spec 006: the retired
-     * directory answers 410 to every method.
-     */
+    /** ADR-0013: competition routes obey the BjjEireCompetitions flag, not read-only mode. */
     @Test
-    void readOnlyModeLetsBjjEireCompetitionFeatureAndRetiredDirectoryWritesThroughAndBlocksTheRest() throws Exception {
+    void readOnlyModeLetsBjjEireCompetitionFeatureWritesThroughAndBlocksTheRest() throws Exception {
         BjjEireProperties properties =
                 properties(new BjjEireProperties.RateLimit(false, 0, 0, 429), new BjjEireProperties.ReadOnlyMode(true));
 
@@ -66,9 +63,9 @@ class CrossCuttingFilterTest {
         for (String path : new String[] {"/api/v1/accounts", "/api/v1/bjjeire-competitions"}) {
             mockMvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
         }
-        // #9004: the retired directory answers 410 itself, so read-only mode lets its writes through too.
+        // #9004, T055: the retired directory routes are gone, so read-only mode blocks their writes like any other.
         for (String path : new String[] {"/api/v1/gym", "/api/v1/competition", "/api/v1/store", "/api/v1/bjjevent"}) {
-            mockMvc.perform(post(path)).andExpect(status().isOk());
+            mockMvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
         }
     }
 

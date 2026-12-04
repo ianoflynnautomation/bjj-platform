@@ -227,7 +227,7 @@ The spec's priorities are US1, US2 and US4 at P1, and US3 and US5 at P2. The **b
 
 ## Phase 10: Next release (tracked, not in this PR)
 
-- [ ] T055 Delete `web/RetiredDirectoryController`, its `SecurityConfig` and `ReadOnlyModeFilter` entries, the constants `ApiRoutes.GYM`, `BJJ_EVENT`, `STORE` and `COMPETITION`, and `RetiredDirectoryIT`. **Must merge before sub-record 007 uses `/api/v1/competition`.**
+- [x] T055 Delete `web/RetiredDirectoryController`, its `SecurityConfig` and `ReadOnlyModeFilter` entries, the constants `ApiRoutes.GYM`, `BJJ_EVENT`, `STORE` and `COMPETITION`, and `RetiredDirectoryIT`. **Must merge before sub-record 007 uses `/api/v1/competition`.**
 - [ ] T056 After a week of logs with no reads of the four collections in each environment, the operator runs the drop script (T049) per `docs/directory-archive.md`.
 
 ---

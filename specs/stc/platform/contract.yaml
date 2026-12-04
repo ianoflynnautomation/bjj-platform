@@ -1,12 +1,10 @@
 # Served surface of the platform overlay (specs/features/platform.md, spec 006).
 feature: platform
 routes:
-  - path: /api/v1/gym, /api/v1/gym/**, /api/v1/bjjevent, /api/v1/bjjevent/**, /api/v1/store, /api/v1/store/**, /api/v1/competition, /api/v1/competition/**
+  - path: /api/v1/gym, /api/v1/bjjevent, /api/v1/store, /api/v1/competition, and everything under them
     methods: all
-    auth: none; a valid token changes nothing, an invalid one is 401 from the resource server first. Skips read-only mode; the rate limit applies
-    answer: 410 application/problem+json, type urn:bjjeire:directory-closed, title "The BJJ Éire directory has closed", instance = path
-    openapi: hidden
-    lifetime: one release; delete with web.RetiredDirectoryController before sub-record 007 uses /api/v1/competition
+    answer: not served; the same status and problem type as an address that never existed (removed by tasks.md T055 after 410 Gone in release 2.0.0)
+    openapi: absent
     covers: ["#9004"]
   - path: /api/v1/bjjeire-competition/academies
     methods: [GET]

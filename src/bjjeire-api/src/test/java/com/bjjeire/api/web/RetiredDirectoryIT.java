@@ -9,17 +9,16 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The retired Irish directory's API routes answer 410 Gone for one release (spec 006, #9004). Read-only mode is covered
- * in {@code BjjEireCompetitionFeatureOffIT}, which runs with it on.
+ * The retired Irish directory's API routes are gone (spec 006, #9004, tasks.md T055): after answering 410 for one
+ * release they answer as any address that never existed, so `/api/v1/competition` is free for sub-record 007.
  */
 class RetiredDirectoryIT extends MongoIntegrationTest {
+    private static final String NEVER_EXISTED = "/api/v1/no-such-route";
     private static final HttpMethod[] METHODS = {
         HttpMethod.GET, HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE
     };
@@ -40,23 +39,21 @@ class RetiredDirectoryIT extends MongoIntegrationTest {
                 "/api/v1/competition",
                 "/api/v1/competition/some-slug/more"
             })
-    void shouldAnswerGoneOnEveryMethodWithOrWithoutAToken(String path) {
+    void shouldAnswerLikeAnAddressThatNeverExisted(String path) {
         for (String token : new String[] {null, "integration-test-token", ACCOUNT_TOKEN}) {
             for (HttpMethod method : METHODS) {
-                ResponseEntity<String> response =
+                ResponseEntity<String> retired =
                         restTemplate.exchange(path, method, jsonEntity("{}", token), String.class);
+                ResponseEntity<String> unknown =
+                        restTemplate.exchange(NEVER_EXISTED, method, jsonEntity("{}", token), String.class);
 
-                assertThat(response.getStatusCode())
+                assertThat(retired.getStatusCode())
                         .as("%s %s with token %s", method, path, token)
-                        .isEqualTo(HttpStatus.GONE);
-                assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
-                JsonNode body = objectMapper.readTree(response.getBody());
-                assertThat(body.at("/type").asString()).isEqualTo("urn:bjjeire:directory-closed");
-                assertThat(body.at("/title").asString()).isEqualTo("The BJJ Éire directory has closed");
-                assertThat(body.at("/status").asInt()).isEqualTo(410);
-                assertThat(body.at("/detail").asString())
-                        .isEqualTo("Gyms, events and stores are no longer listed. See /competitions and /shop.");
-                assertThat(body.at("/instance").asString()).isEqualTo(path);
+                        .isEqualTo(unknown.getStatusCode());
+                assertThat(problemType(retired))
+                        .as("%s %s with token %s", method, path, token)
+                        .isEqualTo(problemType(unknown))
+                        .isNotEqualTo("urn:bjjeire:directory-closed");
             }
         }
     }
@@ -73,6 +70,14 @@ class RetiredDirectoryIT extends MongoIntegrationTest {
                 .noneMatch(path -> path.startsWith("/api/v1/gym")
                         || path.startsWith("/api/v1/bjjevent")
                         || path.startsWith("/api/v1/store")
-                        || path.startsWith("/api/v1/competition"));
+                        || path.startsWith("/api/v1/competition/")
+                        || path.equals("/api/v1/competition"));
+    }
+
+    private String problemType(ResponseEntity<String> response) {
+        String body = response.getBody();
+        return body == null || body.isBlank()
+                ? ""
+                : objectMapper.readTree(body).at("/type").asString();
     }
 }

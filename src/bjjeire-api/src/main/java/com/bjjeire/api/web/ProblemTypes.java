@@ -13,8 +13,6 @@ public final class ProblemTypes {
     public static final URI VALIDATION = URI.create("urn:bjjeire:validation-error");
     public static final URI RATE_LIMIT = URI.create("urn:bjjeire:rate-limit-exceeded");
     public static final URI INTERNAL = URI.create("urn:bjjeire:internal-error");
-    /** A route of the retired Irish directory (spec 006, #9004). Removed with those routes in the next release. */
-    public static final URI DIRECTORY_CLOSED = URI.create("urn:bjjeire:directory-closed");
 
     /** Publishing a competition that has no division. */
     public static final URI NO_DIVISIONS = URI.create("urn:bjjeire:no-divisions");

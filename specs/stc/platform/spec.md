@@ -2,7 +2,7 @@
 feature: platform
 ssot: specs/features/platform.md
 database: none of its own (academy keys on BjjEireCompetitionRegistration; specs/database-contracts/bjjeire-competition-registration.md, account.md)
-api_package: com.bjjeire.api.web (RetiredDirectoryController, FeatureFlag), com.bjjeire.api.bjjeirecompetition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
+api_package: com.bjjeire.api.web (FeatureFlag), com.bjjeire.api.bjjeirecompetition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
 spa: src/bjjeire-app/src/pages/DirectoryClosedPage.tsx, config/paths.ts (legacyRedirects), config/features.ts, components/layout/navigation, features/account/components/academy-picker.tsx, features/bjjeire-competitions (academy-name-field, useAcademySuggestions)
 acceptance: bjjeire-tests/specs/features/platform.md
 status: living
@@ -16,7 +16,7 @@ status: living
 
 The site shows only BJJ Éire's own competitions and merch. The Irish directory
 of gyms, events, other organisers' competitions and other stores is retired:
-old links land on a closure page, old API routes answer 410 for one release,
+old links land on a closure page, old API routes answered 410 for one release and are now removed,
 competitors type their academy with suggestions, and the directory's data is
 archived before it is dropped.
 
@@ -49,13 +49,15 @@ Then they see only BJJ Éire's own competitions or merch, and sign-up and checko
 
 **Owns**: T6 acceptance (the existing competition and merch journeys). T4 page tests own the detail through `#9006` and `#9007`.
 
-### `#9004` — Retired API routes answer 410 Gone (P2)
+### `#9004` — Retired API routes are gone (P2)
 
-Given a program calls `/api/v1/gym`, `/api/v1/bjjevent`, `/api/v1/store` or `/api/v1/competition`, or anything under them, on any method, with no token or a valid one, in read-only mode or not,
+Given a program calls `/api/v1/gym`, `/api/v1/bjjevent`, `/api/v1/store` or `/api/v1/competition`, or anything under them, on any method, with no token or any token, in read-only mode or not,
 When the request arrives,
-Then it gets `410` `application/problem+json` of type `urn:bjjeire:directory-closed` naming the closure, and the published OpenAPI document lists none of those routes.
+Then it is answered exactly as an address that never existed (the same status and problem type), and the published OpenAPI document lists none of those routes.
 
-**Owns**: T2 `RetiredDirectoryIT`. T0: the OpenAPI gate records the removal as an intended break.
+(Release 2.0.0 answered these with `410` `urn:bjjeire:directory-closed` for one release; tasks.md T055 removed them.)
+
+**Owns**: T2 `RetiredDirectoryIT`. T0: the OpenAPI gate recorded the removal as an intended break.
 
 ### `#9005` — Site map and indexing list only live pages (P1)
 
