@@ -22,7 +22,8 @@ public record BjjEireProperties(
         Stripe stripe,
         Mail mail,
         Registration registration,
-        Order order) {
+        Order order,
+        Organisation organisation) {
     // Two constructors: tell Spring Boot which one binds configuration.
     @ConstructorBinding
     public BjjEireProperties {
@@ -33,6 +34,7 @@ public record BjjEireProperties(
         mail = java.util.Objects.requireNonNullElseGet(mail, () -> new Mail(""));
         registration = java.util.Objects.requireNonNullElseGet(registration, () -> new Registration(null, null, null));
         order = java.util.Objects.requireNonNullElseGet(order, () -> new Order(null, 0, 0, 0, 0, 0));
+        organisation = organisation == null ? new Organisation("", "", "", "", "") : organisation;
         auth = auth == null ? new Auth("access_as_writer") : auth;
         cors = cors == null ? new Cors(List.of("https://bjjeire.com")) : cors;
         donation = donation == null ? new Donation("") : donation;
@@ -51,7 +53,21 @@ public record BjjEireProperties(
             RateLimit rateLimit,
             ReadOnlyMode readOnlyMode,
             Map<String, Boolean> featureFlags) {
-        this(auth, cors, donation, rateLimit, readOnlyMode, featureFlags, null, null, null, null, null, null, null);
+        this(
+                auth,
+                cors,
+                donation,
+                rateLimit,
+                readOnlyMode,
+                featureFlags,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
     }
 
     /**
@@ -266,4 +282,35 @@ public record BjjEireProperties(
     }
 
     public record ReadOnlyMode(boolean enabled) {}
+
+    /**
+     * The organisation this API serves (spec 007 slice 2, ADR-0026). A blank mail sender name uses the organisation
+     * name. A blank public URL falls back to the Stripe base, which is how unit tests that only set that base keep
+     * working; outside the {@code local} profile {@link OrganisationSettingsGuard} refuses to start without one.
+     *
+     * @param slug lower-case letters, digits and hyphens, 3–40 characters
+     * @param name the name visitors and mail see, 1–80 characters
+     * @param publicUrl the site origin, without a trailing slash
+     * @param mailSenderName display name on outbound mail
+     * @param contactEmail the address the site shows and names as a contact
+     */
+    public record Organisation(String slug, String name, String publicUrl, String mailSenderName, String contactEmail) {
+        public Organisation {
+            slug = slug == null ? "" : slug.trim();
+            name = name == null ? "" : name.trim();
+            publicUrl = publicUrl == null ? "" : publicUrl.trim().replaceAll("/+$", "");
+            mailSenderName = mailSenderName == null || mailSenderName.isBlank() ? name : mailSenderName.trim();
+            contactEmail = contactEmail == null ? "" : contactEmail.trim();
+        }
+
+        /** Origin for links back to the site. {@code fallback} is used when this organisation has no public URL. */
+        public String siteUrl(String fallback) {
+            return publicUrl.isBlank() ? fallback : publicUrl;
+        }
+    }
+
+    /** Origin of Stripe return URLs and links in mail. */
+    public String publicSiteUrl() {
+        return organisation().siteUrl(stripe().successUrlBase());
+    }
 }

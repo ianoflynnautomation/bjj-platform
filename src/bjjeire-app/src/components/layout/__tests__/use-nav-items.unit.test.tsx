@@ -22,17 +22,17 @@ function renderNavItems(
 describe('useNavItems', () => {
   // #9001
   it.each([
-    { Competitions: false, Merch: false, expected: ['about'] },
+    { Competitions: false, Merch: false, expected: [] },
     {
       Competitions: true,
       Merch: false,
-      expected: ['competitions', 'about'],
+      expected: ['competitions'],
     },
-    { Competitions: false, Merch: true, expected: ['shop', 'about'] },
+    { Competitions: false, Merch: true, expected: ['shop'] },
     {
       Competitions: true,
       Merch: true,
-      expected: ['competitions', 'shop', 'about'],
+      expected: ['competitions', 'shop'],
     },
   ])(
     'given Competitions $Competitions and Merch $Merch, when the nav items are built, then they are $expected, with no Gyms or Events entry',
@@ -61,7 +61,7 @@ describe('useNavItems', () => {
     const items = renderNavItems({ Competitions: true, Merch: true })
 
     const itemMap = Object.fromEntries(items.map(i => [i.id, i]))
-    for (const id of ['competitions', 'shop', 'about'] as const) {
+    for (const id of ['competitions', 'shop'] as const) {
       expect(itemMap[id].to).toBe(paths[id].getHref())
       expect(itemMap[id].label).toBe(paths[id].label)
     }

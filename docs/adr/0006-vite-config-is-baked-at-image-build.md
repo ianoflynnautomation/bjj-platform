@@ -1,6 +1,6 @@
 # ADR-0006: Frontend configuration is baked in at image build time
 
-- **Status:** Accepted; superseded by [ADR-0026](0026-runtime-spa-config-and-tenant-branding.md) as sub-record 007 ships (until then build-time `VITE_APP_*` values still apply)
+- **Status:** Superseded in practice by [ADR-0026](0026-runtime-spa-config-and-tenant-branding.md) (spec 007 slice 2). The frontend image reads `/config.json` at container start. `VITE_APP_*` remains only the fallback when that file is absent (Vite dev server and tests).
 - **Date:** 2026-09-09 (recorded; decision predates this record)
 - **Applies to:** `src/bjjeire-app/Dockerfile`, `build-push-ghcr.yml`, all `VITE_APP_*` values
 

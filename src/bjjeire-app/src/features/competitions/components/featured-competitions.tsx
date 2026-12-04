@@ -11,7 +11,7 @@ interface FeaturedCompetitionsProps {
 }
 
 /**
- * BJJ Éire's own upcoming competitions, earliest first (#3006). The page owns
+ * This organisation's own upcoming competitions, earliest first (#3006). The page owns
  * loading, error and the empty state (spec 006, #9006).
  */
 export const FeaturedCompetitions = function FeaturedCompetitions({

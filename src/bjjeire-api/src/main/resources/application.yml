@@ -82,6 +82,15 @@ bjjeire:
   # SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD). Without SPRING_MAIL_HOST sign-up mail is logged, not sent.
   mail:
     from: ${MAIL_FROM:no-reply@bjjeire.com}
+  # The organisation this process serves (spec 007 slice 2, #9142). No baked-in name: outside the local
+  # profile a missing or invalid name, slug, public URL or contact email refuses startup. The mail sender
+  # name defaults to the organisation name when this is blank.
+  organisation:
+    slug: ${BJJEIRE_ORGANISATION_SLUG:}
+    name: ${BJJEIRE_ORGANISATION_NAME:}
+    public-url: ${BJJEIRE_ORGANISATION_PUBLIC_URL:}
+    mail-sender-name: ${BJJEIRE_ORGANISATION_MAIL_SENDER_NAME:}
+    contact-email: ${BJJEIRE_ORGANISATION_CONTACT_EMAIL:}
   # FR-019: a place is held for 30 minutes while the competitor pays, Stripe Checkout's shortest expiry.
   registration:
     hold: ${REGISTRATION_HOLD:PT30M}

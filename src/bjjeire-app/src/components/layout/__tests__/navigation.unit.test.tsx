@@ -66,7 +66,7 @@ async function organiserSignsIn(): Promise<void> {
   })
 }
 
-// Both flags enabled so the nav has Competitions + Shop + About links to interact with.
+// Both flags enabled so the nav has Competitions and Shop links to interact with.
 const featureFlags = { Competitions: true, Merch: true }
 const BOTH_OFF = { Competitions: false, Merch: false }
 

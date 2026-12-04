@@ -16,13 +16,24 @@ The OpenAPI gate reports the rename; its lines are in `contracts/openapi-accepte
 
 ## Slice 2: runtime config
 
+The container writes `/config.json` before Caddy starts. A stand-in for Caddy checks the script without building the image (`true` replaces `caddy`; `/srv` may be absent, and those rewrites are skipped):
+
+```bash
+APP_ORGANISATION_NAME="BJJ Éire" APP_URL=http://localhost:3000 APP_CONTACT_EMAIL=info@bjjeire.com \
+  sh src/bjjeire-app/docker-entrypoint.sh true
+# /tmp/runtime-config.json organisationName is "BJJ Éire".
+# Unset APP_CONTACT_EMAIL and the same command exits 1.
+```
+
+With the image running:
+
 ```bash
 curl -s localhost:3000/config.json | jq .organisationName                    # "BJJ Éire" (placeholder)
 APP_ORGANISATION_NAME="Test Org" docker compose up -d web                    # same image
 curl -s localhost:3000/config.json | jq .organisationName                    # "Test Org"; the header shows it on reload
 ```
 
-Remove a required variable: the page shows the configuration error and nothing else.
+Remove a required variable: the page shows the configuration error and nothing else. The entrypoint itself refuses to start when the name, public address or contact email is missing, and when a logo or favicon is present but not a URL.
 
 ## Slice 3: several copies
 

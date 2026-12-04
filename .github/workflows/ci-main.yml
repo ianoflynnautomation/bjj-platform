@@ -276,16 +276,6 @@ jobs:
     with:
       push_images: true
       changes: ${{ needs.detect_changes.outputs.changes }}
-    secrets:
-      VITE_APP_MSAL_CLIENT_ID: ${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
-      VITE_APP_MSAL_AUTHORITY: ${{ secrets.VITE_APP_MSAL_AUTHORITY }}
-      VITE_APP_MSAL_API_SCOPE: ${{ secrets.VITE_APP_MSAL_API_SCOPE }}
-      VITE_APP_CF_BEACON_TOKEN: ${{ secrets.VITE_APP_CF_BEACON_TOKEN }}
-      VITE_APP_URL: ${{ secrets.VITE_APP_URL }}
-      VITE_APP_CONTACT_EMAIL: ${{ secrets.VITE_APP_CONTACT_EMAIL }}
-      VITE_APP_SOCIAL_INSTAGRAM_URL: ${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
-      VITE_APP_SOCIAL_FACEBOOK_URL: ${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
-      VITE_APP_GITHUB_URL: ${{ secrets.VITE_APP_GITHUB_URL }}
 
   # AKS ephemeral acceptance via Flux (Static InputProvider + HelmRelease wait).
   # Gated on ACCEPTANCE_AKS_ENABLED until the rebuilt dev cluster + ARC pool

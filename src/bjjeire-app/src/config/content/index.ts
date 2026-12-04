@@ -1,18 +1,19 @@
+import { branding } from '@/config/branding'
 import { shared } from './shared'
 import { competitions } from './competitions'
 import { shop } from './shop'
 import { directoryClosed } from './directory-closed'
 import { merch, merchAdmin } from './merch'
 import { brand, navigation, footer } from './layout'
-import { about } from './about'
 import { supportModal } from './support'
+import { configurationError, unavailable } from './configuration'
 import { competition, competitionAdmin } from './competition'
 import { account } from './account'
 import { registrations } from './registrations'
 import { admin } from './admin'
 import { accountAdmin } from './account-admin'
 
-export const uiContent = {
+const rawContent = {
   shared,
   competitions,
   shop,
@@ -22,8 +23,9 @@ export const uiContent = {
   brand,
   navigation,
   footer,
-  about,
   supportModal,
+  configurationError,
+  unavailable,
   competition,
   competitionAdmin,
   account,
@@ -31,3 +33,30 @@ export const uiContent = {
   admin,
   accountAdmin,
 } as const
+
+function fillOrganisationCopy<T>(value: T): T {
+  if (typeof value === 'string') {
+    if (!value.includes('{orgName}')) {
+      return value
+    }
+    return value.replaceAll('{orgName}', branding().organisationName) as T
+  }
+  if (Array.isArray(value)) {
+    const filled: unknown[] = []
+    for (const item of value) {
+      filled.push(fillOrganisationCopy(item))
+    }
+    return filled as T
+  }
+  if (value !== null && typeof value === 'object') {
+    return new Proxy(value, {
+      get(target, prop, receiver): unknown {
+        return fillOrganisationCopy(Reflect.get(target, prop, receiver))
+      },
+    })
+  }
+  return value
+}
+
+/** Copy with `{orgName}` filled from the current organisation name on each read. */
+export const uiContent = fillOrganisationCopy(rawContent)

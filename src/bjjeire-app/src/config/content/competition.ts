@@ -23,12 +23,12 @@ const statuses = {
 } as const
 
 export const competition = {
-  documentTitle: 'BJJ Éire Competition | BJJ Éire',
-  documentTitleSuffix: '| BJJ Éire',
+  documentTitle: '{orgName} Competition | {orgName}',
+  documentTitleSuffix: '| {orgName}',
   featured: {
-    heading: 'BJJ Éire competitions',
-    intro: 'Competitions run by BJJ Éire. Sign up online.',
-    ariaLabel: 'Upcoming BJJ Éire competitions',
+    heading: '{orgName} competitions',
+    intro: 'Competitions run by {orgName}. Sign up online.',
+    ariaLabel: 'Upcoming {orgName} competitions',
   },
   errors: {
     loadFailed: 'Failed to load competitions. Please try again.',
@@ -124,7 +124,7 @@ export const competition = {
 } as const
 
 export const competitionAdmin = {
-  documentTitle: 'Manage Competitions | BJJ Éire',
+  documentTitle: 'Manage Competitions | {orgName}',
   listTitle: 'Manage competitions',
   editTitlePrefix: 'Edit',
   backToList: 'All competitions',

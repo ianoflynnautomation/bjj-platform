@@ -10,36 +10,10 @@ RUN npm ci
 COPY src/bjjeire-app/ .
 
 ARG NODE_ENV=production
-ARG VITE_APP_MSAL_CLIENT_ID
-ARG VITE_APP_MSAL_AUTHORITY
-ARG VITE_APP_MSAL_API_SCOPE
-# ADR-0012: the competitor tenant's SPA registration. Empty until it exists (tasks.md T001).
-ARG VITE_APP_ACCOUNT_CLIENT_ID=
-ARG VITE_APP_ACCOUNT_AUTHORITY=
-ARG VITE_APP_ACCOUNT_SCOPE=
-ARG VITE_APP_CF_BEACON_TOKEN
-ARG VITE_APP_APP_URL
-ARG VITE_APP_CONTACT_EMAIL=info@bjj-eire.com
-ARG VITE_APP_SOCIAL_INSTAGRAM_URL=
-ARG VITE_APP_SOCIAL_FACEBOOK_URL=
-ARG VITE_APP_GITHUB_URL=
-# ADR-0014: local development only. Production builds never pass it.
-ARG VITE_APP_LOCAL_SIGN_IN=false
 ENV NODE_ENV=${NODE_ENV}
-ENV VITE_APP_MSAL_CLIENT_ID=${VITE_APP_MSAL_CLIENT_ID}
-ENV VITE_APP_MSAL_AUTHORITY=${VITE_APP_MSAL_AUTHORITY}
-ENV VITE_APP_MSAL_API_SCOPE=${VITE_APP_MSAL_API_SCOPE}
-ENV VITE_APP_ACCOUNT_CLIENT_ID=${VITE_APP_ACCOUNT_CLIENT_ID}
-ENV VITE_APP_ACCOUNT_AUTHORITY=${VITE_APP_ACCOUNT_AUTHORITY}
-ENV VITE_APP_ACCOUNT_SCOPE=${VITE_APP_ACCOUNT_SCOPE}
-ENV VITE_APP_CF_BEACON_TOKEN=${VITE_APP_CF_BEACON_TOKEN}
-ENV VITE_APP_APP_URL=${VITE_APP_APP_URL}
-ENV VITE_APP_CONTACT_EMAIL=${VITE_APP_CONTACT_EMAIL}
-ENV VITE_APP_SOCIAL_INSTAGRAM_URL=${VITE_APP_SOCIAL_INSTAGRAM_URL}
-ENV VITE_APP_SOCIAL_FACEBOOK_URL=${VITE_APP_SOCIAL_FACEBOOK_URL}
-ENV VITE_APP_GITHUB_URL=${VITE_APP_GITHUB_URL}
-ENV VITE_APP_LOCAL_SIGN_IN=${VITE_APP_LOCAL_SIGN_IN}
 
+# Organisation name, logo and the other public settings come from /config.json at container start
+# (ADR-0026). They are not build arguments.
 RUN npm run build
 
 FROM caddy:2.11.9-alpine
@@ -51,7 +25,10 @@ RUN setcap -r /usr/bin/caddy || true
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv
 COPY tools/images/processed /srv/images
+COPY src/bjjeire-app/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod 755 /docker-entrypoint.sh
 
 EXPOSE 80
 
+ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

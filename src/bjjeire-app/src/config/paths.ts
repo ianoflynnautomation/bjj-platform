@@ -132,10 +132,11 @@ export const paths = {
     label: 'My sign-ups',
     getHref: () => '/account/signups',
   },
-  about: {
-    path: '/about',
-    label: 'About',
-    getHref: () => '/about',
+  /** Both features off, or the switch list failed to load (#9163). Not in the site map. */
+  unavailable: {
+    path: '/unavailable',
+    label: 'Unavailable',
+    getHref: () => '/unavailable',
   },
   /** Where old links to the retired Irish directory land (spec 006, #9002). Not in the site map; noindex. */
   directoryClosed: {

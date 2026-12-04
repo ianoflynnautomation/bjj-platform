@@ -19,9 +19,10 @@ final class AccountMails {
      *
      * @param deleteAfter when the sweep may delete the account
      */
-    static MailMessage inactivityWarning(String to, String siteUrl, Instant deleteAfter) {
+    static MailMessage inactivityWarning(String to, String siteUrl, Instant deleteAfter, String organisationName) {
+        String name = organisationName == null || organisationName.isBlank() ? "this site" : organisationName;
         String body = """
-                Nobody has signed in to your BJJ Éire account with this email address for 3 years.
+                Nobody has signed in to your %s account with this email address for 3 years.
 
                 To keep the account, sign in before %s: %s/account
                 Signing in is all it takes. Nothing else is needed.
@@ -32,7 +33,7 @@ final class AccountMails {
                 a new account.
 
                 If you no longer want the account, you need do nothing.
-                """.formatted(DAY.format(deleteAfter.atZone(IRELAND)), siteUrl);
-        return new MailMessage(to, "Your BJJ Éire account will be deleted in 30 days", body);
+                """.formatted(name, DAY.format(deleteAfter.atZone(IRELAND)), siteUrl);
+        return new MailMessage(to, "Your " + name + " account will be deleted in 30 days", body);
     }
 }

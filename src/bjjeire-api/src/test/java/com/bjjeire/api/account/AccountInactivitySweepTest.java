@@ -41,6 +41,7 @@ class AccountInactivitySweepTest {
                 new BjjEireProperties.Stripe("", "", "http://localhost:5173", ""),
                 null,
                 null,
+                null,
                 null);
         AccountInactivitySweep sweep = new AccountInactivitySweep(
                 mongoTemplate,

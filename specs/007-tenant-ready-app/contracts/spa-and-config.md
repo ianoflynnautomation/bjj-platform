@@ -20,7 +20,7 @@ Served by Caddy, rendered at container start from environment variables. Public;
 
 | Key | Env (Helm values) | Today's `VITE_APP_*` |
 |---|---|---|
-| `apiUrl` | `APP_API_URL` | `API_URL` |
+| `apiUrl` | `APP_API_URL` | `API_URL` (origin in front of `/api/v1`; empty when the page and the API share a host) |
 | `appUrl` | `APP_URL` | `APP_URL` |
 | `organisationName` | `APP_ORGANISATION_NAME` | (hard-coded "BJJ Éire") |
 | `logoUrl`, `faviconUrl` | `APP_LOGO_URL`, `APP_FAVICON_URL` | (bundled) |

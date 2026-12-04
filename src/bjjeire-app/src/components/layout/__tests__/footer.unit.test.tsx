@@ -12,6 +12,11 @@ vi.mock('@/config/env', () => ({
     PAGE_NUMBER: 1,
     PAGE_SIZE: 20,
     GITHUB_URL: 'https://github.com/owner/bjjeire',
+    ORGANISATION_NAME: 'BJJ Éire',
+    LOGO_URL: '',
+    FAVICON_URL: '',
+    CONTACT_EMAIL: 'info@bjj-eire.com',
+    APP_URL: 'http://localhost:5173',
   },
 }))
 
@@ -21,7 +26,7 @@ vi.mock('@/hooks/useGitHubRepo', () => ({
 
 describe('Footer', () => {
   // #9001: the quick links follow the navigation, with no Gyms or Events.
-  it('given only competitions on, when the footer renders, then Competitions and About are shown and nothing else', () => {
+  it('given only competitions on, when the footer renders, then Competitions is shown and nothing else', () => {
     renderWithProviders(<Footer />, {
       featureFlags: { Competitions: true },
     })
@@ -33,10 +38,10 @@ describe('Footer', () => {
       screen.getByRole('link', { name: paths.competitions.label })
     ).toHaveAttribute('href', paths.competitions.path)
     expect(
-      screen.getByRole('link', { name: paths.about.label })
-    ).toHaveAttribute('href', paths.about.path)
+      screen.getByRole('link', { name: /info@bjj-eire.com/ })
+    ).toHaveAttribute('href', 'mailto:info@bjj-eire.com')
     expect(
-      screen.queryByRole('link', { name: /gyms|events/i })
+      screen.queryByRole('link', { name: /gyms|events|about/i })
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('link', { name: paths.shop.label })

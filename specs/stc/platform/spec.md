@@ -29,7 +29,7 @@ Design record: [specs/006-retire-irish-directory/](../../006-retire-irish-direct
 
 Given a visitor on any page,
 When they look at the navigation,
-Then there's no entry for Gyms or Events; Competitions shows while `Competitions` is on, Shop while `Merch` is on, and About always.
+Then there's no entry for Gyms, Events or About; Competitions shows while `Competitions` is on, and Shop while `Merch` is on.
 
 **Owns**: T3 navigation unit test (`useNavItems`). T6 smoke.
 
@@ -63,7 +63,7 @@ Then it is answered exactly as an address that never existed (the same status an
 
 Given the site map and the instructions to search engines,
 When they're read,
-Then `sitemap.xml` lists exactly `/`, `/competitions`, `/shop` and `/about`, and the closure page and the old directory addresses carry `noindex` (meta tag and `X-Robots-Tag`).
+Then `sitemap.xml` lists exactly `/`, `/competitions` and `/shop`. It does not list `/about` or `/unavailable`. The closure page and the old directory addresses carry `noindex` (meta tag and `X-Robots-Tag`).
 
 **Owns**: T3 sitemap unit test; T4 closure page test (meta tag). The `Caddyfile` header is checked by review and `quickstart.md` § 2.
 
@@ -87,7 +87,7 @@ Then there's no list of other stores and no store search; the page shows merch, 
 
 Given a visitor opens `/` or an unknown address,
 When the site decides where to send them,
-Then they land on the first of Competitions, Shop or About that is switched on, never on a retired page.
+Then they land on the first of Competitions or Shop that is switched on, and otherwise on `/unavailable`, never on a retired page and never on an About page (`#9163`).
 
 **Owns**: T4 route integration test.
 
@@ -103,7 +103,7 @@ Then they land on `/shop` without the directory's search or paging, the old entr
 
 Given the closure page,
 When a visitor opens it in the light, dark or competition theme, or on a phone,
-Then it's readable, and it links to Competitions and Shop only while each is on, and always to About.
+Then it's readable, and it links to Competitions and Shop only while each is on. It does not link to About (`#9163`).
 
 **Owns**: T4 closure page test (themes, links). Phone width: QA and T6.
 
@@ -154,3 +154,35 @@ When the organiser removes the live copies,
 Then the archive remains and can be restored.
 
 **Owns**: operator run-book check (`tools/directory-archive/drop-directory-collections.sh` refuses without an archive record).
+
+### `#9140` — Mails and Stripe returns use the organisation (P1)
+
+Given the organisation name, sender name and public URL are configured,
+When an order is paid or a sign-up mail is sent, and when checkout opens,
+Then the mail names the organisation and the sender, and the Stripe return URLs use the public URL.
+
+**Owns**: T6 acceptance. T2 smoke: `OrganisationBrandingIT` (order checkout URLs and both mail senders).
+
+### `#9141` — The header, title and footer wear the configured name (P1)
+
+Given a valid runtime configuration,
+When a visitor opens the site,
+Then the header, the document title and the footer contact use the organisation name, logo and contact email, and copy written with `{orgName}` is filled.
+
+**Owns**: T4 branding integration test.
+
+### `#9142` — Missing or invalid settings stop the site (P1)
+
+Given `/config.json` is missing the organisation name or contact email, or a URL or email in it is not valid,
+When the browser loads it,
+Then the visitor sees the configuration error and nothing else. Outside the `local` profile the API refuses to start when the name, slug, public URL or contact email is missing or not valid, and the failure names the property. An absent logo or favicon does not stop the site.
+
+**Owns**: T3 runtime-config unit test (the rejection matrix). T2 smoke: `OrganisationSettingsIT`. T4 smoke: the configuration error page.
+
+### `#9163` — No About page; an unavailable site says only that (P1)
+
+Given competitions and the shop are both off, or the switch list fails to load,
+When a visitor opens the home address or an unknown address,
+Then they see `/unavailable`, which only says the site is unavailable. `/about` is an unknown address. The menu, the site map and the closure page do not offer About.
+
+**Owns**: T6 acceptance. The changed `#9008` route cases stay on that issue's T4 test.

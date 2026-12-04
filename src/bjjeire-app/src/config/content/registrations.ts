@@ -2,7 +2,7 @@ import { competition } from './competition'
 
 export const registrations = {
   signUp: {
-    documentTitle: 'Sign Up | BJJ Éire',
+    documentTitle: 'Sign Up | {orgName}',
     headingPrefix: 'Sign up for',
     backLink: 'Back to the competition',
     loadFailed: 'Failed to load the divisions you can enter. Please try again.',
@@ -58,7 +58,7 @@ export const registrations = {
     fallback: 'The sign-up could not be started. Please try again.',
   },
   complete: {
-    documentTitle: 'Sign-Up Payment | BJJ Éire',
+    documentTitle: 'Sign-Up Payment | {orgName}',
     checking: 'Confirming your payment...',
     confirmedHeading: 'You are signed up',
     confirmedMessage:
@@ -81,7 +81,7 @@ export const registrations = {
     mySignUpsLink: 'My sign-ups',
   },
   mine: {
-    documentTitle: 'My Sign-Ups | BJJ Éire',
+    documentTitle: 'My Sign-Ups | {orgName}',
     heading: 'My sign-ups',
     intro: 'Every competition division you have signed up for.',
     loadFailed: 'Failed to load your sign-ups. Please try again.',

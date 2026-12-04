@@ -1,6 +1,6 @@
-/** Competitions: BJJ Éire's own competitions (spec 006, #9006). */
+/** Competitions: {orgName}'s own competitions (spec 006, #9006). */
 export const competitions = {
-  documentTitle: 'BJJ Competitions | BJJ Éire',
+  documentTitle: 'BJJ Competitions | {orgName}',
   pageTitle: {
     all: 'BJJ Competitions',
   },
@@ -9,7 +9,7 @@ export const competitions = {
   },
   noData: {
     title: 'No Competitions Found',
-    messageLine1: 'No BJJ Éire competitions are coming up right now.',
+    messageLine1: 'No {orgName} competitions are coming up right now.',
     messageLine2: 'Check back later.',
   },
 } as const

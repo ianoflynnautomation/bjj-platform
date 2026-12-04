@@ -71,6 +71,7 @@ public class SecurityConfig {
         LocalSignInTokens.requireSafe(localSignIn, environment);
         // Fail startup rather than refuse every account sign-in (ADR-0019).
         AccountIssuerGuard.requireConfigured(properties.accountAuth(), properties.featureFlags(), environment);
+        OrganisationSettingsGuard.requireConfigured(properties.organisation(), environment);
         String writerAuthority = "SCOPE_" + properties.auth().writerScope();
         Set<String> accountIssuers = accountIssuers(properties);
         JwtDecoder routingDecoder =

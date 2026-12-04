@@ -86,7 +86,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         this.cache = cache;
         this.clock = clock;
         this.hold = properties.registration().hold();
-        this.siteUrl = properties.stripe().successUrlBase();
+        this.siteUrl = properties.publicSiteUrl();
         this.metrics = metrics;
     }
 

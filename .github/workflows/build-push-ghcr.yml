@@ -20,25 +20,6 @@ on:
         required: false
         type: string
         default: "linux/amd64,linux/arm64"
-    secrets:
-      VITE_APP_MSAL_CLIENT_ID:
-        required: false
-      VITE_APP_MSAL_AUTHORITY:
-        required: false
-      VITE_APP_MSAL_API_SCOPE:
-        required: false
-      VITE_APP_CF_BEACON_TOKEN:
-        required: false
-      VITE_APP_URL:
-        required: false
-      VITE_APP_CONTACT_EMAIL:
-        required: false
-      VITE_APP_SOCIAL_INSTAGRAM_URL:
-        required: false
-      VITE_APP_SOCIAL_FACEBOOK_URL:
-        required: false
-      VITE_APP_GITHUB_URL:
-        required: false
     outputs:
       java_api_image_digest:
         description: "Digest (sha256:...) of the pushed Java API image, if built."
@@ -159,17 +140,6 @@ jobs:
         org.opencontainers.image.vendor=BjjEire
         org.opencontainers.image.licenses=MIT
         org.opencontainers.image.url=https://bjjeire.com
-    secrets:
-      SECRET_BUILD_ARGS: |
-        VITE_APP_MSAL_CLIENT_ID=${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
-        VITE_APP_MSAL_AUTHORITY=${{ secrets.VITE_APP_MSAL_AUTHORITY }}
-        VITE_APP_MSAL_API_SCOPE=${{ secrets.VITE_APP_MSAL_API_SCOPE }}
-        VITE_APP_CF_BEACON_TOKEN=${{ secrets.VITE_APP_CF_BEACON_TOKEN }}
-        VITE_APP_APP_URL=${{ secrets.VITE_APP_URL }}
-        VITE_APP_CONTACT_EMAIL=${{ secrets.VITE_APP_CONTACT_EMAIL }}
-        VITE_APP_SOCIAL_INSTAGRAM_URL=${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
-        VITE_APP_SOCIAL_FACEBOOK_URL=${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
-        VITE_APP_GITHUB_URL=${{ secrets.VITE_APP_GITHUB_URL }}
 
   build_push_seeder:
     name: Build & Push Seeder Image

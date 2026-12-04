@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Slice 1 shipped — living spec: [specs/features/competitions.md](../features/competitions.md) (`#9160`–`#9162`). Slices 2–6 remain draft. Sub-record 007 of the umbrella [specs/005-bjj-gym-platform/](../005-bjj-gym-platform/spec.md): FR-021, FR-022, FR-023, FR-025, FR-050, the identity half of FR-061, and Story 6 (`#9050`, `#9051`). Gated on [ADR-0021](../../docs/adr/0021-control-plane-second-deployable.md) to [ADR-0026](../../docs/adr/0026-runtime-spa-config-and-tenant-branding.md) and constitution amendment 1.5.0, all accepted. Ships to BJJ Éire, still the only organisation, on the EU estate.
+**Status**: Slices 1 and 2 shipped — living specs: [specs/features/competitions.md](../features/competitions.md) (`#9160`–`#9162`) and [specs/features/platform.md](../features/platform.md) (`#9140`–`#9142`, `#9163`). Slices 3–6 remain draft. Sub-record 007 of the umbrella [specs/005-bjj-gym-platform/](../005-bjj-gym-platform/spec.md): FR-021, FR-022, FR-023, FR-025, FR-050, the identity half of FR-061, and Story 6 (`#9050`, `#9051`). Gated on [ADR-0021](../../docs/adr/0021-control-plane-second-deployable.md) to [ADR-0026](../../docs/adr/0026-runtime-spa-config-and-tenant-branding.md) and constitution amendment 1.5.0, all accepted. Ships to BJJ Éire, still the only organisation, on the EU estate.
 
 **Input**: User description: none given with the command. This is the next step named by the umbrella plan (`specs/005-bjj-gym-platform/plan.md`, § Delivery: "007 Tenant-ready app: runtime config; staff issuer and roles; locations; Stripe Connect for existing competitions and merch; ShedLock; cache rules; tenant observability; `bjjeirecompetition` → `competition`; BJJ Éire migrated as organisation #1").
 
@@ -18,6 +18,9 @@
 - Q: Where will visitors reach the BJJ Éire organisation's site once BJJ Éire is no longer a separate product? → A: Keep "bjjeire" (today's name and address) as a placeholder. The new name will replace it once decided, so nothing may depend on the literal name or address.
 - Q: How long should an operator's support access to an organisation last before it ends on its own? → A: 8 hours, and the owner can end it at any time.
 - Q: Which staff roles may see athletes' personal details (email, phone, date of birth, address) on sign-up and order lists? → A: Owners and managers see all personal details. Coaches and front desk see only name, division, academy and team, plus, for front-desk dispatch, an order's delivery name, delivery address and items (confirmed by the owner: front desk posts orders).
+- Q: Once the About page is removed in this migration, where should a visitor go when competitions and the shop are both unavailable? → A: A short page that only says the site is unavailable. No About story, and no About entry in the menu or site map.
+- Q: While an operator has support access to an organisation, what should they be allowed to do? → A: Everything an owner can do. Every action is recorded.
+- Q: Which organisation settings must be present for the site to start? → A: Name, public address and contact email. Logo and favicon may be absent.
 
 ## Terms
 
@@ -27,7 +30,7 @@
 - **Staff**: managers, coaches and front desk, each with a role for the whole organisation or for chosen locations.
 - **Staff login**: a sign-in the organisation creates and manages for its own staff. It is separate from the athlete sign-in.
 - **Athlete sign-in**: the one platform-wide sign-in athletes use with every organisation. Today's BJJ Éire account sign-in becomes it.
-- **Operator**: the people who run the platform itself (not BJJ Éire, which is an organisation on it). They are not staff of any organisation, and reach one only through a time-limited, recorded support grant.
+- **Operator**: the people who run the platform itself (not BJJ Éire, which is an organisation on it). They are not staff of any organisation, and reach one only through a time-limited, recorded support grant. While a grant lasts, the operator can do everything an owner can do.
 - **Payment account**: the organisation's own account with the payment provider, connected to the platform. Money is paid into it, never to the platform.
 - **Platform fee**: the amount the platform keeps from each payment. One rule for every organisation; the rate is 0% for now.
 
@@ -51,7 +54,7 @@ An owner invites staff, gives each a role for the whole organisation or for chos
 4. **`#9103`**: **Given** a staff member, **When** they try something their role does not allow under FR-001a (for example, a coach opening the shop, a front-desk login editing a competition, or a manager managing staff), **Then** they are refused with a clear reason and nothing changes
 5. **`#9104`**: **Given** an organisation with one owner, **When** anyone tries to remove or demote that owner, **Then** it is refused, because an organisation always keeps at least one owner
 6. **`#9105`**: **Given** an owner removes a staff member or changes their role, **When** that person next acts, **Then** the change applies within one minute, and a removed person can no longer sign in
-7. **`#9106`**: **Given** an operator needs to help an organisation, **When** the organisation's owner grants support access, **Then** the operator can act for at most 8 hours, the owner can end it sooner at any time, every action is recorded, and the owner can see the record
+7. **`#9106`**: **Given** an operator needs to help an organisation, **When** the organisation's owner grants support access, **Then** the operator can do everything an owner can do for at most 8 hours, the owner can end it sooner at any time, every action is recorded, and the owner can see the record
 
 ---
 
@@ -112,7 +115,7 @@ BJJ Éire's existing competitions, sign-ups, results, accounts, orders and produ
 
 ### User Story 5 - One release serves every organisation, under its own name (Priority: P2)
 
-The same release of the site serves BJJ Éire and, later, every organisation. Each organisation's site shows its own name and logo, and nothing on the platform says "BJJ Éire" unless the organisation is BJJ Éire. Changing them needs no new release.
+The same release of the site serves BJJ Éire and, later, every organisation. Each organisation's site shows its own name and logo, and nothing on the platform says "BJJ Éire" unless the organisation is BJJ Éire. Changing them needs no new release. The About page is removed in this migration.
 
 **Why this priority**: Needed before a second organisation, but BJJ Éire works without it.
 
@@ -120,9 +123,10 @@ The same release of the site serves BJJ Éire and, later, every organisation. Ea
 
 **Acceptance Scenarios**:
 
-1. **`#9140`**: **Given** an organisation's name and logo, **When** a visitor opens its site, **Then** the header, page titles and emails show that name and logo, and nothing says "BJJ Éire" unless the organisation is BJJ Éire
-2. **`#9141`**: **Given** a release, **When** it reaches two environments with different settings, **Then** each shows its own name, logo and contact details from the same release, and neither needs a rebuild
-3. **`#9142`**: **Given** a missing or invalid setting, **When** the site starts, **Then** it refuses to start with a clear error rather than showing the wrong organisation or a broken page
+1. **`#9140`**: **Given** an organisation's name and logo, **When** a visitor opens its site, **Then** the header, page titles and emails show that name and logo, and nothing says "BJJ Éire" unless the organisation is BJJ Éire. When no logo is set, the header shows the name with no image
+2. **`#9141`**: **Given** a release, **When** it reaches two environments with different settings, **Then** each shows its own name and contact details, and its logo when one is set, from the same release, and neither needs a rebuild
+3. **`#9142`**: **Given** the organisation's name, public web address or contact email is missing or invalid, **When** the site starts, **Then** it refuses to start with a clear error rather than showing the wrong organisation or a broken page. An absent logo or favicon does not stop the site
+4. **`#9163`**: **Given** competitions and the shop are both switched off, or the switch list fails to load, **When** a visitor opens the home address, **Then** they see a short page at `/unavailable` that only says the site is unavailable. The menu and the site map have no About entry, and `/about` answers as an address that never existed
 
 ---
 
@@ -169,9 +173,11 @@ Competitions are the platform feature any owner uses to host tournaments, and th
 - **A payment arrives for a location whose account was disconnected after the sale started.** The payment still goes to the account that took it; the owner is told the account needs reconnecting before new sales.
 - **A refund for a payment taken before BJJ Éire connected its own account.** It comes from the account that received the original payment.
 - **The payment provider sends the same event twice, or out of order.** It is applied once, in effect order, as today (ADR-0013).
-- **A support grant expires or is ended mid-session** (8 hours, or the owner ends it). The operator's next action is refused.
+- **A support grant expires or is ended mid-session** (8 hours, or the owner ends it). The operator's next action is refused. Until then they can do everything an owner can do.
 - **The move to organisation #1 is interrupted.** It can be re-run without duplicating or losing anything.
 - **Two copies of the app start a scheduled job at the same moment.** One runs it; the other skips.
+- **Competitions and the shop are both unavailable.** The visitor sees `/unavailable`, a short page that only says the site is unavailable. There is no About page.
+- **Logo or favicon is absent.** The site starts. The header shows the organisation's name with no image. A logo or favicon that is present but invalid stops the site.
 
 ## Requirements _(mandatory)_
 
@@ -190,12 +196,12 @@ Competitions are the platform feature any owner uses to host tournaments, and th
   | Front desk | View sign-ups | View orders with their delivery name and address; mark dispatched | None | None |
 
   Anything not listed for a role MUST be refused.
-- **FR-001b**: Athletes' personal details (email, phone, date of birth, postal and delivery address) MUST be shown only to owners and managers (managers for their locations). Coaches and front desk MUST see only an athlete's name, division, academy and team, and front desk additionally an order's delivery name, delivery address and items, so it can post orders. The same limit MUST apply to exports and to every route, not only to screens.
+- **FR-001b**: Athletes' personal details (email, phone, date of birth, postal and delivery address) MUST be shown only to owners and managers (managers for their locations) and to an operator acting under a support grant. Coaches and front desk MUST see only an athlete's name, division, academy and team, and front desk additionally an order's delivery name, delivery address and items, so it can post orders. The same limit MUST apply to exports and to every route, not only to screens.
 - **FR-002**: An organisation MUST always keep at least one owner.
 - **FR-003**: Staff MUST sign in with a staff login the organisation manages, using a passkey, with an emailed one-time link for the first sign-in and as the fallback. No staff password is stored.
 - **FR-004**: A staff member MUST NOT see or change anything outside their role and their locations, on any page or route. Every refusal MUST say why.
 - **FR-005**: Removing a staff member or changing their role MUST take effect within one minute.
-- **FR-006**: Operators MUST reach an organisation only through a support grant the owner gives. A grant MUST end on its own after 8 hours, and the owner MUST be able to end it sooner at any time. Every action taken under it MUST be recorded and visible to the owner. Operators MUST have no standing staff login.
+- **FR-006**: Operators MUST reach an organisation only through a support grant the owner gives. While the grant lasts, the operator MUST be able to do everything an owner can do (clarified 2026-12-04). A grant MUST end on its own after 8 hours, and the owner MUST be able to end it sooner at any time. Every action taken under it MUST be recorded and visible to the owner. Operators MUST have no standing staff login.
 
 **Locations (umbrella FR-025)**
 
@@ -226,8 +232,9 @@ Competitions are the platform feature any owner uses to host tournaments, and th
 
 - **FR-022**: One release of the site MUST serve every organisation. Each organisation's name, logo and contact details MUST come from its own settings, and changing them MUST NOT need a new release.
 - **FR-023**: No page, title or email MUST name BJJ Éire unless the organisation is BJJ Éire.
-- **FR-024**: A missing or invalid organisation setting MUST stop the site from starting, with a clear error.
-- **FR-024a**: The organisation's name, address, sender name and logo, and the platform's own name and address, MUST come from settings. "BJJ Éire" and `bjjeire.com` are placeholders until the new name is decided; changing them MUST need only a settings change and a new address, not a code change (clarified 2026-12-04).
+- **FR-024**: The site MUST refuse to start, with a clear error, when the organisation's name, public web address, or contact email is missing or invalid (clarified 2026-12-04). An absent logo or favicon MUST NOT stop the site. A logo or favicon that is present but invalid MUST stop the site.
+- **FR-024a**: The organisation's name, public web address, contact email, sender name and logo, and the platform's own name and address, MUST come from settings. Logo and favicon MAY be absent. "BJJ Éire" and `bjjeire.com` are placeholders until the new name is decided; changing them MUST need only a settings change and a new address, not a code change (clarified 2026-12-04).
+- **FR-024b**: The About page MUST be removed in this migration (clarified 2026-12-04). `/about` MUST answer as an address that never existed. The menu, the site map and the directory closure page MUST NOT link to it. The home address and an unknown address MUST lead to the first of Competitions or Shop that is switched on, and otherwise to `/unavailable`. `/unavailable` MUST only say the site is unavailable, MUST carry no organisation story, and MUST NOT appear in the site map. The same page MUST be used when the switch list fails to load.
 
 **Correct on several copies (umbrella R0)**
 
@@ -242,10 +249,10 @@ Competitions are the platform feature any owner uses to host tournaments, and th
 
 ### Key Entities
 
-- **Organisation settings**: name, address on the platform, logo, contact, payment mode (central or per location), central payment account. New: `specs/database-contracts/organisation.md`.
+- **Organisation settings**: name, public web address, contact email (all required to start), logo and favicon (optional), payment mode (central or per location), central payment account. New: `specs/database-contracts/organisation.md`.
 - **Location**: name, address, country, time zone, currency, state (open or closed), payment account. New: `specs/database-contracts/location.md`.
 - **Staff login**: the person's email and name, their role (owner, manager, coach or front desk, with the rights in FR-001a), their locations, their sign-in devices, invitation state. New: `specs/database-contracts/staff-login.md`.
-- **Support grant**: which operator, granted by which owner, from and until when, and the record of actions taken.
+- **Support grant**: which operator, granted by which owner, from and until when, and the record of actions taken. While it lasts, the operator can do everything an owner can do.
 - **Competition, sign-up, product, order**: today's documents, each now belonging to a location (`bjjeire-competition.md`, `bjjeire-competition-registration.md`, `product.md`, `merch-order.md`).
 - **Athlete account**: today's account (`specs/database-contracts/account.md`), keyed by the platform athlete sign-in.
 
@@ -261,6 +268,7 @@ Competitions are the platform feature any owner uses to host tournaments, and th
 - **SC-006**: A change to stock, a sign-up or an account is visible on the next read from any copy of the app.
 - **SC-007**: An organisation's name and logo change on its site within 5 minutes of changing its settings, with no new release. A search of the code finds no user-visible "BJJ Éire" or `bjjeire.com` outside settings and test data.
 - **SC-008**: Visitors, competitors and organisers notice no difference from the competition rename: every competition journey passes unchanged.
+- **SC-009**: The About page is gone. `/about` is not a page, the menu and the site map do not list it, and when competitions and the shop are both unavailable the visitor sees only `/unavailable`, with no organisation story.
 
 ## Acceptance Coverage _(mandatory)_
 
@@ -269,7 +277,7 @@ Its `playwright-test-planner` reads this section and turns the listed requiremen
 scenarios. Those issues are GitLab issues in `bjjeire/requirements`. CI stays on GitHub.
 
 - **Acceptance spec**: `bjjeire-tests/specs/features/platform.md` (staff, locations, payments, branding), plus `competitions.md`, `shop.md`, `accounts.md` and `admin.md` for the journeys that must pass unchanged.
-- **T6 (bjjeire-tests)**: `#9101`–`#9104`, `#9107`, `#9110`, `#9111`, `#9113`, `#9120`, `#9121`, `#9051`, `#9124`, `#9130`–`#9132`, `#9050`, `#9140`, `#9160`.
+- **T6 (bjjeire-tests)**: `#9101`–`#9104`, `#9107`, `#9110`, `#9111`, `#9113`, `#9120`, `#9121`, `#9051`, `#9124`, `#9130`–`#9132`, `#9050`, `#9140`, `#9160`, `#9163`.
 - **Lower tiers only**:
   - `#9105`, `#9106`, `#9112`, `#9122`, `#9123`, `#9125`, `#9133`: T2, authorization and data rules that need seeded edge states;
   - `#9141`, `#9142`: T3/T4 and a start-up check, since one stack runs one organisation;
@@ -284,8 +292,8 @@ scenarios. Those issues are GitLab issues in `bjjeire/requirements`. CI stays on
 - **Platform fee.** One rule for every organisation, BJJ Éire included, at 0% until the operator sets a rate (clarified 2026-12-04). The rate itself is a business decision outside this spec.
 - **BJJ Éire's role.** BJJ Éire is not the platform and has no special standing: it is an affiliate's way of organising tournaments, and will not exist as a separate product. Where the umbrella spec calls the operator "BJJ Éire staff" (`specs/005-bjj-gym-platform/spec.md`, Terms), that is superseded by this clarification and should be updated with sub-record 008.
 - **Single organisation.** This record does not add sign-up, plans, provisioning, other organisations or other regions (sub-record 008). The tenancy pieces it adds (locations, staff, payment accounts, branding) work for one organisation and are built so a second needs no code change.
-- **Operators** keep the Microsoft work sign-in, but only for the control plane (ADR-0021); the support grant is the only way an operator reaches any organisation's environment as staff.
-- **Visitors' addresses** for competitions (`/competitions/...`) and the shop stay as they are; only the program-facing address and internal names change.
+- **Operators** keep the Microsoft work sign-in, but only for the control plane (ADR-0021); the support grant is the only way an operator reaches any organisation's environment. While the grant lasts they can do everything an owner can do, and every action is recorded (clarified 2026-12-04).
+- **Visitors' addresses** for competitions (`/competitions/...`) and the shop stay as they are; only the program-facing address and internal names change. The About page is removed in this migration: `/about` is gone, and `/unavailable` is the page visitors see when competitions and the shop are both unavailable (clarified 2026-12-04).
 - **Names are placeholders.** The site stays at its current address under the name "BJJ Éire" for now; both the organisation's and the platform's final names are still to be decided (clarified 2026-12-04). Code and internal names keep `bjjeire` until a rename is specified.
 - **Requirement ids.** Spec 006's `#9006`–`#9016` overlap the umbrella's reservations for its Story 2 (`#9010`–`#9015`), which no code uses yet. The umbrella's Story 2 ids should move to a free block when sub-record 008 is specified; this record avoids both.
 - Deploy remains Flux / AKS / MongoDB, as ADR-0022 describes.

@@ -1,5 +1,5 @@
 export const account = {
-  documentTitle: 'My account | BJJ Éire',
+  documentTitle: 'My account | {orgName}',
   accountLink: 'My account',
   signIn: {
     heading: 'Sign in to your account',
@@ -119,7 +119,7 @@ export const account = {
     orders: 'Orders',
   },
   orders: {
-    documentTitle: 'My orders | BJJ Éire',
+    documentTitle: 'My orders | {orgName}',
     heading: 'My orders',
     empty:
       'You have no merch orders yet. Orders you place while signed in, or as a guest with your account email, appear here.',

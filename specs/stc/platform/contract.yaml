@@ -26,16 +26,25 @@ spa_routes:
     redirect: /directory-closed (replace), whichever flags are on
     covers: ["#9002"]
   - path: /directory-closed
-    page: DirectoryClosedPage   # noindex meta; links to Competitions and Shop while each is on, and About
-    covers: ["#9002", "#9005", "#9010"]
+    page: DirectoryClosedPage   # noindex meta; links to Competitions and Shop while each is on; no About link
+    covers: ["#9002", "#9005", "#9010", "#9163"]
   - path: /
-    redirect: first of /competitions (Competitions), /shop (Merch), else /about
-    covers: ["#9008"]
+    redirect: first of /competitions (Competitions), /shop (Merch), else /unavailable
+    covers: ["#9008", "#9163"]
+  - path: /about
+    redirect: the same as any unknown address (first of /competitions, /shop, else /unavailable)
+    covers: ["#9163"]
+  - path: /unavailable
+    page: UnavailablePage   # only says the site is unavailable; not in the site map
+    covers: ["#9163"]
+  - path: /config.json
+    answer: public JSON, Cache-Control no-store, no secret. Keys organisationName, logoUrl, faviconUrl, contactEmail, appUrl, apiUrl (origin in front of /api/v1; empty on the page's own host), and the public athlete, staffIssuer, social, beacon and localSignIn settings. Rendered at container start from APP_* variables. A missing required value or an invalid URL or email stops the container. An absent logo or favicon does not.
+    covers: ["#9140", "#9141", "#9142"]
   - path: /shop?search|q|page|pageSize|county=…
     redirect: /shop without those parameters (replace); any other query, such as a campaign tag, is kept
     covers: ["#9009"]
 indexing:
-  sitemap: [/, /competitions, /shop, /about]
+  sitemap: [/, /competitions, /shop]
   caddy_x_robots_tag_noindex: [/directory-closed, /gyms*, /events*, /stores*]
 pointers:
   feature_spec: specs/features/platform.md

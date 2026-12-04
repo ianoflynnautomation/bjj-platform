@@ -97,7 +97,7 @@ public class OrderServiceImpl implements OrderService {
         this.metrics = metrics;
         this.clock = clock;
         this.limits = properties.order();
-        this.siteUrl = properties.stripe().successUrlBase();
+        this.siteUrl = properties.publicSiteUrl();
         this.accountService = accountService;
         this.uriService = uriService;
     }

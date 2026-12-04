@@ -136,7 +136,10 @@ export const featureSubRoutes = [
   },
 ] as const satisfies readonly FeatureConfig[]
 
-export const AboutPage = lazyWithPreload(() => import('@/pages/AboutPage'))
+/** Shown when competitions and the shop are both off (#9163). Not flag-gated. */
+export const UnavailablePage = lazyWithPreload(
+  () => import('@/pages/UnavailablePage')
+)
 
 /** The retired directory's closure page (spec 006, #9002). Open whichever features are on. */
 export const DirectoryClosedPage = lazyWithPreload(

@@ -63,18 +63,6 @@ export default function DirectoryClosedPage(): JSX.Element {
                 </Link>
               </li>
             )}
-            <li>
-              <Link
-                to={paths.about.getHref()}
-                className={buttonVariants({
-                  variant: 'outline',
-                  className: 'w-full',
-                })}
-                data-testid={DirectoryClosedTestIds.ABOUT_LINK}
-              >
-                {directoryClosed.aboutLink}
-              </Link>
-            </li>
           </ul>
         </nav>
       </section>

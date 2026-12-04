@@ -9,7 +9,7 @@ import {
 interface NavItem {
   to: string
   label: string
-  id: 'competitions' | 'shop' | 'about'
+  id: 'competitions' | 'shop'
 }
 
 // The Irish directory was retired (spec 006, #9001): no Gyms or Events entry.
@@ -37,11 +37,6 @@ export function useNavItems(): NavItem[] {
       label: item.route.label,
       id: item.id,
     }))
-    items.push({
-      to: paths.about.getHref(),
-      label: paths.about.label,
-      id: 'about',
-    })
     return items
   }, [client])
 }
