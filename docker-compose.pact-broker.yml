@@ -1,0 +1,49 @@
+# Pact Broker for contract verification only. Not part of the app profile.
+# ADR-0027. The password `pact` is a loopback fixture, not a deployed secret.
+#
+#   docker compose -f docker-compose.pact-broker.yml up --wait --detach
+#   scripts/pact-publish.sh src/bjjeire-app/pacts
+#   mvn -pl src/bjjeire-api verify -Ppact-provider
+#
+# From the dev container the broker is http://host.docker.internal:9293
+# (the default). On a GitHub runner, set PACT_BROKER_BASE_URL=http://127.0.0.1:9293
+# so the links the broker returns point at the runner. Host port 9293 avoids
+# 9292, which is often already taken.
+
+name: bjjeire-pact
+
+services:
+  pact-db:
+    image: postgres:16.11-alpine
+    environment:
+      POSTGRES_USER: pact
+      POSTGRES_PASSWORD: ${PACT_BROKER_PASSWORD:-pact}
+      POSTGRES_DB: pact
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pact -d pact"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  pact-broker:
+    image: pactfoundation/pact-broker:2.138.0-pactbroker2.119.0
+    depends_on:
+      pact-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:9293:9292"
+    environment:
+      PACT_BROKER_DATABASE_URL: postgres://pact:${PACT_BROKER_PASSWORD:-pact}@pact-db/pact
+      PACT_BROKER_BASE_URL: ${PACT_BROKER_BASE_URL:-http://host.docker.internal:9293}
+      PACT_BROKER_BASIC_AUTH_USERNAME: ${PACT_BROKER_USERNAME:-pact}
+      PACT_BROKER_BASIC_AUTH_PASSWORD: ${PACT_BROKER_PASSWORD:-pact}
+      PACT_BROKER_PUBLIC_HEARTBEAT: "true"
+      PACT_BROKER_LOG_LEVEL: WARN
+    healthcheck:
+      # 127.0.0.1, not localhost: wget tries ::1 first, and Puma listens on IPv4.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9292/diagnostic/status/heartbeat"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s

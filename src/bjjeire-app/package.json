@@ -14,6 +14,7 @@
     "test": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
     "test:pact": "vitest run --project pact",
+    "pact:publish": "bash ../../scripts/pact-publish.sh pacts",
     "test:watch": "vitest --project unit --project integration",
     "test:ui": "vitest --ui --project unit --project integration",
     "test:coverage": "vitest run --coverage --project unit --project integration",

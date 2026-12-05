@@ -63,8 +63,8 @@ published `:latest`, not with the base branch's files.
    `Upcoming`), not numbers. Factories stay typed to those DTOs.
 5. **Change Pact only when the SPA's stated needs change.** Tests under
    `src/bjjeire-app/src/contracts/pact` run against Pact's mock server. They
-   stay narrower than OpenAPI. `verify_pact_provider` replays that file
-   against the running API in the next stage. It does not use a Pact Broker.
+   stay narrower than OpenAPI. Publish the generated file to the Pact Broker,
+   then `verify_pact_provider` replays it against the running API.
 
 `publish_contracts_ghcr` on `main` runs the same `oasdiff` gate, then tags
 the document `:sha`, `:main`, and `:latest`. The accepted-breaks file in the
@@ -102,18 +102,35 @@ generated parse rejects the live JSON.
 | Breaking diff | `check_openapi_breaking`, again in `publish_contracts_ghcr` | Pull request and main | The served document breaks `:latest` and the break is not in `contracts/openapi-accepted-breaks.txt` |
 | SPA compile | `check_frontend_api_compat`, `api-compat.ts` | Pull request | Regenerated types no longer typecheck, or a hand-written DTO field is not in the generated schema |
 | Consumer intent | `src/bjjeire-app/src/contracts/pact` | Frontend CI, and on an API change | The SPA's Pact interaction no longer holds against the mock server |
-| Provider verification | `PactProviderVerificationIT` (`-Ppact-provider`) | After the consumer pact artifact | The running API response no longer satisfies that pact |
+| Provider verification | `PactProviderVerificationIT` (`-Ppact-provider`) | After the pact is published to the broker | The running API response no longer satisfies that pact |
 | Acceptance parse and outcome | `bjjeire-tests` `*.api.acceptance.spec.ts` and `zod.gen.ts` | Acceptance run | Live or mocked JSON fails the generated parse, or a seeded outcome is wrong |
 
 ## Pact ownership
 
-Pact consumer tests belong with the consumer:
+Pact consumer tests belong with the consumer. Verification reads the Pact
+Broker ([ADR-0027](adr/0027-pact-broker-for-contract-verification.md)).
 
-- BjjEire Web pacts live in `src/bjjeire-app/src/contracts/pact`.
-- A future external app keeps its own Pact tests in that app's repo.
-- `verify_pact_provider` replays the web pact against the API after
-  `frontend_pact` (pull request) or `generate_pact_contract` (main).
-  There is no Pact Broker. A second consumer keeps its own pact file.
+- BjjEire Web (`BjjEireWeb`) calls the API (`BjjEireApi`). Those tests live in
+  `src/bjjeire-app/src/contracts/pact`.
+- A later service is another provider name. A caller, the web app or another
+  service, publishes a pact whose provider is that name. The service's
+  verification test uses `@Provider` with the same name and the same broker.
+- `verify_pact_provider` starts the broker, publishes the pact from
+  `frontend_pact` (pull request) or `generate_pact_contract` (main), and
+  verifies. The broker is removed at the end of the job. GHCR still stores
+  the pact file.
+
+```bash
+docker compose -f docker-compose.pact-broker.yml up --wait --detach
+npm --prefix src/bjjeire-app run test:pact
+npm --prefix src/bjjeire-app run pact:publish
+mvn -pl src/bjjeire-api verify -Ppact-provider
+docker compose -f docker-compose.pact-broker.yml down --volumes
+```
+
+From the dev container the broker is `http://host.docker.internal:9293`.
+`pact:publish` tags the consumer version `contract`. The provider test
+selects the latest pact with that tag.
 
 ## Pulling the published contract
 

@@ -4,7 +4,9 @@ import au.com.dius.pact.provider.junit5.HttpTestTarget;
 import au.com.dius.pact.provider.junit5.PactVerificationContext;
 import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
-import au.com.dius.pact.provider.junitsupport.loader.PactFolder;
+import au.com.dius.pact.provider.junitsupport.loader.PactBroker;
+import au.com.dius.pact.provider.junitsupport.loader.PactBrokerConsumerVersionSelectors;
+import au.com.dius.pact.provider.junitsupport.loader.SelectorBuilder;
 import au.com.dius.pact.provider.spring.junit5.PactVerificationSpringProvider;
 import com.bjjeire.api.account.Academy;
 import com.bjjeire.api.account.Account;
@@ -43,12 +45,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 /**
- * Replays the SPA's Pact file against this API. Excluded from the default Failsafe run. CI runs it with
- * {@code -Ppact-provider} after the consumer job has written {@code pacts/BjjEireWeb-BjjEireApi.json} into this module.
+ * Replays pacts from the Pact Broker against this API. Excluded from the default Failsafe run. CI publishes the SPA
+ * pact, then runs this with {@code -Ppact-provider}. The provider name is this service. A later service uses its own
+ * {@code @Provider} and the same broker (ADR-0027).
  */
 @Provider("BjjEireApi")
-@PactFolder("pacts")
+@PactBroker
 class PactProviderVerificationIT extends MongoIntegrationTest {
+
+    /** Latest consumer version tagged {@code contract}. The broker loader calls this. */
+    @PactBrokerConsumerVersionSelectors
+    public static SelectorBuilder consumerVersionSelectors() {
+        return new SelectorBuilder().latestTag("contract");
+    }
 
     private static final String SIGN_UP_COMPETITION_ID = "0123456789abcdef0123aaaa";
     private static final String SIGN_UP_DIVISION_ID = "0123456789abcdef0123cccc";

@@ -36,6 +36,7 @@ and flipping the old one's status — not editing it.
 | [0024](0024-per-tenant-staff-issuer.md) | A per-tenant staff issuer with passkeys and one-time links; location-scoped roles; Entra for operators only | Accepted |
 | [0025](0025-stripe-connect-standard-direct-charges.md) | Stripe Connect Standard with direct charges and an application fee; Connect events forwarded by id and fetched by the tenant | Accepted |
 | [0026](0026-runtime-spa-config-and-tenant-branding.md) | Runtime SPA config and tenant branding | Accepted |
+| [0027](0027-pact-broker-for-contract-verification.md) | Contract verification goes through a Pact Broker container; GHCR still stores the pact | Accepted |
 
 ## Adding one
 

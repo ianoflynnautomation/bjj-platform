@@ -18,6 +18,7 @@ Day-to-day checks run in the dev container (see `AGENTS.md`). The Compose stack 
 - `docker-compose.override.java-local.yml`: builds from source, turns read-only mode and rate limiting off, and adds the `seeder` service (`seed` profile)
 - `docker-compose.override.ghcr.yml`: pulls published images from GHCR
 - `docker-compose.override.ci.yml`: `linux/amd64`, faster healthchecks, loopback-only ports
+- `docker-compose.pact-broker.yml`: Pact Broker and its Postgres, for contract verification only. Not an `app` profile service (ADR-0027)
 
 The base file gives `api` and `frontend` no image and no build. Always pair it with an override. Commands are in `README.md`:
 ```bash

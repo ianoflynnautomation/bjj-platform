@@ -62,9 +62,11 @@ Three checks consume it:
   exists. A fresh fork or a renamed package starts with no protection.
 - OCI artifacts are less discoverable than a broker UI. There is no web view of
   contract history; inspection means `oras pull` or the GHCR package page.
-- The API verifies the SPA pact in the same pipeline, after the consumer job
-  uploads it (`verify_pact_provider`). There is still no Pact Broker. A second
-  consumer would publish its own artifact; this job verifies the web pact only.
+- The API verifies the SPA pact in the same pipeline
+  (`verify_pact_provider`). The exchange for that run is a Pact Broker
+  container ([ADR-0027](0027-pact-broker-for-contract-verification.md)). This
+  record still publishes the pact file to GHCR. A later service verifies
+  through the same broker, under its own provider name.
 
 ## Alternatives considered
 

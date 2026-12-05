@@ -445,6 +445,12 @@
     <profiles>
         <profile>
             <id>pact-provider</id>
+            <properties>
+                <pact.broker.url>http://host.docker.internal:9293</pact.broker.url>
+                <pact.broker.username>pact</pact.broker.username>
+                <pact.broker.password>pact</pact.broker.password>
+                <pact.provider.version>local</pact.provider.version>
+            </properties>
             <build>
                 <plugins>
                     <plugin>
@@ -465,6 +471,11 @@
                                 <include>**/PactProviderVerificationIT.java</include>
                             </includes>
                             <systemPropertyVariables>
+                                <pactbroker.url>${pact.broker.url}</pactbroker.url>
+                                <pactbroker.auth.username>${pact.broker.username}</pactbroker.auth.username>
+                                <pactbroker.auth.password>${pact.broker.password}</pactbroker.auth.password>
+                                <pact.provider.version>${pact.provider.version}</pact.provider.version>
+                                <pact.verifier.publishResults>true</pact.verifier.publishResults>
                                 <pact_do_not_track>true</pact_do_not_track>
                             </systemPropertyVariables>
                             <useModulePath>false</useModulePath>

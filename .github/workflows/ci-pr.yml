@@ -298,6 +298,15 @@ jobs:
         with:
           name: frontend-pact
           path: src/bjjeire-api/pacts
+      - name: Start the Pact Broker
+        env:
+          PACT_BROKER_BASE_URL: http://127.0.0.1:9293
+        run: docker compose -f docker-compose.pact-broker.yml up --wait --detach
+      - name: Publish the consumer pact
+        env:
+          PACT_BROKER_BASE_URL: http://127.0.0.1:9293
+          PACT_CONSUMER_VERSION: ${{ github.sha }}
+        run: scripts/pact-publish.sh src/bjjeire-api/pacts
       - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -310,9 +319,14 @@ jobs:
         run: |
           set -euo pipefail
           echo "::group::mvn verify -Ppact-provider"
-          mvn --batch-mode --no-transfer-progress verify -Ppact-provider
+          mvn --batch-mode --no-transfer-progress verify -Ppact-provider \
+            -Dpact.broker.url=http://127.0.0.1:9293 \
+            -Dpact.provider.version="${GITHUB_SHA}"
           echo "::endgroup::"
           echo "::notice title=Pact provider::BjjEireApi satisfied the consumer pact"
+      - name: Stop the Pact Broker
+        if: always()
+        run: docker compose -f docker-compose.pact-broker.yml down --volumes
 
   test_frontend_browser:
     name: Test Frontend Browser
