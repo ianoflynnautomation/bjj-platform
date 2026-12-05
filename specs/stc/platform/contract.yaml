@@ -46,9 +46,20 @@ spa_routes:
 indexing:
   sitemap: [/, /competitions, /shop]
   caddy_x_robots_tag_noindex: [/directory-closed, /gyms*, /events*, /stores*]
+cache:
+  getOrCreate: [CompetitionServiceImpl, ResultServiceImpl, AcademySuggestionServiceImpl, ProductServiceImpl]
+  covers: ["#9151"]
+  notes: Sign-ups, orders, stock held, accounts and the public competitor list are read from MongoDB. Writes may still evict a public region.
+observability:
+  tenant: bjjeire.tenant (BJJEIRE_TENANT, else BJJEIRE_ORGANISATION_SLUG, else bjjeire)
+  log_field: tenant
+  metrics: GET /metrics on the metrics port, Prometheus text, HTTP series carry tenant="<slug>"
+  traces: OpenTelemetry resource attribute bjjeire.tenant
+  covers: ["#9152"]
 pointers:
   feature_spec: specs/features/platform.md
   design_record: specs/006-retire-irish-directory/
+  shed_lock: specs/database-contracts/shed-lock.md
   ui_strings_file: src/bjjeire-app/src/config/content/directory-closed.ts
   test_ids: src/bjjeire-app/src/constants/directoryClosedDataTestIds.ts
   adr: docs/adr/0020-retire-the-irish-directory.md

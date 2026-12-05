@@ -34,6 +34,8 @@ relying on the alerts.
 off every `HTTPRoute` and gateway listener. `web/OperationalEndpointIT`
 proves the API port refuses `/metrics`.
 
+Every series also carries `tenant`, the organisation slug.
+
 | Prometheus name | Counts | Code |
 |---|---|---|
 | `registration_signup_started_total` | sign-ups that took a place and went to Stripe Checkout | `RegistrationServiceImpl.create` |
@@ -77,10 +79,10 @@ includes the SMTP server's error message, and that can name the recipient.
 ## Alerts
 
 Two alerts need the organiser on the same day. Three more show something is
-misconfigured. Below is a `PrometheusRule` that would fit beside the existing
-ones in `bjjeire-gitops`. It is **not deployed yet**. Add it with the cluster
-wiring (tasks.md T109), once the `bjj-api` target is up in Prometheus (see
-[Metrics](#metrics)).
+misconfigured. The same rules are deployed in `bjjeire-gitops`
+(`kubernetes/apps/base/bjj-eire/app/prometheusrule.yaml`). Each one keeps the
+`tenant` label from the series, so one organisation's alert does not describe
+another's. Dev deletes that `PrometheusRule` while observability is off.
 
 ```yaml
 apiVersion: monitoring.coreos.com/v1
@@ -93,9 +95,10 @@ spec:
       rules:
         # A competitor is owed money that Stripe has not returned.
         - alert: BjjEireRefundFailed
-          expr: increase(registration_refund_failures_total[15m]) > 0
+          expr: sum by (tenant) (increase(registration_refund_failures_total[15m])) > 0
           labels:
             severity: critical
+            tenant: "{{ $labels.tenant }}"
           annotations:
             summary: A refund failed and must be resolved by hand
             description: >-
@@ -103,18 +106,20 @@ spec:
               "Refund pending". Retry from the cancelled competition, or refund in the Stripe dashboard.
         # Money was taken, but the sign-up was never confirmed.
         - alert: BjjEirePaymentUnconfirmed
-          expr: increase(registration_payment_unconfirmed_total[15m]) > 0
+          expr: sum by (tenant) (increase(registration_payment_unconfirmed_total[15m])) > 0
           labels:
             severity: critical
+            tenant: "{{ $labels.tenant }}"
           annotations:
             summary: Stripe took a payment that no webhook confirmed
             description: >-
               Check the webhook endpoint in the Stripe dashboard, then resend the event
               (docs/stripe-local.md § A payment that was never confirmed). The place stays held.
         - alert: BjjEireWebhookRejected
-          expr: sum(increase(registration_webhook_rejected_total[15m])) > 5
+          expr: sum by (tenant) (increase(registration_webhook_rejected_total[15m])) > 5
           labels:
             severity: warning
+            tenant: "{{ $labels.tenant }}"
           annotations:
             summary: Stripe webhook deliveries are being refused
             description: >-
@@ -122,16 +127,18 @@ spec:
               reason="signature": the secret does not match the endpoint registered in Stripe, or someone else
               is calling the route. Payments are not confirmed while this lasts.
         - alert: BjjEireMailFailing
-          expr: increase(registration_mail_failures_total[30m]) > 0
+          expr: sum by (tenant) (increase(registration_mail_failures_total[30m])) > 0
           labels:
             severity: warning
+            tenant: "{{ $labels.tenant }}"
           annotations:
             summary: Sign-up mail is not being delivered
             description: Check the SMTP relay and its ServiceEntry. Sign-ups are unaffected; competitors miss mail.
         - alert: BjjEireIdentityDeletionFailed
-          expr: increase(account_identity_deletion_failures_total[1h]) > 0
+          expr: sum by (tenant) (increase(account_identity_deletion_failures_total[1h])) > 0
           labels:
             severity: warning
+            tenant: "{{ $labels.tenant }}"
           annotations:
             summary: A deleted account is still in the competitor tenant
             description: >-

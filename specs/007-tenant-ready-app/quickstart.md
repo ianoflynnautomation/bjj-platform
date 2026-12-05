@@ -37,7 +37,9 @@ Remove a required variable: the page shows the configuration error and nothing e
 
 ## Slice 3: several copies
 
-Run the API with three replicas against one MongoDB (`docker compose up --scale api=3`). Let a seeded sign-up hold expire: exactly one release and one mail (Mailpit). The `shedLock` collection shows one lock per sweep. Logs and metrics carry `tenant=bjjeire`.
+Start two API processes against one MongoDB and let a seeded sign-up hold expire: the place is released once and Stripe is asked once. The hold sweep sends no mail. The `shedLock` collection shows one lock per sweep. Logs are JSON and carry `tenant`. The metrics scrape (`GET /metrics` on the metrics port) labels series `tenant="bjjeire"`.
+
+`docker compose up --scale api=3` does not work as written: the `api` service sets `container_name: api` and publishes a fixed host port, so Compose cannot start a second copy. That scale check is unverified.
 
 ## Slice 4: organisation, locations, data move
 

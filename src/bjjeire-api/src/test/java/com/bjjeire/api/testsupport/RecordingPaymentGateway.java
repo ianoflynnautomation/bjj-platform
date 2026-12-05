@@ -3,8 +3,11 @@ package com.bjjeire.api.testsupport;
 import com.bjjeire.api.registration.PaymentGateway;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Stands in for Stripe in integration tests: records every call and answers with predictable ids. */
 public class RecordingPaymentGateway implements PaymentGateway {
@@ -18,6 +21,7 @@ public class RecordingPaymentGateway implements PaymentGateway {
     private final AtomicInteger refundFailuresLeft = new AtomicInteger();
     private final java.util.Map<String, CheckoutStatus> statuses = new java.util.concurrent.ConcurrentHashMap<>();
     private final AtomicInteger statusLookups = new AtomicInteger();
+    private final AtomicReference<CountDownLatch> statusHold = new AtomicReference<>();
     private final java.util.Map<String, RefundResult> refundsByKey = new java.util.concurrent.ConcurrentHashMap<>();
 
     @Override
@@ -48,11 +52,37 @@ public class RecordingPaymentGateway implements PaymentGateway {
 
     @Override
     public CheckoutStatus checkoutStatus(String checkoutSessionId) {
-        statusLookups.incrementAndGet();
+        int call = statusLookups.incrementAndGet();
+        CountDownLatch hold = statusHold.get();
+        // Only the first lookup waits, so a second copy that also asks Stripe is visible as a second call
+        // and does not block behind the first (#9150).
+        if (hold != null && call == 1) {
+            try {
+                if (!hold.await(5, TimeUnit.SECONDS)) {
+                    throw new PaymentGatewayException("status lookup held (test)", null);
+                }
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw new PaymentGatewayException("status lookup interrupted (test)", interrupted);
+            }
+        }
         if (failStatus.get()) {
             throw new PaymentGatewayException("Stripe is unreachable (test)", null);
         }
         return statuses.getOrDefault(checkoutSessionId, CheckoutStatus.OPEN);
+    }
+
+    /** The next status lookup waits until {@link #releaseStatusLookups()}. */
+    public void holdNextStatusLookup() {
+        statusHold.set(new CountDownLatch(1));
+    }
+
+    /** Lets a lookup that {@link #holdNextStatusLookup()} stopped continue. */
+    public void releaseStatusLookups() {
+        CountDownLatch hold = statusHold.get();
+        if (hold != null) {
+            hold.countDown();
+        }
     }
 
     /** What Stripe reports for a session from now on; OPEN until set. */
@@ -95,6 +125,8 @@ public class RecordingPaymentGateway implements PaymentGateway {
     }
 
     public void reset() {
+        releaseStatusLookups();
+        statusHold.set(null);
         checkouts.clear();
         refunds.clear();
         failCheckout.set(false);

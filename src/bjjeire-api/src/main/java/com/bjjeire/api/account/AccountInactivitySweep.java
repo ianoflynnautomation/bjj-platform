@@ -13,6 +13,7 @@ import java.time.Period;
 import java.time.ZoneOffset;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -27,9 +28,10 @@ import org.springframework.stereotype.Component;
  * deleted through the self-service path, recorded as automatic (#7034). A sign-in at any time clears the warning.
  *
  * <p>An account a feature still needs (an open sign-up, a paid order to dispatch) is skipped until that closes: the
- * {@link AccountDeletionBlockers} decide. Safe on several pods at once: the warning and the deletion are each claimed
- * by a guarded update, so only one pod mails or deletes. The deletion's claim removes the warning, so if the deletion
- * then fails the account is warned again later rather than deleted without notice.
+ * {@link AccountDeletionBlockers} decide. One copy runs the sweep at a time. The warning and the deletion are each
+ * claimed by a guarded update, so a second copy that starts after the lock expires still mails or deletes only once.
+ * The deletion's claim removes the warning, so if the deletion then fails the account is warned again later rather than
+ * deleted without notice.
  *
  * <p>While both {@code Competitions} and {@code Merch} are off the account cannot be reached (#7001), so a holder could
  * not sign in to keep it: the sweep then does nothing.
@@ -74,6 +76,7 @@ class AccountInactivitySweep {
 
     /** Daily. Each account is handled on its own, so one failure never stops the rest. */
     @Scheduled(cron = "${bjjeire.account.inactivity-sweep-cron:0 30 3 * * *}", zone = "UTC")
+    @SchedulerLock(name = "accountInactivitySweep", lockAtMostFor = "PT2H")
     public void sweep() {
         if (!featureFlags.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous())
                 && !featureFlags.isEnabled(FeatureFlag.MERCH, FeatureFlagContext.anonymous())) {

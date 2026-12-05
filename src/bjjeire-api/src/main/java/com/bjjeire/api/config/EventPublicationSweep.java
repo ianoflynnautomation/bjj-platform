@@ -2,6 +2,7 @@ package com.bjjeire.api.config;
 
 import java.time.Duration;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.modulith.events.IncompleteEventPublications;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -12,8 +13,8 @@ import org.springframework.stereotype.Component;
  * profile change reaching its sign-ups is retried rather than lost. Only publications older than the grace period are
  * resubmitted, so a first delivery still in flight is left alone.
  *
- * <p>Several pods may resubmit the same publication at once. Every {@code @ApplicationModuleListener} must therefore be
- * safe to run twice.
+ * <p>One copy runs the sweep at a time. Every {@code @ApplicationModuleListener} must still be safe to run twice: a
+ * resubmit can overlap a delivery that started before the lock, and the lock can expire.
  */
 @Slf4j
 @Component
@@ -31,6 +32,7 @@ public class EventPublicationSweep {
     @Scheduled(
             initialDelayString = "${bjjeire.events.resubmit-initial-delay:PT1M}",
             fixedDelayString = "${bjjeire.events.resubmit-interval:PT5M}")
+    @SchedulerLock(name = "eventPublicationSweep", lockAtMostFor = "PT15M")
     public void sweep() {
         try {
             resubmitOlderThan(gracePeriod);

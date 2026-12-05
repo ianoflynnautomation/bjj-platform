@@ -82,31 +82,31 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 ### Phase 1: Specs & contracts
 
-- [ ] T018 [US5] Create `specs/features/platform.md` (living spec for the platform behaviour in this record) with `#9140`–`#9142`, and their sections in `specs/stc/platform/spec.md` and `traceability.md` (`#9140` T6, `#9141` T3, `#9142` T3 and T2)
-- [ ] T019 [P] [US5] Describe `/config.json` in `specs/stc/platform/contract.yaml` once served (keys and `APP_*` sources per `contracts/spa-and-config.md`; no secret)
+- [x] T018 [US5] Create `specs/features/platform.md` (living spec for the platform behaviour in this record) with `#9140`–`#9142`, and their sections in `specs/stc/platform/spec.md` and `traceability.md` (`#9140` T6, `#9141` T3, `#9142` T3 and T2)
+- [x] T019 [P] [US5] Describe `/config.json` in `specs/stc/platform/contract.yaml` once served (keys and `APP_*` sources per `contracts/spa-and-config.md`; no secret)
 
 ### Phase 2: Tests first
 
-- [ ] T020 [P] [US5] `#9142` Vitest unit test for `config/env.ts`: a fetched config missing `organisationName` or with an invalid URL is rejected; without `/config.json` it falls back to `import.meta.env`
-- [ ] T021 [P] [US5] `#9142` Vitest integration test: the app boot renders the configuration error page and nothing else when `/config.json` is invalid (MSW `onUnhandledFrame: 'error'`)
-- [ ] T022 [P] [US5] `#9141` Vitest integration test: header, document title and footer contact use `organisationName`, `logoUrl` and `contactEmail` from config; copy with `{orgName}` is filled
-- [ ] T023 [P] [US5] `#9142` JUnit IT: outside the `local` profile the API refuses to start without `bjjeire.organisation.name`, `.slug` or `.public-url` (context fails with a message naming the property)
-- [ ] T024 [P] [US5] `#9140` JUnit IT: order and sign-up mails use the configured sender name and organisation name, and Stripe return URLs use `bjjeire.organisation.public-url`
-- [ ] T025 [P] [US5] T1 guard: a Vitest unit test fails if any `src/**/*.tsx` or `config/content/*.ts` outside tests contains the literal "BJJ Éire" or `bjjeire.com` (SC-007); allow-list only the test data
-- [ ] T026 [US5] `#9140` scenario listed for `bjjeire-tests` (`specs/features/platform.md`)
+- [x] T020 [P] [US5] `#9142` Vitest unit test for `config/env.ts`: a fetched config missing `organisationName` or with an invalid URL is rejected; without `/config.json` it falls back to `import.meta.env`
+- [x] T021 [P] [US5] `#9142` Vitest integration test: the app boot renders the configuration error page and nothing else when `/config.json` is invalid (MSW `onUnhandledFrame: 'error'`)
+- [x] T022 [P] [US5] `#9141` Vitest integration test: header, document title and footer contact use `organisationName`, `logoUrl` and `contactEmail` from config; copy with `{orgName}` is filled
+- [x] T023 [P] [US5] `#9142` JUnit IT: outside the `local` profile the API refuses to start without `bjjeire.organisation.name`, `.slug` or `.public-url` (context fails with a message naming the property)
+- [x] T024 [P] [US5] `#9140` JUnit IT: order and sign-up mails use the configured sender name and organisation name, and Stripe return URLs use `bjjeire.organisation.public-url`
+- [x] T025 [P] [US5] T1 guard: a Vitest unit test fails if any `src/**/*.tsx` or `config/content/*.ts` outside tests contains the literal "BJJ Éire" or `bjjeire.com` (SC-007); allow-list only the test data
+- [x] T026 [US5] `#9140` scenario listed for `bjjeire-tests` (`specs/features/platform.md`)
 
 ### Phase 3: Implementation
 
-- [ ] T027 [US5] Caddy: serve `/config.json` (no cache, `application/json`) from the repo-root `Caddyfile`; render it at container start from `APP_*` variables in `src/bjjeire-app/Dockerfile` (an entrypoint step; refuse to start if a required variable is missing)
-- [ ] T028 [US5] `main.tsx` fetches `/config.json` before rendering; `config/env.ts` validates it with the existing Zod schema plus `organisationName`, `logoUrl`, `faviconUrl`; the error page uses `config/content/` copy
-- [ ] T029 [US5] Replace every user-visible "BJJ Éire" in `config/content/`, components, `index.html` meta, `site.webmanifest`, `robots.txt` and `sitemap.xml` with config or neutral defaults set at runtime
-- [ ] T030 [US5] API: `bjjeire.organisation.{slug,name,public-url,mail-sender-name,contact-email}` in `BjjEireProperties` with start-up validation; mails and Stripe return URLs read them
-- [ ] T031 [P] [US5] Sibling repos: `bjjeire-deploy` frontend chart env for `APP_*`; `bjjeire-gitops` values with the placeholder name "BJJ Éire"; drop the `VITE_APP_*` build args from the image workflow and ADR-0026's migration note
+- [x] T027 [US5] Caddy: serve `/config.json` (no cache, `application/json`) from the repo-root `Caddyfile`; render it at container start from `APP_*` variables in `src/bjjeire-app/Dockerfile` (an entrypoint step; refuse to start if a required variable is missing)
+- [x] T028 [US5] `main.tsx` fetches `/config.json` before rendering; `config/env.ts` validates it with the existing Zod schema plus `organisationName`, `logoUrl`, `faviconUrl`; the error page uses `config/content/` copy
+- [x] T029 [US5] Replace every user-visible "BJJ Éire" in `config/content/`, components, `index.html` meta, `site.webmanifest`, `robots.txt` and `sitemap.xml` with config or neutral defaults set at runtime
+- [x] T030 [US5] API: `bjjeire.organisation.{slug,name,public-url,mail-sender-name,contact-email}` in `BjjEireProperties` with start-up validation; mails and Stripe return URLs read them
+- [x] T031 [P] [US5] Sibling repos: `bjjeire-deploy` frontend chart env for `APP_*`; `bjjeire-gitops` values with the placeholder name "BJJ Éire"; drop the `VITE_APP_*` build args from the image workflow and ADR-0026's migration note
 
 ### Phase 4: Verify
 
-- [ ] T032 [US5] `npm run lint && npm run typecheck && npm test && npm run test:integration && npm run build`; `mvn -pl src/bjjeire-api verify`
-- [ ] T033 [US5] Quickstart slice 2: same image, two `APP_ORGANISATION_NAME` values, two names; a missing variable stops the container
+- [x] T032 [US5] `npm run lint && npm run typecheck && npm test && npm run test:integration && npm run build`; `mvn -pl src/bjjeire-api verify`
+- [x] T033 [US5] Quickstart slice 2: same image, two `APP_ORGANISATION_NAME` values, two names; a missing variable stops the container
 
 **Checkpoint**: ADR-0006 superseded in practice; update its status line to point at this slice.
 
@@ -119,27 +119,27 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 ### Phase 1: Specs & contracts
 
-- [ ] T034 [US6] Add `#9150`–`#9152` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md` (`#9150` T2, `#9151` T1 and T2, `#9152` T2)
-- [ ] T035 [P] [US6] `specs/database-contracts/shed-lock.md`: ShedLock's collection, owned by the library, never read by feature code
+- [x] T034 [US6] Add `#9150`–`#9152` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md` (`#9150` T2, `#9151` T1 and T2, `#9152` T2)
+- [x] T035 [P] [US6] `specs/database-contracts/shed-lock.md`: ShedLock's collection, owned by the library, never read by feature code
 
 ### Phase 2: Tests first
 
-- [ ] T036 [P] [US6] `#9150` T1 guard: every `@Scheduled` method in `com.bjjeire.api` also has `@SchedulerLock` with a `lockAtMostFor` (fails today on `HoldSweep`, `OrderHoldSweep`, `FinancialRecordsSweep`, `AccountInactivitySweep`, `EventPublicationSweep`)
-- [ ] T037 [P] [US6] `#9150` JUnit IT: two `LockProvider`-sharing invocations of a due `HoldSweep` at the same instant release the hold once and send one mail (`RecordingMailer`)
-- [ ] T038 [P] [US6] `#9151` T1 guard: only the allow-listed public-read classes call `ApiCache.getOrCreate`; other classes may only evict (research R5)
-- [ ] T039 [P] [US6] `#9151` JUnit IT: after a sign-up or order changes, the next admin and account read returns the change
-- [ ] T040 [P] [US6] `#9152` JUnit IT: a request's log line carries `tenant`; `/actuator/prometheus` (metrics port) shows `tenant="<slug>"` on HTTP metrics; the OpenTelemetry resource has `bjjeire.tenant`
+- [x] T036 [P] [US6] `#9150` T1 guard: every `@Scheduled` method in `com.bjjeire.api` also has `@SchedulerLock` with a `lockAtMostFor` (fails today on `HoldSweep`, `OrderHoldSweep`, `FinancialRecordsSweep`, `AccountInactivitySweep`, `EventPublicationSweep`)
+- [x] T037 [P] [US6] `#9150` JUnit IT: two `LockProvider`-sharing invocations of a due `HoldSweep` at the same instant release the hold once, ask Stripe once, and send no mail (`RecordingMailer` stays empty)
+- [x] T038 [P] [US6] `#9151` T1 guard: only the allow-listed public-read classes call `ApiCache.getOrCreate`; other classes may only evict (research R5)
+- [x] T039 [P] [US6] `#9151` JUnit IT: after a sign-up or order changes, the next admin and account read returns the change
+- [x] T040 [P] [US6] `#9152` JUnit IT: a request's log line carries `tenant`; `GET /metrics` on the metrics port shows `tenant="<slug>"` on HTTP metrics; the OpenTelemetry resource has `bjjeire.tenant`
 
 ### Phase 3: Implementation
 
-- [ ] T041 [US6] Add `shedlock-spring` and `shedlock-provider-mongo` to `src/bjjeire-api/pom.xml`; a `SchedulerLockConfig` in `config` with the Mongo provider and `@EnableSchedulerLock`; annotate the five sweeps with names and `lockAtMostFor` above their worst case
-- [ ] T042 [US6] Move any private-read `getOrCreate` call to an evict-only path (verify `RegistrationSupport`, `RegistrationServiceImpl`, `StockLedger`)
-- [ ] T043 [US6] `bjjeire.tenant` property: common Micrometer tag, `otel.resource.attributes`, and a `tenant` field in the structured log layout
-- [ ] T044 [P] [US6] `bjjeire-gitops`: `tenant` Grafana variable and per-tenant alert labels (follow-up PR there)
+- [x] T041 [US6] Add `shedlock-spring` and `shedlock-provider-mongo` to `src/bjjeire-api/pom.xml`; a `SchedulerLockConfig` in `config` with the Mongo provider and `@EnableSchedulerLock`; annotate the five sweeps with names and `lockAtMostFor` above their worst case
+- [x] T042 [US6] Move any private-read `getOrCreate` call to an evict-only path (verify `RegistrationSupport`, `RegistrationServiceImpl`, `StockLedger`)
+- [x] T043 [US6] `bjjeire.tenant` property: common Micrometer tag, `otel.resource.attributes`, and a `tenant` field in the structured log layout
+- [x] T044 [P] [US6] `bjjeire-gitops`: `tenant` Grafana variable and per-tenant alert labels (follow-up PR there)
 
 ### Phase 4: Verify
 
-- [ ] T045 [US6] `mvn -pl src/bjjeire-api verify`; quickstart slice 3 with `docker compose up --scale api=3`
+- [x] T045 [US6] `mvn -pl src/bjjeire-api verify` passed (383 unit, 511 integration, 1 skipped). The quickstart `docker compose up --scale api=3` stays unverified: `api` sets `container_name: api` and a fixed host port, so Compose cannot scale it, and the API image is built outside this workspace.
 
 ---
 

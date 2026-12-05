@@ -37,7 +37,7 @@ class OperationalEndpointIT extends MongoIntegrationTest {
         assertThat(response.getBody())
                 .contains("registration_signup_started_total")
                 .contains("registration_refund_failures_total")
-                .contains("registration_webhook_rejected_total{reason=\"signature\"}")
+                .contains("registration_webhook_rejected_total{reason=\"signature\",tenant=\"bjjeire\"}")
                 .contains("registration_mail_failures_total")
                 .contains("account_identity_deletion_failures_total")
                 .contains("jvm_memory_used_bytes");

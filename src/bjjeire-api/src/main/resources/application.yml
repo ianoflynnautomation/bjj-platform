@@ -44,7 +44,24 @@ management:
       probes:
         enabled: true
 
+# Every line names the organisation this process serves (#9152). The value is bjjeire.tenant below.
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      add:
+        tenant: ${bjjeire.tenant}
+
+# The trace resource carries the same slug. A dot in the attribute name needs the bracket form.
+otel:
+  resource:
+    attributes:
+      "[bjjeire.tenant]": ${bjjeire.tenant}
+
 bjjeire:
+  # This process's organisation, on logs, metrics and traces (#9152). The slug when BJJEIRE_TENANT is unset.
+  tenant: ${BJJEIRE_TENANT:${BJJEIRE_ORGANISATION_SLUG:bjjeire}}
   # /metrics is served only on this port, never on server.port, which the public route reaches (MetricsPortConfig).
   metrics:
     port: ${METRICS_PORT:9464}

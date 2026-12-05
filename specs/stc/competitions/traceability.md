@@ -96,8 +96,7 @@ ServiceMonitor and pod annotation at it.
 - The featured card shows the whole logo (`object-contain`) after `qa-subagent` found the wordmark cropped at
   375, 600–639 and 1023 px. jsdom does no layout, so no automated test covers the crop.
 
-- The `PrometheusRule` in `docs/registration-operations.md` is not deployed. It goes into
-  `bjjeire-gitops` with the cluster wiring (T109), once the API is scraped.
+- The registration `PrometheusRule` is in `bjjeire-gitops` (`kubernetes/apps/base/bjj-eire/app/prometheusrule.yaml`), grouped by `tenant`. It stays quiet until the API is scraped. The rest of the cluster wiring is still T109. Dev deletes the rule while observability is off.
 - T110 (500 sign-ups, 200 readers) and T112 (quickstart in a preview with Stripe test mode)
   need a preview environment and have not been run.
 
