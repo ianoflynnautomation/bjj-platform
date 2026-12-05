@@ -66,7 +66,7 @@ Spec 007 slice 3. One process serves one organisation. Several copies share its 
 
 1. **`#9150`**: **Given** several copies of the app, **When** a scheduled job falls due, **Then** its effect happens once. Every `@Scheduled` method takes a ShedLock lock (`shedLock`) with `lockAtMostFor` above its worst run, so two copies that start the same job together run its body once. The hold sweep releases one lapsed unpaid sign-up and asks Stripe once. That sweep does not send a mail; the place is given back, as the competitions spec already says. A job that does send mail, such as the inactivity warning, sends it from the one copy that runs.
 2. **`#9151`**: **Given** a sign-up or an order, **When** it changes, **Then** the next admin read and the next account read return the change. The short-lived cache is only for public listings: the upcoming competitions list, a published competition page, results and the leaderboard, academy suggestions, and the merch catalogue. A competitor list, a sign-up, an order, stock held for a checkout, and an account are read from the database. Those classes may still clear a public region after a write.
-3. **`#9152`**: **Given** the organisation, **When** the API handles a request, **Then** each structured log line carries `tenant`, the Prometheus scrape on the metrics port (`GET /metrics`) labels HTTP metrics `tenant="<slug>"`, and the OpenTelemetry resource attribute `bjjeire.tenant` is that slug. The Grafana `tenant` variable and per-tenant alert labels are a follow-up in `bjjeire-gitops`.
+3. **`#9152`**: **Given** the organisation, **When** the API handles a request, **Then** each structured log line carries `tenant`, the Prometheus scrape on the metrics port (`GET /metrics`) labels HTTP metrics `tenant="<slug>"`, and the OpenTelemetry resource attribute `bjjeire.tenant` is that slug. The API dashboard has an Organisation variable (`label_values(tenant)`), and the API and MongoDB alerts carry `tenant`.
 
 ## Edge cases
 
@@ -78,4 +78,4 @@ Spec 007 slice 3. One process serves one organisation. Several copies share its 
 
 ## Out of scope
 
-Locations, staff logins and Stripe Connect (later slices of spec 007). The Grafana `tenant` variable (a gitops follow-up of `#9152`). Using the directory archive. The competitions rename shipped in spec 007 slice 1. Scheduled work running once shipped in spec 007 slice 3.
+Locations, staff logins and Stripe Connect (later slices of spec 007). Using the directory archive. The competitions rename shipped in spec 007 slice 1. Scheduled work running once shipped in spec 007 slice 3.

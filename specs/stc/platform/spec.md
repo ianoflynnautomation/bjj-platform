@@ -209,4 +209,4 @@ Given the organisation's slug,
 When the API handles a request,
 Then the structured log line carries `tenant`, the metrics-port Prometheus scrape labels HTTP metrics with that tenant, and the OpenTelemetry resource has `bjjeire.tenant`.
 
-**Owns**: T2 `TenantObservabilityIT`. The Grafana variable is an operator follow-up, not a tier.
+**Owns**: T2 `TenantObservabilityIT`. The Grafana Organisation variable and the `tenant` alert labels live in `bjjeire-gitops`; they are not a test tier.
