@@ -62,8 +62,10 @@ published `:latest`, not with the base branch's files.
    `src/types/event.ts` are the published strings (`OpenMat`, `FlatRate`,
    `Upcoming`), not numbers. Factories stay typed to those DTOs.
 5. **Change Pact only when the SPA's stated needs change.** Tests under
-   `src/bjjeire-app/src/contracts/pact` run against Pact's mock server. They
-   stay narrower than OpenAPI. Publish the generated file to the Pact Broker,
+   `src/bjjeire-app/src/contracts/pact` run against Pact's mock server. Each
+   interaction calls the SPA's API client, pointed at that mock, so the pact
+   is the request the client sends. They stay narrower than OpenAPI. Publish
+   the generated file to the Pact Broker,
    then `verify_pact_provider` replays it against the running API.
 
 `publish_contracts_ghcr` on `main` runs the same `oasdiff` gate, then tags

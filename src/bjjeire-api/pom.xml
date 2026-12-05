@@ -450,6 +450,8 @@
                 <pact.broker.username>pact</pact.broker.username>
                 <pact.broker.password>pact</pact.broker.password>
                 <pact.provider.version>local</pact.provider.version>
+                <!-- A developer machine must not record a verification. CI sets this true. -->
+                <pact.verifier.publishResults>false</pact.verifier.publishResults>
             </properties>
             <build>
                 <plugins>
@@ -475,7 +477,7 @@
                                 <pactbroker.auth.username>${pact.broker.username}</pactbroker.auth.username>
                                 <pactbroker.auth.password>${pact.broker.password}</pactbroker.auth.password>
                                 <pact.provider.version>${pact.provider.version}</pact.provider.version>
-                                <pact.verifier.publishResults>true</pact.verifier.publishResults>
+                                <pact.verifier.publishResults>${pact.verifier.publishResults}</pact.verifier.publishResults>
                                 <pact_do_not_track>true</pact_do_not_track>
                             </systemPropertyVariables>
                             <useModulePath>false</useModulePath>

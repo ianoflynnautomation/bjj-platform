@@ -1,7 +1,8 @@
 import { MatchersV3 } from '@pact-foundation/pact'
 import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
-import { createPact } from './pact-setup'
+import { getProduct, getProducts } from '@/features/merch/api/get-products'
+import { againstMock, createPact } from './pact-setup'
 
 const { like, eachLike, integer, boolean, string, regex } = MatchersV3
 
@@ -45,11 +46,9 @@ describe('Pact - Product consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${API_ROUTES.products}?page=1&pageSize=100`
+        const body = await againstMock(mockServer, () =>
+          getProducts({ page: 1, pageSize: 100 })
         )
-        expect(response.ok).toBe(true)
-        const body = (await response.json()) as { data: unknown[] }
         expect(body.data.length).toBeGreaterThan(0)
       })
   })
@@ -83,11 +82,9 @@ describe('Pact - Product consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${API_ROUTES.products}/pact-rashguard`
+        const body = await againstMock(mockServer, () =>
+          getProduct('pact-rashguard')
         )
-        expect(response.ok).toBe(true)
-        const body = (await response.json()) as { sizes: unknown[] }
         expect(body.sizes.length).toBeGreaterThan(0)
       })
   })

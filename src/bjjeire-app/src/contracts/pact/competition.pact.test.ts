@@ -1,7 +1,12 @@
 import { MatchersV3 } from '@pact-foundation/pact'
 import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
-import { createPact } from './pact-setup'
+import {
+  getCompetition,
+  getCompetitionLeaderboard,
+  getCompetitions,
+} from '@/features/competitions/api/get-competitions'
+import { againstMock, createPact } from './pact-setup'
 
 const { like, eachLike, integer, boolean, string, regex } = MatchersV3
 
@@ -53,11 +58,9 @@ describe('Pact - BJJ Éire competition consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${API_ROUTES.competitions}?page=1&pageSize=100`
+        const body = await againstMock(mockServer, () =>
+          getCompetitions({ page: 1, pageSize: 100 })
         )
-        expect(response.ok).toBe(true)
-        const body = (await response.json()) as { data: unknown[] }
         expect(body.data.length).toBeGreaterThan(0)
       })
   })
@@ -95,11 +98,9 @@ describe('Pact - BJJ Éire competition consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${API_ROUTES.competitions}/pact-competition`
+        const body = await againstMock(mockServer, () =>
+          getCompetition('pact-competition')
         )
-        expect(response.ok).toBe(true)
-        const body = (await response.json()) as { divisions: unknown[] }
         expect(body.divisions.length).toBeGreaterThan(0)
       })
   })
@@ -149,9 +150,9 @@ describe('Pact - BJJ Éire competition consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${path}`)
-        expect(response.ok).toBe(true)
-        const body = (await response.json()) as { podiums: unknown[] }
+        const body = await againstMock(mockServer, () =>
+          getCompetitionLeaderboard('0123456789abcdef0123ffff')
+        )
         expect(body.podiums.length).toBeGreaterThan(0)
       })
   })

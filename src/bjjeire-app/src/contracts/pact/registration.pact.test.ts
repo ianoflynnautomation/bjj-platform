@@ -1,7 +1,20 @@
 import { MatchersV3 } from '@pact-foundation/pact'
 import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
-import { createPact } from './pact-setup'
+import {
+  cancelRegistration,
+  changeRegistrationDivision,
+  createRegistration,
+  getCompetitionCompetitors,
+  getEligibleDivisions,
+  getOwnRegistrations,
+  resumeCheckout,
+} from '@/features/registrations/api/registration-api'
+import type {
+  ChangeDivisionCommand,
+  CreateRegistrationCommand,
+} from '@/types/registrations'
+import { againstMock, createPact } from './pact-setup'
 
 const { boolean, eachLike, integer, string, regex } = MatchersV3
 
@@ -54,10 +67,12 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
         builder.jsonBody(eachLike(DIVISION_BODY))
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${path}`, {
-          headers: { Authorization: 'Bearer competitor-token' },
-        })
-        expect(response.ok).toBe(true)
+        const divisions = await againstMock(
+          mockServer,
+          () => getEligibleDivisions(COMPETITION_ID),
+          { signedIn: true }
+        )
+        expect(divisions.length).toBeGreaterThan(0)
       })
   })
 
@@ -68,7 +83,7 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
       divisionId: DIVISION_ID,
       acceptPublicListing: true,
       acceptTerms: true,
-    }
+    } satisfies CreateRegistrationCommand
 
     await pact
       .addInteraction()
@@ -86,18 +101,12 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
         builder.jsonBody(CHECKOUT_BODY)
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${API_ROUTES.registration}`,
-          {
-            method: 'POST',
-            headers: {
-              Authorization: 'Bearer competitor-token',
-              'content-type': 'application/json',
-            },
-            body: JSON.stringify(command),
-          }
+        const body = await againstMock(
+          mockServer,
+          () => createRegistration(command),
+          { signedIn: true }
         )
-        expect(response.status).toBe(201)
+        expect(body.registrationId).toBe(REGISTRATION_ID)
       })
   })
 
@@ -117,11 +126,12 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
         builder.jsonBody(CHECKOUT_BODY)
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${path}`, {
-          method: 'POST',
-          headers: { Authorization: 'Bearer competitor-token' },
-        })
-        expect(response.ok).toBe(true)
+        const body = await againstMock(
+          mockServer,
+          () => resumeCheckout(REGISTRATION_ID),
+          { signedIn: true }
+        )
+        expect(body.registrationId).toBe(REGISTRATION_ID)
       })
   })
 
@@ -159,10 +169,12 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
         )
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${path}`, {
-          headers: { Authorization: 'Bearer competitor-token' },
-        })
-        expect(response.ok).toBe(true)
+        const registrations = await againstMock(
+          mockServer,
+          () => getOwnRegistrations(),
+          { signedIn: true }
+        )
+        expect(registrations.length).toBeGreaterThan(0)
       })
   })
 
@@ -189,8 +201,10 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
         )
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${path}`)
-        expect(response.ok).toBe(true)
+        const divisions = await againstMock(mockServer, () =>
+          getCompetitionCompetitors(COMPETITION_ID)
+        )
+        expect(divisions.length).toBeGreaterThan(0)
       })
   })
 
@@ -214,11 +228,12 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${path}`, {
-          method: 'POST',
-          headers: { Authorization: 'Bearer competitor-token' },
-        })
-        expect(response.ok).toBe(true)
+        const body = await againstMock(
+          mockServer,
+          () => cancelRegistration(REGISTRATION_ID),
+          { signedIn: true }
+        )
+        expect(body.refunded).toBe(true)
       })
   })
 
@@ -237,7 +252,9 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
           Authorization: ACCOUNT_AUTHORIZATION,
           'Content-Type': 'application/json',
         })
-        builder.jsonBody({ divisionId: OTHER_DIVISION_ID })
+        builder.jsonBody({
+          divisionId: OTHER_DIVISION_ID,
+        } satisfies ChangeDivisionCommand)
       })
       .willRespondWith(200, builder => {
         builder.headers({ 'content-type': 'application/json' })
@@ -251,15 +268,15 @@ describe('Pact - BJJ Éire competition sign-up consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${path}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: 'Bearer competitor-token',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ divisionId: OTHER_DIVISION_ID }),
-        })
-        expect(response.ok).toBe(true)
+        const body = await againstMock(
+          mockServer,
+          () =>
+            changeRegistrationDivision(REGISTRATION_ID, {
+              divisionId: OTHER_DIVISION_ID,
+            }),
+          { signedIn: true }
+        )
+        expect(body.id).toBe(REGISTRATION_ID)
       })
   })
 })

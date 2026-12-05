@@ -1,7 +1,8 @@
 import { MatchersV3 } from '@pact-foundation/pact'
 import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
-import { createPact } from './pact-setup'
+import { getFeatureFlags } from '@/features/feature-flags/api/get-feature-flags'
+import { againstMock, createPact } from './pact-setup'
 
 const { boolean } = MatchersV3
 
@@ -22,12 +23,9 @@ describe('Pact - FeatureFlag consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${API_ROUTES.featureFlags}`
-        )
-        expect(response.ok).toBe(true)
-
-        const body = (await response.json()) as Record<string, unknown>
+        const body = (await againstMock(mockServer, () =>
+          getFeatureFlags()
+        )) as Record<string, unknown>
         for (const [key, value] of Object.entries(body)) {
           expect(
             typeof value,

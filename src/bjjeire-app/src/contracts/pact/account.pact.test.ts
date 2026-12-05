@@ -1,7 +1,12 @@
 import { MatchersV3 } from '@pact-foundation/pact'
 import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
-import { createPact } from './pact-setup'
+import {
+  getOwnProfile,
+  saveOwnProfile,
+} from '@/features/account/api/account-api'
+import type { SaveAccountCommand } from '@/types/account'
+import { againstMock, createPact } from './pact-setup'
 
 const { like, boolean, string, regex } = MatchersV3
 
@@ -57,11 +62,9 @@ describe('Pact - Account consumer contract', () => {
         builder.jsonBody(PROFILE_BODY)
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${ME}`, {
-          headers: { Authorization: 'Bearer competitor-token' },
+        const body = await againstMock(mockServer, () => getOwnProfile(), {
+          signedIn: true,
         })
-        expect(response.ok).toBe(true)
-        const body = (await response.json()) as { profileComplete: boolean }
         expect(body.profileComplete).toBe(true)
       })
   })
@@ -82,7 +85,7 @@ describe('Pact - Account consumer contract', () => {
         phone: null,
         address: null,
       },
-    }
+    } satisfies SaveAccountCommand
 
     await pact
       .addInteraction()
@@ -100,22 +103,22 @@ describe('Pact - Account consumer contract', () => {
         builder.jsonBody(PROFILE_BODY)
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${ME}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: 'Bearer competitor-token',
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify(command),
-        })
-        expect(response.ok).toBe(true)
+        const body = await againstMock(
+          mockServer,
+          () => saveOwnProfile(command),
+          { signedIn: true }
+        )
+        expect(body.profileComplete).toBe(true)
       })
   })
 
   // #7003: creating an account asks for the names only.
   it('PUT /api/v1/account/me with basic details only creates an account without competitor details', async () => {
     const pact = createPact()
-    const command = { firstName: 'Aoife', lastName: 'Byrne' }
+    const command = {
+      firstName: 'Aoife',
+      lastName: 'Byrne',
+    } satisfies SaveAccountCommand
 
     await pact
       .addInteraction()
@@ -133,19 +136,11 @@ describe('Pact - Account consumer contract', () => {
         builder.jsonBody(BASIC_BODY)
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${ME}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: 'Bearer competitor-token',
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify(command),
-        })
-        expect(response.ok).toBe(true)
-        const body = (await response.json()) as {
-          competitorDetails?: unknown
-          profileComplete: boolean
-        }
+        const body = await againstMock(
+          mockServer,
+          () => saveOwnProfile(command),
+          { signedIn: true }
+        )
         expect(body.competitorDetails).toBeUndefined()
         expect(body.profileComplete).toBe(false)
       })

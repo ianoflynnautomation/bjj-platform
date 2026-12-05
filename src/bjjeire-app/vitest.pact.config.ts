@@ -11,6 +11,7 @@ export default mergeConfig(
       environment: 'node',
       include: ['src/**/*.pact.test.ts'],
       exclude: sharedExclude,
+      setupFiles: ['./src/contracts/pact/pact-test-setup.ts'],
       sequence: { groupOrder: 4 },
       fileParallelism: false,
       maxWorkers: 1,

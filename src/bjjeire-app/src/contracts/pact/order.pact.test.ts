@@ -1,7 +1,15 @@
 import { MatchersV3 } from '@pact-foundation/pact'
 import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
-import { createPact } from './pact-setup'
+import {
+  createOrder,
+  getCheckoutStatus,
+  getDelivery,
+  getOwnOrder,
+  getOwnOrders,
+} from '@/features/merch/api/orders'
+import type { CreateOrderCommand } from '@/types/orders'
+import { againstMock, createPact } from './pact-setup'
 
 const { like, eachLike, integer, string, regex, boolean } = MatchersV3
 
@@ -42,10 +50,8 @@ describe('Pact - Order consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${API_ROUTES.orders}/delivery`
-        )
-        expect(response.ok).toBe(true)
+        const body = await againstMock(mockServer, () => getDelivery())
+        expect(body.deliveryFeeCents).toBe(650)
       })
   })
 
@@ -74,7 +80,7 @@ describe('Pact - Order consumer contract', () => {
       },
       deliveryCents: 0,
       acceptTerms: true,
-    }
+    } satisfies CreateOrderCommand
 
     await pact
       .addInteraction()
@@ -95,12 +101,8 @@ describe('Pact - Order consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(`${mockServer.url}${API_ROUTES.orders}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(command),
-        })
-        expect(response.status).toBe(201)
+        const body = await againstMock(mockServer, () => createOrder(command))
+        expect(body.orderId).toBe(ORDER_ID)
       })
   })
 
@@ -148,11 +150,12 @@ describe('Pact - Order consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${ACCOUNT_ORDERS}/${ORDER_ID}`,
-          { headers: { Authorization: 'Bearer competitor-token' } }
+        const body = await againstMock(
+          mockServer,
+          () => getOwnOrder(ORDER_ID),
+          { signedIn: true }
         )
-        expect(response.ok).toBe(true)
+        expect(body.id).toBe(ORDER_ID)
       })
   })
 
@@ -185,11 +188,10 @@ describe('Pact - Order consumer contract', () => {
         })
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${ACCOUNT_ORDERS}?page=1&pageSize=100`,
-          { headers: { Authorization: 'Bearer competitor-token' } }
-        )
-        expect(response.ok).toBe(true)
+        const orders = await againstMock(mockServer, () => getOwnOrders(), {
+          signedIn: true,
+        })
+        expect(orders.length).toBeGreaterThan(0)
       })
   })
 
@@ -206,10 +208,11 @@ describe('Pact - Order consumer contract', () => {
       // The status only: the problem document's shape is owned by the API's own tests.
       .willRespondWith(404)
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${API_ROUTES.orders}/checkout-status?session=cs_test_unknown`
-        )
-        expect(response.status).toBe(404)
+        await againstMock(mockServer, async () => {
+          await expect(
+            getCheckoutStatus('cs_test_unknown')
+          ).rejects.toMatchObject({ response: { status: 404 } })
+        })
       })
   })
 })
