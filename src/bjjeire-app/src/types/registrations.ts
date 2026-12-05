@@ -103,6 +103,8 @@ export interface AdminRegistrationDto {
   division?: DivisionDto | null
   status: RegistrationStatus
   amountCents: number
+  /** The currency the fee was charged in. A list across competitions cannot take it from one competition (#9113). */
+  currency: string
   paymentStatus?: PaymentStatus | null
   refundStatus?: RefundStatus | null
   /** Stripe took the payment but no webhook confirmed it: resolve by hand. */

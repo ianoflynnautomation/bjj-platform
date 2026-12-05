@@ -46,6 +46,9 @@ public class CompetitionRegistration {
     private String competitionId;
     private String divisionId;
 
+    /** Copied from the competition, so a sign-up stays with the gym it was entered at. */
+    private String locationId;
+
     /** Null after account deletion. */
     private String accountId;
 

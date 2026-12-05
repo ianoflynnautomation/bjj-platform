@@ -19,9 +19,15 @@ interface CheckoutInput {
   command: CreateOrderCommand
   /** Product names by id, to say which line changed. */
   names: Map<string, string>
+  /** The basket's currency, so a changed price is not announced in euros. */
+  currency: string
 }
 
-function describe(change: BasketChangeDto, names: Map<string, string>): string {
+function describe(
+  change: BasketChangeDto,
+  names: Map<string, string>,
+  currency: string
+): string {
   const name = names.get(change.productId) ?? copy.unknownProduct
   switch (change.reason) {
     case 'SOLD_OUT':
@@ -34,7 +40,7 @@ function describe(change: BasketChangeDto, names: Map<string, string>): string {
       return copy.changes.PRICE_CHANGED(
         name,
         change.sizeId,
-        formatPrice(change.nowPriceCents ?? 0)
+        formatPrice(change.nowPriceCents ?? 0, currency)
       )
     case 'UNAVAILABLE':
       return copy.changes.UNAVAILABLE(name, change.sizeId)
@@ -76,16 +82,18 @@ export function useCheckout(): {
         setError(copy.problems.fallback)
       }
     },
-    onError: (failure, { names }) => {
+    onError: (failure, { names, currency }) => {
       const problem = orderProblem(failure)
       if (problem.type !== BASKET_CHANGED) {
         setError(problemMessage(copy.problems, problem.type))
         return
       }
-      const listed = problem.lines.map(change => describe(change, names))
+      const listed = problem.lines.map(change =>
+        describe(change, names, currency)
+      )
       if (problem.nowDeliveryCents !== null) {
         listed.push(
-          copy.changes.delivery(formatPrice(problem.nowDeliveryCents))
+          copy.changes.delivery(formatPrice(problem.nowDeliveryCents, currency))
         )
       }
       problem.lines.forEach(applyToBasket)

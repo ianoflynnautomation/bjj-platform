@@ -53,7 +53,8 @@ public class CompetitionController {
     @GetMapping
     @Operation(
             summary = "List upcoming competitions",
-            description = "Published competitions whose day has not passed in Ireland (Europe/Dublin), earliest day"
+            description = "Published competitions whose day has not passed in the hosting location's time zone,"
+                    + " earliest day"
                     + " then name. Drafts, finished and cancelled competitions are never listed; their pages stay"
                     + " reachable by slug.")
     public ResponseEntity<PagedResponse<CompetitionSummaryDto>> listCompetitions(

@@ -3,8 +3,11 @@ import {
   dublinLocalToIso,
   dublinToday,
   endOfDublinDayIso,
+  endOfZonedDayIso,
   formatDublinDateTime,
+  formatInTimeZone,
   isoToDublinLocal,
+  localToIso,
 } from '../dublin-time'
 
 describe('dublin-time', () => {
@@ -59,6 +62,27 @@ describe('dublin-time', () => {
     expect(endOfDublinDayIso('2026-06-27')).toBe('2026-06-27T23:00:00.000Z')
     expect(endOfDublinDayIso('2026-12-05')).toBe('2026-12-06T00:00:00.000Z')
     expect(endOfDublinDayIso('')).toBeNull()
+  })
+})
+
+describe('a location outside Ireland', () => {
+  // #9111: 20:00 UTC on 20 June is 16:00 in New York (EDT, UTC-4) and 21:00 in Ireland.
+  it('given an instant, when it is shown in New York, then the clock is that zone', () => {
+    expect(formatInTimeZone('2026-06-20T20:00:00Z', 'America/New_York')).toBe(
+      '20 June 2026, 16:00'
+    )
+    expect(formatInTimeZone('2026-06-20T20:00:00Z', null)).toBe(
+      '20 June 2026, 21:00'
+    )
+  })
+
+  it('given a wall-clock time in New York, when it is stored, then it is the matching UTC instant', () => {
+    expect(localToIso('2026-06-15T23:00', 'America/New_York')).toBe(
+      '2026-06-16T03:00:00.000Z'
+    )
+    expect(endOfZonedDayIso('2026-06-15', 'America/New_York')).toBe(
+      '2026-06-16T04:00:00.000Z'
+    )
   })
 })
 

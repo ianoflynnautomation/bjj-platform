@@ -52,6 +52,12 @@ export const paths = {
     label: 'Accounts',
     getHref: () => '/admin/accounts',
   },
+  /** The organiser's locations, while either competitions or merch is on (#9110). */
+  adminLocations: {
+    path: '/admin/locations',
+    label: 'Locations',
+    getHref: () => '/admin/locations',
+  },
   adminShop: {
     path: '/admin/shop',
     label: 'Manage shop',

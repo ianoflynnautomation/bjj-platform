@@ -13,6 +13,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * The dashboard's figures from orders and products already read (research R10). Needs no database, so the period rule
@@ -82,7 +83,8 @@ final class SalesDashboard {
     }
 
     /**
-     * Sums sales by when they were paid and refunds by when they completed, and lists the stock left.
+     * Sums sales by when they were paid and refunds by when they completed, each currency on its own, and lists the
+     * stock left. Cents of two currencies are never added into one total (#9113).
      *
      * @param paid orders with a payment in the range; any others are skipped
      * @param refunded orders with a refund completed in the range; any others are skipped
@@ -94,31 +96,65 @@ final class SalesDashboard {
             Collection<MerchOrder> paid,
             Collection<MerchOrder> refunded,
             Collection<ProductOffer> products) {
-        List<MerchOrder> sales = paid.stream()
-                .filter(order -> order.getPayment() != null
-                        && range.contains(order.getPayment().getPaidAt()))
-                .toList();
-        long taken = sales.stream().mapToLong(MerchOrder::getTotalCents).sum();
-        long refunds = refunded.stream()
-                .filter(order -> order.getRefund() != null && range.contains(order.getRefundedAt()))
-                .mapToLong(order -> order.getRefund().getAmountCents())
-                .sum();
+        Map<String, CurrencyTotals> buckets = new TreeMap<>();
+        for (MerchOrder order : paid) {
+            if (order.getPayment() != null && range.contains(order.getPayment().getPaidAt())) {
+                buckets.computeIfAbsent(currencyOf(order), CurrencyTotals::new).addSale(order);
+            }
+        }
+        for (MerchOrder order : refunded) {
+            if (order.getRefund() != null && range.contains(order.getRefundedAt())) {
+                buckets.computeIfAbsent(currencyOf(order), CurrencyTotals::new)
+                        .addRefund(order.getRefund().getAmountCents());
+            }
+        }
 
         Map<String, String> currentNames = new LinkedHashMap<>();
         products.forEach(product -> currentNames.put(product.id(), product.name()));
-
+        List<DashboardCurrencyDto> byCurrency = buckets.values().stream()
+                .map(bucket -> bucket.toDto(currentNames))
+                .toList();
+        List<DashboardStockDto> stockRows = stock(products);
+        if (byCurrency.size() == 1) {
+            DashboardCurrencyDto only = byCurrency.getFirst();
+            return new DashboardDto(
+                    period,
+                    range.from(),
+                    range.to(),
+                    only.orders(),
+                    only.takenCents(),
+                    only.refundedCents(),
+                    only.netCents(),
+                    only.currency(),
+                    LOW_STOCK_LEVEL,
+                    only.byProduct(),
+                    stockRows,
+                    byCurrency);
+        }
+        // None, or more than one: the single-currency fields stay zero so mixed cents are not presented as one sum.
+        // An empty period stays labelled in euros, which is what a shop with no sales already showed.
         return new DashboardDto(
                 period,
                 range.from(),
                 range.to(),
-                sales.size(),
-                taken,
-                refunds,
-                taken - refunds,
-                MerchOrder.CURRENCY,
+                0,
+                0,
+                0,
+                0,
+                byCurrency.isEmpty() ? MerchOrder.CURRENCY : null,
                 LOW_STOCK_LEVEL,
-                byProduct(sales, currentNames),
-                stock(products));
+                List.of(),
+                stockRows,
+                byCurrency);
+    }
+
+    /** The currency the order was charged in. A blank one is the euro default the document already uses. */
+    private static String currencyOf(MerchOrder order) {
+        String currency = order.getCurrency();
+        if (currency == null || currency.isBlank()) {
+            return MerchOrder.CURRENCY;
+        }
+        return currency;
     }
 
     private static List<DashboardProductDto> byProduct(List<MerchOrder> sales, Map<String, String> currentNames) {
@@ -152,6 +188,36 @@ final class SalesDashboard {
                                 available <= LOW_STOCK_LEVEL,
                                 available <= 0))));
         return rows;
+    }
+
+    /** Sales and refunds of one currency while the orders are read. */
+    private static final class CurrencyTotals {
+        private final String currency;
+        private final List<MerchOrder> sales = new ArrayList<>();
+        private long refundedCents;
+
+        CurrencyTotals(String currency) {
+            this.currency = currency;
+        }
+
+        void addSale(MerchOrder order) {
+            sales.add(order);
+        }
+
+        void addRefund(long cents) {
+            refundedCents += cents;
+        }
+
+        DashboardCurrencyDto toDto(Map<String, String> currentNames) {
+            long taken = sales.stream().mapToLong(MerchOrder::getTotalCents).sum();
+            return new DashboardCurrencyDto(
+                    currency,
+                    sales.size(),
+                    taken,
+                    refundedCents,
+                    taken - refundedCents,
+                    byProduct(sales, currentNames));
+        }
     }
 
     /** One product's running totals while the lines are read. */

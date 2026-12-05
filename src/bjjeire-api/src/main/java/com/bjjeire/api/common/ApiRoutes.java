@@ -21,6 +21,8 @@ public final class ApiRoutes {
     public static final String ACCOUNT_ORDERS = ACCOUNT + "/orders";
     /** The return page's question after Stripe Checkout: number and payment state by session id (ADR-0019). */
     public static final String ORDER_CHECKOUT_STATUS = ORDER + "/checkout-status";
+    /** The organisation this API serves, and its locations (spec 007 slice 4). */
+    public static final String ORGANISATION = "/api/v1/organisation";
     /** Local development only: issues an organiser token (ADR-0014). Absent everywhere else. */
     public static final String LOCAL_SIGN_IN = "/api/v1/local-sign-in";
     /** Local development only: issues an account token for a typed email (ADR-0014). Absent everywhere else. */
@@ -37,6 +39,8 @@ public final class ApiRoutes {
     private static final String[] ACCOUNT_FEATURE_PREFIXES = {ACCOUNT};
 
     private static final String[] MERCH_FEATURE_PREFIXES = {PRODUCT, ORDER, ACCOUNT_ORDERS};
+
+    private static final String[] ORGANISATION_FEATURE_PREFIXES = {ORGANISATION};
 
     private ApiRoutes() {}
 
@@ -80,6 +84,19 @@ public final class ApiRoutes {
      */
     public static boolean isAccountFeaturePath(String requestUri) {
         return startsWithAny(requestUri, ACCOUNT_FEATURE_PREFIXES);
+    }
+
+    /**
+     * Tells whether a request path belongs to the organisation and its locations.
+     *
+     * <p>These paths are exempt from read-only mode, under the same rule as {@link #isCompetitionFeaturePath}: the path
+     * is percent-decoded first. They are not behind a feature flag.
+     *
+     * @param requestUri the raw request URI, as {@code HttpServletRequest.getRequestURI()} returns it
+     * @return true for an organisation route
+     */
+    public static boolean isOrganisationFeaturePath(String requestUri) {
+        return startsWithAny(requestUri, ORGANISATION_FEATURE_PREFIXES);
     }
 
     private static boolean startsWithAny(String requestUri, String[] prefixes) {

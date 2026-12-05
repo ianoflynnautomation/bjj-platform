@@ -90,7 +90,7 @@ export default function BasketPage(): JSX.Element {
             <p className="text-lg font-bold text-fg">
               {copy.itemsTotal}:{' '}
               <span data-testid={BasketTestIds.ITEMS_TOTAL}>
-                {formatPrice(view.itemsCents)}
+                {formatPrice(view.itemsCents, view.currency)}
               </span>
             </p>
             <p className="text-sm text-fg-subtle">{copy.deliveryNote}</p>

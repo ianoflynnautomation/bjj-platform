@@ -10,6 +10,7 @@ import { MerchAdminDashboardTestIds } from '@/constants/merchDataTestIds'
 import { formatPrice } from '@/features/merch/utils/merch-format'
 import {
   DASHBOARD_PERIODS,
+  type DashboardCurrencyDto,
   type DashboardDto,
   type DashboardPeriod,
   type DashboardStockDto,
@@ -73,41 +74,56 @@ function stockStatus(row: DashboardStockDto): JSX.Element {
   return <span className="text-fg-subtle">{copy.inStock}</span>
 }
 
-interface FiguresProps {
-  dashboard: DashboardDto
+/** One currency's figures. A response with no split falls back to the single total. */
+function moneyGroups(dashboard: DashboardDto): DashboardCurrencyDto[] {
+  if (dashboard.byCurrency && dashboard.byCurrency.length > 0) {
+    return dashboard.byCurrency
+  }
+  return [
+    {
+      currency: dashboard.currency,
+      orders: dashboard.orders,
+      takenCents: dashboard.takenCents,
+      refundedCents: dashboard.refundedCents,
+      netCents: dashboard.netCents,
+      byProduct: dashboard.byProduct,
+    },
+  ]
 }
 
-/** The totals, best sellers and stock of one period, as the API worked them out (#6022–#6024). */
-const Figures = function Figures({ dashboard }: FiguresProps): JSX.Element {
-  const money = (cents: number): string =>
-    formatPrice(cents, dashboard.currency)
+interface CurrencyFiguresProps {
+  group: DashboardCurrencyDto
+  /** One period keeps the existing heading id. Several currencies each need their own. */
+  sellersId: string
+}
+
+/** Totals and best sellers for one currency, so euro cents and dollar cents stay apart (#9113). */
+const CurrencyFigures = function CurrencyFigures({
+  group,
+  sellersId,
+}: CurrencyFiguresProps): JSX.Element {
+  const money = (cents: number): string => formatPrice(cents, group.currency)
   return (
-    <div className="space-y-8">
-      <p
-        className="text-sm text-fg-subtle"
-        data-testid={MerchAdminDashboardTestIds.RANGE}
-      >
-        {copy.range(dashboard.from, dashboard.to)}
-      </p>
+    <>
       <ul
         aria-label={copy.totalsLabel}
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <Total label={copy.orders} value={String(dashboard.orders)} />
+        <Total label={copy.orders} value={String(group.orders)} />
         <Total
           label={copy.taken}
-          value={money(dashboard.takenCents)}
+          value={money(group.takenCents)}
           hint={copy.takenHint}
         />
-        <Total label={copy.refunded} value={money(dashboard.refundedCents)} />
-        <Total label={copy.net} value={money(dashboard.netCents)} />
+        <Total label={copy.refunded} value={money(group.refundedCents)} />
+        <Total label={copy.net} value={money(group.netCents)} />
       </ul>
 
-      <section aria-labelledby="dashboard-best-sellers" className="space-y-3">
-        <h2 id="dashboard-best-sellers" className="text-lg font-bold text-fg">
+      <section aria-labelledby={sellersId} className="space-y-3">
+        <h2 id={sellersId} className="text-lg font-bold text-fg">
           {copy.bestSellers}
         </h2>
-        {dashboard.byProduct.length === 0 ? (
+        {group.byProduct.length === 0 ? (
           <p
             className="text-sm text-fg-subtle"
             data-testid={MerchAdminDashboardTestIds.NO_SALES}
@@ -138,7 +154,7 @@ const Figures = function Figures({ dashboard }: FiguresProps): JSX.Element {
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
-                {dashboard.byProduct.map(product => (
+                {group.byProduct.map(product => (
                   <tr
                     key={product.productId}
                     data-testid={MerchAdminDashboardTestIds.BEST_SELLER_ROW}
@@ -176,6 +192,36 @@ const Figures = function Figures({ dashboard }: FiguresProps): JSX.Element {
           </div>
         )}
       </section>
+    </>
+  )
+}
+
+interface FiguresProps {
+  dashboard: DashboardDto
+}
+
+/** The totals, best sellers and stock of one period, as the API worked them out (#6022–#6024). */
+const Figures = function Figures({ dashboard }: FiguresProps): JSX.Element {
+  const groups = moneyGroups(dashboard)
+  return (
+    <div className="space-y-8">
+      <p
+        className="text-sm text-fg-subtle"
+        data-testid={MerchAdminDashboardTestIds.RANGE}
+      >
+        {copy.range(dashboard.from, dashboard.to)}
+      </p>
+      {groups.map(group => (
+        <CurrencyFigures
+          key={group.currency}
+          group={group}
+          sellersId={
+            groups.length === 1
+              ? 'dashboard-best-sellers'
+              : `dashboard-best-sellers-${group.currency}`
+          }
+        />
+      ))}
 
       <section aria-labelledby="dashboard-stock" className="space-y-3">
         <h2 id="dashboard-stock" className="text-lg font-bold text-fg">

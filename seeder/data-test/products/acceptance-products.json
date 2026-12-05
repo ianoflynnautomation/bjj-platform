@@ -8,6 +8,7 @@
     "description": "Long-sleeve competition rashguard with the BJJ Éire harp. IBJJF ranked colours.",
     "priceCents": 4500,
     "currency": "EUR",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "photos": ["29ae7a9e083cd3369d710e4938810b5bca4954d51d1afc7280da9b6a10b9632c"],
     "sizes": [
       { "id": "S", "stock": 10, "held": 0 },
@@ -26,6 +27,7 @@
     "description": "No-gi shorts with a split hem and a drawcord.",
     "priceCents": 3500,
     "currency": "EUR",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "photos": ["8f8e5cd813c34359e3bcb69fa4612cbb8916f82843c0c59fbc85db3e9a05521b"],
     "sizes": [
       { "id": "M", "stock": 4, "held": 0 }
@@ -41,6 +43,7 @@
     "description": "Cotton t-shirt with the BJJ Éire logo on the chest.",
     "priceCents": 2500,
     "currency": "EUR",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "photos": ["aabcaeacb8e1181da9ca44091dffd67b95efa8053788f797ccd7d4953ccdcbce"],
     "sizes": [
       { "id": "S", "stock": 20, "held": 0 },
@@ -58,6 +61,7 @@
     "description": "Limited first run of the BJJ Éire founders t-shirt. Every size is sold out.",
     "priceCents": 3000,
     "currency": "EUR",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "photos": ["aabcaeacb8e1181da9ca44091dffd67b95efa8053788f797ccd7d4953ccdcbce"],
     "sizes": [
       { "id": "S", "stock": 0, "held": 0 },
@@ -75,6 +79,7 @@
     "description": "Four-way stretch grappling shorts, shown from the front, the back and on the mat.",
     "priceCents": 4000,
     "currency": "EUR",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "photos": [
       "beb802e162c39469527f14ab4d39615c7528a8fda3e0c0b6e3b1a27dd8b042d7",
       "ff9085204dcbc3d3372b7a27c70b7593bd057dfd8c6e370bb9132c74696a5b90",
@@ -99,6 +104,7 @@
     "description": "Last season's rashguard, taken off sale. Visitors never see it; the organiser can show it again.",
     "priceCents": 3500,
     "currency": "EUR",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "photos": ["29ae7a9e083cd3369d710e4938810b5bca4954d51d1afc7280da9b6a10b9632c"],
     "sizes": [
       { "id": "M", "stock": 3, "held": 0 }
@@ -114,6 +120,7 @@
     "description": "Coming soon. A draft with sizes and no photo, so it cannot be published yet.",
     "priceCents": 4500,
     "currency": "EUR",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "photos": [],
     "sizes": [
       { "id": "XS", "stock": 5, "held": 0 },

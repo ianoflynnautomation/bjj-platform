@@ -3,6 +3,7 @@ package com.bjjeire.api.product;
 import static com.bjjeire.api.product.ProductDetails.SLUG_MESSAGE;
 import static com.bjjeire.api.product.ProductDetails.SLUG_PATTERN;
 
+import com.bjjeire.api.common.ValidObjectId;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -16,6 +17,7 @@ import java.util.List;
 public record CreateProductCommand(
         @NotBlank @Size(min = 3, max = 60) @Pattern(regexp = SLUG_PATTERN, message = SLUG_MESSAGE) String slug,
 
+        @NotBlank @ValidObjectId String locationId,
         @NotBlank @Size(max = 80) String name,
         @NotNull ProductKind kind,
         @NotBlank @Size(max = 2000) String description,

@@ -49,8 +49,8 @@ final class OrderMails {
                 %s""".formatted(
                         order.getNumber(),
                         lines(order),
-                        euro(order.getDeliveryCents()),
-                        euro(order.getTotalCents()),
+                        money(order.getDeliveryCents(), order),
+                        money(order.getTotalCents(), order),
                         address(order.getAddress()),
                         viewYourOrder(orderLink));
         return new MailMessage(order.getEmail(), "Order confirmed: " + order.getNumber(), body);
@@ -58,8 +58,7 @@ final class OrderMails {
 
     /** FR-013: the payment arrived after the hold ended and the stock was gone, so it was returned in full. */
     static MailMessage refundedSoldOut(MerchOrder order, String orderLink) {
-        String body =
-                """
+        String body = """
                 Your payment arrived after the items were released from your basket, and they have since sold out.
 
                 Order: %s
@@ -68,7 +67,8 @@ final class OrderMails {
 
                 We have issued a full refund of %s to your original payment method. It can take 5 to 10 days to
                 appear. Nothing else is needed from you.
-                %s""".formatted(order.getNumber(), lines(order), euro(order.getTotalCents()), viewYourOrder(orderLink));
+                %s""".formatted(
+                        order.getNumber(), lines(order), money(order.getTotalCents(), order), viewYourOrder(orderLink));
         return new MailMessage(order.getEmail(), "Order not confirmed, refund issued: " + order.getNumber(), body);
     }
 
@@ -95,8 +95,7 @@ final class OrderMails {
 
     /** #6020: the organiser cancelled the order and the full amount went back to the original payment method. */
     static MailMessage cancelledRefunded(MerchOrder order, String orderLink) {
-        String body =
-                """
+        String body = """
                 Your order has been cancelled and refunded in full.
 
                 Order: %s
@@ -105,14 +104,19 @@ final class OrderMails {
 
                 Refunded: %s, to your original payment method. It can take 5 to 10 days to appear.
                 If you did not ask for this, reply to this email.
-                %s""".formatted(order.getNumber(), lines(order), euro(order.getTotalCents()), viewYourOrder(orderLink));
+                %s""".formatted(
+                        order.getNumber(), lines(order), money(order.getTotalCents(), order), viewYourOrder(orderLink));
         return new MailMessage(order.getEmail(), "Order cancelled and refunded: " + order.getNumber(), body);
     }
 
     private static String lines(MerchOrder order) {
         return order.getLines().stream()
                 .map(line -> "%s, size %s × %d: %s"
-                        .formatted(line.getProductName(), line.getSizeId(), line.getQuantity(), euro(line.lineCents())))
+                        .formatted(
+                                line.getProductName(),
+                                line.getSizeId(),
+                                line.getQuantity(),
+                                money(line.lineCents(), order)))
                 .collect(Collectors.joining("\n"));
     }
 
@@ -129,7 +133,14 @@ final class OrderMails {
         return text.toString();
     }
 
-    static String euro(int cents) {
-        return String.format(Locale.ROOT, "€%d.%02d", cents / 100, cents % 100);
+    /**
+     * Euro keeps the existing `€45.00` text. Any other currency is named, so a dollar charge is not written as euros.
+     */
+    static String money(int cents, MerchOrder order) {
+        String currency = order.getCurrency();
+        if (currency == null || currency.isBlank() || "EUR".equals(currency)) {
+            return String.format(Locale.ROOT, "€%d.%02d", cents / 100, cents % 100);
+        }
+        return String.format(Locale.ROOT, "%s %d.%02d", currency, cents / 100, cents % 100);
     }
 }

@@ -193,7 +193,7 @@ Rules:
 
 - Periods are whole Irish calendar days ending today, midnight to midnight in Irish time, summer time included. The dashboard opens on today. Two dates include both days and fall between 1 January 2000 and today; it asks for nothing until both are filled in, and says so when the first is after the second or a date falls outside that window.
 - An order counts on the day it was paid, and its refund on the day the refund completed. A refund this week of an order paid last week counts as refunded this week, not as a sale, so the net can be negative.
-- Money taken is what shoppers paid, delivery included. Money per product is what its lines sold for, delivery excluded, at the price each was sold at.
+- Money taken is what shoppers paid, delivery included. Money per product is what its lines sold for, delivery excluded, at the price each was sold at. Each currency is totalled on its own: cents in different currencies are not added together. A period in one currency keeps a single set of figures in that currency. A period with no sales stays in euros at zero.
 - Best sellers are ordered by units, then money. A product is named as it is now, or by the name it was sold under once deleted. A period with no sales says so.
 - Stock covers every size of every product, drafts and hidden ones included: what is left to sell, which is stock less what unpaid checkouts hold. Five or fewer is low; none is sold out.
 - The figures are worked out fresh on each visit, never cached, so they match the orders list (FR-026).

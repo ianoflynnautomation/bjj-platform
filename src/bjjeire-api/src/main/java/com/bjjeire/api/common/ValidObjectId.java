@@ -13,7 +13,7 @@ import java.lang.annotation.Target;
 @Documented
 @Constraint(validatedBy = {})
 @Pattern(regexp = ValidObjectId.OBJECT_ID_PATTERN) @ReportAsSingleViolation
-@Target({ElementType.PARAMETER, ElementType.FIELD})
+@Target({ElementType.PARAMETER, ElementType.FIELD, ElementType.RECORD_COMPONENT})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidObjectId {
     String OBJECT_ID_PATTERN = "^[0-9a-fA-F]{24}$";

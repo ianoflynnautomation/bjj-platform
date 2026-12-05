@@ -13,6 +13,7 @@ import com.bjjeire.api.audit.AuditRecorder;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.PaginationRequest;
 import com.bjjeire.api.common.UriService;
+import com.bjjeire.api.organisation.LocationGuardImpl;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -64,7 +65,8 @@ class CompetitionServiceTest {
                 new ApiCache(),
                 uriService,
                 Clock.fixed(Instant.parse("2026-05-31T00:00:00Z"), ZoneOffset.UTC),
-                divisionSignUps);
+                divisionSignUps,
+                new LocationGuardImpl(mongoTemplate));
     }
 
     /**
@@ -137,7 +139,14 @@ class CompetitionServiceTest {
             }
         };
         CompetitionServiceImpl movingService = new CompetitionServiceImpl(
-                mongoTemplate, auditInfoProvider, auditRecorder, new ApiCache(), uriService, moving, divisionSignUps);
+                mongoTemplate,
+                auditInfoProvider,
+                auditRecorder,
+                new ApiCache(),
+                uriService,
+                moving,
+                divisionSignUps,
+                new LocationGuardImpl(mongoTemplate));
         given(mongoTemplate.find(any(Query.class), eq(Competition.class))).willReturn(List.of());
 
         movingService.getUpcoming(new PaginationRequest(1, 100), "/api/v1/competition");

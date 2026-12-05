@@ -14,6 +14,7 @@ public final class ProductMapper {
                 product.getKind(),
                 product.getPriceCents(),
                 product.getCurrency(),
+                product.getLocationId(),
                 photos(product).isEmpty() ? null : photos(product).get(0),
                 ProductRules.soldOut(sizes(product)));
     }
@@ -27,6 +28,7 @@ public final class ProductMapper {
                 product.getDescription(),
                 product.getPriceCents(),
                 product.getCurrency(),
+                product.getLocationId(),
                 List.copyOf(photos(product)),
                 ProductRules.ordered(sizes(product)).stream()
                         .map(size -> new ProductSizeDto(
@@ -44,6 +46,7 @@ public final class ProductMapper {
                 product.getDescription(),
                 product.getPriceCents(),
                 product.getCurrency(),
+                product.getLocationId(),
                 List.copyOf(photos(product)),
                 ProductRules.ordered(sizes(product)).stream()
                         .map(size -> new AdminProductSizeDto(

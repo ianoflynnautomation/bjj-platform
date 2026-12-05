@@ -4,6 +4,10 @@ import { FormField } from '@/components/ui/form/form-field'
 import { SelectField } from '@/components/ui/form/select-field'
 import { uiContent } from '@/config/ui-content'
 import { MerchAdminTestIds } from '@/constants/merchDataTestIds'
+import { HostingLocationTestIds } from '@/constants/organisationDataTestIds'
+import { HostingLocationField } from '@/features/organisation/components/hosting-location-field'
+import { useLocations } from '@/features/organisation/hooks/useLocations'
+import { chosenLocationId } from '@/features/organisation/utils/hosting-location'
 import {
   PRODUCT_KINDS,
   SIZE_IDS,
@@ -47,11 +51,17 @@ export const ProductForm = function ProductForm({
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState<ProductFormErrors>({})
   const [submitted, setSubmitted] = useState(false)
+  const locations = useLocations().data?.data ?? []
+  const locationId = chosenLocationId(values.locationId, locations)
+
+  function ready(next: ProductFormValues): ProductFormValues {
+    return { ...next, locationId: chosenLocationId(next.locationId, locations) }
+  }
 
   function update(next: ProductFormValues): void {
     setValues(next)
     if (submitted) {
-      setErrors(validateProductForm(next))
+      setErrors(validateProductForm(ready(next)))
     }
   }
 
@@ -68,10 +78,11 @@ export const ProductForm = function ProductForm({
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>): void {
     event.preventDefault()
     setSubmitted(true)
-    const found = validateProductForm(values)
+    const resolved = ready(values)
+    const found = validateProductForm(resolved)
     setErrors(found)
     if (Object.keys(found).length === 0) {
-      onSubmit(toCreateCommand(values))
+      onSubmit(toCreateCommand(resolved))
     }
   }
 
@@ -99,6 +110,16 @@ export const ProductForm = function ProductForm({
     >
       <fieldset disabled={isSaving} className="space-y-6">
         <div className="grid gap-4 md:grid-cols-2">
+          <HostingLocationField
+            id="product-locationId"
+            label={form.location}
+            placeholder={form.locationPlaceholder}
+            locations={locations}
+            value={locationId}
+            onChange={value => update({ ...values, locationId: value })}
+            error={errors.locationId}
+            dataTestId={HostingLocationTestIds.PRODUCT}
+          />
           {field('name', form.name)}
           {field('slug', form.slug, { hint: form.slugHint })}
           <SelectField

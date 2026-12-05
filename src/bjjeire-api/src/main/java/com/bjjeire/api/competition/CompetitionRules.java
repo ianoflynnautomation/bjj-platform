@@ -24,7 +24,18 @@ public final class CompetitionRules {
      * @return today in Europe/Dublin
      */
     public static LocalDate today(Instant now) {
-        return now.atZone(ZONE).toLocalDate();
+        return today(now, ZONE);
+    }
+
+    /**
+     * The date it is in {@code zone} at an instant.
+     *
+     * @param now the instant asked about
+     * @param zone the location's time zone
+     * @return today in that zone
+     */
+    public static LocalDate today(Instant now, ZoneId zone) {
+        return now.atZone(zone).toLocalDate();
     }
 
     /**
@@ -37,7 +48,20 @@ public final class CompetitionRules {
      * @return true until the end of the competition day in Irish time
      */
     public static boolean isUpcoming(CompetitionStatus status, LocalDate date, Instant now) {
-        return status == CompetitionStatus.PUBLISHED && date != null && !date.isBefore(today(now));
+        return isUpcoming(status, date, now, ZONE);
+    }
+
+    /**
+     * Tells whether a competition is still to come in its location's time zone.
+     *
+     * @param status competition status
+     * @param date the competition day
+     * @param now the instant asked about
+     * @param zone the location's time zone
+     * @return true until the end of the competition day in that zone
+     */
+    public static boolean isUpcoming(CompetitionStatus status, LocalDate date, Instant now, ZoneId zone) {
+        return status == CompetitionStatus.PUBLISHED && date != null && !date.isBefore(today(now, zone));
     }
 
     /**
@@ -80,12 +104,26 @@ public final class CompetitionRules {
      * @throws org.springframework.web.server.ResponseStatusException 409 {@code no-divisions} or {@code invalid-window}
      */
     public static void requirePublishable(Competition competition) {
+        requirePublishable(competition, ZONE);
+    }
+
+    /**
+     * Checks what a competition needs before the public may see it, reading the day in {@code zone}.
+     *
+     * @param competition the competition as it would be published
+     * @param zone the hosting location's time zone
+     * @throws org.springframework.web.server.ResponseStatusException 409 {@code no-divisions} or {@code invalid-window}
+     */
+    public static void requirePublishable(Competition competition, ZoneId zone) {
         if (competition.getDivisions() == null || competition.getDivisions().isEmpty()) {
             throw ApiProblems.conflict(
                     ProblemTypes.NO_DIVISIONS, "Add at least one division before publishing the competition.");
         }
         if (!isValidWindow(
-                competition.getDate(), competition.getRegistrationOpensAt(), competition.getRegistrationClosesAt())) {
+                competition.getDate(),
+                competition.getRegistrationOpensAt(),
+                competition.getRegistrationClosesAt(),
+                zone)) {
             throw ApiProblems.conflict(
                     ProblemTypes.INVALID_WINDOW,
                     "Registration must close after it opens and no later than the end of the competition day.");
@@ -101,10 +139,23 @@ public final class CompetitionRules {
      * @return true when the window closes after it opens and not after the day ends
      */
     public static boolean isValidWindow(LocalDate date, Instant opensAt, Instant closesAt) {
+        return isValidWindow(date, opensAt, closesAt, ZONE);
+    }
+
+    /**
+     * Tells whether a registration window fits its competition day in {@code zone}.
+     *
+     * @param date the competition day
+     * @param opensAt start of the window
+     * @param closesAt end of the window
+     * @param zone the hosting location's time zone
+     * @return true when the window closes after it opens and not after the day ends in that zone
+     */
+    public static boolean isValidWindow(LocalDate date, Instant opensAt, Instant closesAt, ZoneId zone) {
         if (date == null || opensAt == null || closesAt == null) {
             return false;
         }
-        Instant endOfDay = date.plusDays(1).atStartOfDay(ZONE).toInstant();
+        Instant endOfDay = date.plusDays(1).atStartOfDay(zone).toInstant();
         return closesAt.isAfter(opensAt) && !closesAt.isAfter(endOfDay);
     }
 

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "bbbbbbbbbbbbbbbbbbbbbbbb",
+    "name": "BJJ Éire",
+    "address": {
+      "street": "1 Quay Street",
+      "postcode": "D01",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "IE"
+    },
+    "coordinates": null,
+    "timeZone": "Europe/Dublin",
+    "currency": "EUR",
+    "state": "OPEN",
+    "stripeAccountId": null,
+    "closedAt": null,
+    "version": 0
+  }
+]

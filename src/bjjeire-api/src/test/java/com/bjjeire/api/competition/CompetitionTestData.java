@@ -9,10 +9,10 @@ import java.util.List;
 import org.bson.types.ObjectId;
 
 /** Competition documents and command bodies shared by the competition tests. */
-final class CompetitionTestData {
+public final class CompetitionTestData {
     private CompetitionTestData() {}
 
-    static Competition competition(String slug, CompetitionStatus status, LocalDate date) {
+    public static Competition competition(String slug, CompetitionStatus status, LocalDate date) {
         return Competition.builder()
                 .slug(slug)
                 .name("Competition " + slug)
@@ -42,10 +42,11 @@ final class CompetitionTestData {
                 .build();
     }
 
-    static String commandJson(String slug, String opensAt, String closesAt, String divisionsJson) {
+    public static String commandJson(String slug, String opensAt, String closesAt, String divisionsJson) {
         return """
             {
               "slug": "%s",
+              "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
               "name": "BjjEire",
               "description": "The first in-house competition.",
               "date": "2026-06-27",

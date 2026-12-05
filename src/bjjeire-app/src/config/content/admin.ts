@@ -15,6 +15,7 @@ export const admin = {
     competitions: 'Competitions',
     shop: 'Shop',
     accounts: 'Accounts',
+    locations: 'Locations',
     dashboard: 'Dashboard',
   },
   overview: {

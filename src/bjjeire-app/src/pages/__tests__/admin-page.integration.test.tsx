@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { AdminTestIds } from '@/constants/adminDataTestIds'
+import { formatEntryFee } from '@/features/competitions/utils/competition-format'
 import {
   ALL_OFF,
   BOTH_ON,
@@ -166,6 +167,7 @@ describe('AdminPage: one admin area', () => {
       copy.tabs.competitions,
       copy.tabs.shop,
       copy.tabs.accounts,
+      copy.tabs.locations,
       copy.tabs.dashboard,
     ])
     expect(
@@ -454,6 +456,31 @@ describe('AdminPage: each count leads to exactly what it counts', () => {
       screen.getByRole('link', { name: copy.tabs.competitions })
     ).toHaveAttribute('aria-current', 'page')
   })
+
+  // #9113
+  it('given a sign-up charged in dollars, when the organiser opens awaiting payment, then the fee is shown in dollars', async () => {
+    seedSignUpsAwaitingPayment([
+      createAdminRegistration({
+        displayName: 'Ciaran Byrne',
+        amountCents: 4500,
+        currency: 'USD',
+        status: 'AWAITING_PAYMENT',
+        paymentStatus: 'PENDING',
+      }),
+    ])
+    const { user } = renderAdminRoute(paths.admin.path)
+    await overview()
+
+    await user.click(screen.getByRole('link', { name: counts.awaitingPayment }))
+
+    const row = await screen.findByTestId(
+      AdminTestIds.AWAITING_PAYMENT_ROW,
+      {},
+      LAZY_PAGE
+    )
+    expect(row).toHaveTextContent(formatEntryFee(4500, 'USD'))
+    expect(row).not.toHaveTextContent(formatEntryFee(4500))
+  })
 })
 
 describe('AdminPage: one sign-in for every tab', () => {
@@ -729,12 +756,18 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.competitions,
         copy.tabs.shop,
         copy.tabs.accounts,
+        copy.tabs.locations,
         copy.tabs.dashboard,
       ],
     },
     {
       flags: { ...ALL_OFF, Competitions: true },
-      tabs: [copy.tabs.overview, copy.tabs.competitions, copy.tabs.accounts],
+      tabs: [
+        copy.tabs.overview,
+        copy.tabs.competitions,
+        copy.tabs.accounts,
+        copy.tabs.locations,
+      ],
     },
     {
       flags: { ...ALL_OFF, Merch: true },
@@ -742,6 +775,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.overview,
         copy.tabs.shop,
         copy.tabs.accounts,
+        copy.tabs.locations,
         copy.tabs.dashboard,
       ],
     },

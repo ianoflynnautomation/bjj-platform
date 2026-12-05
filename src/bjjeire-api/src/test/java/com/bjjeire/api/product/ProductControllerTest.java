@@ -187,6 +187,7 @@ class ProductControllerTest {
                 "Long sleeve, sublimated harp.",
                 4500,
                 "EUR",
+                "bbbbbbbbbbbbbbbbbbbbbbbb",
                 List.of(),
                 List.of(new AdminProductSizeDto(SizeId.M, 4, 0, 4, false)),
                 ProductStatus.DRAFT,

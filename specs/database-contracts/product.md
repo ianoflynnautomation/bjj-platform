@@ -20,7 +20,8 @@ BJJ Éire merch (ADR-0016). Built in slice 2 of [specs/003-bjjeire-merch-shop/](
 | `kind` | `kind` | enum | `RASHGUARD`, `SHORTS`, `T_SHIRT` |
 | `description` | `description` | string | required, ≤ 2000, plain text, stored trimmed |
 | `priceCents` | `priceCents` | int | 100–100000, VAT included. A change applies to new checkouts only (FR-007) |
-| `currency` | `currency` | string | always `"EUR"` |
+| `locationId` | `locationId` | ObjectId string | **required** on a product created through the API. The gym it is sold from ([location.md](location.md)). The start-up move sets it on every row that lacks one. A new product needs an `OPEN` location; a closed location is 409 `urn:bjjeire:location-closed`. An edit may keep the location the row already names |
+| `currency` | `currency` | string | the selling location's ISO 4217 code, copied when the product is created or its location changes. The data move does not rewrite a currency already stored. The BJJ Éire location is `EUR`. A row the move has not stamped yet still defaults to `EUR` |
 | `photos` | `photos` | string[] | SHA-256 hex of files in `productPhotos`, in display order; 0–6. Publishing needs 1–6 |
 | `sizes` | `sizes` | `ProductSize[]` | one per size, in the order XS, S, M, L, XL, XXL. Publishing needs at least one |
 | `status` | `status` | enum | `DRAFT`, `PUBLISHED`, `HIDDEN`. Only `PUBLISHED` is shown or sold |

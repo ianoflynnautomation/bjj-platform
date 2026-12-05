@@ -50,6 +50,35 @@ cache:
   getOrCreate: [CompetitionServiceImpl, ResultServiceImpl, AcademySuggestionServiceImpl, ProductServiceImpl]
   covers: ["#9151"]
   notes: Sign-ups, orders, stock held, accounts and the public competitor list are read from MongoDB. Writes may still evict a public region.
+organisation:
+  - path: /api/v1/organisation
+    methods: [GET]
+    auth: public
+    answer: 200 OrganisationPublicDto (name, logoUrl, faviconUrl, contactEmail, currency). Currency is the first OPEN location by name, else any location, else EUR. 404 when the settings document is absent
+    covers: ["#9110"]
+  - path: /api/v1/organisation/admin
+    methods: [GET, PUT]
+    auth: writer scope (access_as_writer). Account tokens do not satisfy it
+    answer: OrganisationAdminDto (slug, name, logoUrl, faviconUrl, contactEmail, paymentMode, version). PUT changes name, logo, favicon and contact email only. Slug and paymentMode stay. A logo or favicon must be https; that check is 400 before a stale version is 409. A missing version is 400
+    covers: ["#9110"]
+  - path: /api/v1/organisation/admin/location
+    methods: [GET, POST]
+    auth: writer scope
+    query: page (1-based), pageSize (1-100, default 20). A pageSize outside that range is 400
+    answer: GET PagedResponse of LocationDto, by name. POST 201 LocationDto and Location /api/v1/organisation/admin/location/{id}. Country, time zone and currency are validated (400 Address.Country, TimeZone, Currency). A duplicate name, ignoring case, is 409 urn:bjjeire:conflict
+    covers: ["#9110"]
+  - path: /api/v1/organisation/admin/location/{id}
+    methods: [PUT]
+    auth: writer scope
+    answer: 200 LocationDto. Full resource plus version. A missing version is 400, a stale one is 409, an unknown id is 404. A closed location can be edited and stays closed
+    covers: ["#9110"]
+  - path: /api/v1/organisation/admin/location/{id}/close
+    methods: [POST]
+    auth: writer scope
+    request: "{ version }"
+    answer: 200 LocationDto with state CLOSED. 409 urn:bjjeire:location-in-use while a competition there is still to come or a paid order is unsent (CONFIRMED). Already closed is 409 urn:bjjeire:conflict. The version is checked first
+    covers: ["#9112"]
+    notes: Organisation routes are not behind Competitions or Merch, and ReadOnlyModeFilter lets them through. Competition and product commands require locationId (#9113). Checkout of two locations is 409 urn:bjjeire:locations-differ (#9050). The start-up move stamps locationId and logs counts (#9130).
 observability:
   tenant: bjjeire.tenant (BJJEIRE_TENANT, else BJJEIRE_ORGANISATION_SLUG, else bjjeire)
   log_field: tenant

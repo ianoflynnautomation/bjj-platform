@@ -3,7 +3,7 @@ package com.bjjeire.api.product;
 import java.util.Arrays;
 
 /** Request bodies and image bytes for the product tests. */
-final class ProductTestData {
+public final class ProductTestData {
     /** The smallest PNG signature and header a magic-number check reads. */
     static final byte[] PNG = bytes(
             new int[] {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52});
@@ -18,10 +18,11 @@ final class ProductTestData {
     private ProductTestData() {}
 
     /** A create body for a rashguard with the sizes given as JSON, such as {@code {"id":"M","stock":3}}. */
-    static String createJson(String slug, String sizesJson) {
+    public static String createJson(String slug, String sizesJson) {
         return """
                 {
                   "slug": "%s",
+                  "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
                   "name": "Harp Rashguard",
                   "kind": "RASHGUARD",
                   "description": "Long sleeve, sublimated harp.",
@@ -35,6 +36,7 @@ final class ProductTestData {
         return """
                 {
                   "slug": "%s",
+                  "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
                   "name": "Harp Rashguard",
                   "kind": "RASHGUARD",
                   "description": "Long sleeve, sublimated harp.",
@@ -45,11 +47,11 @@ final class ProductTestData {
                 }""".formatted(slug, priceCents, sizesJson, photosJson, version);
     }
 
-    static String size(String id, int stock) {
+    public static String size(String id, int stock) {
         return "{\"id\":\"" + id + "\",\"stock\":" + stock + "}";
     }
 
-    static String sizes(String... sizes) {
+    public static String sizes(String... sizes) {
         return "[" + String.join(",", sizes) + "]";
     }
 

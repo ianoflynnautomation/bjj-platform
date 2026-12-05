@@ -2,6 +2,7 @@ package com.bjjeire.api.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.bjjeire.api.order.SalesDashboard.Range;
 import com.bjjeire.api.product.ProductKind;
@@ -113,6 +114,48 @@ class SalesDashboardTest {
         assertThat(dashboard.refundedCents()).isEqualTo(4500);
         assertThat(dashboard.netCents()).isEqualTo(9500);
         assertThat(dashboard.currency()).isEqualTo("EUR");
+    }
+
+    /** A period charged in dollars is labelled in dollars, not the euro constant (#9113). */
+    @Test
+    @Tag("#9113")
+    void shouldTotalADollarPeriodInDollars() {
+        Range today = new Range(TODAY, TODAY);
+        Product rash = new Product("p1", "Harp Rashguard");
+        MerchOrder sold = withDelivery(paid(rash, "2026-05-31T09:00:00Z", SizeId.M, 1, 4500), 650);
+        sold.setCurrency("USD");
+
+        DashboardDto dashboard =
+                SalesDashboard.calculate(DashboardPeriod.TODAY, today, List.of(sold), List.of(), List.of());
+
+        assertThat(dashboard.currency()).isEqualTo("USD");
+        assertThat(dashboard.takenCents()).isEqualTo(5150);
+        assertThat(dashboard.byCurrency()).singleElement().satisfies(row -> {
+            assertThat(row.currency()).isEqualTo("USD");
+            assertThat(row.takenCents()).isEqualTo(5150);
+            assertThat(row.netCents()).isEqualTo(5150);
+        });
+    }
+
+    /** Cents of two currencies are never one total (#9113). */
+    @Test
+    @Tag("#9113")
+    void shouldNotAddCentsOfDifferentCurrenciesTogether() {
+        Range today = new Range(TODAY, TODAY);
+        Product euroTee = new Product("p1", "Euro Tee");
+        Product dollarTee = new Product("p2", "Dollar Tee");
+        MerchOrder euros = paid(euroTee, "2026-05-31T09:00:00Z", SizeId.M, 1, 4500);
+        MerchOrder dollars = paid(dollarTee, "2026-05-31T10:00:00Z", SizeId.M, 1, 4500);
+        dollars.setCurrency("USD");
+
+        DashboardDto dashboard =
+                SalesDashboard.calculate(DashboardPeriod.TODAY, today, List.of(euros, dollars), List.of(), List.of());
+
+        assertThat(dashboard.takenCents()).isZero();
+        assertThat(dashboard.byProduct()).isEmpty();
+        assertThat(dashboard.byCurrency())
+                .extracting(DashboardCurrencyDto::currency, DashboardCurrencyDto::takenCents)
+                .containsExactly(tuple("EUR", 4500L), tuple("USD", 4500L));
     }
 
     @Test
@@ -269,6 +312,6 @@ class SalesDashboardTest {
         for (int i = 0; i < sizeThenAvailable.length; i += 2) {
             available.put((SizeId) sizeThenAvailable[i], (Integer) sizeThenAvailable[i + 1]);
         }
-        return new ProductOffer(id, name, ProductKind.SHORTS, 3000, true, null, available);
+        return new ProductOffer(id, name, ProductKind.SHORTS, 3000, true, null, available, null, "EUR");
     }
 }

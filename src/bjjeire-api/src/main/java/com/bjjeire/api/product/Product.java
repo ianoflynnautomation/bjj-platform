@@ -43,6 +43,9 @@ public class Product {
     @Builder.Default
     private String currency = CURRENCY;
 
+    /** The gym this product is sold from. Null only on a row the data move has not stamped yet. */
+    private String locationId;
+
     /** SHA-256 hex of each photo in the {@code productPhotos} GridFS bucket, in display order. */
     @Builder.Default
     private List<String> photos = new ArrayList<>();

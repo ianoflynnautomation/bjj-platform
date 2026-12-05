@@ -12,6 +12,7 @@ public record AdminProductDto(
         String description,
         int priceCents,
         String currency,
+        String locationId,
         List<String> photos,
         List<AdminProductSizeDto> sizes,
         ProductStatus status,

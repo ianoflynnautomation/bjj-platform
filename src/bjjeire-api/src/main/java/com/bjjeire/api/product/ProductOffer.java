@@ -9,6 +9,7 @@ import java.util.Map;
  * @param onSale true only while the product is published (FR-006)
  * @param photo the first photo's hash, or null
  * @param available {@code stock - held} for each size the product comes in
+ * @param locationId the gym the product is sold from, or null on a row the data move has not stamped
  */
 public record ProductOffer(
         String id,
@@ -17,4 +18,6 @@ public record ProductOffer(
         int priceCents,
         boolean onSale,
         String photo,
-        Map<SizeId, Integer> available) {}
+        Map<SizeId, Integer> available,
+        String locationId,
+        String currency) {}

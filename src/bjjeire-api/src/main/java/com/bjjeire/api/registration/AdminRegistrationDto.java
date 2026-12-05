@@ -19,6 +19,8 @@ import java.time.LocalDate;
  *     academy
  * @param affiliationKey the key affiliation points group by; null for none
  * @param profileMismatch the profile's belt or gender no longer fits the division
+ * @param currency the currency the fee was charged in. A list across competitions cannot take it from one competition
+ *     (#9113)
  */
 public record AdminRegistrationDto(
         String registrationId,
@@ -41,4 +43,5 @@ public record AdminRegistrationDto(
         RefundStatus refundStatus,
         boolean paymentUnconfirmed,
         boolean profileMismatch,
-        Instant createdAt) {}
+        Instant createdAt,
+        String currency) {}

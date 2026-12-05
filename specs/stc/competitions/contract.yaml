@@ -90,14 +90,14 @@ bjjeire_competitions:
     - method: POST
       path: /api/v1/competition
       auth: admin
-      request: CreateCompetitionCommand
-      response: 201 CompetitionDto (status DRAFT); Location /api/v1/competition/admin/{id}
-      conflicts: [conflict]   # slug taken
+      request: CreateCompetitionCommand   # includes required locationId (an OPEN location)
+      response: 201 CompetitionDto (status DRAFT, locationId, timeZone, currency from the location); Location /api/v1/competition/admin/{id}
+      conflicts: [conflict, location-closed]   # conflict: slug taken. A missing locationId is 400. An unknown location is 404. A CLOSED location is 409 location-closed
       covers: ["#5001", "#5004"]
     - method: PUT
       path: /api/v1/competition/{id}
       auth: admin
-      request: UpdateCompetitionCommand   # details, fee, window, limit, full division list
+      request: UpdateCompetitionCommand   # details, fee, window, limit, locationId, full division list
       conflicts: [division-has-signups, conflict]   # conflict: stale version, finished or cancelled, or slug taken; no-divisions / invalid-window when already published
       notes: version (required) is the one the edit started from, a stale one is 409 and a missing one 400; an existing division is sent with its id and keeps it; a division without an id is new; an unknown id is 400 UNKNOWN_DIVISION; a repeated division is 400 DUPLICATE_DIVISION
       covers: ["#5004", "#5005"]
@@ -145,7 +145,7 @@ bjjeire_competitions:
       path: /api/v1/competition/{id}/registration
       auth: admin
       response: PagedResponse<AdminRegistrationDto>
-      fields: [registrationId, competitionId, competitionName, displayName, email, phone, dateOfBirth, gender, belt, academy, affiliation, academyKey, affiliationKey, division, status, amountCents, paymentStatus, refundStatus, paymentUnconfirmed, profileMismatch, createdAt]
+      fields: [registrationId, competitionId, competitionName, displayName, email, phone, dateOfBirth, gender, belt, academy, affiliation, academyKey, affiliationKey, division, status, amountCents, paymentStatus, refundStatus, paymentUnconfirmed, profileMismatch, createdAt, currency]
       notes: "academyKey / affiliationKey: the grouping keys the team-merge route takes. paymentUnconfirmed: Stripe reports the session paid but no webhook confirmed it (the reconciliation check). ?format=csv returns the full list as text/csv with the same fields as columns except competitionId and competitionName, since the export is of one competition (FR-006). competitionName is absent once the competition is gone. Admin only: these fields never appear in a public response"
     - method: PUT
       path: /api/v1/competition/{id}/registration/{registrationId}/division

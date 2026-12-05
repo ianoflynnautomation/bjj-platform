@@ -209,6 +209,27 @@ describe('request interceptor — auth', () => {
     }
   )
 
+  // #9110: location reads list every site, including closed ones, and answer 401 without a token.
+  it('given a signed-in organiser, when the locations read is sent, then the Bearer token is attached', async () => {
+    mockMsalInstance.getAllAccounts.mockReturnValue([
+      { username: 'user@test.com' },
+    ])
+    mockMsalInstance.acquireTokenSilent.mockResolvedValue({
+      accessToken: 'test-token',
+    })
+
+    let authHeader: string | null = null
+    server.use(
+      http.get(`${BASE}/organisation/admin/location`, ({ request }) => {
+        authHeader = request.headers.get('Authorization')
+        return HttpResponse.json({ ok: true })
+      })
+    )
+
+    await api.get('organisation/admin/location')
+    expect(authHeader).toBe('Bearer test-token')
+  })
+
   it.each([
     'product',
     'product/harp-rashguard',

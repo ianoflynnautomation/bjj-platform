@@ -8,6 +8,9 @@ import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.order.ShopSettings;
+import com.bjjeire.api.organisation.OrganisationDataMove;
+import com.bjjeire.api.organisation.OrganisationLocation;
+import com.bjjeire.api.organisation.OrganisationSettings;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.product.ProductPhotoStore;
 import com.bjjeire.api.registration.CompetitionRegistration;
@@ -100,6 +103,9 @@ public abstract class MongoIntegrationTest {
     @Autowired
     private MongoClient mongoClient;
 
+    @Autowired
+    private OrganisationDataMove organisationDataMove;
+
     @LocalServerPort
     private int port;
 
@@ -128,7 +134,9 @@ public abstract class MongoIntegrationTest {
                 MerchOrder.class,
                 OrderStripeEvent.class,
                 ShopSettings.class,
-                AuditLogEntry.class)) {
+                AuditLogEntry.class,
+                OrganisationSettings.class,
+                OrganisationLocation.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {
@@ -139,6 +147,7 @@ public abstract class MongoIntegrationTest {
         }
         // ShedLock's collection. Feature code never reads it. A lock left by one test must not skip the next sweep.
         mongoTemplate.dropCollection("shedLock");
+        organisationDataMove.ensureBootstrap();
         identityDirectory.reset();
         paymentGateway.reset();
         shopPaymentGateway.reset();

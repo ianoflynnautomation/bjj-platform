@@ -21,6 +21,7 @@
     },
     "entryFeeCents": 2500,
     "currency": "EUR",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "registrationOpensAt": "now-7d",
     "registrationClosesAt": "now+30d",
     "competitorLimit": 200,

@@ -328,6 +328,8 @@ class CompetitionControllerTest {
                 new Location("1 Main Street", "National Arena", null),
                 2500,
                 "EUR",
+                "bbbbbbbbbbbbbbbbbbbbbbbb",
+                "Europe/Dublin",
                 Instant.parse("2026-06-01T09:00:00Z"),
                 Instant.parse("2026-06-20T20:00:00Z"),
                 null,
@@ -347,6 +349,8 @@ class CompetitionControllerTest {
                 new Location("1 Main Street", "National Arena", null),
                 2500,
                 "EUR",
+                "bbbbbbbbbbbbbbbbbbbbbbbb",
+                "Europe/Dublin",
                 Instant.parse("2026-06-01T09:00:00Z"),
                 Instant.parse("2026-06-20T20:00:00Z"),
                 null,
@@ -361,6 +365,7 @@ class CompetitionControllerTest {
         return """
             {
               "slug": "%s",
+              "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
               "name": %s,
               "description": %s,
               "date": "2026-06-27",

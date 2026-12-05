@@ -67,9 +67,15 @@ class SeederIT extends MongoIntegrationTest {
 
         assertThat(runner.getExitCode()).isZero();
         for (SeederCollection collection : SeederCollection.ALL) {
+            // The data move leaves the organisation and its first location. A production seed does not add or prune
+            // them.
+            long expected = collection.slug().equals("organisation")
+                            || collection.slug().equals("locations")
+                    ? 1
+                    : 0;
             assertThat(mongoTemplate.count(new Query(), collection.type()))
                     .as(collection.name())
-                    .isZero();
+                    .isEqualTo(expected);
         }
         assertThat(mongoTemplate.findById("old-gym", org.bson.Document.class, "Gym"))
                 .isNotNull();

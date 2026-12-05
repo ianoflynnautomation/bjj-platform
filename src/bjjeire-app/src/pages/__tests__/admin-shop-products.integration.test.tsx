@@ -141,6 +141,7 @@ describe('AdminShopPage', () => {
     expect(created.calls).toEqual([
       {
         slug: 'harp-rashguard',
+        locationId: 'bbbbbbbbbbbbbbbbbbbbbbbb',
         name: 'Harp Rashguard',
         kind: 'RASHGUARD',
         description: 'Long sleeve.',

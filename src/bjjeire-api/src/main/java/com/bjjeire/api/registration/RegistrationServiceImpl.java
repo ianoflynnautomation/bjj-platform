@@ -647,6 +647,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         return CompetitionRegistration.builder()
                 .competitionId(competition.id())
                 .divisionId(division.id())
+                .locationId(competition.locationId())
                 .accountId(profile.accountId())
                 .status(RegistrationStatus.AWAITING_PAYMENT)
                 .active(Boolean.TRUE)

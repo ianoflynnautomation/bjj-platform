@@ -137,6 +137,31 @@ describe('Basket and checkout (User Story 3)', () => {
     expect(readBasket()).toEqual([])
   })
 
+  // #9113
+  it('given a product priced in dollars, when the shopper reviews the basket and checkout, then both show dollars', async () => {
+    seedCatalogue([harp({ currency: 'USD' })])
+    seedDelivery(650)
+    addToBasket('0000000000000000000000a1', 'M', 1, 5)
+    const { user } = renderShopRoute(paths.basket.getHref())
+
+    expect(
+      await screen.findByTestId(BasketTestIds.LINE_PRICE)
+    ).toHaveTextContent('US$45.00')
+    expect(screen.getByTestId(BasketTestIds.ITEMS_TOTAL)).toHaveTextContent(
+      'US$45.00'
+    )
+    await user.click(screen.getByTestId(BasketTestIds.CHECKOUT))
+    expect(await screen.findByTestId(CheckoutTestIds.ITEMS)).toHaveTextContent(
+      'US$45.00'
+    )
+    expect(screen.getByTestId(CheckoutTestIds.DELIVERY)).toHaveTextContent(
+      'US$6.50'
+    )
+    expect(screen.getByTestId(CheckoutTestIds.TOTAL)).toHaveTextContent(
+      'US$51.50'
+    )
+  })
+
   // #6005
   it('given a basket, when the shopper opens it, then each line shows its quantity, item price and line total, and the running total adds up', async () => {
     seedCatalogue([harp(), tee()])

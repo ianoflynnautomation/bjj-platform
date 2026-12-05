@@ -10,6 +10,7 @@ import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
 import com.bjjeire.api.common.UriService;
+import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.competition.CompetitionDto;
 import com.bjjeire.api.competition.CompetitionService;
 import com.bjjeire.api.competition.DivisionDto;
@@ -223,6 +224,22 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
                         && payment != null
                         && payment.getUnconfirmedAlertedAt() != null,
                 registration.isProfileMismatch(),
-                registration.getCreatedOnUtc());
+                registration.getCreatedOnUtc(),
+                chargedCurrency(payment, competition));
+    }
+
+    /** The fee's own currency, then the competition's, then euros when both are gone. */
+    private static String chargedCurrency(Payment payment, CompetitionDto competition) {
+        if (payment != null
+                && payment.getCurrency() != null
+                && !payment.getCurrency().isBlank()) {
+            return payment.getCurrency();
+        }
+        if (competition != null
+                && competition.currency() != null
+                && !competition.currency().isBlank()) {
+            return competition.currency();
+        }
+        return Competition.CURRENCY;
     }
 }

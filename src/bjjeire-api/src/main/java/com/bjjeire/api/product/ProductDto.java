@@ -11,6 +11,7 @@ public record ProductDto(
         String description,
         int priceCents,
         String currency,
+        String locationId,
         List<String> photos,
         List<ProductSizeDto> sizes,
         boolean soldOut) {}

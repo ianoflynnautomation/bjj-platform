@@ -5,10 +5,14 @@ import type {
   CompetitionDto,
   CompetitionVenueDto,
 } from '@/types/competitions'
+import { IRISH_TIME_ZONE } from '@/features/organisation/utils/hosting-location'
 import {
   dublinLocalToIso,
   endOfDublinDayIso,
+  endOfZonedDayIso,
   isoToDublinLocal,
+  isoToLocal,
+  localToIso,
 } from '@/utils/dublin-time'
 
 const { validation } = uiContent.competitionAdmin
@@ -23,7 +27,9 @@ export interface CompetitionFormValues {
   venueAddress: string
   /** Euro, as typed: `25` or `25.50`. */
   entryFee: string
-  /** `datetime-local` values read on an Irish clock. */
+  /** The hosting location. Empty until one is chosen, or the only open one is used. */
+  locationId: string
+  /** `datetime-local` values read on the hosting location's clock. */
   opensAt: string
   closesAt: string
   competitorLimit: string
@@ -52,10 +58,33 @@ export function emptyCompetitionForm(): CompetitionFormValues {
     venueName: '',
     venueAddress: '',
     entryFee: '',
+    locationId: '',
     opensAt: '',
     closesAt: '',
     competitorLimit: '',
   }
+}
+
+function zoneOf(timeZone: string | undefined): string {
+  return timeZone && timeZone !== '' ? timeZone : IRISH_TIME_ZONE
+}
+
+function clockToIso(local: string, timeZone: string): string | null {
+  return timeZone === IRISH_TIME_ZONE
+    ? dublinLocalToIso(local)
+    : localToIso(local, timeZone)
+}
+
+function clockFromIso(iso: string, timeZone: string): string {
+  return timeZone === IRISH_TIME_ZONE
+    ? isoToDublinLocal(iso)
+    : isoToLocal(iso, timeZone)
+}
+
+function endOfDay(day: string, timeZone: string): string | null {
+  return timeZone === IRISH_TIME_ZONE
+    ? endOfDublinDayIso(day)
+    : endOfZonedDayIso(day, timeZone)
 }
 
 export function toFormValues(
@@ -69,8 +98,15 @@ export function toFormValues(
     venueName: competition.venue?.venue ?? '',
     venueAddress: competition.venue?.address ?? '',
     entryFee: (competition.entryFeeCents / 100).toFixed(2),
-    opensAt: isoToDublinLocal(competition.registrationOpensAt),
-    closesAt: isoToDublinLocal(competition.registrationClosesAt),
+    locationId: competition.locationId ?? '',
+    opensAt: clockFromIso(
+      competition.registrationOpensAt,
+      zoneOf(competition.timeZone)
+    ),
+    closesAt: clockFromIso(
+      competition.registrationClosesAt,
+      zoneOf(competition.timeZone)
+    ),
     competitorLimit:
       competition.competitorLimit === null ||
       competition.competitorLimit === undefined
@@ -99,17 +135,20 @@ function slugError(slug: string): string | undefined {
   return SLUG.test(slug) ? undefined : validation.slugInvalid
 }
 
-function closesAtError(values: CompetitionFormValues): string | undefined {
-  const closes = dublinLocalToIso(values.closesAt)
+function closesAtError(
+  values: CompetitionFormValues,
+  timeZone: string
+): string | undefined {
+  const closes = clockToIso(values.closesAt, timeZone)
   if (closes === null) {
     return validation.closesAtRequired
   }
-  const opens = dublinLocalToIso(values.opensAt)
+  const opens = clockToIso(values.opensAt, timeZone)
   if (opens !== null && closes <= opens) {
     return validation.windowOrder
   }
-  const endOfDay = endOfDublinDayIso(values.date)
-  if (endOfDay !== null && closes > endOfDay) {
+  const dayEnd = endOfDay(values.date, timeZone)
+  if (dayEnd !== null && closes > dayEnd) {
     return validation.windowAfterDay
   }
   return undefined
@@ -117,7 +156,8 @@ function closesAtError(values: CompetitionFormValues): string | undefined {
 
 /** The same rules the API applies on save and on publish, so the organiser hears about them before sending. */
 export function validateCompetitionForm(
-  values: CompetitionFormValues
+  values: CompetitionFormValues,
+  timeZone: string = IRISH_TIME_ZONE
 ): CompetitionFormErrors {
   const name = values.name.trim()
   const limit = values.competitorLimit.trim()
@@ -148,11 +188,13 @@ export function validateCompetitionForm(
       parseEuroToCents(values.entryFee) === null
         ? validation.feeInvalid
         : undefined,
+    locationId:
+      values.locationId.trim() === '' ? validation.locationRequired : undefined,
     opensAt:
-      dublinLocalToIso(values.opensAt) === null
+      clockToIso(values.opensAt, timeZone) === null
         ? validation.opensAtRequired
         : undefined,
-    closesAt: closesAtError(values),
+    closesAt: closesAtError(values, timeZone),
     competitorLimit:
       limit !== '' && (!WHOLE.test(limit) || Number(limit) < 1)
         ? validation.limitInvalid
@@ -178,12 +220,14 @@ export function validateCompetitionForm(
 export function toCommand(
   values: CompetitionFormValues,
   divisions: readonly DivisionDto[],
-  existingVenue?: CompetitionVenueDto | null
+  existingVenue?: CompetitionVenueDto | null,
+  timeZone: string = IRISH_TIME_ZONE
 ): CompetitionCommand {
   const description = values.description.trim()
   const limit = values.competitorLimit.trim()
   return {
     slug: values.slug.trim(),
+    locationId: values.locationId.trim(),
     name: values.name.trim(),
     description: description === '' ? null : description,
     date: values.date,
@@ -195,8 +239,8 @@ export function toCommand(
         : {}),
     },
     entryFeeCents: parseEuroToCents(values.entryFee) ?? 0,
-    registrationOpensAt: dublinLocalToIso(values.opensAt) ?? '',
-    registrationClosesAt: dublinLocalToIso(values.closesAt) ?? '',
+    registrationOpensAt: clockToIso(values.opensAt, timeZone) ?? '',
+    registrationClosesAt: clockToIso(values.closesAt, timeZone) ?? '',
     competitorLimit: limit === '' ? null : Number(limit),
     divisions: [...divisions],
   }

@@ -115,7 +115,7 @@ export const SignUpsAwaitingPayment =
                     {row.division ? divisionLabel(row.division) : ''}
                   </td>
                   <td className={cellClass}>
-                    {formatEntryFee(row.amountCents)}
+                    {formatEntryFee(row.amountCents, row.currency)}
                   </td>
                   <td className={cellClass}>
                     {row.createdAt ? formatDate(row.createdAt) : ''}

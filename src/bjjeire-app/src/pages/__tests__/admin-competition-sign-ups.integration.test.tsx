@@ -119,6 +119,17 @@ describe('AdminCompetitionPage: sign-ups (FR-006, FR-007)', () => {
     expect(list.authorization[0]).toBe('Bearer organiser-token')
   })
 
+  // #9113
+  it('given a competition hosted in dollars, when the organiser opens its sign-ups, then the amount is in dollars', async () => {
+    seedAdminCompetition(published({ currency: 'USD' }))
+    seedAdminRegistrations(ID, [createAdminRegistration({ amountCents: 4500 })])
+    renderAdminCompetitionPage(ID)
+
+    expect(
+      await screen.findByTestId(CompetitionAdminSignUpsTestIds.ROW_STATUS)
+    ).toHaveTextContent('US$45.00')
+  })
+
   it('given no sign-ups, when the organiser opens the competition, then the list says so', async () => {
     seedAdminCompetition(published())
     seedAdminRegistrations(ID, [])

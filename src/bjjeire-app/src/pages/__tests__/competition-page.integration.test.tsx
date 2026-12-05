@@ -111,6 +111,29 @@ describe('CompetitionPage Integration (API + Query + UI)', () => {
     await waitFor(() => expect(document.title).toBe('BjjEire | BJJ Éire'))
   })
 
+  // #9111: a date that belongs to a non-Irish location is shown in that zone.
+  it('given a competition hosted in New York, when a visitor opens its page, then the window is labelled in that zone', async () => {
+    seedCompetition(
+      bjjeire({
+        timeZone: 'America/New_York',
+        registrationState: 'OPEN',
+      })
+    )
+    renderCompetitionPage('bjjeire')
+
+    expect(
+      await screen.findByTestId(CompetitionPageTestIds.WINDOW)
+    ).toHaveTextContent('1 June 2026, 05:00 to 20 June 2026, 16:00')
+    expect(screen.getByTestId(CompetitionPageTestIds.WINDOW)).toHaveTextContent(
+      'America/New_York'
+    )
+    expect(
+      screen.getByTestId(CompetitionPageTestIds.REGISTRATION_MESSAGE)
+    ).toHaveTextContent(
+      'Registration is open until 20 June 2026, 16:00 (America/New_York).'
+    )
+  })
+
   // #5003
   it('given registration has not opened, when a visitor opens the page, then it states when registration opens and offers no sign-up', async () => {
     seedCompetition(bjjeire({ registrationState: 'NOT_OPEN' }))

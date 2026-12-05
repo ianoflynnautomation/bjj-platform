@@ -99,6 +99,7 @@ export function createAdminRegistration(
     division: createDivision(),
     status: 'CONFIRMED',
     amountCents: 2500,
+    currency: 'EUR',
     paymentStatus: 'PAID',
     refundStatus: null,
     paymentUnconfirmed: false,

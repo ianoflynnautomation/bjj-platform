@@ -1,8 +1,8 @@
 ---
 feature: platform
 ssot: specs/features/platform.md
-database: none of its own (academy keys on BjjEireCompetitionRegistration; specs/database-contracts/bjjeire-competition-registration.md, account.md)
-api_package: com.bjjeire.api.web (FeatureFlag), com.bjjeire.api.competition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
+database: OrganisationSettings and Location (specs/database-contracts/organisation-settings.md, location.md); academy keys on BjjEireCompetitionRegistration; specs/database-contracts/bjjeire-competition-registration.md, account.md
+api_package: com.bjjeire.api.organisation, com.bjjeire.api.web (FeatureFlag), com.bjjeire.api.competition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
 spa: src/bjjeire-app/src/pages/DirectoryClosedPage.tsx, config/paths.ts (legacyRedirects), config/features.ts, components/layout/navigation, features/account/components/academy-picker.tsx, features/competitions (academy-name-field, useAcademySuggestions)
 acceptance: bjjeire-tests/specs/features/platform.md
 status: living
@@ -10,7 +10,7 @@ status: living
 
 # STC: Platform
 
-**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006, provisional; the epic and issues do not exist yet. The range continues for spec 005's later sub-records)
+**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4. Provisional until the issues exist. The range continues for spec 005's later sub-records)
 
 ## User intent
 
@@ -210,3 +210,51 @@ When the API handles a request,
 Then the structured log line carries `tenant`, the metrics-port Prometheus scrape labels HTTP metrics with that tenant, and the OpenTelemetry resource has `bjjeire.tenant`.
 
 **Owns**: T2 `TenantObservabilityIT`. The Grafana Organisation variable and the `tenant` alert labels live in `bjjeire-gitops`; they are not a test tier.
+
+### `#9110` — An owner adds a location (P1)
+
+Given an owner,
+When they add a location with a name, address, country, time zone and currency,
+Then it is listed and can be chosen when creating a competition or a product. The country is a real ISO 3166-1 alpha-2 code. A bad country, time zone or currency is 400. The same name again, ignoring case, is 409.
+
+**Owns**: T2 `LocationIT`. T4 smoke: the locations page. T6 smoke.
+
+### `#9111` — A date is shown in the location's time zone (P1)
+
+Given a location outside Ireland,
+When a visitor or the organiser views a competition day or a sign-up deadline that belongs to it,
+Then the instant is shown in that zone and labelled with the IANA id. Ireland stays labelled "Irish time".
+
+**Owns**: T2 `CompetitionLocationIT`. T4 smoke: the competition page and the competition form. T6 smoke.
+
+### `#9112` — Closing a location keeps its history and stops new sales (P1)
+
+Given a location with past records,
+When an owner closes it,
+Then new competitions and products there are refused, and the past records stay. A competition still to come, or a paid order not yet sent, refuses the close with `urn:bjjeire:location-in-use`.
+
+**Owns**: T2 `LocationIT`.
+
+### `#9113` — A competition belongs to its hosting location (P1)
+
+Given an owner creating a competition,
+When they choose the hosting location,
+Then the competition stores that location and uses its time zone and currency. A product does the same. A missing location is 400. A closed location is 409 `urn:bjjeire:location-closed`.
+
+**Owns**: T2 `CompetitionLocationIT`. T4 smoke: the competition form and the product form. T6 smoke.
+
+### `#9130` — The move loses nothing (P1)
+
+Given the records already stored,
+When the API starts,
+Then the counts of competitions, divisions, sign-ups, results, accounts, products and orders are unchanged, every location-owned row names the bootstrap location, and a second start changes nothing.
+
+**Owns**: T2 `OrganisationDataMoveIT`. T6 smoke.
+
+### `#9050` — A product belongs to one location, and a basket stays there (P1)
+
+Given Merch is on,
+When an owner publishes products,
+Then they appear on that organisation's shop and each names one location. A checkout whose products name two locations is 409 `urn:bjjeire:locations-differ`.
+
+**Owns**: T2 `OrderLocationIT`. T6 smoke.

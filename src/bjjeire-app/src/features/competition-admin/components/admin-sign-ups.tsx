@@ -157,7 +157,7 @@ export const AdminSignUps = function AdminSignUps({
                 >
                   <span className="font-semibold">{statuses[row.status]}</span>
                   <span className="block text-fg-subtle">
-                    {formatEntryFee(row.amountCents, 'EUR')}
+                    {formatEntryFee(row.amountCents, competition.currency)}
                     {row.paymentStatus &&
                       ` · ${copy.payments[row.paymentStatus]}`}
                   </span>

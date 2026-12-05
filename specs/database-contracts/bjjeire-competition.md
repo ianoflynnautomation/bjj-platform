@@ -17,14 +17,15 @@ The collection name stays `BjjEireCompetition`, and this file keeps its name, be
 | `id` | `_id` | ObjectId string | |
 | `version` | `version` | long | 0 on create, +1 on every organiser write (update, publish, cancel, finish, result). Each write filters on the version it was made from; a stale one is refused. Documents without it get 0 at startup (`MongoIndexInitializer.migrate`) |
 | `slug` | `slug` | string | **unique**; lowercase letters, digits and single hyphens; `admin` is reserved |
+| `locationId` | `locationId` | ObjectId string | **required** on a competition created through the API. The hosting location ([location.md](location.md)). The start-up move sets it on every row that lacks one. A new competition needs an `OPEN` location; a closed location is 409 `urn:bjjeire:location-closed`. An edit may keep the location the row already names |
 | `name` | `name` | string | required, ≤ 120 |
 | `description` | `description` | string | ≤ 4000 |
-| `date` | `date` | LocalDate | the competition day, read in `Europe/Dublin` |
+| `date` | `date` | LocalDate | the competition day, stored as a calendar date and shown in the hosting location's time zone. A row with no location is read in `Europe/Dublin` |
 | `venue` | `venue` | `Location` | shared type ([shared.md](shared.md)). `venue` (name) required, ≤ 100; `address` optional, ≤ 200; `coordinates` optional, but when sent a `[longitude, latitude]` pair in range (`competition.VenueValidator`). A range check cannot catch a swapped pair; the SPA never sends coordinates |
 | `entryFeeCents` | `entryFeeCents` | int | ≥ 0; fee per division sign-up |
-| `currency` | `currency` | string | always `"EUR"` |
-| `registrationOpensAt` | `registrationOpensAt` | Instant | inclusive |
-| `registrationClosesAt` | `registrationClosesAt` | Instant | exclusive; after `registrationOpensAt` and not after the end of `date` in Irish time (checked on publish and on every edit of a published competition) |
+| `currency` | `currency` | string | the hosting location's ISO 4217 code, copied when the competition is created or its location changes. The data move does not rewrite a currency already stored. The BJJ Éire location is `EUR` |
+| `registrationOpensAt` | `registrationOpensAt` | Instant | inclusive. An instant, independent of any one zone |
+| `registrationClosesAt` | `registrationClosesAt` | Instant | exclusive; after `registrationOpensAt` and not after the end of `date` in the hosting location's zone (checked on publish and on every edit of a published competition). The end of the day is the next midnight in that zone |
 | `competitorLimit` | `competitorLimit` | int \| null | ≥ 1; null = no limit |
 | `placesTaken` | `placesTaken` | int | active sign-ups. Changed only by atomic `$inc` (sign-up slice). An organiser edit updates named fields and never writes it |
 | `status` | `status` | enum | `DRAFT`, `PUBLISHED`, `CANCELLED`, `FINISHED` |

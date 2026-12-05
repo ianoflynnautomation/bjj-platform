@@ -1,11 +1,19 @@
 import { screen, waitFor, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { API_ROUTES } from '@/config/api-routes'
 import { uiContent } from '@/config/ui-content'
 import { CompetitionAdminTestIds } from '@/constants/competitionDataTestIds'
 import {
   createCompetition,
   createCompetitionSummary,
 } from '@/testing/factories/competition.factory'
+import {
+  createLocation,
+  createPaginatedLocations,
+} from '@/testing/factories/location.factory'
+import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 import {
   ADMIN_EDIT_PROBE,
   renderAdminCompetitionsPage,
@@ -169,6 +177,7 @@ describe('AdminCompetitionsPage', () => {
     expect(created.calls).toEqual([
       {
         slug: 'bjjeire',
+        locationId: 'bbbbbbbbbbbbbbbbbbbbbbbb',
         name: 'BjjEire',
         description: null,
         date: '2026-06-27',
@@ -189,6 +198,75 @@ describe('AdminCompetitionsPage', () => {
       },
     ])
     expect(created.authorization).toEqual(['Bearer organiser-token'])
+  })
+
+  // #9111, #9113: the competition belongs to the chosen location and its window is that zone.
+  it('given two locations, when the organiser hosts the competition in New York, then the close is that clock', async () => {
+    signedIn()
+    seedAdminCompetitions([])
+    const newYork = 'cccccccccccccccccccccccc'
+    server.use(
+      http.get(testApiUrl(`${API_ROUTES.organisationAdmin}/location`), () =>
+        HttpResponse.json(
+          createPaginatedLocations([
+            createLocation(),
+            createLocation({
+              id: newYork,
+              name: 'New York Open',
+              timeZone: 'America/New_York',
+              currency: 'USD',
+              address: {
+                street: '1 Main Street',
+                postcode: '10001',
+                city: 'New York',
+                region: 'NY',
+                country: 'US',
+              },
+            }),
+          ])
+        )
+      )
+    )
+    const created = seedCreate(command =>
+      createCompetition({ ...command, id: 'new-id', status: 'DRAFT' })
+    )
+    const { user } = renderAdminCompetitionsPage()
+
+    const location = await screen.findByLabelText(form.location)
+    await screen.findByRole('option', { name: 'New York Open' })
+    await user.selectOptions(location, 'New York Open')
+    const opens = 'Registration opens (America/New_York)'
+    const closes = 'Registration closes (America/New_York)'
+    await user.type(screen.getByLabelText(form.name), 'BjjEire')
+    await user.type(screen.getByLabelText(form.slug), 'bjjeire')
+    await user.type(screen.getByLabelText(form.date), '2026-06-15')
+    await user.type(screen.getByLabelText(form.venueName), 'National Arena')
+    await user.type(screen.getByLabelText(form.entryFee), '25')
+    await user.type(screen.getByLabelText(opens), '2026-06-01T08:00')
+    await user.type(screen.getByLabelText(closes), '2026-06-15T23:00')
+    await user.click(screen.getByRole('checkbox', { name: 'Gi' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Male' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Adult' }))
+    await user.click(screen.getByRole('checkbox', { name: 'White' }))
+    await user.type(
+      screen.getByLabelText(uiContent.competitionAdmin.divisions.weightClasses),
+      '-76 kg'
+    )
+    await user.click(screen.getByTestId(CompetitionAdminTestIds.GENERATE))
+    await user.click(
+      screen.getByRole('button', {
+        name: uiContent.competitionAdmin.create.submit,
+      })
+    )
+
+    expect(await screen.findByTestId(ADMIN_EDIT_PROBE)).toBeInTheDocument()
+    expect(created.calls[0]?.locationId).toBe(newYork)
+    expect(created.calls[0]?.registrationOpensAt).toBe(
+      '2026-06-01T12:00:00.000Z'
+    )
+    expect(created.calls[0]?.registrationClosesAt).toBe(
+      '2026-06-16T03:00:00.000Z'
+    )
   })
 
   it('given the API refuses the slug, when the organiser saves, then the reason is shown and they stay on the form', async () => {

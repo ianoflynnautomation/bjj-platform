@@ -66,6 +66,12 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/AdminAccountsPage')),
   },
   {
+    // Locations serve both parts, so they stay while either is on (#9110).
+    flag: ['Competitions', 'Merch'],
+    path: paths.adminLocations.path,
+    Component: lazyWithPreload(() => import('@/pages/AdminLocationsPage')),
+  },
+  {
     flag: 'Merch',
     path: paths.adminShop.path,
     Component: lazyWithPreload(() => import('@/pages/AdminShopPage')),

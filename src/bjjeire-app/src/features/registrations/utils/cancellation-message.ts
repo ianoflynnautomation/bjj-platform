@@ -23,12 +23,15 @@ export function cancelWarning(registration: RegistrationDto): string {
 }
 
 /** What the cancellation did about the money (#5027). */
-export function cancellationOutcome(outcome: CancellationDto): string {
+export function cancellationOutcome(
+  outcome: CancellationDto,
+  currency = 'EUR'
+): string {
   if (!outcome.refunded) {
     return mine.cancelledNoRefund
   }
   if (outcome.refundStatus === 'FAILED') {
     return mine.cancelledRefundPending
   }
-  return `${mine.cancelledRefundPrefix} ${formatEntryFee(outcome.refundAmountCents, 'EUR')} ${mine.cancelledRefundSuffix}`
+  return `${mine.cancelledRefundPrefix} ${formatEntryFee(outcome.refundAmountCents, currency)} ${mine.cancelledRefundSuffix}`
 }

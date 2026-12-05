@@ -46,11 +46,15 @@ interface CompetitionBase {
   id: string
   slug: string
   name: string
-  /** The competition day as `YYYY-MM-DD`, in Irish time. */
+  /** The competition day as `YYYY-MM-DD`, in the hosting location's time zone. */
   date: string
   venue?: CompetitionVenueDto | null
   entryFeeCents: number
   currency: string
+  /** The location the competition is hosted at. */
+  locationId?: string
+  /** IANA zone the day and the registration window are shown in. Absent means Irish time. */
+  timeZone?: string
   registrationOpensAt: string
   registrationClosesAt: string
   competitorLimit?: number | null
@@ -73,6 +77,7 @@ export interface CompetitionDto extends CompetitionBase {
 /** Body of create. Update sends the same plus `version`, and replaces the full division list. */
 export interface CompetitionCommand {
   slug: string
+  locationId: string
   name: string
   description?: string | null
   date: string

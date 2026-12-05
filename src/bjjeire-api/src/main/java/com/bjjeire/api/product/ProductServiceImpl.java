@@ -8,6 +8,8 @@ import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
 import com.bjjeire.api.common.UriService;
+import com.bjjeire.api.organisation.LocationGuard;
+import com.bjjeire.api.organisation.LocationGuard.HostingLocation;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.util.ArrayList;
@@ -50,6 +52,7 @@ public class ProductServiceImpl implements ProductService {
     private final ApiCache cache;
     private final UriService uriService;
     private final ProductPhotoStore photoStore;
+    private final LocationGuard locationGuard;
 
     @Override
     public PagedResponse<ProductSummaryDto> getPublished(PaginationRequest paginationRequest, String basePath) {
@@ -99,7 +102,9 @@ public class ProductServiceImpl implements ProductService {
                 product.getPriceCents(),
                 product.getStatus() == ProductStatus.PUBLISHED,
                 photos.isEmpty() ? null : photos.getFirst(),
-                available);
+                available,
+                product.getLocationId(),
+                product.getCurrency());
     }
 
     @Override
@@ -120,6 +125,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public AdminProductDto create(CreateProductCommand command) {
+        HostingLocation hosting = locationGuard.requireOpen(command.locationId());
         ProductRules.requireUniqueSizes(
                 command.sizes().stream().map(SizeStockDto::id).toList());
         List<ProductSize> sizes = ProductRules.ordered(command.sizes().stream()
@@ -131,6 +137,8 @@ public class ProductServiceImpl implements ProductService {
                 .toList());
         Product product = Product.builder()
                 .slug(command.slug())
+                .locationId(hosting.id())
+                .currency(hosting.currency())
                 .name(command.name().trim())
                 .kind(command.kind())
                 .description(command.description().trim())
@@ -157,6 +165,7 @@ public class ProductServiceImpl implements ProductService {
         if (existing == null) {
             return Optional.empty();
         }
+        HostingLocation hosting = locationGuard.requireUsable(command.locationId(), existing.getLocationId());
         List<String> photos = keptPhotos(existing, command.photos());
         List<ProductSize> sizes = mergeSizes(existing, command.sizes(), true);
         if (existing.getStatus() == ProductStatus.PUBLISHED) {
@@ -166,6 +175,8 @@ public class ProductServiceImpl implements ProductService {
 
         Update update = new Update()
                 .set("slug", command.slug())
+                .set("locationId", hosting.id())
+                .set("currency", hosting.currency())
                 .set("name", command.name().trim())
                 .set("kind", command.kind())
                 .set("description", command.description().trim())
@@ -194,6 +205,9 @@ public class ProductServiceImpl implements ProductService {
         }
         if (existing.getStatus() == ProductStatus.PUBLISHED) {
             return Optional.of(ProductMapper.toAdminDto(existing));
+        }
+        if (existing.getLocationId() != null) {
+            locationGuard.requireOpen(existing.getLocationId());
         }
         ProductRules.requirePublishable(existing.getPhotos(), existing.getSizes());
         // The check ran on a copy; the write requires a photo and a size too.
