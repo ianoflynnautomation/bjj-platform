@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.3.0...api-v2.4.0) (2026-12-05)
+
+
+### Features
+
+* pact broker ([#339](https://github.com/ianoflynnautomation/bjj-platform/issues/339)) ([61169f7](https://github.com/ianoflynnautomation/bjj-platform/commit/61169f7a2cadca77f8eac2efe6f09d87eae25906))
+
 ## [2.3.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.2.0...api-v2.3.0) (2026-12-05)
 
 
