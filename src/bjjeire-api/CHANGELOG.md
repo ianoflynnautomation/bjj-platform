@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.4.0...api-v2.5.0) (2026-12-05)
+
+
+### Features
+
+* add organisation locations ([#338](https://github.com/ianoflynnautomation/bjj-platform/issues/338)) ([42dd9e1](https://github.com/ianoflynnautomation/bjj-platform/commit/42dd9e1104af2cdbb6c2b797709eaab8c77fe2f9))
+
 ## [2.4.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.3.0...api-v2.4.0) (2026-12-05)
 
 
