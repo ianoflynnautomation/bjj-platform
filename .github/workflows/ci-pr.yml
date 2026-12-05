@@ -321,7 +321,8 @@ jobs:
           echo "::group::mvn verify -Ppact-provider"
           mvn --batch-mode --no-transfer-progress verify -Ppact-provider \
             -Dpact.broker.url=http://127.0.0.1:9293 \
-            -Dpact.provider.version="${GITHUB_SHA}"
+            -Dpact.provider.version="${GITHUB_SHA}" \
+            -Dpact.verifier.publishResults=true
           echo "::endgroup::"
           echo "::notice title=Pact provider::BjjEireApi satisfied the consumer pact"
       - name: Stop the Pact Broker

@@ -1,10 +1,20 @@
 import { PactV4, SpecificationVersion } from '@pact-foundation/pact'
 import path from 'node:path'
+import { env } from '@/config/env'
 
 /** SPA consumer. A later service that calls another service uses its own consumer name. */
 export const CONSUMER_NAME = 'BjjEireWeb'
 /** This API. A split service uses the name of that service as the provider. */
 export const PROVIDER_NAME = 'BjjEireApi'
+
+/**
+ * Bearer value the provider stub turns into a signed-in account holder.
+ * The account-auth stand-in in `pact-test-setup.ts` reads {@link pactAuth}.
+ */
+export const PACT_ACCOUNT_TOKEN = 'competitor-token'
+
+/** Token the mocked account session returns. Null means a guest: no Authorization header. */
+export const pactAuth: { token: string | null } = { token: null }
 
 export function createPact(): PactV4 {
   return new PactV4({
@@ -14,4 +24,25 @@ export function createPact(): PactV4 {
     spec: SpecificationVersion.SPECIFICATION_VERSION_V4,
     logLevel: 'warn',
   })
+}
+
+/**
+ * Runs one interaction through the SPA's API client, aimed at the Pact mock.
+ * The pact is then the request that client sends, not a hand-written fetch.
+ */
+export async function againstMock<T>(
+  mockServer: { url: string },
+  run: () => Promise<T>,
+  options?: { signedIn?: boolean }
+): Promise<T> {
+  const previousUrl = env.API_URL
+  const previousToken = pactAuth.token
+  env.API_URL = mockServer.url
+  pactAuth.token = options?.signedIn === true ? PACT_ACCOUNT_TOKEN : null
+  try {
+    return await run()
+  } finally {
+    env.API_URL = previousUrl
+    pactAuth.token = previousToken
+  }
 }

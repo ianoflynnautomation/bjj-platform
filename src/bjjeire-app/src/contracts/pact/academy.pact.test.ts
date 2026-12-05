@@ -1,7 +1,8 @@
 import { MatchersV3 } from '@pact-foundation/pact'
 import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
-import { createPact } from './pact-setup'
+import { getAcademySuggestions } from '@/features/competitions/api/get-academy-suggestions'
+import { againstMock, createPact } from './pact-setup'
 
 const { eachLike, string } = MatchersV3
 
@@ -22,12 +23,10 @@ describe('Pact - Academy suggestions consumer contract', () => {
         builder.jsonBody(eachLike({ name: string('Gym X') }))
       })
       .executeTest(async mockServer => {
-        const response = await fetch(
-          `${mockServer.url}${API_ROUTES.academySuggestions}?q=gy`
+        const body = await againstMock(mockServer, () =>
+          getAcademySuggestions('gy')
         )
-        expect(response.ok).toBe(true)
-        const body = (await response.json()) as { name: string }[]
-        expect(body[0].name).toBe('Gym X')
+        expect(body[0]?.name).toBe('Gym X')
       })
   })
 })

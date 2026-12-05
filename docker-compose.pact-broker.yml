@@ -10,7 +10,7 @@
 # so the links the broker returns point at the runner. Host port 9293 avoids
 # 9292, which is often already taken.
 
-name: bjjeire-pact
+name: bjj-platform-pact
 
 services:
   pact-db:
@@ -19,6 +19,8 @@ services:
       POSTGRES_USER: pact
       POSTGRES_PASSWORD: ${PACT_BROKER_PASSWORD:-pact}
       POSTGRES_DB: pact
+    volumes:
+      - pact_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pact -d pact"]
       interval: 5s
@@ -41,9 +43,18 @@ services:
       PACT_BROKER_PUBLIC_HEARTBEAT: "true"
       PACT_BROKER_LOG_LEVEL: WARN
     healthcheck:
-      # 127.0.0.1, not localhost: wget tries ::1 first, and Puma listens on IPv4.
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9292/diagnostic/status/heartbeat"]
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "--spider",
+          "http://127.0.0.1:9292/diagnostic/status/heartbeat",
+        ]
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 15s
+
+volumes:
+  pact_pgdata:

@@ -48,6 +48,9 @@ import org.springframework.boot.test.web.server.LocalServerPort;
  * Replays pacts from the Pact Broker against this API. Excluded from the default Failsafe run. CI publishes the SPA
  * pact, then runs this with {@code -Ppact-provider}. The provider name is this service. A later service uses its own
  * {@code @Provider} and the same broker (ADR-0027).
+ *
+ * <p>The provider is this process: the real API, on a random port, with MongoDB from the shared Testcontainers replica
+ * set. The broker is not started here. Compose owns it, and this test only reads the pacts it holds.
  */
 @Provider("BjjEireApi")
 @PactBroker
