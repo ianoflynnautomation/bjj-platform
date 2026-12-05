@@ -5,7 +5,6 @@ import com.bjjeire.api.account.AccountService;
 import com.bjjeire.api.account.SignUpProfile;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditInfoProvider;
-import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.competition.CompetitionDto;
 import com.bjjeire.api.competition.CompetitionService;
 import com.bjjeire.api.competition.DivisionDto;
@@ -60,7 +59,6 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final PaymentGateway paymentGateway;
     private final RegistrationSupport support;
     private final AuditInfoProvider auditInfoProvider;
-    private final ApiCache cache;
     private final Clock clock;
     private final Duration hold;
     private final String siteUrl;
@@ -73,7 +71,6 @@ public class RegistrationServiceImpl implements RegistrationService {
             PaymentGateway paymentGateway,
             RegistrationSupport support,
             AuditInfoProvider auditInfoProvider,
-            ApiCache cache,
             Clock clock,
             BjjEireProperties properties,
             RegistrationMetrics metrics) {
@@ -83,7 +80,6 @@ public class RegistrationServiceImpl implements RegistrationService {
         this.paymentGateway = paymentGateway;
         this.support = support;
         this.auditInfoProvider = auditInfoProvider;
-        this.cache = cache;
         this.clock = clock;
         this.hold = properties.registration().hold();
         this.siteUrl = properties.publicSiteUrl();
@@ -255,8 +251,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     public List<DivisionCompetitorsDto> getListedCompetitors(String competitionId) {
         CompetitionDto competition =
                 competitionService.getPublicById(competitionId).orElseThrow(ApiProblems::notFound);
-        return cache.getOrCreate(
-                ApiCache.COMPETITIONS_TAG, "Competition_Competitors_" + competitionId, () -> listed(competition));
+        return listed(competition);
     }
 
     private List<DivisionCompetitorsDto> listed(CompetitionDto competition) {

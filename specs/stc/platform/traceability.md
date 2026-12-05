@@ -48,4 +48,9 @@ Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 | `#9142` | T4 SPA | `pages/__tests__/configuration-error.integration.test.tsx` | `bootstrap.tsx`, `pages/ConfigurationErrorPage.tsx` |
 | `#9163` | T6 (owner) | `bjjeire-tests/specs/features/platform.md` (planned) | `App.tsx`, `pages/UnavailablePage.tsx` |
 | `#9163` | T4 SPA | `__tests__/app-routes.integration.test.tsx` (home and unknown addresses; the behaviour change of `#9008`) | `App.tsx`, `config/paths.ts` |
+| `#9150` | T2 IT (owner) | `registration/HoldSweepLockIT.java` | `config/SchedulerLockConfig`, `registration/HoldSweep` and the other four sweeps |
+| `#9150` | T1 | `config/ScheduledWorkLockTest.java` | every `@Scheduled` method |
+| `#9151` | T1 (owner, allow-list) | `common/PublicCacheCallerTest.java` | `common/ApiCache`; public callers `competition/CompetitionServiceImpl`, `competition/ResultServiceImpl`, `competition/AcademySuggestionServiceImpl`, `product/ProductServiceImpl` |
+| `#9151` | T2 IT | `registration/FreshPrivateReadIT.java`, `order/FreshOrderReadIT.java` | admin and account reads of sign-ups and orders |
+| `#9152` | T2 IT (owner) | `config/TenantObservabilityIT.java` | `config/TenantObservability`, `application.yml` (`bjjeire.tenant`, structured log field, `otel.resource.attributes`) |
 | `#9001`–`#9003`, `#9005`–`#9010`, `#9012`, `#9013` | T6 | `bjjeire-tests/specs/features/platform.md` (planned) | running images |

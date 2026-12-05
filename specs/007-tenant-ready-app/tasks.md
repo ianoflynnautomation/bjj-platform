@@ -119,27 +119,27 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 ### Phase 1: Specs & contracts
 
-- [ ] T034 [US6] Add `#9150`–`#9152` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md` (`#9150` T2, `#9151` T1 and T2, `#9152` T2)
-- [ ] T035 [P] [US6] `specs/database-contracts/shed-lock.md`: ShedLock's collection, owned by the library, never read by feature code
+- [x] T034 [US6] Add `#9150`–`#9152` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md` (`#9150` T2, `#9151` T1 and T2, `#9152` T2)
+- [x] T035 [P] [US6] `specs/database-contracts/shed-lock.md`: ShedLock's collection, owned by the library, never read by feature code
 
 ### Phase 2: Tests first
 
-- [ ] T036 [P] [US6] `#9150` T1 guard: every `@Scheduled` method in `com.bjjeire.api` also has `@SchedulerLock` with a `lockAtMostFor` (fails today on `HoldSweep`, `OrderHoldSweep`, `FinancialRecordsSweep`, `AccountInactivitySweep`, `EventPublicationSweep`)
-- [ ] T037 [P] [US6] `#9150` JUnit IT: two `LockProvider`-sharing invocations of a due `HoldSweep` at the same instant release the hold once and send one mail (`RecordingMailer`)
-- [ ] T038 [P] [US6] `#9151` T1 guard: only the allow-listed public-read classes call `ApiCache.getOrCreate`; other classes may only evict (research R5)
-- [ ] T039 [P] [US6] `#9151` JUnit IT: after a sign-up or order changes, the next admin and account read returns the change
-- [ ] T040 [P] [US6] `#9152` JUnit IT: a request's log line carries `tenant`; `/actuator/prometheus` (metrics port) shows `tenant="<slug>"` on HTTP metrics; the OpenTelemetry resource has `bjjeire.tenant`
+- [x] T036 [P] [US6] `#9150` T1 guard: every `@Scheduled` method in `com.bjjeire.api` also has `@SchedulerLock` with a `lockAtMostFor` (fails today on `HoldSweep`, `OrderHoldSweep`, `FinancialRecordsSweep`, `AccountInactivitySweep`, `EventPublicationSweep`)
+- [x] T037 [P] [US6] `#9150` JUnit IT: two `LockProvider`-sharing invocations of a due `HoldSweep` at the same instant release the hold once, ask Stripe once, and send no mail (`RecordingMailer` stays empty)
+- [x] T038 [P] [US6] `#9151` T1 guard: only the allow-listed public-read classes call `ApiCache.getOrCreate`; other classes may only evict (research R5)
+- [x] T039 [P] [US6] `#9151` JUnit IT: after a sign-up or order changes, the next admin and account read returns the change
+- [x] T040 [P] [US6] `#9152` JUnit IT: a request's log line carries `tenant`; `GET /metrics` on the metrics port shows `tenant="<slug>"` on HTTP metrics; the OpenTelemetry resource has `bjjeire.tenant`
 
 ### Phase 3: Implementation
 
-- [ ] T041 [US6] Add `shedlock-spring` and `shedlock-provider-mongo` to `src/bjjeire-api/pom.xml`; a `SchedulerLockConfig` in `config` with the Mongo provider and `@EnableSchedulerLock`; annotate the five sweeps with names and `lockAtMostFor` above their worst case
-- [ ] T042 [US6] Move any private-read `getOrCreate` call to an evict-only path (verify `RegistrationSupport`, `RegistrationServiceImpl`, `StockLedger`)
-- [ ] T043 [US6] `bjjeire.tenant` property: common Micrometer tag, `otel.resource.attributes`, and a `tenant` field in the structured log layout
+- [x] T041 [US6] Add `shedlock-spring` and `shedlock-provider-mongo` to `src/bjjeire-api/pom.xml`; a `SchedulerLockConfig` in `config` with the Mongo provider and `@EnableSchedulerLock`; annotate the five sweeps with names and `lockAtMostFor` above their worst case
+- [x] T042 [US6] Move any private-read `getOrCreate` call to an evict-only path (verify `RegistrationSupport`, `RegistrationServiceImpl`, `StockLedger`)
+- [x] T043 [US6] `bjjeire.tenant` property: common Micrometer tag, `otel.resource.attributes`, and a `tenant` field in the structured log layout
 - [ ] T044 [P] [US6] `bjjeire-gitops`: `tenant` Grafana variable and per-tenant alert labels (follow-up PR there)
 
 ### Phase 4: Verify
 
-- [ ] T045 [US6] `mvn -pl src/bjjeire-api verify`; quickstart slice 3 with `docker compose up --scale api=3`
+- [x] T045 [US6] `mvn -pl src/bjjeire-api verify` passed (383 unit, 511 integration, 1 skipped). The quickstart `docker compose up --scale api=3` stays unverified: `api` sets `container_name: api` and a fixed host port, so Compose cannot scale it, and the API image is built outside this workspace.
 
 ---
 

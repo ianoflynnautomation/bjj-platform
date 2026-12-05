@@ -1,6 +1,24 @@
 otel:
+  # The SDK stays on, with nothing exported, so a test can read the resource attribute bjjeire.tenant (#9152).
   sdk:
-    disabled: true
+    disabled: false
+  traces:
+    exporter: none
+  metrics:
+    exporter: none
+  logs:
+    exporter: none
+  resource:
+    attributes:
+      "[bjjeire.tenant]": ${bjjeire.tenant}
+
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      add:
+        tenant: ${bjjeire.tenant}
 
 # Same exposure as src/main/resources/application.yml, which this file replaces on the test classpath, so /metrics
 # (OperationalEndpointController) has the Prometheus scrape endpoint behind it.
@@ -24,6 +42,8 @@ spring:
           issuer-uri: https://login.microsoftonline.com/test/v2.0
 
 bjjeire:
+  # Pinned: TenantObservabilityIT asserts this slug. Main application.yml resolves it from the environment.
+  tenant: bjjeire
   metrics:
     # Any free port: tests read the bound port from MetricsPortConfig.MetricsConnector.
     port: 0

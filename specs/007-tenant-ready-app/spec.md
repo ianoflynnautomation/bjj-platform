@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Slices 1 and 2 shipped — living specs: [specs/features/competitions.md](../features/competitions.md) (`#9160`–`#9162`) and [specs/features/platform.md](../features/platform.md) (`#9140`–`#9142`, `#9163`). Slices 3–6 remain draft. Sub-record 007 of the umbrella [specs/005-bjj-gym-platform/](../005-bjj-gym-platform/spec.md): FR-021, FR-022, FR-023, FR-025, FR-050, the identity half of FR-061, and Story 6 (`#9050`, `#9051`). Gated on [ADR-0021](../../docs/adr/0021-control-plane-second-deployable.md) to [ADR-0026](../../docs/adr/0026-runtime-spa-config-and-tenant-branding.md) and constitution amendment 1.5.0, all accepted. Ships to BJJ Éire, still the only organisation, on the EU estate.
+**Status**: Slices 1–3 shipped — living specs: [specs/features/competitions.md](../features/competitions.md) (`#9160`–`#9162`) and [specs/features/platform.md](../features/platform.md) (`#9140`–`#9142`, `#9163`, `#9150`–`#9152`). Slices 4–6 remain draft. Sub-record 007 of the umbrella [specs/005-bjj-gym-platform/](../005-bjj-gym-platform/spec.md): FR-021, FR-022, FR-023, FR-025, FR-050, the identity half of FR-061, and Story 6 (`#9050`, `#9051`). Gated on [ADR-0021](../../docs/adr/0021-control-plane-second-deployable.md) to [ADR-0026](../../docs/adr/0026-runtime-spa-config-and-tenant-branding.md) and constitution amendment 1.5.0, all accepted. Ships to BJJ Éire, still the only organisation, on the EU estate.
 
 **Input**: User description: none given with the command. This is the next step named by the umbrella plan (`specs/005-bjj-gym-platform/plan.md`, § Delivery: "007 Tenant-ready app: runtime config; staff issuer and roles; locations; Stripe Connect for existing competitions and merch; ShedLock; cache rules; tenant observability; `bjjeirecompetition` → `competition`; BJJ Éire migrated as organisation #1").
 
@@ -136,11 +136,11 @@ Scheduled work (releasing expired holds, sweeping unpaid orders, removing inacti
 
 **Why this priority**: These faults are invisible with one organisation and one copy, and harmful at scale: a membership charged twice, a stock count minutes out of date.
 
-**Independent Test**: Run several copies at once. Each scheduled job's effect happens once (one email, one release of a hold). Change stock or a sign-up: the change is visible on the next read from any copy.
+**Independent Test**: Run several copies at once. Each scheduled job's effect happens once (one release of a lapsed hold, and one Stripe lookup). The hold sweep sends no mail. Change stock or a sign-up: the change is visible on the next read from any copy.
 
 **Acceptance Scenarios**:
 
-1. **`#9150`**: **Given** several copies of the app running, **When** a scheduled job falls due (for example, releasing an expired sign-up hold), **Then** its effect happens exactly once: one release, one email, no duplicate
+1. **`#9150`**: **Given** several copies of the app running, **When** a scheduled job falls due (for example, releasing an expired sign-up hold), **Then** its effect happens exactly once: one release and one Stripe lookup. The hold sweep sends no mail; the place is given back. A job that does send mail sends it from the one copy that runs
 2. **`#9151`**: **Given** private or live data (a sign-up, an order, stock, an account), **When** it changes, **Then** the next read from any copy shows the change; only public listings may be served from a short-lived copy, as today
 3. **`#9152`**: **Given** an organisation's environment, **When** it is slow or failing, **Then** the operator sees that organisation's errors and response times on their own, and no other organisation's figures change
 

@@ -186,3 +186,27 @@ When a visitor opens the home address or an unknown address,
 Then they see `/unavailable`, which only says the site is unavailable. `/about` is an unknown address. The menu, the site map and the closure page do not offer About.
 
 **Owns**: T6 acceptance. The changed `#9008` route cases stay on that issue's T4 test.
+
+### `#9150` — A scheduled job takes effect once (P2)
+
+Given several copies of the app,
+When a scheduled job falls due (a lapsed sign-up hold),
+Then the hold is released once and the job's body runs once. Every `@Scheduled` method carries `@SchedulerLock` with `lockAtMostFor`. The hold sweep does not send a mail.
+
+**Owns**: T2 `HoldSweepLockIT`. T1 guard: `ScheduledWorkLockTest`.
+
+### `#9151` — Private and live reads are not cached (P2)
+
+Given a sign-up or an order,
+When it changes,
+Then the next admin read and the next account read return the change. Only the public-listing classes call `ApiCache.getOrCreate`.
+
+**Owns**: T1 `PublicCacheCallerTest` (the allow-list). T2 `FreshPrivateReadIT` and `FreshOrderReadIT` (the read after a write).
+
+### `#9152` — Each organisation's signals stand alone (P2)
+
+Given the organisation's slug,
+When the API handles a request,
+Then the structured log line carries `tenant`, the metrics-port Prometheus scrape labels HTTP metrics with that tenant, and the OpenTelemetry resource has `bjjeire.tenant`.
+
+**Owns**: T2 `TenantObservabilityIT`. The Grafana variable is an operator follow-up, not a tier.

@@ -2,12 +2,13 @@ package com.bjjeire.api.order;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
  * Fallback for a missed {@code checkout.session.expired} event (FR-011): ends lapsed unpaid holds and gives their stock
- * back. Safe on several pods at once, because each order is expired by a guarded single-document update.
+ * back. One copy runs the sweep at a time. Each order is still expired by a guarded single-document update.
  */
 @Slf4j
 @Component
@@ -18,6 +19,7 @@ public class OrderHoldSweep {
     @Scheduled(
             initialDelayString = "${bjjeire.order.hold-sweep-initial-delay:PT1M}",
             fixedDelayString = "${bjjeire.order.hold-sweep-interval:PT1M}")
+    @SchedulerLock(name = "orderHoldSweep", lockAtMostFor = "PT15M")
     public void sweep() {
         try {
             int expired = orderService.expireLapsedHolds();

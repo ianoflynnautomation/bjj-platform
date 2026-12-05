@@ -41,6 +41,7 @@
         <microsoft-graph.version>6.74.0</microsoft-graph.version>
         <okhttp.version>5.5.1</okhttp.version>
         <stripe-java.version>34.2.0</stripe-java.version>
+        <shedlock.version>7.11.0</shedlock.version>
     </properties>
 
     <dependencies>
@@ -108,6 +109,17 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>${springdoc.version}</version>
+        </dependency>
+        <!-- One copy runs each scheduled job (#9150). The lock documents live in shedLock. -->
+        <dependency>
+            <groupId>net.javacrumbs.shedlock</groupId>
+            <artifactId>shedlock-spring</artifactId>
+            <version>${shedlock.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.javacrumbs.shedlock</groupId>
+            <artifactId>shedlock-provider-mongo</artifactId>
+            <version>${shedlock.version}</version>
         </dependency>
         <dependency>
             <groupId>io.nayuki</groupId>

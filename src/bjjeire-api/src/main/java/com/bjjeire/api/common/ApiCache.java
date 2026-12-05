@@ -12,9 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * Per-replica read cache. A write evicts entries only on the replica that handled it. Other replicas keep serving the
- * previous value until the region expires: five minutes, or 30 seconds for {@link #MERCH_TAG}. That window is the
- * read-your-writes guarantee across the deployment.
+ * Per-replica cache of public listings: the upcoming competitions list, a published competition, results and the
+ * leaderboard, academy suggestions, and the merch catalogue. Sign-ups, orders, stock and accounts are read from the
+ * database every time. A write evicts entries only on the replica that handled it. Other replicas keep serving a public
+ * listing until the region expires: five minutes, or 30 seconds for {@link #MERCH_TAG}.
  */
 @Component
 public class ApiCache {

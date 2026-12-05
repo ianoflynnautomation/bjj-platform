@@ -3,6 +3,7 @@ package com.bjjeire.api.registration;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -12,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Removes payment and refund records six years after the competitor deleted their account (FR-013). Leaves the
- * anonymised sign-up, its division and any medal. Uses {@code ix_registration_financialRecordsExpireAt}; one update, so
- * it is safe on several pods at once.
+ * anonymised sign-up, its division and any medal. Uses {@code ix_registration_financialRecordsExpireAt}. One copy runs
+ * the sweep at a time. The update is also safe if the lock expires and a second copy starts.
  */
 @Slf4j
 @Component
@@ -25,12 +26,14 @@ public class FinancialRecordsSweep {
     /**
      * Removes the payment records whose retention has ended.
      *
-     * @return how many sign-ups lost their payment records in this run
+     * @return how many sign-ups lost their payment records in this run. ShedLock cannot lock a method that returns a
+     *     primitive, because a skipped run has no value to return
      */
     @Scheduled(
             initialDelayString = "${bjjeire.registration.retention-sweep-initial-delay:PT10M}",
             fixedDelayString = "${bjjeire.registration.retention-sweep-interval:PT24H}")
-    public int sweep() {
+    @SchedulerLock(name = "financialRecordsSweep", lockAtMostFor = "PT30M")
+    public Integer sweep() {
         try {
             long removed = mongoTemplate
                     .updateMulti(

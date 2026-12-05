@@ -34,6 +34,8 @@ relying on the alerts.
 off every `HTTPRoute` and gateway listener. `web/OperationalEndpointIT`
 proves the API port refuses `/metrics`.
 
+Every series also carries `tenant`, the organisation slug.
+
 | Prometheus name | Counts | Code |
 |---|---|---|
 | `registration_signup_started_total` | sign-ups that took a place and went to Stripe Checkout | `RegistrationServiceImpl.create` |

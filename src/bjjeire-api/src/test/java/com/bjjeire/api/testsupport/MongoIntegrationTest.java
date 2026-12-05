@@ -137,6 +137,8 @@ public abstract class MongoIntegrationTest {
         for (String tag : List.of(ApiCache.COMPETITIONS_TAG, ApiCache.MERCH_TAG)) {
             apiCache.removeByTag(tag);
         }
+        // ShedLock's collection. Feature code never reads it. A lock left by one test must not skip the next sweep.
+        mongoTemplate.dropCollection("shedLock");
         identityDirectory.reset();
         paymentGateway.reset();
         shopPaymentGateway.reset();
