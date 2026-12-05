@@ -189,7 +189,9 @@ flowchart LR
 
 - **OpenAPI** is produced by an integration test (`OpenApiContractIT`) against
   springdoc, so the published spec is the one the running app actually serves.
-- **Pact** is the consumer contract the SPA asserts against.
+- **Pact** is the consumer contract the SPA asserts against. Verification
+  reads a Pact Broker container ([ADR-0027](adr/0027-pact-broker-for-contract-verification.md)).
+  A later service uses the same broker under its own provider name.
 - Both are pushed to `ghcr.io/<owner>/bjj-platform-openapi-contract` and
   `bjj-platform-web-pacts`, tagged `<sha>`, `main`, and `latest`.
 - A breaking OpenAPI change blocks the PR *and* blocks publish on main.

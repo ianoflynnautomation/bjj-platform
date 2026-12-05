@@ -76,7 +76,7 @@ const { user } = renderWithProviders(<ShopPage />, {
 ### What each command runs
 - `mvn -pl src/bjjeire-api test` runs `*Test` only. Surefire excludes `*IT`
 - `mvn verify` adds `*IT` through Failsafe and needs Docker
-- `PactProviderVerificationIT` runs only with `-Ppact-provider`
+- `PactProviderVerificationIT` runs only with `-Ppact-provider`. It reads the Pact Broker, not a folder of JSON (ADR-0027)
 
 ### Naming
 - Class: `{ClassUnderTest}Test`, `{ClassUnderTest}IT`, or `{Area}IT`

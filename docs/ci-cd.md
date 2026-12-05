@@ -136,7 +136,7 @@ sequenceDiagram
         PR->>PR: Breaking gate and SPA typecheck, side by side
     and
         PR->>SPA: test:pact when frontend or java_api matches
-        SPA-->>API: Hand over the consumer pact
+        SPA-->>API: Publish the pact to the broker
         API-->>PR: Return provider verification
     and
         PR->>SPA: Typecheck, lint, Vitest, vite build, and browser tests when frontend matches
@@ -229,7 +229,7 @@ flowchart TD
 | `frontend_unit` | `frontend` | Vitest unit project, JUnit XML uploaded as `frontend-vitest-unit`. |
 | `frontend_integration` | `frontend` | Vitest integration project, JUnit XML uploaded as `frontend-vitest-integration`. |
 | `frontend_pact` | `frontend` or `java_api` | `npm run test:pact`. Pact JSON uploaded as `frontend-pact`. An API-only change still produces the current SPA pact so the provider can replay it. |
-| `verify_pact_provider` | after `frontend_pact` succeeds | `mvn verify -Ppact-provider`. Replays the pact against the API. |
+| `verify_pact_provider` | after `frontend_pact` succeeds | Starts the Pact Broker, publishes the pact, then `mvn verify -Ppact-provider`. |
 | `frontend_build` | `frontend` | `vite build`. `SERVICES_API_HTTPS_0` is set because the Vite config reads it. |
 | `test_frontend_browser` | `frontend` | Vitest browser-mode in the Playwright container. Uploads traces/screenshots **only on failure**. |
 | `compose_smoke` | `compose` or label | Brings up the full stack via Compose, seeds it, and runs `@smoke` from `bjjeire-tests` across `api` and `chromium-desktop`, 2 shards each. `fail-on-flaky: true`. |
@@ -284,7 +284,7 @@ sequenceDiagram
         CI->>API: OpenApiContractIT when java_api or frontend matches
         API-->>CI: Return openapi-v1.json
         CI->>SPA: test:pact, started with the OpenAPI export
-        SPA-->>API: Hand over the consumer pact
+        SPA-->>API: Publish the pact to the broker
         API-->>CI: Return provider verification
         CI->>GHCR: Breaking gate, then publish both contracts
         GHCR-->>CI: Tag sha, main, and latest

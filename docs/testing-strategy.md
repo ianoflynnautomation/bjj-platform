@@ -116,7 +116,7 @@ The tier matrix and the decision table are in the Agent entry above. These are t
 
 ADOPT WHEN, not during an ordinary feature:
 
-- Check MSW against the served OpenAPI when a DTO churns more than once in a series. Pact stays the consumer intent. No Pact Broker until a second consumer exists. See [contract-testing.md](contract-testing.md).
+- Check MSW against the served OpenAPI when a DTO churns more than once in a series. Pact stays the consumer intent. Publish it to the Pact Broker and verify the provider from there, including a later service. See [contract-testing.md](contract-testing.md) and [ADR-0027](adr/0027-pact-broker-for-contract-verification.md).
 - Add jqwik or fast-check when changing pricing, GeoJSON order, or pagination clamp. Keep the named examples. Do not add the dependency before the first property.
 - A red CI job is a code bug, a spec change, selector drift, or a flake. Fix that one. Do not auto-merge, skip, quarantine, retry T1 or T3, or weaken Pact or the OpenAPI gates.
 
