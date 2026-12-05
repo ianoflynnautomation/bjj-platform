@@ -6,6 +6,7 @@ import com.bjjeire.api.competition.AcademyNames;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
+import com.bjjeire.api.organisation.OrganisationLocation;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
@@ -22,6 +23,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
 import org.springframework.data.mongodb.core.index.PartialIndexFilter;
+import org.springframework.data.mongodb.core.query.Collation;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
@@ -63,6 +65,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
     }
 
     private void ensureIndexes() {
+        ensureLocationIndexes();
         ensureCompetitionIndexes();
         ensureProductIndexes();
         ensureOrderIndexes();
@@ -318,6 +321,16 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .on("expiresAt", Sort.Direction.ASC)
                         .named("ttl_orderStripeEvent_expiresAt")
                         .expire(EXPIRE_AT_STORED_DATE));
+    }
+
+    private void ensureLocationIndexes() {
+        ensure(
+                OrganisationLocation.ENTITY_NAME,
+                new Index()
+                        .on("name", Sort.Direction.ASC)
+                        .named("ux_location_name")
+                        .unique()
+                        .collation(Collation.of("en").strength(Collation.ComparisonLevel.secondary())));
     }
 
     private void ensureCompetitionIndexes() {

@@ -69,6 +69,47 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/organisation/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The organisation's settings, including its payment mode */
+    get: operations['getOrganisationForAdmin']
+    /**
+     * Update the organisation's public details
+     * @description Changes the name, logo, favicon and contact email. The slug and the payment mode stay as they are. A logo or favicon must be an https address. Send the version from the last read; a missing version is 400, and a stale one is 409: reload and retry.
+     */
+    put: operations['updateOrganisation']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/organisation/admin/location/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Replace a location
+     * @description Send the full location and the version from the last read. A missing version is 400, and a stale one is 409. A closed location can be edited; it stays closed until it is not.
+     */
+    put: operations['updateLocation']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/order/admin/settings': {
     parameters: {
       query?: never
@@ -323,6 +364,47 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/organisation/admin/location': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List the organisation's locations, open and closed */
+    get: operations['listLocations']
+    put?: never
+    /**
+     * Add a location
+     * @description The name is unique for this organisation, ignoring case. A country that is not an ISO 3166-1 alpha-2 code, a time zone that is not an IANA id, or a currency that is not ISO 4217 is 400. The same name again is 409. Not safe to retry: a second create with a new name inserts again.
+     */
+    post: operations['createLocation']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/organisation/admin/location/{id}/close': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Close a location
+     * @description Past competitions and orders stay. A competition still to come, or a paid order that has not been sent, is 409 location-in-use. Closing a location that is already closed is 409. A stale version is 409.
+     */
+    post: operations['closeLocation']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/order': {
     parameters: {
       query?: never
@@ -392,7 +474,7 @@ export interface paths {
     }
     /**
      * List upcoming competitions
-     * @description Published competitions whose day has not passed in Ireland (Europe/Dublin), earliest day then name. Drafts, finished and cancelled competitions are never listed; their pages stay reachable by slug.
+     * @description Published competitions whose day has not passed in the hosting location's time zone, earliest day then name. Drafts, finished and cancelled competitions are never listed; their pages stay reachable by slug.
      */
     get: operations['listCompetitions']
     put?: never
@@ -527,6 +609,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/health': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['health']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/registration/me': {
     parameters: {
       query?: never
@@ -607,6 +705,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/organisation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The organisation's public name, logo and the currency of its default location */
+    get: operations['getOrganisation']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/order/delivery': {
     parameters: {
       query?: never
@@ -679,6 +794,26 @@ export interface paths {
      * @description awaitingDispatch is the total of status=CONFIRMED (paid, not yet sent); unsettledRefunds is the total of refundStatus=PENDING&refundStatus=FAILED. Zero when nothing waits.
      */
     get: operations['getOrderSummary']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/order/admin/dashboard': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Sales and stock for a period
+     * @description Orders paid in the period, the money they took (delivery included), refunds completed in it and the net; units and money per product and size, best sellers first; and the stock left of every product size, with sizes at or below lowStockLevel marked low and none left marked soldOut. Periods are whole Irish days ending today; TODAY when none is given. CUSTOM needs from and to (ISO dates, to included); without both, with from after to, or outside 2000-01-01 to today, it is 400. An order counts when it was paid and its refund when the refund completed, as the orders list shows them.
+     */
+    get: operations['getDashboard']
     put?: never
     post?: never
     delete?: never
@@ -916,6 +1051,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/competition/academies': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Suggest academy names
+     * @description Up to 10 academy names already shown on confirmed sign-ups whose name contains q, with case, spacing and accents ignored. Ordered by number of confirmed sign-ups, then name. Names only, never who uses them, and never a name held only on a private profile. q must be 2 to 40 characters after trimming. Cached for up to five minutes.
+     */
+    get: operations['suggestAcademies']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/account/orders': {
     parameters: {
       query?: never
@@ -956,6 +1111,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/account/me/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Download your data
+     * @description Everything BJJ Éire holds about you, as one JSON file named bjjeire-account-data.json: your details, competitor details, every competition sign-up with its payment, refund and medal, and every merch order linked to your account. Nothing about anyone else, and no payment provider ids; BJJ Éire never holds card details. Each download is recorded. Five downloads an hour; past that 429 rate-limit-exceeded with Retry-After.
+     */
+    get: operations['exportOwnData']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/account/me/competitions': {
     parameters: {
       query?: never
@@ -965,26 +1140,6 @@ export interface paths {
     }
     /** Get your medal totals and the competitions you entered */
     get: operations['getOwnHistory']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/order/admin/dashboard': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Sales and stock for a period
-     * @description Orders paid in the period, the money they took (delivery included), refunds completed in it and the net; units and money per product and size, best sellers first; and the stock left of every product size, with sizes at or below lowStockLevel marked low and none left marked soldOut. Periods are whole Irish days ending today; TODAY when none is given. CUSTOM needs from and to (ISO dates, to included); without both, with from after to, or outside 2000-01-01 to today, it is 400. An order counts when it was paid and its refund when the refund completed, as the orders list shows them.
-     */
-    get: operations['getDashboard']
     put?: never
     post?: never
     delete?: never
@@ -1028,62 +1183,6 @@ export interface paths {
      * @description The same rules and results as the holder's own deletion: the account, its details and its sign-in are erased, its merch orders released, and the deletion recorded as made by the organiser. Returns 409 account-deletion-blocked while a competition sign-up is awaiting payment or confirmed in a competition that has not finished. A second delete is 404.
      */
     delete: operations['deleteAccount']
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/account/me/export': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Download your data
-     * @description Everything BJJ Éire holds about you, as one JSON file named bjjeire-account-data.json: your details, competitor details, every competition sign-up with its payment, refund and medal, and every merch order linked to your account. Nothing about anyone else, and no payment provider ids; BJJ Éire never holds card details. Each download is recorded. Five downloads an hour; past that 429 rate-limit-exceeded with Retry-After.
-     */
-    get: operations['exportOwnData']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/competition/academies': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Suggest academy names
-     * @description Up to 10 academy names already shown on confirmed sign-ups whose name contains q, with case, spacing and accents ignored. Ordered by number of confirmed sign-ups, then name. Names only, never who uses them, and never a name held only on a private profile. q must be 2 to 40 characters after trimming. Cached for up to five minutes.
-     */
-    get: operations['suggestAcademies']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/health': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['health']
-    put?: never
-    post?: never
-    delete?: never
     options?: never
     head?: never
     patch?: never
@@ -1141,6 +1240,7 @@ export interface components {
     }
     UpdateProductCommand: {
       slug: string
+      locationId: string
       name: string
       /** @enum {string} */
       kind: 'RASHGUARD' | 'SHORTS' | 'T_SHIRT'
@@ -1162,6 +1262,7 @@ export interface components {
       /** Format: int32 */
       priceCents?: number
       currency?: string
+      locationId?: string
       photos?: string[]
       sizes?: components['schemas']['AdminProductSizeDto'][]
       /** @enum {string} */
@@ -1189,15 +1290,23 @@ export interface components {
       /** Format: int64 */
       version: number
     }
-    ShopSettingsCommand: {
-      /** Format: int32 */
-      deliveryFeeCents: number
+    UpdateOrganisationCommand: {
+      name: string
+      logoUrl?: string
+      faviconUrl?: string
+      /** Format: email */
+      contactEmail: string
       /** Format: int64 */
       version: number
     }
-    ShopSettingsDto: {
-      /** Format: int32 */
-      deliveryFeeCents?: number
+    OrganisationAdminDto: {
+      slug?: string
+      name?: string
+      logoUrl?: string
+      faviconUrl?: string
+      contactEmail?: string
+      /** @enum {string} */
+      paymentMode?: 'CENTRAL' | 'PER_LOCATION'
       /** Format: int64 */
       version?: number
     }
@@ -1211,6 +1320,55 @@ export interface components {
       /** Format: double */
       readonly longitude?: number
     }
+    LocationAddressCommand: {
+      street: string
+      postcode: string
+      city: string
+      region?: string
+      country: string
+    }
+    UpdateLocationCommand: {
+      name: string
+      address: components['schemas']['LocationAddressCommand']
+      coordinates?: components['schemas']['GeoCoordinates']
+      timeZone: string
+      currency: string
+      /** Format: int64 */
+      version: number
+    }
+    LocationAddress: {
+      street?: string
+      postcode?: string
+      city?: string
+      region?: string
+      country?: string
+    }
+    LocationDto: {
+      id?: string
+      name?: string
+      address?: components['schemas']['LocationAddress']
+      coordinates?: components['schemas']['GeoCoordinates']
+      timeZone?: string
+      currency?: string
+      /** @enum {string} */
+      state?: 'OPEN' | 'CLOSED'
+      /** Format: date-time */
+      closedAt?: string
+      /** Format: int64 */
+      version?: number
+    }
+    ShopSettingsCommand: {
+      /** Format: int32 */
+      deliveryFeeCents: number
+      /** Format: int64 */
+      version: number
+    }
+    ShopSettingsDto: {
+      /** Format: int32 */
+      deliveryFeeCents?: number
+      /** Format: int64 */
+      version?: number
+    }
     Location: {
       address?: string
       venue?: string
@@ -1218,6 +1376,7 @@ export interface components {
     }
     UpdateCompetitionCommand: {
       slug: string
+      locationId: string
       name: string
       description?: string
       /** Format: date */
@@ -1246,6 +1405,8 @@ export interface components {
       /** Format: int32 */
       entryFeeCents?: number
       currency?: string
+      locationId?: string
+      timeZone?: string
       /** Format: date-time */
       registrationOpensAt?: string
       /** Format: date-time */
@@ -1292,6 +1453,7 @@ export interface components {
       profileMismatch?: boolean
       /** Format: date-time */
       createdAt?: string
+      currency?: string
     }
     RecordResultCommand: {
       goldRegistrationId: string
@@ -1392,6 +1554,7 @@ export interface components {
     }
     CreateProductCommand: {
       slug: string
+      locationId: string
       name: string
       /** @enum {string} */
       kind: 'RASHGUARD' | 'SHORTS' | 'T_SHIRT'
@@ -1402,6 +1565,17 @@ export interface components {
     }
     PhotoUploadResponse: {
       sha256?: string
+    }
+    CreateLocationCommand: {
+      name: string
+      address: components['schemas']['LocationAddressCommand']
+      coordinates?: components['schemas']['GeoCoordinates']
+      timeZone: string
+      currency: string
+    }
+    CloseLocationCommand: {
+      /** Format: int64 */
+      version: number
     }
     CreateOrderCommand: {
       lines: components['schemas']['OrderLineCommand'][]
@@ -1509,6 +1683,7 @@ export interface components {
     }
     CreateCompetitionCommand: {
       slug: string
+      locationId: string
       name: string
       description?: string
       /** Format: date */
@@ -1559,6 +1734,10 @@ export interface components {
       status?: string
       groups?: string[]
     }
+    PagedResponseProductSummaryDto: {
+      data?: components['schemas']['ProductSummaryDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
     PaginationMetadata: {
       /** Format: int64 */
       totalItems?: number
@@ -1573,10 +1752,6 @@ export interface components {
       nextPageUrl?: string | null
       previousPageUrl?: string | null
     }
-    PagedResponseProductSummaryDto: {
-      data?: components['schemas']['ProductSummaryDto'][]
-      pagination?: components['schemas']['PaginationMetadata']
-    }
     ProductSummaryDto: {
       id?: string
       slug?: string
@@ -1586,6 +1761,7 @@ export interface components {
       /** Format: int32 */
       priceCents?: number
       currency?: string
+      locationId?: string
       photo?: string
       soldOut?: boolean
     }
@@ -1599,6 +1775,7 @@ export interface components {
       /** Format: int32 */
       priceCents?: number
       currency?: string
+      locationId?: string
       photos?: string[]
       sizes?: components['schemas']['ProductSizeDto'][]
       soldOut?: boolean
@@ -1612,6 +1789,17 @@ export interface components {
     }
     PagedResponseAdminProductDto: {
       data?: components['schemas']['AdminProductDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    OrganisationPublicDto: {
+      name?: string
+      logoUrl?: string
+      faviconUrl?: string
+      contactEmail?: string
+      currency?: string
+    }
+    PagedResponseLocationDto: {
+      data?: components['schemas']['LocationDto'][]
       pagination?: components['schemas']['PaginationMetadata']
     }
     ShopDeliveryDto: {
@@ -1635,6 +1823,69 @@ export interface components {
       /** Format: int64 */
       unsettledRefunds?: number
     }
+    DashboardCurrencyDto: {
+      currency?: string
+      /** Format: int64 */
+      orders?: number
+      /** Format: int64 */
+      takenCents?: number
+      /** Format: int64 */
+      refundedCents?: number
+      /** Format: int64 */
+      netCents?: number
+      byProduct?: components['schemas']['DashboardProductDto'][]
+    }
+    DashboardDto: {
+      /** @enum {string} */
+      period?: 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_YEAR' | 'CUSTOM'
+      /** Format: date */
+      from?: string
+      /** Format: date */
+      to?: string
+      /** Format: int64 */
+      orders?: number
+      /** Format: int64 */
+      takenCents?: number
+      /** Format: int64 */
+      refundedCents?: number
+      /** Format: int64 */
+      netCents?: number
+      currency?: string
+      /** Format: int32 */
+      lowStockLevel?: number
+      byProduct?: components['schemas']['DashboardProductDto'][]
+      stock?: components['schemas']['DashboardStockDto'][]
+      byCurrency?: components['schemas']['DashboardCurrencyDto'][]
+    }
+    DashboardProductDto: {
+      productId?: string
+      name?: string
+      /** @enum {string} */
+      kind?: 'RASHGUARD' | 'SHORTS' | 'T_SHIRT'
+      /** Format: int32 */
+      units?: number
+      /** Format: int64 */
+      cents?: number
+      bySize?: components['schemas']['DashboardSizeDto'][]
+    }
+    DashboardSizeDto: {
+      /** @enum {string} */
+      sizeId?: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'
+      /** Format: int32 */
+      units?: number
+      /** Format: int64 */
+      cents?: number
+    }
+    DashboardStockDto: {
+      productId?: string
+      name?: string
+      /** @enum {string} */
+      sizeId?: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'
+      /** Format: int32 */
+      available?: number
+      low?: boolean
+      soldOut?: boolean
+    }
     CompetitionSummaryDto: {
       id?: string
       slug?: string
@@ -1645,6 +1896,8 @@ export interface components {
       /** Format: int32 */
       entryFeeCents?: number
       currency?: string
+      locationId?: string
+      timeZone?: string
       /** Format: date-time */
       registrationOpensAt?: string
       /** Format: date-time */
@@ -1718,6 +1971,9 @@ export interface components {
       /** Format: int64 */
       awaitingPayment?: number
     }
+    AcademySuggestionDto: {
+      name?: string
+    }
     AccountOrderSummaryDto: {
       id?: string
       number?: string
@@ -1764,109 +2020,6 @@ export interface components {
       /** @enum {string} */
       refundStatus?: 'PENDING' | 'REFUNDED' | 'FAILED'
       canResumePayment?: boolean
-    }
-    CompetitionMedalsDto: {
-      competitionId?: string
-      slug?: string
-      name?: string
-      /** Format: date */
-      date?: string
-      /** Format: int32 */
-      gold?: number
-      /** Format: int32 */
-      silver?: number
-      /** Format: int32 */
-      bronze?: number
-    }
-    CompetitorHistoryDto: {
-      /** Format: int32 */
-      gold?: number
-      /** Format: int32 */
-      silver?: number
-      /** Format: int32 */
-      bronze?: number
-      competitions?: components['schemas']['CompetitionMedalsDto'][]
-    }
-    DashboardDto: {
-      /** @enum {string} */
-      period?: 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_YEAR' | 'CUSTOM'
-      /** Format: date */
-      from?: string
-      /** Format: date */
-      to?: string
-      /** Format: int64 */
-      orders?: number
-      /** Format: int64 */
-      takenCents?: number
-      /** Format: int64 */
-      refundedCents?: number
-      /** Format: int64 */
-      netCents?: number
-      currency?: string
-      /** Format: int32 */
-      lowStockLevel?: number
-      byProduct?: components['schemas']['DashboardProductDto'][]
-      stock?: components['schemas']['DashboardStockDto'][]
-    }
-    DashboardProductDto: {
-      productId?: string
-      name?: string
-      /** @enum {string} */
-      kind?: 'RASHGUARD' | 'SHORTS' | 'T_SHIRT'
-      /** Format: int32 */
-      units?: number
-      /** Format: int64 */
-      cents?: number
-      bySize?: components['schemas']['DashboardSizeDto'][]
-    }
-    DashboardSizeDto: {
-      /** @enum {string} */
-      sizeId?: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'
-      /** Format: int32 */
-      units?: number
-      /** Format: int64 */
-      cents?: number
-    }
-    DashboardStockDto: {
-      productId?: string
-      name?: string
-      /** @enum {string} */
-      sizeId?: 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'
-      /** Format: int32 */
-      available?: number
-      low?: boolean
-      soldOut?: boolean
-    }
-    AdminAccountDto: {
-      id?: string
-      email?: string
-      firstName?: string
-      lastName?: string
-      competitorDetails?: components['schemas']['CompetitorDetailsDto']
-      /** Format: date-time */
-      createdAt?: string
-      /** Format: date-time */
-      lastSignInAt?: string
-      signUps?: components['schemas']['AdminAccountSignUpDto'][]
-      orders?: components['schemas']['AdminAccountOrderDto'][]
-    }
-    AdminAccountOrderDto: {
-      id?: string
-      number?: string
-      /** Format: date-time */
-      createdAt?: string
-      status?: string
-      /** Format: int32 */
-      totalCents?: number
-      currency?: string
-    }
-    AdminAccountSignUpDto: {
-      id?: string
-      competitionId?: string
-      competitionName?: string
-      /** Format: date */
-      competitionDate?: string
-      status?: string
     }
     AccountDataExportDto: {
       /** Format: date-time */
@@ -1990,8 +2143,58 @@ export interface components {
       /** @enum {string} */
       medal?: 'GOLD' | 'SILVER' | 'BRONZE'
     }
-    AcademySuggestionDto: {
+    CompetitionMedalsDto: {
+      competitionId?: string
+      slug?: string
       name?: string
+      /** Format: date */
+      date?: string
+      /** Format: int32 */
+      gold?: number
+      /** Format: int32 */
+      silver?: number
+      /** Format: int32 */
+      bronze?: number
+    }
+    CompetitorHistoryDto: {
+      /** Format: int32 */
+      gold?: number
+      /** Format: int32 */
+      silver?: number
+      /** Format: int32 */
+      bronze?: number
+      competitions?: components['schemas']['CompetitionMedalsDto'][]
+    }
+    AdminAccountDto: {
+      id?: string
+      email?: string
+      firstName?: string
+      lastName?: string
+      competitorDetails?: components['schemas']['CompetitorDetailsDto']
+      /** Format: date-time */
+      createdAt?: string
+      /** Format: date-time */
+      lastSignInAt?: string
+      signUps?: components['schemas']['AdminAccountSignUpDto'][]
+      orders?: components['schemas']['AdminAccountOrderDto'][]
+    }
+    AdminAccountOrderDto: {
+      id?: string
+      number?: string
+      /** Format: date-time */
+      createdAt?: string
+      status?: string
+      /** Format: int32 */
+      totalCents?: number
+      currency?: string
+    }
+    AdminAccountSignUpDto: {
+      id?: string
+      competitionId?: string
+      competitionName?: string
+      /** Format: date */
+      competitionDate?: string
+      status?: string
     }
   }
   responses: never
@@ -2154,6 +2357,76 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['AdminProductDto']
+        }
+      }
+    }
+  }
+  getOrganisationForAdmin: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['OrganisationAdminDto']
+        }
+      }
+    }
+  }
+  updateOrganisation: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateOrganisationCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['OrganisationAdminDto']
+        }
+      }
+    }
+  }
+  updateLocation: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateLocationCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['LocationDto']
         }
       }
     }
@@ -2688,6 +2961,79 @@ export interface operations {
       }
     }
   }
+  listLocations: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseLocationDto']
+        }
+      }
+    }
+  }
+  createLocation: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateLocationCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['LocationDto']
+        }
+      }
+    }
+  }
+  closeLocation: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CloseLocationCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['LocationDto']
+        }
+      }
+    }
+  }
   createOrder: {
     parameters: {
       query?: never
@@ -3060,6 +3406,29 @@ export interface operations {
       }
     }
   }
+  health: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*':
+            | components['schemas']['CompositeHealthDescriptor']
+            | components['schemas']['IndicatedHealthDescriptor']
+            | components['schemas']['SystemHealthDescriptor']
+        }
+      }
+    }
+  }
   getOwnRegistrations: {
     parameters: {
       query?: never
@@ -3143,6 +3512,26 @@ export interface operations {
         }
         content: {
           '*/*': string
+        }
+      }
+    }
+  }
+  getOrganisation: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['OrganisationPublicDto']
         }
       }
     }
@@ -3246,6 +3635,31 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['OrderAdminSummaryDto']
+        }
+      }
+    }
+  }
+  getDashboard: {
+    parameters: {
+      query?: {
+        period?:
+          'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_YEAR' | 'CUSTOM'
+        from?: string
+        to?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DashboardDto']
         }
       }
     }
@@ -3553,6 +3967,28 @@ export interface operations {
       }
     }
   }
+  suggestAcademies: {
+    parameters: {
+      query: {
+        q: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AcademySuggestionDto'][]
+        }
+      }
+    }
+  }
   listOwnOrders: {
     parameters: {
       query?: {
@@ -3607,6 +4043,35 @@ export interface operations {
       }
     }
   }
+  exportOwnData: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The file */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccountDataExportDto']
+        }
+      }
+      /** @description rate-limit-exceeded: too many downloads in the last hour */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
   getOwnHistory: {
     parameters: {
       query?: never
@@ -3623,31 +4088,6 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['CompetitorHistoryDto']
-        }
-      }
-    }
-  }
-  getDashboard: {
-    parameters: {
-      query?: {
-        period?:
-          'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_YEAR' | 'CUSTOM'
-        from?: string
-        to?: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['DashboardDto']
         }
       }
     }
@@ -3717,80 +4157,6 @@ export interface operations {
         }
         content: {
           'application/problem+json': unknown
-        }
-      }
-    }
-  }
-  exportOwnData: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The file */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['AccountDataExportDto']
-        }
-      }
-      /** @description rate-limit-exceeded: too many downloads in the last hour */
-      429: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': unknown
-        }
-      }
-    }
-  }
-  suggestAcademies: {
-    parameters: {
-      query: {
-        q: string
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['AcademySuggestionDto'][]
-        }
-      }
-    }
-  }
-  health: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*':
-            | components['schemas']['CompositeHealthDescriptor']
-            | components['schemas']['IndicatedHealthDescriptor']
-            | components['schemas']['SystemHealthDescriptor']
         }
       }
     }

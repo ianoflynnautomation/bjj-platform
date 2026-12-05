@@ -1,0 +1,38 @@
+[
+  {
+    "id": "bbbbbbbbbbbbbbbbbbbbbbbb",
+    "name": "BJJ Éire",
+    "address": {
+      "street": "1 Quay Street",
+      "postcode": "D01",
+      "city": "Dublin",
+      "region": "Dublin",
+      "country": "IE"
+    },
+    "coordinates": null,
+    "timeZone": "Europe/Dublin",
+    "currency": "EUR",
+    "state": "OPEN",
+    "stripeAccountId": null,
+    "closedAt": null,
+    "version": 0
+  },
+  {
+    "id": "cccccccccccccccccccccccc",
+    "name": "New York Open",
+    "address": {
+      "street": "1 Broadway",
+      "postcode": "10004",
+      "city": "New York",
+      "region": "NY",
+      "country": "US"
+    },
+    "coordinates": null,
+    "timeZone": "America/New_York",
+    "currency": "USD",
+    "state": "OPEN",
+    "stripeAccountId": null,
+    "closedAt": null,
+    "version": 0
+  }
+]

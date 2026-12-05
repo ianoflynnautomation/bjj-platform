@@ -16,6 +16,7 @@
     "deliveryCents": 650,
     "totalCents": 5150,
     "currency": "EUR",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "email": "shopper@acceptance.bjjeire.test",
     "address": {
       "name": "Seán Ó Briain",

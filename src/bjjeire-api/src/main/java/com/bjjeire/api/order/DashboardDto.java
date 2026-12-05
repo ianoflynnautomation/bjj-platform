@@ -14,8 +14,11 @@ import java.util.List;
  * @param refundedCents refunds completed in the period, whenever their orders were paid
  * @param netCents taken less refunded; negative when refunds outweigh sales
  * @param lowStockLevel a size with this many or fewer left is low
- * @param byProduct units and money per product, best sellers first: by units, then money
+ * @param byProduct units and money per product, best sellers first: by units, then money. Empty when the period took
+ *     more than one currency; those products are on {@code byCurrency}
  * @param stock every size of every product, by product name then size
+ * @param byCurrency one entry per currency taken or refunded. The fields above repeat the only entry when the period
+ *     has one currency, and are zero when it has more than one
  */
 public record DashboardDto(
         DashboardPeriod period,
@@ -28,4 +31,5 @@ public record DashboardDto(
         String currency,
         int lowStockLevel,
         List<DashboardProductDto> byProduct,
-        List<DashboardStockDto> stock) {}
+        List<DashboardStockDto> stock,
+        List<DashboardCurrencyDto> byCurrency) {}

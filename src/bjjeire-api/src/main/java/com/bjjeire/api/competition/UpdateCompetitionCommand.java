@@ -1,6 +1,7 @@
 package com.bjjeire.api.competition;
 
 import com.bjjeire.api.common.Location;
+import com.bjjeire.api.common.ValidObjectId;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -18,6 +19,7 @@ import java.util.List;
 public record UpdateCompetitionCommand(
         @NotBlank @Size(max = 80) @Pattern(regexp = SLUG_PATTERN, message = SLUG_MESSAGE) String slug,
 
+        @NotBlank @ValidObjectId String locationId,
         @NotBlank @Size(max = 120) String name,
         @Size(max = 4000) String description,
         @NotNull LocalDate date,

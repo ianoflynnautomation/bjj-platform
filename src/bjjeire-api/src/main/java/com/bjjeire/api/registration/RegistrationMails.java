@@ -10,7 +10,8 @@ final class RegistrationMails {
     private RegistrationMails() {}
 
     static MailMessage confirmed(String to, CompetitionDto competition, DivisionDto division, int amountCents) {
-        String body = """
+        String body =
+                """
                 Your sign-up is confirmed.
 
                 Competition: %s
@@ -20,7 +21,7 @@ final class RegistrationMails {
 
                 You are now on the public competitor list for your division. You can see and manage your
                 sign-ups under My sign-ups on the site.
-                """.formatted(competition.name(), competition.date(), label(division), euro(amountCents));
+                """.formatted(competition.name(), competition.date(), label(division), money(amountCents, competition));
         return new MailMessage(to, "Sign-up confirmed: " + competition.name(), body);
     }
 
@@ -31,7 +32,7 @@ final class RegistrationMails {
                 Competition: %s
                 Division: %s
                 We have issued a full refund of %s to your original payment method.
-                """.formatted(competition.name(), label(division), euro(amountCents));
+                """.formatted(competition.name(), label(division), money(amountCents, competition));
         return new MailMessage(to, "Sign-up not confirmed, refund issued: " + competition.name(), body);
     }
 
@@ -43,10 +44,10 @@ final class RegistrationMails {
         } else if (refund.getStatus() == RefundStatus.FAILED) {
             outcome = ("Your full refund of %s could not be completed automatically. The organiser has been told and"
                             + " will make sure you are refunded.")
-                    .formatted(euro(refund.getAmountCents()));
+                    .formatted(money(refund.getAmountCents(), competition));
         } else {
             outcome = "We have issued a full refund of %s to your original payment method. It can take 5 to 10 days to"
-                            .formatted(euro(refund.getAmountCents()))
+                            .formatted(money(refund.getAmountCents(), competition))
                     + " appear.";
         }
         String body = """
@@ -71,14 +72,15 @@ final class RegistrationMails {
                 Competition: %s
                 Division: %s
                 Refunded: %s to your original payment method.
-                """.formatted(competition.name(), label(division), euro(amountCents));
+                """.formatted(competition.name(), label(division), money(amountCents, competition));
         return new MailMessage(to, "Refund completed: " + competition.name(), body);
     }
 
     /** FR-024, #5026: the organiser cancelled the whole competition. */
     static MailMessage competitionCancelled(
             String to, CompetitionDto competition, DivisionDto division, int amountCents) {
-        String body = """
+        String body =
+                """
                 The organiser has cancelled this competition.
 
                 Competition: %s
@@ -87,7 +89,7 @@ final class RegistrationMails {
 
                 Your sign-up is cancelled and we are issuing a full refund of %s to your original payment method.
                 It can take 5 to 10 days to appear.
-                """.formatted(competition.name(), competition.date(), label(division), euro(amountCents));
+                """.formatted(competition.name(), competition.date(), label(division), money(amountCents, competition));
         return new MailMessage(to, "Competition cancelled: " + competition.name(), body);
     }
 
@@ -104,8 +106,15 @@ final class RegistrationMails {
                         division.weightClass());
     }
 
-    static String euro(int cents) {
-        return String.format(Locale.ROOT, "€%d.%02d", cents / 100, cents % 100);
+    /**
+     * Euro keeps the existing `€25.00` text. Any other currency is named, so a dollar charge is not written as euros.
+     */
+    static String money(int cents, CompetitionDto competition) {
+        String currency = competition.currency();
+        if (currency == null || currency.isBlank() || "EUR".equals(currency)) {
+            return String.format(Locale.ROOT, "€%d.%02d", cents / 100, cents % 100);
+        }
+        return String.format(Locale.ROOT, "%s %d.%02d", currency, cents / 100, cents % 100);
     }
 
     private static String capitalise(String value) {

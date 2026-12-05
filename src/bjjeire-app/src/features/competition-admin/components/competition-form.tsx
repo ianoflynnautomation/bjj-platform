@@ -17,6 +17,14 @@ import {
 import { DivisionGenerator } from './division-generator'
 import { DivisionTable } from './division-table'
 import { FormField } from '@/components/ui/form/form-field'
+import { HostingLocationTestIds } from '@/constants/organisationDataTestIds'
+import { HostingLocationField } from '@/features/organisation/components/hosting-location-field'
+import { useLocations } from '@/features/organisation/hooks/useLocations'
+import {
+  chosenLocationId,
+  zoneFor,
+} from '@/features/organisation/utils/hosting-location'
+import { registrationZoneLabel } from '@/features/competitions/utils/competition-format'
 
 const { form, divisions: divisionCopy } = uiContent.competitionAdmin
 
@@ -57,6 +65,18 @@ export const CompetitionForm = function CompetitionForm({
   ])
   const [errors, setErrors] = useState<CompetitionFormErrors>({})
   const [submitted, setSubmitted] = useState(false)
+  const locations = useLocations().data?.data ?? []
+  const locationId = chosenLocationId(values.locationId, locations)
+  const zone = zoneFor(locationId, locations)
+  const zoneLabel = registrationZoneLabel(zone)
+  const irish = zoneLabel === uiContent.competition.details.timeZoneNote
+
+  function ready(next: CompetitionFormValues): CompetitionFormValues {
+    return {
+      ...next,
+      locationId: chosenLocationId(next.locationId, locations),
+    }
+  }
 
   function changed(): void {
     onDirty?.()
@@ -66,7 +86,13 @@ export const CompetitionForm = function CompetitionForm({
     const next = { ...values, [field]: value }
     setValues(next)
     if (submitted) {
-      setErrors(validateCompetitionForm(next))
+      const resolved = ready(next)
+      setErrors(
+        validateCompetitionForm(
+          resolved,
+          zoneFor(resolved.locationId, locations)
+        )
+      )
     }
     changed()
   }
@@ -74,10 +100,21 @@ export const CompetitionForm = function CompetitionForm({
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>): void {
     event.preventDefault()
     setSubmitted(true)
-    const found = validateCompetitionForm(values)
+    const resolved = ready(values)
+    const found = validateCompetitionForm(
+      resolved,
+      zoneFor(resolved.locationId, locations)
+    )
     setErrors(found)
     if (Object.keys(found).length === 0) {
-      onSubmit(toCommand(values, divisions, existingVenue))
+      onSubmit(
+        toCommand(
+          resolved,
+          divisions,
+          existingVenue,
+          zoneFor(resolved.locationId, locations)
+        )
+      )
     }
   }
 
@@ -115,14 +152,36 @@ export const CompetitionForm = function CompetitionForm({
             {form.detailsHeading}
           </h2>
           <div className="grid gap-4 md:grid-cols-2">
+            <HostingLocationField
+              id="competition-locationId"
+              label={form.location}
+              placeholder={form.locationPlaceholder}
+              locations={locations}
+              value={locationId}
+              onChange={value => setField('locationId', value)}
+              error={errors.locationId}
+              dataTestId={HostingLocationTestIds.COMPETITION}
+            />
             {field('name', form.name)}
             {field('slug', form.slug, { hint: form.slugHint })}
             {field('date', form.date, { type: 'date' })}
             {field('entryFee', form.entryFee, { inputMode: 'decimal' })}
             {field('venueName', form.venueName)}
             {field('venueAddress', form.venueAddress)}
-            {field('opensAt', form.opensAt, { type: 'datetime-local' })}
-            {field('closesAt', form.closesAt, { type: 'datetime-local' })}
+            {field(
+              'opensAt',
+              irish
+                ? form.opensAt
+                : form.opensAtInZone.replace('{zone}', zoneLabel),
+              { type: 'datetime-local' }
+            )}
+            {field(
+              'closesAt',
+              irish
+                ? form.closesAt
+                : form.closesAtInZone.replace('{zone}', zoneLabel),
+              { type: 'datetime-local' }
+            )}
             {field('competitorLimit', form.competitorLimit, {
               inputMode: 'numeric',
               hint: form.competitorLimitHint,

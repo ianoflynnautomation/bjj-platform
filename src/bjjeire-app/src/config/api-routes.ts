@@ -14,6 +14,7 @@ export const API_RESOURCE_ROUTES = {
   productsAdmin: '/product/admin',
   orders: '/order',
   ordersAdmin: '/order/admin',
+  organisationAdmin: '/organisation/admin',
 } as const
 
 export const API_ROUTES = {
@@ -29,5 +30,6 @@ export const API_ROUTES = {
   productsAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.productsAdmin}`,
   orders: `${API_BASE_PATH}${API_RESOURCE_ROUTES.orders}`,
   ordersAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.ordersAdmin}`,
+  organisationAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.organisationAdmin}`,
   donateBitcoinQr: `${API_BASE_PATH}/donate/bitcoin/qr`,
 } as const

@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -123,6 +124,7 @@ public class OrderServiceImpl implements OrderService {
                         .collect(Collectors.toMap(ProductOffer::id, Function.identity()));
         int deliveryCents = deliveryFeeCents();
         requireUnchanged(command, offers, deliveryCents);
+        String locationId = oneLocation(command, offers);
 
         // FR-011: signed in, the order is the account's from creation and goes to its verified email, whatever the body
         // says. An account not saved yet has no id: its order is placed with the verified email and links by it later.
@@ -151,7 +153,8 @@ public class OrderServiceImpl implements OrderService {
 
         MerchOrder order;
         try {
-            MerchOrder made = newOrder(lines, deliveryCents, email, command.address(), clientIp);
+            MerchOrder made =
+                    newOrder(lines, deliveryCents, email, command.address(), clientIp, locationId, currencyOf(offers));
             made.setAccountId(accountId);
             order = insertHoldingSlots(made);
         } catch (RuntimeException failed) {
@@ -732,12 +735,42 @@ public class OrderServiceImpl implements OrderService {
                 .build();
     }
 
+    private static String oneLocation(CreateOrderCommand command, Map<String, ProductOffer> offers) {
+        Set<String> locations = command.lines().stream()
+                .map(line -> offers.get(line.productId()))
+                .filter(Objects::nonNull)
+                .map(ProductOffer::locationId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (locations.size() > 1) {
+            throw ApiProblems.conflict(
+                    ProblemTypes.LOCATIONS_DIFFER, "A basket can hold products from one location only.");
+        }
+        return locations.stream().findFirst().orElse(null);
+    }
+
+    private static String currencyOf(Map<String, ProductOffer> offers) {
+        return offers.values().stream()
+                .map(ProductOffer::currency)
+                .filter(currency -> currency != null && !currency.isBlank())
+                .findFirst()
+                .orElse(MerchOrder.CURRENCY);
+    }
+
     private MerchOrder newOrder(
-            List<OrderLine> lines, int deliveryCents, String email, DeliveryAddressDto address, String clientIp) {
+            List<OrderLine> lines,
+            int deliveryCents,
+            String email,
+            DeliveryAddressDto address,
+            String clientIp,
+            String locationId,
+            String currency) {
         Instant now = clock.instant();
         int items = OrderRules.itemsCents(lines);
         return MerchOrder.builder()
                 .status(OrderStatus.AWAITING_PAYMENT)
+                .locationId(locationId)
+                .currency(currency)
                 .lines(new ArrayList<>(lines))
                 .itemsCents(items)
                 .deliveryCents(deliveryCents)

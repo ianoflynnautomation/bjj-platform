@@ -55,6 +55,7 @@ export default function CheckoutPage(): JSX.Element {
           line.name === null ? [] : [[line.productId, line.name] as const]
         )
       ),
+      currency: view.currency,
     })
   }
 
@@ -134,7 +135,7 @@ export default function CheckoutPage(): JSX.Element {
             }
             emailLocked={shopper.account !== null}
             accountUnsaved={shopper.account?.saved === false}
-            submitLabel={copy.submit(formatPrice(total))}
+            submitLabel={copy.submit(formatPrice(total, view.currency))}
             isSubmitting={checkout.isPending}
             onSubmit={pay}
           />
@@ -161,19 +162,19 @@ export default function CheckoutPage(): JSX.Element {
             <div className="flex justify-between">
               <dt className="text-fg-subtle">{copy.items}</dt>
               <dd className="text-fg" data-testid={CheckoutTestIds.ITEMS}>
-                {formatPrice(view.itemsCents)}
+                {formatPrice(view.itemsCents, view.currency)}
               </dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-fg-subtle">{copy.delivery}</dt>
               <dd className="text-fg" data-testid={CheckoutTestIds.DELIVERY}>
-                {formatPrice(delivery.deliveryFeeCents)}
+                {formatPrice(delivery.deliveryFeeCents, view.currency)}
               </dd>
             </div>
             <div className="flex justify-between text-base font-bold">
               <dt className="text-fg">{copy.total}</dt>
               <dd className="text-fg" data-testid={CheckoutTestIds.TOTAL}>
-                {formatPrice(total)}
+                {formatPrice(total, view.currency)}
               </dd>
             </div>
           </dl>

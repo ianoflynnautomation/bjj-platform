@@ -108,6 +108,17 @@ bjjeire:
     public-url: ${BJJEIRE_ORGANISATION_PUBLIC_URL:}
     mail-sender-name: ${BJJEIRE_ORGANISATION_MAIL_SENDER_NAME:}
     contact-email: ${BJJEIRE_ORGANISATION_CONTACT_EMAIL:}
+  # The first location, created when the organisation has none (spec 007 slice 4). A blank part falls back to Ireland.
+  bootstrap:
+    location:
+      name: ${BJJEIRE_BOOTSTRAP_LOCATION_NAME:}
+      street: ${BJJEIRE_BOOTSTRAP_LOCATION_STREET:}
+      postcode: ${BJJEIRE_BOOTSTRAP_LOCATION_POSTCODE:}
+      city: ${BJJEIRE_BOOTSTRAP_LOCATION_CITY:}
+      region: ${BJJEIRE_BOOTSTRAP_LOCATION_REGION:}
+      country: ${BJJEIRE_BOOTSTRAP_LOCATION_COUNTRY:}
+      time-zone: ${BJJEIRE_BOOTSTRAP_LOCATION_TIME_ZONE:}
+      currency: ${BJJEIRE_BOOTSTRAP_LOCATION_CURRENCY:}
   # FR-019: a place is held for 30 minutes while the competitor pays, Stripe Checkout's shortest expiry.
   registration:
     hold: ${REGISTRATION_HOLD:PT30M}

@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Profile("seeder")
-@Order(2)
+@Order(3)
 @RequiredArgsConstructor
 public class SeederRunner implements CommandLineRunner, ExitCodeGenerator {
     private static final String PRODUCTION_DATA_DIR = "data";

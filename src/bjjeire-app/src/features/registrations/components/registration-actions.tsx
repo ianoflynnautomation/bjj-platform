@@ -69,7 +69,7 @@ export const RegistrationActions = function RegistrationActions({
     cancel.mutate(registration.id, {
       onSuccess: outcome => {
         setMode('idle')
-        onNotice(cancellationOutcome(outcome))
+        onNotice(cancellationOutcome(outcome, registration.currency ?? 'EUR'))
       },
       onError: failure => onError(registrationActionMessage(failure)),
     })

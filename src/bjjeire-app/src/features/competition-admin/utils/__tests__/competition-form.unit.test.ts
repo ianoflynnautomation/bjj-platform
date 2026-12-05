@@ -4,6 +4,7 @@ import {
   createDivision,
   createCompetition,
 } from '@/testing/factories/competition.factory'
+import { BOOTSTRAP_LOCATION_ID } from '@/types/organisation'
 import {
   emptyCompetitionForm,
   parseEuroToCents,
@@ -25,6 +26,7 @@ const valid = (
   venueName: 'National Arena',
   venueAddress: '1 Main Street',
   entryFee: '25',
+  locationId: BOOTSTRAP_LOCATION_ID,
   opensAt: '2026-06-01T10:00',
   closesAt: '2026-06-20T21:00',
   competitorLimit: '',
@@ -63,6 +65,7 @@ describe('validateCompetitionForm', () => {
       date: validation.dateRequired,
       venueName: validation.venueNameRequired,
       entryFee: validation.feeInvalid,
+      locationId: validation.locationRequired,
       opensAt: validation.opensAtRequired,
       closesAt: validation.closesAtRequired,
     })
@@ -110,6 +113,7 @@ describe('toCommand', () => {
       toCommand(valid({ name: '  BjjEire  ', entryFee: '25.50' }), divisions)
     ).toEqual({
       slug: 'bjjeire',
+      locationId: BOOTSTRAP_LOCATION_ID,
       name: 'BjjEire',
       description: null,
       date: '2026-06-27',
@@ -139,6 +143,34 @@ describe('toCommand', () => {
   })
 })
 
+describe('a hosting location outside Ireland', () => {
+  // #9111: 23:00 in New York on 15 June is 03:00 UTC the next day.
+  it('given a New York location, then the window is converted on that clock', () => {
+    const command = toCommand(
+      valid({
+        date: '2026-06-15',
+        opensAt: '2026-06-01T08:00',
+        closesAt: '2026-06-15T23:00',
+      }),
+      [],
+      undefined,
+      'America/New_York'
+    )
+    expect(command.registrationOpensAt).toBe('2026-06-01T12:00:00.000Z')
+    expect(command.registrationClosesAt).toBe('2026-06-16T03:00:00.000Z')
+    expect(
+      validateCompetitionForm(
+        valid({
+          date: '2026-06-15',
+          opensAt: '2026-06-01T08:00',
+          closesAt: '2026-06-15T23:00',
+        }),
+        'America/New_York'
+      )
+    ).toEqual({})
+  })
+})
+
 describe('toFormValues', () => {
   it('given a competition from the API, then the form shows euro and Irish wall-clock times', () => {
     expect(
@@ -159,6 +191,7 @@ describe('toFormValues', () => {
       venueName: 'National Arena',
       venueAddress: '1 Main Street, Dublin',
       entryFee: '25.50',
+      locationId: '',
       opensAt: '2026-06-01T10:00',
       closesAt: '2026-06-20T21:00',
       competitorLimit: '200',

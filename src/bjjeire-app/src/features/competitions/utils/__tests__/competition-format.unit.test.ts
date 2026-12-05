@@ -36,6 +36,18 @@ describe('registrationMessage', () => {
     ).toBe('Registration is closed.')
   })
 
+  // #9111
+  it('given a competition in New York, then the message names that zone and its clock', () => {
+    expect(
+      registrationMessage(
+        createCompetition({
+          registrationState: 'OPEN',
+          timeZone: 'America/New_York',
+        })
+      )
+    ).toBe('Registration is open until 20 June 2026, 16:00 (America/New_York).')
+  })
+
   it('given registration is open, then the message says until when', () => {
     expect(
       registrationMessage(createCompetition({ registrationState: 'OPEN' }))

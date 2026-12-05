@@ -8,11 +8,12 @@ import { CompetitionSignUpTestIds } from '@/constants/registrationDataTestIds'
 import { buttonVariants } from '@/lib/button-variants'
 import type { CompetitionDto } from '@/types/competitions'
 import { formatDate } from '@/utils/date-utils'
-import { formatDublinDateTime } from '@/utils/dublin-time'
 import { readString } from '@/utils/untrusted'
+import { formatInTimeZone } from '@/utils/dublin-time'
 import {
   formatEntryFee,
   registrationMessage,
+  registrationZoneLabel,
 } from '../utils/competition-format'
 import { DivisionGroups } from './division-groups'
 import { RegistrationStateBadge } from './registration-state-badge'
@@ -102,8 +103,8 @@ export const CompetitionDetails = function CompetitionDetails({
                 className={factValueClass}
                 data-testid={CompetitionPageTestIds.WINDOW}
               >
-                {`${formatDublinDateTime(competition.registrationOpensAt)} ${details.windowSeparator} ${formatDublinDateTime(competition.registrationClosesAt)}`}{' '}
-                <span className="text-fg-muted">{`(${details.timeZoneNote})`}</span>
+                {`${formatInTimeZone(competition.registrationOpensAt, competition.timeZone)} ${details.windowSeparator} ${formatInTimeZone(competition.registrationClosesAt, competition.timeZone)}`}{' '}
+                <span className="text-fg-muted">{`(${registrationZoneLabel(competition.timeZone)})`}</span>
               </dd>
             </div>
             {hasLimit && (

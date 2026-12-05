@@ -1,12 +1,17 @@
 package com.bjjeire.api.competition;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 
 public final class CompetitionMapper {
     private CompetitionMapper() {}
 
     public static CompetitionDto toDto(Competition competition, Instant now) {
+        return toDto(competition, now, CompetitionRules.ZONE);
+    }
+
+    public static CompetitionDto toDto(Competition competition, Instant now, ZoneId zone) {
         return new CompetitionDto(
                 competition.getId(),
                 competition.getSlug(),
@@ -16,6 +21,8 @@ public final class CompetitionMapper {
                 competition.getVenue(),
                 competition.getEntryFeeCents(),
                 competition.getCurrency(),
+                competition.getLocationId(),
+                zone.getId(),
                 competition.getRegistrationOpensAt(),
                 competition.getRegistrationClosesAt(),
                 competition.getCompetitorLimit(),
@@ -27,6 +34,10 @@ public final class CompetitionMapper {
     }
 
     public static CompetitionSummaryDto toSummary(Competition competition, Instant now) {
+        return toSummary(competition, now, CompetitionRules.ZONE);
+    }
+
+    public static CompetitionSummaryDto toSummary(Competition competition, Instant now, ZoneId zone) {
         return new CompetitionSummaryDto(
                 competition.getId(),
                 competition.getSlug(),
@@ -35,6 +46,8 @@ public final class CompetitionMapper {
                 competition.getVenue(),
                 competition.getEntryFeeCents(),
                 competition.getCurrency(),
+                competition.getLocationId(),
+                zone.getId(),
                 competition.getRegistrationOpensAt(),
                 competition.getRegistrationClosesAt(),
                 competition.getCompetitorLimit(),

@@ -38,7 +38,10 @@ public class Competition {
     private String name;
     private String description;
 
-    /** The competition day, read in Europe/Dublin. */
+    /** The gym this competition is held at. Null only on a row the data move has not stamped yet. */
+    private String locationId;
+
+    /** The competition day, read in the hosting location's time zone. No location means Europe/Dublin. */
     private LocalDate date;
 
     private Location venue;

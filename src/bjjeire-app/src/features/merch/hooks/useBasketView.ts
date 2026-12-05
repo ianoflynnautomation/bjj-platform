@@ -14,6 +14,8 @@ export interface BasketLineView extends BasketLine {
   photo: string | null
   /** The current price, read fresh from the catalogue. */
   unitPriceCents: number | null
+  /** The product's currency. One basket is one location, so every line shares it. */
+  currency: string
   /** How many of this size can be bought now, or null while unknown. */
   available: number | null
   problem: BasketLineProblem
@@ -22,6 +24,8 @@ export interface BasketLineView extends BasketLine {
 export interface BasketView {
   lines: BasketLineView[]
   itemsCents: number
+  /** The currency the lines are priced in. Euro until a product says otherwise. */
+  currency: string
   isLoading: boolean
   isError: boolean
   /** Every line can be bought as it is. */
@@ -50,6 +54,7 @@ function viewOf(
     slug: summary?.slug ?? null,
     photo: summary?.photo ?? null,
     unitPriceCents: product?.priceCents ?? summary?.priceCents ?? null,
+    currency: product?.currency ?? summary?.currency ?? 'EUR',
     available: size?.available ?? null,
     problem,
   }
@@ -105,6 +110,7 @@ export function useBasketView(): BasketView {
     (catalogue.isLoading || products.some(query => query.isLoading))
   return {
     lines: views,
+    currency: views.find(line => line.currency !== '')?.currency ?? 'EUR',
     itemsCents: views.reduce(
       (sum, line) =>
         line.problem === null && line.unitPriceCents !== null

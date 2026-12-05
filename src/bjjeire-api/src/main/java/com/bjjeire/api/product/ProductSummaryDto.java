@@ -11,5 +11,6 @@ public record ProductSummaryDto(
         ProductKind kind,
         int priceCents,
         String currency,
+        String locationId,
         String photo,
         boolean soldOut) {}

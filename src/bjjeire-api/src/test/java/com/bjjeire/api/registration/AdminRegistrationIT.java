@@ -15,6 +15,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpMethod;
@@ -51,7 +52,8 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
             "refundStatus",
             "paymentUnconfirmed",
             "profileMismatch",
-            "createdAt");
+            "createdAt",
+            "currency");
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -99,6 +101,27 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
         assertThat(rowFor(rows, "Ciaran Byrne").at("/status").asString()).isEqualTo("AWAITING_PAYMENT");
     }
 
+    /** A dollar fee must not be sent as a bare cent amount the organiser's list then paints as euros (#9113). */
+    @Test
+    @Tag("#9113")
+    void shouldNameTheCurrencyTheSignUpWasChargedIn() {
+        Division division = maleWhiteAdult("-76 kg");
+        Competition competition = publishedCompetition("admin-usd", null, division);
+        mongoTemplate.updateFirst(
+                Query.query(Criteria.where("_id").is(competition.getId())),
+                Update.update("currency", "USD").set("entryFeeCents", 4500),
+                Competition.class);
+        saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
+        signUp(AOIFE, competition.getId(), division.getId());
+
+        JsonNode row = objectMapper
+                .readTree(get(competition.getId(), "", ADMIN).getBody())
+                .at("/data/0");
+
+        assertThat(row.at("/amountCents").asInt()).isEqualTo(4500);
+        assertThat(row.at("/currency").asString()).isEqualTo("USD");
+    }
+
     @Test
     void shouldFlagAPaymentStripeTookThatNoWebhookConfirmed() {
         Division division = maleWhiteAdult("-76 kg");
@@ -142,7 +165,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
         assertThat(lines[0])
                 .isEqualTo("registrationId,displayName,email,phone,dateOfBirth,gender,belt,academy,affiliation,"
                         + "academyKey,affiliationKey,division,status,amountCents,paymentStatus,refundStatus,paymentUnconfirmed,"
-                        + "profileMismatch,createdAt");
+                        + "profileMismatch,createdAt,currency");
         // pageSize does not apply: the export holds every row.
         assertThat(lines).hasSize(3);
         assertThat(response.getBody()).contains("\"Team, \"\"Quoted\"\"\"");

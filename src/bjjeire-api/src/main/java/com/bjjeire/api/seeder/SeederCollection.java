@@ -3,6 +3,8 @@ package com.bjjeire.api.seeder;
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.order.MerchOrder;
+import com.bjjeire.api.organisation.OrganisationLocation;
+import com.bjjeire.api.organisation.OrganisationSettings;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.CompetitionRegistration;
 import java.util.List;
@@ -26,6 +28,22 @@ public record SeederCollection(
         boolean testDatasetOnly,
         boolean prunable) {
     public static final List<SeederCollection> ALL = List.of(
+            new SeederCollection(
+                    OrganisationSettings.ENTITY_NAME,
+                    "organisation",
+                    OrganisationSettings.class,
+                    entity -> ((OrganisationSettings) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    OrganisationLocation.ENTITY_NAME,
+                    "locations",
+                    OrganisationLocation.class,
+                    entity -> ((OrganisationLocation) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
             new SeederCollection(
                     Competition.ENTITY_NAME,
                     "bjjeire-competitions",

@@ -14,6 +14,9 @@ public interface CompetitionDetails {
 
     String slug();
 
+    /** The open location this competition is held at. */
+    String locationId();
+
     String name();
 
     String description();

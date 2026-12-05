@@ -209,6 +209,62 @@ describe('AdminShopPage: dashboard', () => {
     expect(rows[1]).toHaveTextContent('Harp Shorts')
   })
 
+  // #9113
+  it('given sales in euros and dollars, when the organiser views the dashboard, then each currency is totalled on its own', async () => {
+    signedIn()
+    seedDashboard(() =>
+      createDashboard({
+        currency: 'EUR',
+        orders: 2,
+        takenCents: 9000,
+        refundedCents: 0,
+        netCents: 9000,
+        byProduct: [],
+        byCurrency: [
+          {
+            currency: 'EUR',
+            orders: 1,
+            takenCents: 4500,
+            refundedCents: 0,
+            netCents: 4500,
+            byProduct: [
+              createDashboardProduct({
+                name: 'Euro Tee',
+                units: 1,
+                cents: 4500,
+                bySize: [{ sizeId: 'M', units: 1, cents: 4500 }],
+              }),
+            ],
+          },
+          {
+            currency: 'USD',
+            orders: 1,
+            takenCents: 4500,
+            refundedCents: 0,
+            netCents: 4500,
+            byProduct: [
+              createDashboardProduct({
+                name: 'Dollar Tee',
+                units: 1,
+                cents: 4500,
+                bySize: [{ sizeId: 'M', units: 1, cents: 4500 }],
+              }),
+            ],
+          },
+        ],
+      })
+    )
+    renderAdminDashboardPage()
+
+    expect(
+      (await screen.findAllByText(formatPrice(4500, 'USD'))).length
+    ).toBeGreaterThan(0)
+    expect(
+      screen.getAllByText(formatPrice(4500, 'EUR')).length
+    ).toBeGreaterThan(0)
+    expect(screen.queryByText(formatPrice(9000, 'EUR'))).not.toBeInTheDocument()
+  })
+
   // #6022, #6023
   it('given no sales in the period, when the organiser views the dashboard, then the totals are zero and it says there were no sales', async () => {
     signedIn()

@@ -20,6 +20,7 @@ rankings are built from the snapshot fields here, never from `Account`
 |---|---|---|---|
 | `id` | `_id` | ObjectId string | also the Stripe `client_reference_id` and `metadata.registrationId` |
 | `competitionId` | `competitionId` | ObjectId string, stored as a string | |
+| `locationId` | `locationId` | ObjectId string \| null | copied from the competition when the sign-up is created. The start-up move sets it on every row that lacks one. A sign-up does not choose its own location |
 | `divisionId` | `divisionId` | ObjectId string, stored as a string | a `BjjEireCompetition.divisions[].id` |
 | `accountId` | `accountId` | ObjectId string, stored as a string \| null | `Account._id`; unset when the account is deleted |
 | `status` | `status` | enum | `AWAITING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `EXPIRED` |

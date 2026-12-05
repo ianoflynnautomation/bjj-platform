@@ -35,14 +35,14 @@ openapi:
     - method: POST
       path: /api/v1/product/admin
       auth: admin
-      request: CreateProductCommand # slug, name, kind, description, priceCents, sizes[{id, stock}]
-      response: 201 AdminProductDto (status DRAFT, version 0), Location /api/v1/product/admin/{id}
-      conflicts: [conflict (slug taken)]
+      request: CreateProductCommand # locationId (an OPEN location), slug, name, kind, description, priceCents, sizes[{id, stock}]
+      response: 201 AdminProductDto (status DRAFT, version 0, locationId, currency from the location), Location /api/v1/product/admin/{id}
+      conflicts: [conflict (slug taken), location-closed]
       covers: ["#6013", "#6017"]
     - method: PUT
       path: /api/v1/product/admin/{id}
       auth: admin
-      request: UpdateProductCommand # create fields + photos (existing hashes, in order) + version
+      request: UpdateProductCommand # create fields, including locationId, + photos (existing hashes, in order) + version
       response: AdminProductDto
       conflicts:
         [
@@ -100,6 +100,7 @@ openapi:
         - basket-too-large
         - too-many-unpaid # 3 unpaid per email and per client address
         - delivery-not-available # outside IE and NI
+        - locations-differ # the basket names two locations (#9050). Checked before stock is held
       errors: [400 validation (Lines[0].Quantity, Email, Address.Postcode …), 502 payment-unavailable]
       covers: ["#6005", "#6006", "#6009", "#6010", "#6012"]
     - method: GET
@@ -155,7 +156,7 @@ openapi:
       path: /api/v1/order/admin/dashboard
       auth: admin
       query: period? (DashboardPeriod TODAY | LAST_7_DAYS | LAST_30_DAYS | THIS_YEAR | CUSTOM; default TODAY), from?, to? (ISO dates, Irish days, to included; CUSTOM only)
-      response: DashboardDto # period, from, to, orders, takenCents (delivery included), refundedCents, netCents, currency, lowStockLevel (5), byProduct[{productId, name, kind, units, cents, bySize[{sizeId, units, cents}]}] best sellers first, stock[{productId, name, sizeId, available, low, soldOut}] by name then size
+      response: DashboardDto # period, from, to, orders, takenCents (delivery included), refundedCents, netCents, currency, lowStockLevel (5), byProduct[{productId, name, kind, units, cents, bySize[{sizeId, units, cents}]}] best sellers first, stock[{productId, name, sizeId, available, low, soldOut}] by name then size, byCurrency[{currency, orders, takenCents, refundedCents, netCents, byProduct}]. The top-level money fields repeat the only byCurrency entry. When more than one currency was taken or refunded they are zero and byProduct is empty, so those cents are not added together. An empty period stays currency EUR.
       notes: sales by payment.paidAt, refunds by refundedAt, both in the period's Irish days; not cached; CUSTOM without both dates, with from after to, or outside 2000-01-01 to today, or an unknown period, is 400
       covers: ["#6022", "#6023", "#6024", "#6025"]
     - method: GET

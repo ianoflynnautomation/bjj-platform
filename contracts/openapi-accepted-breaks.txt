@@ -45,3 +45,10 @@ components removed the schema 'BjjEireCompetitionSummaryDto'
 components removed the schema 'CreateBjjEireCompetitionCommand'
 components removed the schema 'PagedResponseBjjEireCompetitionSummaryDto'
 components removed the schema 'UpdateBjjEireCompetitionCommand'
+# Spec 007 slice 4 (#9113, #9050): a competition and a product must name the location they
+# belong to. Nothing is live. Delete these lines once :latest requires locationId.
+# Lines are the oasdiff v1.29.1 uncolorized text (backticks, not quotes).
+POST /api/v1/competition added the new required request property `locationId`
+PUT /api/v1/competition/{id} added the new required request property `locationId`
+POST /api/v1/product/admin added the new required request property `locationId`
+PUT /api/v1/product/admin/{id} added the new required request property `locationId`

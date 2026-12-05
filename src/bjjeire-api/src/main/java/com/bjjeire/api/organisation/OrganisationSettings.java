@@ -1,0 +1,40 @@
+package com.bjjeire.api.organisation;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+/** The one settings document for the organisation this API serves (spec 007 slice 4). */
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Document(OrganisationSettings.ENTITY_NAME)
+public class OrganisationSettings {
+    public static final String ENTITY_NAME = "OrganisationSettings";
+
+    @Id
+    private String id;
+
+    /** Lower case, immutable after the move creates it. */
+    private String slug;
+
+    private String name;
+    private String logoUrl;
+    private String faviconUrl;
+    private String contactEmail;
+
+    @Builder.Default
+    private PaymentMode paymentMode = PaymentMode.CENTRAL;
+
+    /** Set once Stripe reports charges enabled. Unused until the payments slice. */
+    private String stripeAccountId;
+
+    @Builder.Default
+    private Long version = 0L;
+}

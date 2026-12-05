@@ -150,35 +150,35 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 ### Phase 1: Specs & contracts
 
-- [ ] T046 [US2] Add `#9110`–`#9113`, `#9130`, `#9050` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md`
-- [ ] T047 [P] [US2] New `specs/database-contracts/organisation-settings.md` and `location.md` per `data-model.md`: `slug` "lower-case letters, digits and `-`, 3–40; immutable after creation"; `name` "1–80"; `paymentMode` `CENTRAL` | `PER_LOCATION`, default `CENTRAL`; location `name` "1–80, unique per organisation (case-insensitive)", `country` ISO 3166-1 alpha-2 required, `timeZone` valid IANA id, `currency` ISO 4217, `state` `OPEN` | `CLOSED`, index `ux_location_name`
-- [ ] T048 [P] [US2] Add `locationId` to `bjjeire-competition.md` (required), `bjjeire-competition-registration.md` (copied from the competition), `product.md` (required), `merch-order.md` (one per order)
-- [ ] T049 [P] [US2] Add `contracts/api-changes.md` slice 4 routes to `specs/stc/platform/contract.yaml` once served
-- [ ] T050 [P] [US2] Seeder test dataset: `seeder/data-test/organisation/`, `seeder/data-test/locations/` (Ireland, `Europe/Dublin`, EUR, and a second location in another zone for `#9111`), and `locationId` on competitions, sign-ups, products and orders, with `_template.json` files
+- [x] T046 [US2] Add `#9110`–`#9113`, `#9130`, `#9050` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md`
+- [x] T047 [P] [US2] New `specs/database-contracts/organisation-settings.md` and `location.md` per `data-model.md`: `slug` "lower-case letters, digits and `-`, 3–40; immutable after creation"; `name` "1–80"; `paymentMode` `CENTRAL` | `PER_LOCATION`, default `CENTRAL`; location `name` "1–80, unique per organisation (case-insensitive)", `country` ISO 3166-1 alpha-2 required, `timeZone` valid IANA id, `currency` ISO 4217, `state` `OPEN` | `CLOSED`, index `ux_location_name`
+- [x] T048 [P] [US2] Add `locationId` to `bjjeire-competition.md` (required), `bjjeire-competition-registration.md` (copied from the competition), `product.md` (required), `merch-order.md` (one per order)
+- [x] T049 [P] [US2] Add `contracts/api-changes.md` slice 4 routes to `specs/stc/platform/contract.yaml` once served
+- [x] T050 [P] [US2] Seeder test dataset: `seeder/data-test/organisation/`, `seeder/data-test/locations/` (Ireland, `Europe/Dublin`, EUR, and a second location in another zone for `#9111`), and `locationId` on competitions, sign-ups, products and orders, with `_template.json` files
 
 ### Phase 2: Tests first
 
-- [ ] T051 [P] [US2] `#9110` JUnit IT: an owner adds, edits and lists locations; invalid country, time zone or currency is refused with field errors; duplicate name (case-insensitive) 409
-- [ ] T052 [P] [US2] `#9111` JUnit IT and Vitest integration test: a competition hosted in a non-Irish location shows its day and sign-up close in that location's zone in the API DTO and on the competition page
-- [ ] T053 [P] [US2] `#9112` JUnit IT: closing a location with a competition still to come or a paid unsent order is 409 `urn:bjjeire:location-in-use`; once clear it closes, keeps its history, and new competitions or products there are refused
-- [ ] T054 [P] [US2] `#9113` JUnit IT: creating a competition requires a `locationId` of an open location; the DTO returns it
-- [ ] T055 [P] [US4] `#9130` JUnit IT: on the seeded dataset the start-up move creates the organisation and one location, sets `locationId` everywhere, and counts of competitions, divisions, sign-ups, results, accounts, products and orders are equal before and after; a second run changes nothing
-- [ ] T056 [P] [US4] `#9050` JUnit IT: products belong to a location; checkout refuses a basket spanning two locations
-- [ ] T057 [P] [US2] Vitest integration tests for the locations page (`/admin/locations`) and the competition form's hosting-location field
-- [ ] T058 [US2] `#9110`, `#9111`, `#9113`, `#9130`, `#9050` scenarios listed for `bjjeire-tests` (`specs/features/platform.md`)
+- [x] T051 [P] [US2] `#9110` JUnit IT: an owner adds, edits and lists locations; invalid country, time zone or currency is refused with field errors; duplicate name (case-insensitive) 409
+- [x] T052 [P] [US2] `#9111` JUnit IT and Vitest integration test: a competition hosted in a non-Irish location shows its day and sign-up close in that location's zone in the API DTO and on the competition page
+- [x] T053 [P] [US2] `#9112` JUnit IT: closing a location with a competition still to come or a paid unsent order is 409 `urn:bjjeire:location-in-use`; once clear it closes, keeps its history, and new competitions or products there are refused
+- [x] T054 [P] [US2] `#9113` JUnit IT: creating a competition requires a `locationId` of an open location; the DTO returns it
+- [x] T055 [P] [US4] `#9130` JUnit IT: on the seeded dataset the start-up move creates the organisation and one location, sets `locationId` everywhere, and counts of competitions, divisions, sign-ups, results, accounts, products and orders are equal before and after; a second run changes nothing
+- [x] T056 [P] [US4] `#9050` JUnit IT: products belong to a location; checkout refuses a basket spanning two locations
+- [x] T057 [P] [US2] Vitest integration tests for the locations page (`/admin/locations`) and the competition form's hosting-location field
+- [x] T058 [US2] `#9110`, `#9111`, `#9113`, `#9130`, `#9050` scenarios listed for `bjjeire-tests` (`specs/features/platform.md`)
 
 ### Phase 3: Implementation
 
-- [ ] T059 [US2] New `organisation` package: `OrganisationSettings`, `Location`, repositories, services, `LocationGuard`, controllers per `contracts/api-changes.md` slice 4; indexes in `MongoIndexInitializer`; register collections in `MongoIntegrationTest.resetPersistentState()`
-- [ ] T060 [US2] `locationId` on `Competition`, sign-ups, `Product`, `MerchOrder`; commands require it; checkout enforces one location per order
-- [ ] T061 [US2] Replace fixed `Europe/Dublin` (`common.DublinTime` callers) with the hosting location's zone for competition days and sign-up deadlines
-- [ ] T062 [US4] Idempotent start-up move (research R8) in `organisation`, logging counts before and after; `bjjeire.bootstrap.location.*` properties
-- [ ] T063 [US2] SPA `features/organisation`: locations page, hosting-location select in the competition and product forms; copy in `config/content/`, test ids in `src/constants/`
-- [ ] T064 [US2] Regenerate `api.ts`; update MSW handlers and factories
+- [x] T059 [US2] New `organisation` package: `OrganisationSettings`, `Location`, repositories, services, `LocationGuard`, controllers per `contracts/api-changes.md` slice 4; indexes in `MongoIndexInitializer`; register collections in `MongoIntegrationTest.resetPersistentState()`
+- [x] T060 [US2] `locationId` on `Competition`, sign-ups, `Product`, `MerchOrder`; commands require it; checkout enforces one location per order
+- [x] T061 [US2] Replace fixed `Europe/Dublin` (`common.DublinTime` callers) with the hosting location's zone for competition days and sign-up deadlines
+- [x] T062 [US4] Idempotent start-up move (research R8) in `organisation`, logging counts before and after; `bjjeire.bootstrap.location.*` properties
+- [x] T063 [US2] SPA `features/organisation`: locations page, hosting-location select in the competition and product forms; copy in `config/content/`, test ids in `src/constants/`
+- [x] T064 [US2] Regenerate `api.ts`; update MSW handlers and factories
 
 ### Phase 4: Verify
 
-- [ ] T065 [US2] `mvn -pl src/bjjeire-api verify`; SPA lint, typecheck, test, integration; quickstart slice 4 counts
+- [ ] T065 [US2] `mvn -pl src/bjjeire-api verify` passed (Failsafe 518, 0 failures, 1 skipped). SPA lint, typecheck, unit and integration tests passed. Quickstart mongosh counts against the running Compose stack were not run: the API image is built outside this container. `OrganisationDataMoveIT` covers the counts.
 
 ---
 

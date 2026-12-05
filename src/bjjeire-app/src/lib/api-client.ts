@@ -8,17 +8,22 @@ import { logger } from '@/lib/logger'
  * Reads are public and carry no token, except the organiser's reads, which
  * list drafts, stock or private details and answer 401 without one:
  * `/competition/admin…`, `/competition/{id}/registration`,
- * the shop's `/product/admin…` and `/order/admin…` (ADR-0016), and the
- * account tools' `/account/admin…` (#7030).
+ * the shop's `/product/admin…` and `/order/admin…` (ADR-0016), the
+ * account tools' `/account/admin…` (#7030), and `/organisation/admin…`.
  */
 function isAdminRead(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`
   const route = path.split('?')[0]
-  const { competitions, competitionsAdmin, productsAdmin, ordersAdmin } =
-    API_RESOURCE_ROUTES
+  const {
+    competitions,
+    competitionsAdmin,
+    productsAdmin,
+    ordersAdmin,
+    organisationAdmin,
+  } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
-    [competitionsAdmin, productsAdmin, ordersAdmin].some(
+    [competitionsAdmin, productsAdmin, ordersAdmin, organisationAdmin].some(
       admin => route === admin || route.startsWith(`${admin}/`)
     ) ||
     (route.startsWith(`${competitions}/`) &&

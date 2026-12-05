@@ -24,6 +24,8 @@ export interface ProductSummaryDto {
   kind: ProductKind
   priceCents: number
   currency: string
+  /** The location this product is sold from. */
+  locationId?: string
   /** The first photo's SHA-256, or null when the product has none. */
   photo?: string | null
   /** True when no size can be bought. */
@@ -44,6 +46,7 @@ export interface ProductDto {
   description: string
   priceCents: number
   currency: string
+  locationId?: string
   photos: string[]
   sizes: ProductSizeDto[]
   soldOut: boolean
@@ -66,6 +69,7 @@ export interface AdminProductDto {
   description: string
   priceCents: number
   currency: string
+  locationId?: string
   photos: string[]
   sizes: AdminProductSizeDto[]
   status: ProductStatus
@@ -81,6 +85,7 @@ export interface SizeStockDto {
 
 export interface CreateProductCommand {
   slug: string
+  locationId: string
   name: string
   kind: ProductKind
   description: string

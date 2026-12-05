@@ -94,5 +94,12 @@ public final class ProblemTypes {
     /** A capability that is switched on but not configured here, such as Stripe with placeholder secrets. */
     public static final URI SERVICE_UNAVAILABLE = URI.create("urn:bjjeire:service-unavailable");
 
+    /** Closing a location that still has a competition to come or a paid order that has not been sent (#9112). */
+    public static final URI LOCATION_IN_USE = URI.create("urn:bjjeire:location-in-use");
+    /** A new competition or product at a location that is already closed (#9112). */
+    public static final URI LOCATION_CLOSED = URI.create("urn:bjjeire:location-closed");
+    /** A basket whose products belong to more than one location (#9050). */
+    public static final URI LOCATIONS_DIFFER = URI.create("urn:bjjeire:locations-differ");
+
     private ProblemTypes() {}
 }

@@ -227,6 +227,20 @@ export interface DashboardStockDto {
   soldOut: boolean
 }
 
+/**
+ * Sales and refunds in one currency. A period that took more than one currency has one of these per currency (#9113).
+ */
+export interface DashboardCurrencyDto {
+  currency: string
+  orders: number
+  /** Delivery included. */
+  takenCents: number
+  refundedCents: number
+  netCents: number
+  /** Best sellers first, in this currency only. */
+  byProduct: DashboardProductDto[]
+}
+
 /** `GET /order/admin/dashboard`: sales and refunds in a period, and the stock left (User Story 6). */
 export interface DashboardDto {
   period: DashboardPeriod
@@ -235,16 +249,18 @@ export interface DashboardDto {
   /** The last Irish day, included. */
   to: string
   orders: number
-  /** Delivery included. */
+  /** Delivery included. Repeats the only `byCurrency` entry. Zero when more than one currency was taken. */
   takenCents: number
   refundedCents: number
   netCents: number
   currency: string
   lowStockLevel: number
-  /** Best sellers first. */
+  /** Best sellers first. Empty when more than one currency was taken. */
   byProduct: DashboardProductDto[]
   /** By product name, then size. */
   stock: DashboardStockDto[]
+  /** One entry per currency. Absent only on a response that predates the split. */
+  byCurrency?: DashboardCurrencyDto[]
 }
 
 /** What the shop has waiting for the organiser (#8003). */

@@ -81,6 +81,16 @@ bjjeire:
     public-url: http://localhost:5173
     mail-sender-name: Test Desk
     contact-email: desk@example.test
+  bootstrap:
+    location:
+      name: BJJ Éire
+      street: 1 Quay Street
+      postcode: D01
+      city: Dublin
+      region: Dublin
+      country: IE
+      time-zone: Europe/Dublin
+      currency: EUR
   registration:
     hold-sweep-initial-delay: PT24H
   order:

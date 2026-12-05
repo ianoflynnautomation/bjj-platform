@@ -98,7 +98,7 @@ export const BasketLines = function BasketLines({
                   className="text-sm text-fg-subtle"
                   data-testid={BasketTestIds.LINE_PRICE}
                 >
-                  {copy.each(formatPrice(line.unitPriceCents))}
+                  {copy.each(formatPrice(line.unitPriceCents, line.currency))}
                 </p>
               )}
               {problem !== null && (
@@ -137,7 +137,10 @@ export const BasketLines = function BasketLines({
                 className="w-24 text-right font-semibold text-fg"
                 data-testid={BasketTestIds.LINE_TOTAL}
               >
-                {formatPrice(line.unitPriceCents * line.quantity)}
+                {formatPrice(
+                  line.unitPriceCents * line.quantity,
+                  line.currency
+                )}
               </p>
             )}
             <button

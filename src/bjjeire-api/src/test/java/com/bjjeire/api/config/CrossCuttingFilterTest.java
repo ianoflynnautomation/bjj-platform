@@ -50,7 +50,11 @@ class CrossCuttingFilterTest {
                 .build();
 
         for (String path : new String[] {
-            "/api/v1/competition", "/api/v1/competition/abc/publish", "/api/v1/account/me", "/api/v1/registration"
+            "/api/v1/competition",
+            "/api/v1/competition/abc/publish",
+            "/api/v1/account/me",
+            "/api/v1/registration",
+            "/api/v1/organisation/admin/location"
         }) {
             mockMvc.perform(post(path)).andExpect(status().isOk());
         }
@@ -228,6 +232,7 @@ class CrossCuttingFilterTest {
             "/api/v1/competition/abc/publish",
             "/api/v1/account/me",
             "/api/v1/registration",
+            "/api/v1/organisation/admin/location",
             "/api/v1/gym",
             "/api/v1/accounts",
             "/api/v1/competitions",

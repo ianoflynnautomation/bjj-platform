@@ -274,6 +274,8 @@ export const merchAdmin = {
   },
   form: {
     name: 'Name',
+    location: 'Location',
+    locationPlaceholder: 'Choose a location',
     slug: 'Address name',
     slugHint:
       'Lowercase letters, digits and hyphens, as in harp-rashguard. It becomes the product’s page address.',
@@ -291,6 +293,7 @@ export const merchAdmin = {
   },
   validation: {
     nameRequired: 'Enter a name of up to 80 characters.',
+    locationRequired: 'Choose the location this product is sold from.',
     slugInvalid:
       'Use 3 to 60 lowercase letters, digits and hyphens, not “admin” or “photo”.',
     descriptionRequired: 'Enter a description of up to 2,000 characters.',

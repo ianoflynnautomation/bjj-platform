@@ -11,7 +11,8 @@ public interface CompetitionService {
      *
      * @param paginationRequest page and page size
      * @param basePath path used to build page links
-     * @return published competitions whose day has not passed in Ireland; never a draft, finished or cancelled one
+     * @return published competitions whose day has not passed in the hosting location's time zone; never a draft,
+     *     finished or cancelled one
      */
     PagedResponse<CompetitionSummaryDto> getUpcoming(PaginationRequest paginationRequest, String basePath);
 

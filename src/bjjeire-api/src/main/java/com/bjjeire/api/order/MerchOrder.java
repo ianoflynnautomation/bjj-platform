@@ -56,6 +56,9 @@ public class MerchOrder {
     @Builder.Default
     private String currency = CURRENCY;
 
+    /** The gym this order was placed at. One order belongs to one location. */
+    private String locationId;
+
     /** Lower-cased. Personal data. */
     private String email;
 

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "organisation",
+    "slug": "bjjeire",
+    "name": "BJJ Éire",
+    "logoUrl": null,
+    "faviconUrl": null,
+    "contactEmail": "desk@bjjeire.test",
+    "paymentMode": "CENTRAL",
+    "stripeAccountId": null,
+    "version": 0
+  }
+]

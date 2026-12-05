@@ -27,11 +27,21 @@ export interface ProductFormValues {
   description: string
   /** Euro as the organiser types it, such as `45` or `45.50`. */
   price: string
+  locationId: string
   sizes: Record<SizeId, SizeFormValue>
 }
 
 export type ProductFormErrors = Partial<
-  Record<'name' | 'slug' | 'description' | 'price' | 'sizes' | 'stock', string>
+  Record<
+    | 'name'
+    | 'slug'
+    | 'description'
+    | 'price'
+    | 'sizes'
+    | 'stock'
+    | 'locationId',
+    string
+  >
 >
 
 function emptySizes(): Record<SizeId, SizeFormValue> {
@@ -47,6 +57,7 @@ export function emptyProductForm(): ProductFormValues {
     kind: 'RASHGUARD',
     description: '',
     price: '',
+    locationId: '',
     sizes: emptySizes(),
   }
 }
@@ -62,6 +73,7 @@ export function productFormFrom(product: AdminProductDto): ProductFormValues {
     kind: product.kind,
     description: product.description,
     price: (product.priceCents / 100).toFixed(2),
+    locationId: product.locationId ?? '',
     sizes,
   }
 }
@@ -106,6 +118,9 @@ export function validateProductForm(
   if (offered.some(id => !STOCK_PATTERN.test(values.sizes[id].stock.trim()))) {
     errors.stock = validation.stockInvalid
   }
+  if (values.locationId.trim() === '') {
+    errors.locationId = validation.locationRequired
+  }
   return errors
 }
 
@@ -115,6 +130,7 @@ export function toCreateCommand(
 ): CreateProductCommand {
   return {
     slug: values.slug,
+    locationId: values.locationId.trim(),
     name: values.name.trim(),
     kind: values.kind,
     description: values.description.trim(),
@@ -133,6 +149,7 @@ export function updateCommandFrom(
 ): UpdateProductCommand {
   return {
     slug: product.slug,
+    locationId: product.locationId ?? '',
     name: product.name,
     kind: product.kind,
     description: product.description,

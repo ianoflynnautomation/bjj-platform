@@ -30,7 +30,8 @@ final class RegistrationCsv {
             "refundStatus",
             "paymentUnconfirmed",
             "profileMismatch",
-            "createdAt");
+            "createdAt",
+            "currency");
 
     private static final String LINE_END = "\r\n";
 
@@ -58,7 +59,8 @@ final class RegistrationCsv {
                                     row.refundStatus(),
                                     row.paymentUnconfirmed(),
                                     row.profileMismatch(),
-                                    row.createdAt())
+                                    row.createdAt(),
+                                    row.currency())
                             .map(RegistrationCsv::cell)
                             .collect(Collectors.joining(",")))
                     .append(LINE_END);

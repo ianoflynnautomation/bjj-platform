@@ -8,7 +8,8 @@ import {
   type RegistrationState,
   type CompetitionStatus,
 } from '@/types/competitions'
-import { formatDublinDateTime } from '@/utils/dublin-time'
+import { formatInTimeZone } from '@/utils/dublin-time'
+import { IRISH_TIME_ZONE } from '@/features/organisation/utils/hosting-location'
 
 const { registration, details, disciplines, genders } = uiContent.competition
 
@@ -24,6 +25,21 @@ interface RegistrationFacts {
   registrationState: RegistrationState
   registrationOpensAt: string
   registrationClosesAt: string
+  timeZone?: string | null
+}
+
+/** Irish time when the location is in Ireland or has no zone yet; otherwise the IANA id. */
+export function registrationZoneLabel(
+  timeZone: string | null | undefined
+): string {
+  if (!timeZone || timeZone === IRISH_TIME_ZONE) {
+    return details.timeZoneNote
+  }
+  return timeZone
+}
+
+function shownAt(iso: string, timeZone: string | null | undefined): string {
+  return `${formatInTimeZone(iso, timeZone)} (${registrationZoneLabel(timeZone)}).`
 }
 
 /** One sentence telling a visitor whether they can sign up, and when. */
@@ -36,9 +52,9 @@ export function registrationMessage(competition: RegistrationFacts): string {
   }
   switch (competition.registrationState) {
     case 'NOT_OPEN':
-      return `${registration.opensOnPrefix} ${formatDublinDateTime(competition.registrationOpensAt)} (${details.timeZoneNote}).`
+      return `${registration.opensOnPrefix} ${shownAt(competition.registrationOpensAt, competition.timeZone)}`
     case 'OPEN':
-      return `${registration.openUntilPrefix} ${formatDublinDateTime(competition.registrationClosesAt)} (${details.timeZoneNote}).`
+      return `${registration.openUntilPrefix} ${shownAt(competition.registrationClosesAt, competition.timeZone)}`
     case 'FULL':
       return registration.full
     case 'CLOSED':

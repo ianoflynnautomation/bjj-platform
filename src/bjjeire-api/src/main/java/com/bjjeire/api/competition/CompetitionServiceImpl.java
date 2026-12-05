@@ -8,11 +8,13 @@ import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
 import com.bjjeire.api.common.UriService;
+import com.bjjeire.api.organisation.LocationGuard;
+import com.bjjeire.api.organisation.LocationGuard.HostingLocation;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -47,24 +49,37 @@ public class CompetitionServiceImpl implements CompetitionService {
     private final UriService uriService;
     private final Clock clock;
     private final DivisionSignUps divisionSignUps;
+    private final LocationGuard locationGuard;
 
     @Override
     public PagedResponse<CompetitionSummaryDto> getUpcoming(PaginationRequest paginationRequest, String basePath) {
-        // The Irish date is part of the key, so a page cached yesterday is never served after midnight (R3).
-        LocalDate today = CompetitionRules.today(clock.instant());
+        // The date in each location is part of the key, so a page cached yesterday is never served after midnight.
+        Instant now = clock.instant();
         String key = "Competitions_Upcoming_%s_Page%d_PageSize%d"
-                .formatted(today, paginationRequest.page(), paginationRequest.pageSize());
+                .formatted(locationGuard.todayKey(now), paginationRequest.page(), paginationRequest.pageSize());
         PagedResponse<CompetitionSummaryDto> cached = cache.getOrCreate(
                 ApiCache.COMPETITIONS_TAG,
                 key,
                 () -> loadPage(
-                        paginationRequest,
-                        Criteria.where("status")
-                                .is(CompetitionStatus.PUBLISHED)
-                                .and("date")
-                                .gte(today),
-                        Sort.by(Sort.Order.asc("date"), Sort.Order.asc("name"))));
+                        paginationRequest, upcoming(now), Sort.by(Sort.Order.asc("date"), Sort.Order.asc("name"))));
         return PagedResponses.withNavigationLinks(atNow(cached), uriService, basePath);
+    }
+
+    /**
+     * Published, and the competition day has not passed in its location. One shared today stays a plain {@code date}
+     * comparison, which is what a cache check asserts.
+     */
+    private Criteria upcoming(Instant now) {
+        Criteria dates = locationGuard.upcomingCriteria(now);
+        org.bson.Document clause = dates.getCriteriaObject();
+        Object date = clause.get("date");
+        if (clause.size() == 1 && date instanceof org.bson.Document comparison && comparison.get("$gte") != null) {
+            return Criteria.where("status")
+                    .is(CompetitionStatus.PUBLISHED)
+                    .and("date")
+                    .gte(comparison.get("$gte"));
+        }
+        return new Criteria().andOperator(Criteria.where("status").is(CompetitionStatus.PUBLISHED), dates);
     }
 
     @Override
@@ -116,19 +131,22 @@ public class CompetitionServiceImpl implements CompetitionService {
     @Override
     public Optional<CompetitionDto> getForAdmin(String id) {
         return Optional.ofNullable(mongoTemplate.findById(id, Competition.class))
-                .map(competition -> CompetitionMapper.toDto(competition, clock.instant()));
+                .map(competition -> CompetitionMapper.toDto(competition, clock.instant(), zone(competition)));
     }
 
     @Override
     public CompetitionDto create(CreateCompetitionCommand command) {
+        HostingLocation hosting = locationGuard.requireOpen(command.locationId());
         List<Division> divisions = mergeDivisions(command.divisions(), List.of());
         Competition competition = Competition.builder()
                 .slug(command.slug())
+                .locationId(hosting.id())
                 .name(command.name().trim())
                 .description(command.description())
                 .date(command.date())
                 .venue(command.venue())
                 .entryFeeCents(command.entryFeeCents())
+                .currency(hosting.currency())
                 .registrationOpensAt(command.registrationOpensAt())
                 .registrationClosesAt(command.registrationClosesAt())
                 .competitorLimit(command.competitorLimit())
@@ -146,7 +164,7 @@ public class CompetitionServiceImpl implements CompetitionService {
             throw slugTaken(duplicate);
         }
         afterWrite(AuditAction.Create, saved.getId());
-        return CompetitionMapper.toDto(saved, clock.instant());
+        return CompetitionMapper.toDto(saved, clock.instant(), hosting.timeZone());
     }
 
     @Override
@@ -173,24 +191,29 @@ public class CompetitionServiceImpl implements CompetitionService {
                     "A division you removed still has sign-ups. Move or cancel those sign-ups first.");
         }
 
+        HostingLocation hosting = locationGuard.requireUsable(command.locationId(), existing.getLocationId());
         if (existing.getStatus() == CompetitionStatus.PUBLISHED) {
-            // What the public already sees must stay publishable.
-            CompetitionRules.requirePublishable(Competition.builder()
-                    .date(command.date())
-                    .registrationOpensAt(command.registrationOpensAt())
-                    .registrationClosesAt(command.registrationClosesAt())
-                    .divisions(divisions)
-                    .build());
+            // What the public already sees must stay publishable, in the location's zone.
+            CompetitionRules.requirePublishable(
+                    Competition.builder()
+                            .date(command.date())
+                            .registrationOpensAt(command.registrationOpensAt())
+                            .registrationClosesAt(command.registrationClosesAt())
+                            .divisions(divisions)
+                            .build(),
+                    hosting.timeZone());
         }
 
         // Field-by-field, so a place taken while the organiser was editing is not overwritten.
         Update update = new Update()
                 .set("slug", command.slug())
+                .set("locationId", hosting.id())
                 .set("name", command.name().trim())
                 .set("description", command.description())
                 .set("date", command.date())
                 .set("venue", command.venue())
                 .set("entryFeeCents", command.entryFeeCents())
+                .set("currency", hosting.currency())
                 .set("registrationOpensAt", command.registrationOpensAt())
                 .set("registrationClosesAt", command.registrationClosesAt())
                 .set("competitorLimit", command.competitorLimit())
@@ -205,7 +228,7 @@ public class CompetitionServiceImpl implements CompetitionService {
             throw changedMeanwhile();
         }
         afterWrite(AuditAction.Update, id);
-        return Optional.of(CompetitionMapper.toDto(saved, clock.instant()));
+        return Optional.of(CompetitionMapper.toDto(saved, clock.instant(), hosting.timeZone()));
     }
 
     @Override
@@ -217,7 +240,11 @@ public class CompetitionServiceImpl implements CompetitionService {
         if (!existing.getStatus().canBecome(CompetitionStatus.PUBLISHED)) {
             throw ApiProblems.conflict(ProblemTypes.CONFLICT, "Only a draft competition can be published.");
         }
-        CompetitionRules.requirePublishable(existing);
+        ZoneId zone = zone(existing);
+        if (existing.getLocationId() != null) {
+            locationGuard.requireOpen(existing.getLocationId());
+        }
+        CompetitionRules.requirePublishable(existing, zone);
 
         // The checks above ran on a copy. The write requires a division too, so an edit that emptied the
         // Competition in the meantime cannot be published.
@@ -231,7 +258,7 @@ public class CompetitionServiceImpl implements CompetitionService {
             throw changedMeanwhile();
         }
         afterWrite(AuditAction.Publish, id);
-        return Optional.of(CompetitionMapper.toDto(saved, clock.instant()));
+        return Optional.of(CompetitionMapper.toDto(saved, clock.instant(), zone(saved)));
     }
 
     @Override
@@ -241,7 +268,7 @@ public class CompetitionServiceImpl implements CompetitionService {
             return Optional.empty();
         }
         if (existing.getStatus() == CompetitionStatus.CANCELLED) {
-            return Optional.of(CompetitionMapper.toDto(existing, clock.instant()));
+            return Optional.of(CompetitionMapper.toDto(existing, clock.instant(), zone(existing)));
         }
         if (!existing.getStatus().canBecome(CompetitionStatus.CANCELLED)) {
             throw ApiProblems.conflict(ProblemTypes.CONFLICT, "A finished competition can no longer be cancelled.");
@@ -256,7 +283,7 @@ public class CompetitionServiceImpl implements CompetitionService {
             throw changedMeanwhile();
         }
         afterWrite(AuditAction.Update, id);
-        return Optional.of(CompetitionMapper.toDto(saved, clock.instant()));
+        return Optional.of(CompetitionMapper.toDto(saved, clock.instant(), zone(saved)));
     }
 
     @Override
@@ -266,7 +293,7 @@ public class CompetitionServiceImpl implements CompetitionService {
             return Optional.empty();
         }
         if (existing.getStatus() == CompetitionStatus.FINISHED) {
-            return Optional.of(CompetitionMapper.toDto(existing, clock.instant()));
+            return Optional.of(CompetitionMapper.toDto(existing, clock.instant(), zone(existing)));
         }
         if (!existing.getStatus().canBecome(CompetitionStatus.FINISHED)) {
             throw ApiProblems.conflict(ProblemTypes.CONFLICT, "Only a published competition can be finished.");
@@ -281,14 +308,14 @@ public class CompetitionServiceImpl implements CompetitionService {
             throw changedMeanwhile();
         }
         afterWrite(AuditAction.Update, id);
-        return Optional.of(CompetitionMapper.toDto(saved, clock.instant()));
+        return Optional.of(CompetitionMapper.toDto(saved, clock.instant(), zone(saved)));
     }
 
     @Override
     public Optional<CompetitionDto> getPublicById(String id) {
         Query query = Query.query(Criteria.where("_id").is(id).and("status").in(CompetitionStatus.PUBLIC));
         return Optional.ofNullable(mongoTemplate.findOne(query, Competition.class))
-                .map(competition -> CompetitionMapper.toDto(competition, clock.instant()));
+                .map(competition -> CompetitionMapper.toDto(competition, clock.instant(), zone(competition)));
     }
 
     @Override
@@ -380,7 +407,7 @@ public class CompetitionServiceImpl implements CompetitionService {
     private CompetitionDto loadPublicBySlug(String slug) {
         Query query = Query.query(Criteria.where("slug").is(slug).and("status").in(CompetitionStatus.PUBLIC));
         Competition competition = mongoTemplate.findOne(query, Competition.class);
-        return competition == null ? null : CompetitionMapper.toDto(competition, clock.instant());
+        return competition == null ? null : CompetitionMapper.toDto(competition, clock.instant(), zone(competition));
     }
 
     private PagedResponse<CompetitionSummaryDto> loadPage(
@@ -389,8 +416,10 @@ public class CompetitionServiceImpl implements CompetitionService {
         long totalItems = mongoTemplate.count(query, Competition.class);
         query.with(PageRequest.of(paginationRequest.page() - 1, paginationRequest.pageSize(), sort));
         Instant now = clock.instant();
+        java.util.Map<String, ZoneId> zones = locationGuard.zones();
         List<CompetitionSummaryDto> competitions = mongoTemplate.find(query, Competition.class).stream()
-                .map(competition -> CompetitionMapper.toSummary(competition, now))
+                .map(competition -> CompetitionMapper.toSummary(
+                        competition, now, zones.getOrDefault(competition.getLocationId(), CompetitionRules.ZONE)))
                 .toList();
         return PagedResponses.of(competitions, paginationRequest, totalItems);
     }
@@ -399,6 +428,10 @@ public class CompetitionServiceImpl implements CompetitionService {
         Instant now = clock.instant();
         return new PagedResponse<>(
                 cached.data().stream().map(summary -> summary.at(now)).toList(), cached.pagination());
+    }
+
+    private ZoneId zone(Competition competition) {
+        return locationGuard.zoneOf(competition.getLocationId());
     }
 
     private void afterWrite(AuditAction action, String id) {

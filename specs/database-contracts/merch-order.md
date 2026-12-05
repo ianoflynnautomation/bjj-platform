@@ -21,7 +21,8 @@ BJJ Éire merch orders, by guests and account holders (ADR-0016, ADR-0019). Buil
 | `itemsCents` | `itemsCents` | int | sum of the lines |
 | `deliveryCents` | `deliveryCents` | int | `ShopSettings.deliveryFeeCents` when the order was made |
 | `totalCents` | `totalCents` | int | `itemsCents + deliveryCents` |
-| `currency` | `currency` | string | always `"EUR"` |
+| `locationId` | `locationId` | ObjectId string \| null | the one location the order was placed at. Copied from the products in the basket. A basket whose products name two locations is refused with 409 `urn:bjjeire:locations-differ` before any stock is held. Products that have no location yet still check out, and the order stores no location. The start-up move sets it on every row that lacks one |
+| `currency` | `currency` | string | the selling location's currency when the order is made. A basket of products with no currency stored keeps `EUR` |
 | `email` | `email` | string | lower-cased, ≤ 254. Personal data |
 | `address` | `address` | `DeliveryAddress` | Personal data |
 | `holdExpiresAt` | `holdExpiresAt` | instant? | set only while `AWAITING_PAYMENT`; creation + 30 minutes |

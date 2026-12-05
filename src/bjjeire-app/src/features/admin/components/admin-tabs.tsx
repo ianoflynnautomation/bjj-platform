@@ -53,6 +53,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       shown: competitions || shop,
     },
     {
+      // Locations serve both parts, so the tab stays while either is on (#9110).
+      to: paths.adminLocations.getHref(),
+      label: tabs.locations,
+      testId: AdminTestIds.TAB_LOCATIONS,
+      end: false,
+      shown: competitions || shop,
+    },
+    {
       to: paths.adminDashboard.getHref(),
       label: tabs.dashboard,
       testId: AdminTestIds.TAB_DASHBOARD,

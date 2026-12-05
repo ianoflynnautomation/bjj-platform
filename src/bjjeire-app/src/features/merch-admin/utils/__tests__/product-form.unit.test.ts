@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { uiContent } from '@/config/ui-content'
 import { createAdminProduct } from '@/testing/factories/product.factory'
+import { BOOTSTRAP_LOCATION_ID } from '@/types/organisation'
 import {
   emptyProductForm,
   priceToCents,
@@ -18,6 +19,7 @@ function filled(overrides: Partial<ProductFormValues> = {}): ProductFormValues {
   values.slug = 'harp-rashguard'
   values.description = 'Long sleeve.'
   values.price = '45'
+  values.locationId = BOOTSTRAP_LOCATION_ID
   values.sizes.M = { offered: true, stock: '4' }
   return { ...values, ...overrides }
 }
@@ -77,6 +79,7 @@ describe('product form', () => {
     expect(validateProductForm(values)).toEqual({})
     expect(toCreateCommand(values)).toEqual({
       slug: 'harp-rashguard',
+      locationId: BOOTSTRAP_LOCATION_ID,
       name: 'Harp Rashguard',
       kind: 'RASHGUARD',
       description: 'Long sleeve.',

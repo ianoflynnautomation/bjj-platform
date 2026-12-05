@@ -53,4 +53,21 @@ Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 | `#9151` | T1 (owner, allow-list) | `common/PublicCacheCallerTest.java` | `common/ApiCache`; public callers `competition/CompetitionServiceImpl`, `competition/ResultServiceImpl`, `competition/AcademySuggestionServiceImpl`, `product/ProductServiceImpl` |
 | `#9151` | T2 IT | `registration/FreshPrivateReadIT.java`, `order/FreshOrderReadIT.java` | admin and account reads of sign-ups and orders |
 | `#9152` | T2 IT (owner) | `config/TenantObservabilityIT.java` | `config/TenantObservability`, `application.yml` (`bjjeire.tenant`, structured log field, `otel.resource.attributes`) |
+| `#9110` | T2 IT (owner) | `organisation/LocationIT.java` | `organisation/OrganisationServiceImpl`, `organisation/OrganisationAdminController`, `config/MongoIndexInitializer.ensureLocationIndexes` |
+| `#9110` | T4 SPA | `pages/__tests__/admin-locations-page.integration.test.tsx` | `pages/AdminLocationsPage.tsx`, `features/organisation/components/locations-panel.tsx`, `features/organisation/components/location-form.tsx` |
+| `#9110` | T6 | `bjjeire-tests/specs/features/platform.md` (planned) | running images |
+| `#9111` | T2 IT (owner) | `organisation/CompetitionLocationIT.java` | `organisation/LocationGuardImpl`, `competition/CompetitionRules`, `competition/CompetitionServiceImpl` |
+| `#9111` | T4 SPA | `pages/__tests__/competition-page.integration.test.tsx`, `pages/__tests__/admin-competitions-page.integration.test.tsx` | `features/competitions/components/competition-details.tsx`, `features/competitions/utils/competition-format.ts`, `utils/dublin-time.ts` |
+| `#9111` | T3 SPA | `utils/__tests__/dublin-time.unit.test.ts`, `features/competitions/utils/__tests__/competition-format.unit.test.ts`, `features/competition-admin/utils/__tests__/competition-form.unit.test.ts` | `utils/dublin-time.ts`, `features/competition-admin/utils/competition-form.ts` |
+| `#9111` | T6 | `bjjeire-tests/specs/features/platform.md` (planned) | running images |
+| `#9112` | T2 IT (owner) | `organisation/LocationIT.java` (`shouldRefuseToCloseALocationThatIsStillInUseAndThenKeepItsHistory`) | `organisation/OrganisationServiceImpl.closeLocation` |
+| `#9113` | T2 IT (owner) | `organisation/CompetitionLocationIT.java` | `competition/CompetitionServiceImpl`, `product/ProductServiceImpl` |
+| `#9113` | T1 unit | `order/SalesDashboardTest.java` (`shouldTotalADollarPeriodInDollars`, `shouldNotAddCentsOfDifferentCurrenciesTogether`); `registration/RegistrationMailsTest.java` | `order/SalesDashboard`, `registration/RegistrationMails`, `order/OrderMails` |
+| `#9113` | T2 IT | `registration/AdminRegistrationIT.java` (`shouldNameTheCurrencyTheSignUpWasChargedIn`) | `registration/AdminRegistrationDto.currency`, `registration/RegistrationAdminServiceImpl` |
+| `#9113` | T4 SPA | `pages/__tests__/admin-competitions-page.integration.test.tsx`, `pages/__tests__/admin-shop-products.integration.test.tsx`, `pages/__tests__/admin-page.integration.test.tsx`, `pages/__tests__/admin-shop-dashboard.integration.test.tsx`, `pages/__tests__/basket-checkout.integration.test.tsx`, `pages/__tests__/admin-competition-sign-ups.integration.test.tsx` | `features/organisation/components/hosting-location-field.tsx`, `features/competition-admin/components/competition-form.tsx`, `features/merch-admin/components/product-form.tsx`, `features/competition-admin/components/sign-ups-awaiting-payment.tsx`, `features/merch-admin/components/sales-dashboard.tsx` |
+| `#9113` | T6 | `bjjeire-tests/specs/features/platform.md` (planned) | running images |
+| `#9130` | T2 IT (owner) | `organisation/OrganisationDataMoveIT.java` | `organisation/OrganisationDataMove` |
+| `#9130` | T6 | `bjjeire-tests/specs/features/platform.md` (planned) | running images |
+| `#9050` | T2 IT (owner) | `order/OrderLocationIT.java` | `order/OrderServiceImpl.oneLocation`, `product/Product.locationId` |
+| `#9050` | T6 | `bjjeire-tests/specs/features/platform.md` (planned) | running images |
 | `#9001`–`#9003`, `#9005`–`#9010`, `#9012`, `#9013` | T6 | `bjjeire-tests/specs/features/platform.md` (planned) | running images |

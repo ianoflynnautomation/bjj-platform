@@ -130,6 +130,7 @@ public class SecurityConfig {
                     accountAndCompetitionRules(authorize, writerAuthority, accountHolder);
                     // Ahead of the writer-only catch-all below.
                     merchRules(authorize, writerAuthority, guestOrAccountHolder(accountHolder));
+                    organisationRules(authorize, writerAuthority);
                     writerCatchAll(authorize, writerAuthority, workforceAccount);
                 })
                 .oauth2ResourceServer(oauth2 -> oauth2.authenticationEntryPoint(problemHandlers)
@@ -167,6 +168,20 @@ public class SecurityConfig {
                         ApiRoutes.COMPETITION + "/*/registration/**")
                 .hasAuthority(writerAuthority)
                 .requestMatchers(HttpMethod.GET, ApiRoutes.COMPETITION, ApiRoutes.COMPETITION + "/**")
+                .permitAll();
+    }
+
+    /**
+     * The organisation and its locations. Admin routes need the writer scope and come first: a public {@code GET
+     * /organisation/**} would otherwise make {@code /organisation/admin} public. The exact public read is open.
+     */
+    private static void organisationRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
+            String writerAuthority) {
+        authorize
+                .requestMatchers(ApiRoutes.ORGANISATION + "/admin", ApiRoutes.ORGANISATION + "/admin/**")
+                .hasAuthority(writerAuthority)
+                .requestMatchers(HttpMethod.GET, ApiRoutes.ORGANISATION)
                 .permitAll();
     }
 

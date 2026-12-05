@@ -148,6 +148,7 @@ class LocalSignInIT extends MongoIntegrationTest {
         return """
             {
               "slug": "local-sign-in-cup",
+              "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
               "name": "Local Sign-in Cup",
               "date": "2026-06-27",
               "venue": { "venue": "National Arena" },
