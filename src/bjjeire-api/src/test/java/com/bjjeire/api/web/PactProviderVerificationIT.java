@@ -5,7 +5,8 @@ import au.com.dius.pact.provider.junit5.PactVerificationContext;
 import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
 import au.com.dius.pact.provider.junitsupport.loader.PactBroker;
-import au.com.dius.pact.provider.junitsupport.loader.VersionSelector;
+import au.com.dius.pact.provider.junitsupport.loader.PactBrokerConsumerVersionSelectors;
+import au.com.dius.pact.provider.junitsupport.loader.SelectorBuilder;
 import au.com.dius.pact.provider.spring.junit5.PactVerificationSpringProvider;
 import com.bjjeire.api.account.Academy;
 import com.bjjeire.api.account.Account;
@@ -49,8 +50,14 @@ import org.springframework.boot.test.web.server.LocalServerPort;
  * {@code @Provider} and the same broker (ADR-0027).
  */
 @Provider("BjjEireApi")
-@PactBroker(consumerVersionSelectors = {@VersionSelector(tag = "contract", latest = "true")})
+@PactBroker
 class PactProviderVerificationIT extends MongoIntegrationTest {
+
+    /** Latest consumer version tagged {@code contract}. The broker loader calls this. */
+    @PactBrokerConsumerVersionSelectors
+    public static SelectorBuilder consumerVersionSelectors() {
+        return new SelectorBuilder().latestTag("contract");
+    }
 
     private static final String SIGN_UP_COMPETITION_ID = "0123456789abcdef0123aaaa";
     private static final String SIGN_UP_DIVISION_ID = "0123456789abcdef0123cccc";
