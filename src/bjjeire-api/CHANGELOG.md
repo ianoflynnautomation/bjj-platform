@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.2.0...api-v2.3.0) (2026-12-05)
+
+
+### Features
+
+* platform isolation readiness ([#336](https://github.com/ianoflynnautomation/bjj-platform/issues/336)) ([3850bb4](https://github.com/ianoflynnautomation/bjj-platform/commit/3850bb464a080aa62ab15b098edca9f5c9d1cf8f))
+
 ## [2.2.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.1.0...api-v2.2.0) (2026-12-04)
 
 
