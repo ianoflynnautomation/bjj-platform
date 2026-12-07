@@ -41,7 +41,7 @@
         <microsoft-graph.version>6.74.0</microsoft-graph.version>
         <okhttp.version>5.5.1</okhttp.version>
         <stripe-java.version>34.2.0</stripe-java.version>
-        <shedlock.version>7.11.0</shedlock.version>
+        <shedlock.version>7.12.0</shedlock.version>
     </properties>
 
     <dependencies>
