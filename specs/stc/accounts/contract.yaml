@@ -88,12 +88,12 @@ mails:
   every order mail (confirmed, dispatched, cancelled, refunded): "View your order" <site>/account/orders/{id}, no key; none for an order with releasedAt ("#7018", "#7025", FR-015)
   inactivity warning: to the account's email after 3 years without sign-in; deletion 30 days later unless the holder signs in ("#7033", "#7034")
 scheduled:
-  AccountInactivitySweep: daily (bjjeire.account.inactivity-sweep-cron, default "0 30 3 * * *" UTC); warns, then deletes as INACTIVITY; skips an account with an open sign-up or a CONFIRMED linked order ("#7033", "#7034")
+  AccountInactivitySweep: daily (bjj-platform.account.inactivity-sweep-cron, default "0 30 3 * * *" UTC); warns, then deletes as INACTIVITY; skips an account with an open sign-up or a CONFIRMED linked order ("#7033", "#7034")
 auth:
   account: token from the account issuer (local issuer under the local profile, ADR-0014) -> ROLE_ACCOUNT and nothing else; the organiser token is refused (403)
   admin: workforce token with the writer scope, on /api/v1/account/admin/** only; an account token (whatever scope it carries) or a reader token is 403, no token 401 ("#7032")
 startup:
-  - outside the local profile the API refuses to start while Competitions or Merch is on and bjjeire.account-auth.issuer-uri is blank or the all-zero placeholder (config.AccountIssuerGuard)
+  - outside the local profile the API refuses to start while Competitions or Merch is on and bjj-platform.account-auth.issuer-uri is blank or the all-zero placeholder (config.AccountIssuerGuard)
 spa_routes:
   /account/profile: Competitions OR Merch; Details tab ("#7002", "#7003")
   /account/signups: Competitions; Sign-ups tab ("#7002")

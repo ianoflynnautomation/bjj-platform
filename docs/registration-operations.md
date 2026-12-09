@@ -16,16 +16,16 @@ at `/metrics` with no token, **only on its metrics port** (`METRICS_PORT`,
 9464; `config/MetricsPortConfig`). The API port, which the public route
 forwards every path to, never serves the meters, however the path is written
 (the controller checks the port, not the path), and the metrics port answers
-nothing else. `/metrics` is left out of the published API description. The `bjj-api` ServiceMonitor in `bjjeire-gitops`
-(`kubernetes/apps/base/bjj-eire/app/servicemonitor.yaml`) scrapes the Service
+nothing else. `/metrics` is left out of the published API description. The `bjj-api` ServiceMonitor in `bjj-platform-gitops`
+(`kubernetes/apps/base/bjj-platform/app/servicemonitor.yaml`) scrapes the Service
 port named `metrics` every 30 seconds in staging and production. The dev
-overlay deletes it. The `bjjeire-deploy` chart must declare that port: a
+overlay deletes it. The `bjj-platform-deploy` chart must declare that port: a
 container port and a Service port `metrics` → 9464. Until it does, the
 ServiceMonitor matches no Service port, so Prometheus shows no `bjj-api` target
 at all and no meter is scraped. Until 2026-11-17, `/metrics` answered 200 with an empty page, because it
 asked the scrape for an empty set of names, which matches nothing. So no API
 meter reached Prometheus before that fix (`web/OperationalEndpointIT`). The
-mesh lets Prometheus reach the pod: `allow-observability-to-bjjeire-app` in
+mesh lets Prometheus reach the pod: `allow-observability-to-bjj-platform-app` in
 `istio-system/policy/ambient-authorization-policies.yaml` allows the
 `observability` namespace. Confirm the target is up in Prometheus before
 relying on the alerts.
@@ -79,8 +79,8 @@ includes the SMTP server's error message, and that can name the recipient.
 ## Alerts
 
 Two alerts need the organiser on the same day. Three more show something is
-misconfigured. The same rules are deployed in `bjjeire-gitops`
-(`kubernetes/apps/base/bjj-eire/app/prometheusrule.yaml`). Each one keeps the
+misconfigured. The same rules are deployed in `bjj-platform-gitops`
+(`kubernetes/apps/base/bjj-platform/app/prometheusrule.yaml`). Each one keeps the
 `tenant` label from the series, so one organisation's alert does not describe
 another's. Dev deletes that `PrometheusRule` while observability is off.
 
@@ -88,10 +88,10 @@ another's. Dev deletes that `PrometheusRule` while observability is off.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  name: bjj-eire-registration-rules
+  name: bjj-platform-registration-rules
 spec:
   groups:
-    - name: bjj-eire-registration
+    - name: bjj-platform-registration
       rules:
         # A competitor is owed money that Stripe has not returned.
         - alert: BjjEireRefundFailed
@@ -157,20 +157,20 @@ These are done outside this repository. Do them in this order (research R15).
 Each must be in place before the next starts.
 
 1. **Competitor tenant** (T001): the external tenant, the SPA and API app
-   registrations in `bjjeire-terraform-azurerm-aks`
+   registrations in `bjj-platform-terraform-azurerm-aks`
    (`main.app-registrations.tf`), and the Graph permission to delete users
    (T009). Then the `VITE_APP_COMPETITOR_*` build arguments in CI; they are
    baked into the image (ADR-0006).
 2. **Key Vault secrets**: apply the terraform so that the four
    `bjj-api-competitor-*` and `bjj-api-stripe-*` secrets hold real values. They
    are placeholders today.
-3. **Chart** (`bjjeire-deploy`): the API chart takes the Stripe values from a
+3. **Chart** (`bjj-platform-deploy`): the API chart takes the Stripe values from a
    Kubernetes secret by reference, and the mail settings (`SPRING_MAIL_*`,
    `MAIL_FROM`, `STRIPE_SUCCESS_URL_BASE`) from values. It also declares the
    metrics port: a container port and a Service port named `metrics` → 9464, which
    the `bjj-api` ServiceMonitor already targets.
-4. **GitOps** (`bjjeire-gitops`): an `ExternalSecret` for the four names in
-   `kubernetes/apps/base/bjj-eire/app/externalsecrets.yaml` and the preview
+4. **GitOps** (`bjj-platform-gitops`): an `ExternalSecret` for the four names in
+   `kubernetes/apps/base/bjj-platform/app/externalsecrets.yaml` and the preview
    copies, the Helm release mapping, and `ServiceEntry` resources in
    `kubernetes/apps/base/istio-egress/config/service-entries.yaml` for
    `api.stripe.com`, the competitor tenant's sign-in host,
@@ -187,5 +187,5 @@ Each must be in place before the next starts.
 7. **Preview run**: in a preview with Stripe test mode, run the seven manual
    scenarios in
    [quickstart.md](../specs/001-tournament-registration/quickstart.md) (T112),
-   the load check (T110), and the `bjjeire-tests` competitions suite.
+   the load check (T110), and the `bjj-platform-tests` competitions suite.
 8. **Switch on**: `FEATURE_COMPETITIONS=true` for the API.

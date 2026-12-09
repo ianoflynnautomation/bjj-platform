@@ -1,6 +1,9 @@
 package com.bjjeire.api.config;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import org.springframework.core.env.Environment;
 
@@ -21,7 +24,7 @@ final class OrganisationSettingsGuard {
      * @param organisation the configured organisation; null is treated as blank
      * @param environment the running profiles
      * @throws IllegalStateException when {@code local} is not the only active profile and the name, slug, public URL or
-     *     contact email is missing or not valid. The message names the property.
+     *     contact email is missing or not valid. The message names every such property.
      */
     static void requireConfigured(BjjEireProperties.Organisation organisation, Environment environment) {
         if (Arrays.equals(environment.getActiveProfiles(), new String[] {LOCAL_PROFILE})) {
@@ -29,28 +32,33 @@ final class OrganisationSettingsGuard {
         }
         BjjEireProperties.Organisation org =
                 organisation == null ? new BjjEireProperties.Organisation("", "", "", "", "") : organisation;
-        require(
-                org.name(),
-                "bjjeire.organisation.name",
-                !org.name().isBlank() && org.name().length() <= 80);
-        require(
+        List<String> invalid = new ArrayList<>();
+        check(invalid, org.name(), "bjj-platform.organisation.name", n -> n.length() <= 80);
+        check(
+                invalid,
                 org.slug(),
-                "bjjeire.organisation.slug",
-                SLUG.matcher(org.slug()).matches());
-        require(
+                "bjj-platform.organisation.slug",
+                n -> SLUG.matcher(n).matches());
+        check(
+                invalid,
                 org.publicUrl(),
-                "bjjeire.organisation.public-url",
-                HTTP.matcher(org.publicUrl()).matches());
-        require(
+                "bjj-platform.organisation.public-url",
+                n -> HTTP.matcher(n).matches());
+        check(
+                invalid,
                 org.contactEmail(),
-                "bjjeire.organisation.contact-email",
-                EMAIL.matcher(org.contactEmail()).matches());
+                "bjj-platform.organisation.contact-email",
+                n -> EMAIL.matcher(n).matches());
+        if (!invalid.isEmpty()) {
+            throw new IllegalStateException(String.join(", ", invalid)
+                    + (invalid.size() == 1 ? " is" : " are")
+                    + " missing or not valid. The API refuses to start until they are set.");
+        }
     }
 
-    private static void require(String value, String property, boolean valid) {
-        if (value == null || value.isBlank() || !valid) {
-            throw new IllegalStateException(
-                    property + " is missing or not valid. The API refuses to start until it is set.");
+    private static void check(List<String> invalid, String value, String property, Predicate<String> valid) {
+        if (value == null || value.isBlank() || !valid.test(value)) {
+            invalid.add(property);
         }
     }
 }

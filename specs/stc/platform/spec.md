@@ -10,7 +10,7 @@ status: living
 
 # STC: Platform
 
-**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4. Provisional until the issues exist. The range continues for spec 005's later sub-records)
+**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4; spec 009 `#9180`–`#9188`. Provisional until the issues exist. The range continues for spec 005's later sub-records)
 
 ## User intent
 
@@ -175,7 +175,7 @@ Then the header, the document title and the footer contact use the organisation 
 
 Given `/config.json` is missing the organisation name or contact email, or a URL or email in it is not valid,
 When the browser loads it,
-Then the visitor sees the configuration error and nothing else. Outside the `local` profile the API refuses to start when the name, slug, public URL or contact email is missing or not valid, and the failure names the property. An absent logo or favicon does not stop the site.
+Then the visitor sees the configuration error and nothing else. Outside the `local` profile the API refuses to start when the name, slug, public URL or contact email is missing or not valid, and the failure names every such property. An absent logo or favicon does not stop the site.
 
 **Owns**: T3 runtime-config unit test (the rejection matrix). T2 smoke: `OrganisationSettingsIT`. T4 smoke: the configuration error page.
 
@@ -207,7 +207,7 @@ Then the next admin read and the next account read return the change. Only the p
 
 Given the organisation's slug,
 When the API handles a request,
-Then the structured log line carries `tenant`, the metrics-port Prometheus scrape labels HTTP metrics with that tenant, and the OpenTelemetry resource has `bjjeire.tenant`.
+Then the structured log line carries `tenant`, the metrics-port Prometheus scrape labels HTTP metrics with that tenant, and the OpenTelemetry resource has `bjj_platform.tenant`.
 
 **Owns**: T2 `TenantObservabilityIT`. The Grafana Organisation variable and the `tenant` alert labels live in `bjjeire-gitops`; they are not a test tier.
 
@@ -258,3 +258,84 @@ When an owner publishes products,
 Then they appear on that organisation's shop and each names one location. A checkout whose products name two locations is 409 `urn:bjjeire:locations-differ`.
 
 **Owns**: T2 `OrderLocationIT`. T6 smoke.
+
+## Spec 009: the platform's infrastructure carries the platform name
+
+Design record: [specs/009-bjj-platform-rename/](../../009-bjj-platform-rename/spec.md).
+Decision: [ADR-0028](../../../docs/adr/0028-infrastructure-carries-the-platform-name.md).
+The platform's own names become `bjj-platform` ("BJJ Platform" in prose). The BJJ Éire
+organisation keeps its name, slug, domains and contact email, which are tenant data.
+
+### `#9180` — No old platform name is left in the delivery repos (P1)
+
+Given the gitops, deploy and tests repos after the rename,
+When someone searches them case-insensitively for `bjjeire`, `bjj-eire`, `BjjEire`, `BJJ Éire` or `BJJ Eire`,
+Then every match is on the keep list (FR-006) or in release history (FR-008).
+
+**Owns**: repo name check. `scripts/check-platform-name.sh` in `bjjeire-gitops` and `bjjeire-deploy`, and `npm run check:platform-name` in `bjjeire-tests`, each a required CI job.
+
+### `#9181` — Names that meant the platform say `bjj-platform` (P1)
+
+Given a folder, file, Flux object, chart, label, alert or dashboard whose name meant the platform,
+When the rename lands,
+Then it is named with `bjj-platform`, and prose that named the platform says "BJJ Platform".
+
+**Owns**: repo name check (the same scripts as `#9180`), with review of the renamed objects against `data-model.md`. Terraform naming is checked by `terraform test`.
+
+### `#9182` — Every cluster reconciles and the site works as before (P1)
+
+Given each cluster after the rename,
+When Flux reconciles,
+Then every Kustomization and HelmRelease is ready, and visitors, competitors and organisers notice no difference on the site.
+
+**Owns**: T6 acceptance (the existing smoke, competition and merch journeys, run against each environment after it moves). Flux readiness is quickstart step 2.5.
+
+### `#9183` — A preview is created, validated and destroyed under the new names (P1)
+
+Given a pull request labelled for a preview,
+When the preview pipeline runs,
+Then the preview is created under its new names, validated and destroyed, with no step still waiting on an old name.
+
+**Owns**: preview pipeline (`pr-env-validation.yml` and `destroy-ephemeral-env.yml` on a labelled pull request).
+
+### `#9184` — The renamed chart releases and the gitops repo pins it (P1)
+
+Given the renamed charts,
+When a chart change merges in the deploy repo,
+Then release-please opens a release under the new name, the chart publishes as `oci://ghcr.io/ianoflynnautomation/bjj-platform`, and the gitops repo pins and pulls it.
+
+**Owns**: deploy release pipeline (release-please and `publish-chart.yml`), then the gitops `OCIRepository` reconciling.
+
+### `#9185` — Other repos follow every renamed name (P1)
+
+Given any other repo that names a renamed object (the app repo's CI workflows, the tests repo, the terraform repo's docs),
+When the rename lands,
+Then those references change in step, so nothing waits on, pulls or links to the old name.
+
+**Owns**: repo name check. Before the slice 3–5 pull requests merge, tasks.md T050 searches this repo's workflows, compose files and API resources, then runs the `#9180` search over the terraform and tests repos.
+
+### `#9186` — BJJ Éire stays itself (P2)
+
+Given the BJJ Éire organisation's values in each environment,
+When the rename lands,
+Then its name, slug, domains and contact email are unchanged and the site still presents itself as BJJ Éire.
+
+**Owns**: T6 acceptance (one planned scenario in `bjjeire-tests/specs/features/platform.md`). The values are compared before and after in the gitops overlays (tasks.md T029, T040).
+
+### `#9187` — Each environment runs on its renamed cluster, namespace and database (P1)
+
+Given an environment moved to its renamed cluster, namespace and database,
+When the move is complete,
+Then the site is served from `aks-bjj-platform-<env>-sdc-01`, namespace `bjj-platform-app` and database `bjj_platform_<env>`, filled by the seeder, and the old cluster and resource group are destroyed.
+
+**Owns**: quickstart step 2.5, run by the owner in each environment. The terraform plan and `terraform test` (workload-identity subjects) are the prerequisite.
+
+### `#9188` — The API reads only the new setting names (P1)
+
+Given the app configured only with the old `BJJEIRE_*` setting names,
+When it starts outside the `local` profile,
+Then it refuses to start and names the missing `bjj-platform.organisation` settings.
+Given only the new `BJJPLATFORM_*` names,
+Then it starts and binds the configured organisation, which the start-up settings move, mails and Stripe return URLs use. (`/config.json` is served by the SPA container from its own `APP_*` settings, which this rename does not change.)
+
+**Owns**: T2 `OrganisationSettingsIT` (both cases, `@Tag("#9188")`). Both cases load the API's real `application.yml` under a process environment holding only one set of names. The old-names case is the one that depends on that file: it proves no placeholder still reads `BJJEIRE_*`, because the failure names all four organisation settings. The new-names case proves the names bind. The names are in [contracts/settings.md](../../009-bjj-platform-rename/contracts/settings.md).

@@ -72,7 +72,7 @@ How it behaves:
 - **No order key.** `GET /api/v1/order/{id}`, the guest `POST /api/v1/order/{id}/checkout`, `X-Order-Key` and `/shop/orders/:id` are gone (ADR-0019, `#6011` withdrawn). Stripe returns the shopper to `/shop/checkout/complete?session_id=…`; that page asks `GET /api/v1/order/checkout-status` every 2 seconds for up to a minute and shows only the order number and "being confirmed", "confirmed" or "not paid". An unknown session, or one more than 24 hours old, reads as "We could not find this checkout". Confirmed, it empties the basket. "View your order" leads to the account's orders.
 - **Returning to payment as a guest.** The tab that started a checkout keeps its Stripe page, order number and hold time in session storage; the basket offers "Return to payment" until the hold ends, and Stripe's cancel address brings the shopper back to the basket.
 - **Mails.** Every order mail (confirmation, dispatch, cancellation, refund) ends with "View your order: <site>/account/orders/{id}" and "Sign in with this email address to see it." No mail carries a key.
-- **Test data.** `shopper@acceptance.bjjeire.test` owns one confirmed order, `BJE-20260121-ACCNT1`, seeded paid in `seeder/data-test/orders/`.
+- **Test data.** `shopper@acceptance.bjj-platform.test` owns one confirmed order, `BJE-20260121-ACCNT1`, seeded paid in `seeder/data-test/orders/`.
 
 ## User Story 3 — Past guest orders appear once the shopper signs in with that email (P1)
 
@@ -99,7 +99,7 @@ How it behaves:
 - **Matching.** Orders store their email lower-cased and trimmed at checkout (checkout refuses an address with spaces in it), and the account's email is stored the same way, so the comparison is plain equality: letter case and surrounding spaces are ignored, and dots and `+` tags count.
 - **Released orders** (User Story 5) never link, whatever the email.
 - **Index.** `ix_order_guest_email_created` (`email`, `createdAt` descending) serves the guest half of the rule. It is not partial: MongoDB's partial filters cannot say "field absent", so the query checks `accountId` and `releasedAt` on the few orders one email holds.
-- **Test data.** `shopper@acceptance.bjjeire.test` also has one paid guest order, `BJE-20260110-GUEST1`, placed before the account existed, with no `accountId`. It appears in the shopper's orders.
+- **Test data.** `shopper@acceptance.bjj-platform.test` also has one paid guest order, `BJE-20260110-GUEST1`, placed before the account existed, with no `accountId`. It appears in the shopper's orders.
 
 ## User Story 4 — Sign in with a code sent to your email, and every order mail leads back to the order (P1)
 

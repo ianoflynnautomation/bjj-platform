@@ -1,5 +1,5 @@
 otel:
-  # The SDK stays on, with nothing exported, so a test can read the resource attribute bjjeire.tenant (#9152).
+  # The SDK stays on, with nothing exported, so a test can read the resource attribute bjj_platform.tenant (#9152).
   sdk:
     disabled: false
   traces:
@@ -10,7 +10,7 @@ otel:
     exporter: none
   resource:
     attributes:
-      "[bjjeire.tenant]": ${bjjeire.tenant}
+      "[bjj_platform.tenant]": ${bjj-platform.tenant}
 
 logging:
   structured:
@@ -18,7 +18,7 @@ logging:
       console: logstash
     json:
       add:
-        tenant: ${bjjeire.tenant}
+        tenant: ${bjj-platform.tenant}
 
 # Same exposure as src/main/resources/application.yml, which this file replaces on the test classpath, so /metrics
 # (OperationalEndpointController) has the Prometheus scrape endpoint behind it.
@@ -30,7 +30,7 @@ management:
 
 spring:
   mongodb:
-    database: bjjeire_test
+    database: bjj_platform_test
   # Same as src/main/resources/application.yml (ADR-0017): a completed publication is deleted.
   modulith:
     events:
@@ -41,7 +41,7 @@ spring:
         jwt:
           issuer-uri: https://login.microsoftonline.com/test/v2.0
 
-bjjeire:
+bjj-platform:
   # Pinned: TenantObservabilityIT asserts this slug. Main application.yml resolves it from the environment.
   tenant: bjjeire
   metrics:

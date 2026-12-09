@@ -20,7 +20,10 @@ import tools.jackson.databind.ObjectMapper;
  */
 @ActiveProfiles("local")
 @TestPropertySource(
-        properties = {"bjjeire.local-sign-in.enabled=true", "bjjeire.local-sign-in.secret=" + LocalSignInIT.SECRET})
+        properties = {
+            "bjj-platform.local-sign-in.enabled=true",
+            "bjj-platform.local-sign-in.secret=" + LocalSignInIT.SECRET
+        })
 class LocalSignInIT extends MongoIntegrationTest {
     static final String SECRET = "local-development-only-0123456789abcdef";
 

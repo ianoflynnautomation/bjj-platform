@@ -4,7 +4,7 @@
     "version": 5,
     "slug": "acceptance-finished",
     "name": "Acceptance Finished",
-    "description": "Seeded BJJ Éire competition that has finished, with recorded podiums, both team rankings and winners. Sign in locally as medallist@acceptance.bjjeire.test to see a medal history.",
+    "description": "Seeded BJJ Éire competition that has finished, with recorded podiums, both team rankings and winners. Sign in locally as medallist@acceptance.bjj-platform.test to see a medal history.",
     "date": "2026-03-14",
     "venue": {
       "address": "Dangan, Galway",

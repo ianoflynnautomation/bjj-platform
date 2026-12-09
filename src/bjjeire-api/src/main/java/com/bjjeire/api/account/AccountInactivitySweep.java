@@ -75,7 +75,7 @@ class AccountInactivitySweep {
     }
 
     /** Daily. Each account is handled on its own, so one failure never stops the rest. */
-    @Scheduled(cron = "${bjjeire.account.inactivity-sweep-cron:0 30 3 * * *}", zone = "UTC")
+    @Scheduled(cron = "${bjj-platform.account.inactivity-sweep-cron:0 30 3 * * *}", zone = "UTC")
     @SchedulerLock(name = "accountInactivitySweep", lockAtMostFor = "PT2H")
     public void sweep() {
         if (!featureFlags.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous())

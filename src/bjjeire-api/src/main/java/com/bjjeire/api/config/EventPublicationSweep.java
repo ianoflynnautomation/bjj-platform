@@ -24,14 +24,14 @@ public class EventPublicationSweep {
 
     public EventPublicationSweep(
             IncompleteEventPublications incompletePublications,
-            @Value("${bjjeire.events.resubmit-older-than:PT5M}") Duration gracePeriod) {
+            @Value("${bjj-platform.events.resubmit-older-than:PT5M}") Duration gracePeriod) {
         this.incompletePublications = incompletePublications;
         this.gracePeriod = gracePeriod;
     }
 
     @Scheduled(
-            initialDelayString = "${bjjeire.events.resubmit-initial-delay:PT1M}",
-            fixedDelayString = "${bjjeire.events.resubmit-interval:PT5M}")
+            initialDelayString = "${bjj-platform.events.resubmit-initial-delay:PT1M}",
+            fixedDelayString = "${bjj-platform.events.resubmit-interval:PT5M}")
     @SchedulerLock(name = "eventPublicationSweep", lockAtMostFor = "PT15M")
     public void sweep() {
         try {

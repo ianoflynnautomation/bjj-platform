@@ -163,19 +163,19 @@ class SeederIT extends MongoIntegrationTest {
         Account medallist = mongoTemplate.findById(SEEDED_ACCOUNT_ID, Account.class);
         assertThat(medallist.getIssuer()).isEqualTo(LocalSignInTokens.ACCOUNT_ISSUER);
         assertThat(medallist.getSubject())
-                .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("medallist@acceptance.bjjeire.test"));
+                .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("medallist@acceptance.bjj-platform.test"));
         assertThat(medallist.isProfileComplete()).isTrue();
         // #7003, #7004: a shopper's account has basic details only, so a first sign-up asks for competitor details.
         Account shopper = mongoTemplate.findById("acce66000000000000000002", Account.class);
         assertThat(shopper.getSubject())
-                .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("shopper@acceptance.bjjeire.test"));
+                .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("shopper@acceptance.bjj-platform.test"));
         assertThat(shopper.getCompetitorDetails()).isNull();
         // #7008, #7009: the shopper owns one confirmed order, seeded paid so acceptance needs no Stripe payment.
         com.bjjeire.api.order.MerchOrder owned =
                 mongoTemplate.findById("acce77000000000000000001", com.bjjeire.api.order.MerchOrder.class);
         assertThat(owned.getAccountId()).isEqualTo(shopper.getId());
         assertThat(owned.getStatus()).isEqualTo(com.bjjeire.api.order.OrderStatus.CONFIRMED);
-        assertThat(owned.getEmail()).isEqualTo("shopper@acceptance.bjjeire.test");
+        assertThat(owned.getEmail()).isEqualTo("shopper@acceptance.bjj-platform.test");
         assertThat(owned.getCreatedOnUtc()).isEqualTo(java.time.Instant.parse("2026-01-21T09:55:00Z"));
         // #7012: and one guest order under its email, placed before the account existed, that links by the email.
         com.bjjeire.api.order.MerchOrder guest =
@@ -279,7 +279,7 @@ class SeederIT extends MongoIntegrationTest {
         // A second account, so these orders never change what the shopper's account shows.
         Account buyer = mongoTemplate.findById("acce66000000000000000003", Account.class);
         assertThat(buyer.getSubject())
-                .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("buyer@acceptance.bjjeire.test"));
+                .isEqualTo(LocalSignInTokens.ACCOUNT_SUBJECT_PREFIX + sha256("buyer@acceptance.bjj-platform.test"));
         assertThat(orders.get("BJE-20261201-RFFAIL").getAccountId()).isNull();
         assertThat(orders.get("BJE-20261201-RFFAIL").getEmail()).isEqualTo(buyer.getEmail());
     }

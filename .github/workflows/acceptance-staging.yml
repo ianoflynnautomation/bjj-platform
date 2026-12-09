@@ -62,6 +62,7 @@ jobs:
       mode: existing
       base-url: ${{ vars.STAGING_BASE_URL }}
       api-url: ${{ vars.STAGING_API_URL }}
+      test-repo: ianoflynnautomation/bjj-platform-tests
       test-tags: "@acceptance"
       fail-on-flaky: true
       fail-fast: false

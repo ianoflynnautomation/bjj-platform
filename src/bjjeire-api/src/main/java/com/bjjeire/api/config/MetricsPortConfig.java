@@ -53,7 +53,7 @@ public class MetricsPortConfig {
     }
 
     @Bean
-    MetricsConnector metricsConnector(@Value("${bjjeire.metrics.port:9464}") int port) {
+    MetricsConnector metricsConnector(@Value("${bjj-platform.metrics.port:9464}") int port) {
         return new MetricsConnector(port);
     }
 

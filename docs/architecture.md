@@ -12,9 +12,9 @@ flowchart LR
     U["Browser<br>MSAL SPA"] --> CF["Cloudflare<br>DNS · CDN · WAF · Access"]
     CF --> IN["Istio ingress<br>AKS"]
     IN --> FE["bjjeire-frontend<br>Caddy serving the Vite bundle"]
-    IN --> API["bjjeire-api<br>Spring Boot"]
+    IN --> API["bjj-platform-api<br>Spring Boot"]
     API --> DB[("MongoDB")]
-    SEED["bjjeire-seeder<br>one-shot Job"] --> DB
+    SEED["bjj-platform-seeder<br>one-shot Job"] --> DB
     API --> BLOB["Azure Blob<br>images"]
 
     U -.->|"acquire token"| ENTRA["Microsoft Entra ID"]
@@ -48,7 +48,7 @@ sequenceDiagram
     participant User as Visitor
     participant Edge as Cloudflare
     participant SPA as bjjeire-app
-    participant API as bjjeire-api
+    participant API as bjj-platform-api
     participant DB as MongoDB
 
     User->>Edge: Open the site
@@ -205,6 +205,26 @@ Details: [ADR-0002](adr/0002-contracts-as-oci-artifacts.md) and
 password. The API reads Entra settings from `ENTRA_ISSUER_URI` and
 `ENTRA_AUDIENCE`.
 
+The API's own settings live under the `bjj-platform` prefix (spec 009,
+[ADR-0028](adr/0028-infrastructure-carries-the-platform-name.md)). Their
+environment names are Spring's relaxed form, `BJJPLATFORM_*`, with the hyphens
+inside a key removed. The old `BJJEIRE_*` names are not read. Outside the `local`
+profile the API refuses to start until the four organisation settings are set.
+
+| Property | Environment name |
+| -------- | ---------------- |
+| `bjj-platform.tenant` | `BJJPLATFORM_TENANT` (defaults to the organisation slug) |
+| `bjj-platform.auth.writer-scope` | `BJJPLATFORM_AUTH_WRITERSCOPE` |
+| `bjj-platform.organisation.{slug,name,public-url,mail-sender-name,contact-email}` | `BJJPLATFORM_ORGANISATION_{SLUG,NAME,PUBLICURL,MAILSENDERNAME,CONTACTEMAIL}` |
+| `bjj-platform.bootstrap.location.{name,street,postcode,city,region,country,time-zone,currency}` | `BJJPLATFORM_BOOTSTRAP_LOCATION_{NAME,STREET,POSTCODE,CITY,REGION,COUNTRY,TIMEZONE,CURRENCY}` |
+| `bjj-platform.seeder.data-root` | `BJJPLATFORM_SEEDER_DATAROOT` |
+| `bjj-platform.cors.allowed-origins[n]` | `BJJPLATFORM_CORS_ALLOWEDORIGINS_<n>` |
+
+Settings outside the prefix keep their names: `FEATURE_*`, `STRIPE_*`,
+`MAIL_FROM`, `ACCOUNT_*`, `REGISTRATION_*`, `METRICS_PORT`, `SEED_DATASET`,
+`CORS_ALLOWED_ORIGIN` and `SPRING_*`. The full list is
+[specs/009-bjj-platform-rename/contracts/settings.md](../specs/009-bjj-platform-rename/contracts/settings.md).
+
 **`VITE_APP_*` variables are Docker build arguments**, baked into the bundle at
 image build time — not read at runtime. Changing one requires a rebuild, and a
 stale value ships a frontend pointing at the wrong API or tenant. See
@@ -215,15 +235,15 @@ stale value ships a frontend pointing at the wrong API or tenant. See
 | Repository | Owns |
 |---|---|
 | **bjjeire** (this repo) | API, SPA, seeder, their images and contracts |
-| [bjjeire-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks) | Azure, Cloudflare, Entra, identities, Key Vault, and the CI variables this repo reads |
+| [bjj-platform-terraform-azurerm-aks](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks) | Azure, Cloudflare, Entra, identities, Key Vault, and the CI variables this repo reads |
 | [bjjeire-terraform-gitops-flux-bootstrap](https://github.com/ianoflynnautomation/bjjeire-terraform-gitops-bootstrap) | Flux bootstrap |
-| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Everything in-cluster: Flux, Istio, observability, app releases |
-| [bjjeire-deploy](https://github.com/ianoflynnautomation/bjj-platform-deploy) | The `bjj-eire` umbrella Helm chart |
-| [bjjeire-tests](https://github.com/ianoflynnautomation/bjj-platform-tests) | Playwright suites this repo's CI calls |
+| [bjj-platform-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Everything in-cluster: Flux, Istio, observability, app releases |
+| [bjj-platform-deploy](https://github.com/ianoflynnautomation/bjj-platform-deploy) | The `bjj-platform` umbrella Helm chart |
+| [bjj-platform-tests](https://github.com/ianoflynnautomation/bjj-platform-tests) | Playwright suites this repo's CI calls |
 | [bjj-platform-ci-templates](https://github.com/ianoflynnautomation/bjj-platform-ci-templates) | Reusable workflows and composite actions |
 
 This repository publishes **images and contracts**. It does not deploy them —
-Flux does, from `bjjeire-gitops`, using the chart from `bjjeire-deploy`.
+Flux does, from `bjj-platform-gitops`, using the chart from `bjj-platform-deploy`.
 A code change reaching production is three repositories' worth of movement.
 
 ## Delivery flow
@@ -239,7 +259,7 @@ sequenceDiagram
     participant GHCR as GHCR
     participant Rel as release.yml
     participant Flux as Flux
-    participant Git as bjjeire-gitops
+    participant Git as bjj-platform-gitops
 
     Dev->>PR: Open a pull request to main
     PR->>PR: Path filters, then the merge gates
@@ -271,8 +291,8 @@ job fails and is re-run after promotion. The dev ImagePolicy matches
 `^vX.Y.Z$`, so a `:main` tag alone does not move the cluster.
 
 Image automation is installed only on the dev cluster
-(`kubernetes/apps/overlays/aks-bjjeire-dev-sdc-01`). `ImageUpdateAutomation`
-checks out `main`, commits `chore(flux): update bjj-eire image tags`, and
+(`kubernetes/apps/overlays/aks-bjj-platform-dev-sdc-01`). `ImageUpdateAutomation`
+checks out `main`, commits `chore(flux): update bjj-platform image tags`, and
 pushes that branch. There is no Flux pull request to review. Staging and prod
 overlays carry `$imagepolicy` markers, and their kustomizations do not install
 the automation. A person opens the pull request that changes those tags.

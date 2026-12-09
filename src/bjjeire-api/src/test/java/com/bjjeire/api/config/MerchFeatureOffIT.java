@@ -21,9 +21,9 @@ import org.springframework.test.context.TestPropertySource;
  */
 @TestPropertySource(
         properties = {
-            "bjjeire.feature-flags.Competitions=false",
-            "bjjeire.feature-flags.Merch=false",
-            "bjjeire.read-only-mode.enabled=true"
+            "bjj-platform.feature-flags.Competitions=false",
+            "bjj-platform.feature-flags.Merch=false",
+            "bjj-platform.read-only-mode.enabled=true"
         })
 class MerchFeatureOffIT extends MongoIntegrationTest {
     private static final String ID = "/0123456789abcdef01234567";

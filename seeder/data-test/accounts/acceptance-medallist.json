@@ -2,8 +2,8 @@
   {
     "id": "acce66000000000000000001",
     "issuer": "https://local-account-sign-in.bjjeire.invalid",
-    "subject": "local-account:dd0596520fb0ee15e4dc12bffb6e345abfaf29680cbf191f47ce09b0986785d0",
-    "email": "medallist@acceptance.bjjeire.test",
+    "subject": "local-account:c8665a42d3f08ddc432522049f6614510e6478b7e7e472ac75e52cc26f5b4b1a",
+    "email": "medallist@acceptance.bjj-platform.test",
     "firstName": "Aoife",
     "lastName": "Ní Bhriain",
     "competitorDetails": {

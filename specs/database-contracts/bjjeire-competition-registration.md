@@ -25,7 +25,7 @@ rankings are built from the snapshot fields here, never from `Account`
 | `accountId` | `accountId` | ObjectId string, stored as a string \| null | `Account._id`; unset when the account is deleted |
 | `status` | `status` | enum | `AWAITING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `EXPIRED` |
 | `active` | `active` | `true` \| absent | `true` while `AWAITING_PAYMENT` or `CONFIRMED`; unset otherwise, so the partial unique index ignores ended sign-ups. Exception: a `CONFIRMED` sign-up with no account behind it (anonymised on account deletion, or a snapshot-only test seed) has no `active`, since it holds no place in a finished or cancelled competition |
-| `holdExpiresAt` | `holdExpiresAt` | Instant \| absent | now + 30 minutes on creation (`bjjeire.registration.hold`); unset when the sign-up leaves `AWAITING_PAYMENT`. The Checkout Session expires 2 minutes later |
+| `holdExpiresAt` | `holdExpiresAt` | Instant \| absent | now + 30 minutes on creation (`bjj-platform.registration.hold`); unset when the sign-up leaves `AWAITING_PAYMENT`. The Checkout Session expires 2 minutes later |
 | `unpaidSlot` | `unpaidSlot` | 0 \| 1 \| absent | while `AWAITING_PAYMENT`; unset when it leaves that status. Unique per competitor and competition, so at most two unpaid sign-ups exist at once (FR-041) |
 | `displayName` | `displayName` | string | first and last name, copied from the profile; `Former competitor` after account deletion |
 | `academy` | `academy` | `Academy` \| null | `name`, copied from the profile. A `gymId` from before spec 006 stays as history; nothing reads it |

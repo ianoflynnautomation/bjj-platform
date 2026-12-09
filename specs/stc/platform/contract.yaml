@@ -80,10 +80,10 @@ organisation:
     covers: ["#9112"]
     notes: Organisation routes are not behind Competitions or Merch, and ReadOnlyModeFilter lets them through. Competition and product commands require locationId (#9113). Checkout of two locations is 409 urn:bjjeire:locations-differ (#9050). The start-up move stamps locationId and logs counts (#9130).
 observability:
-  tenant: bjjeire.tenant (BJJEIRE_TENANT, else BJJEIRE_ORGANISATION_SLUG, else bjjeire)
+  tenant: bjj-platform.tenant (BJJPLATFORM_TENANT, else BJJPLATFORM_ORGANISATION_SLUG, else bjjeire)
   log_field: tenant
   metrics: GET /metrics on the metrics port, Prometheus text, HTTP series carry tenant="<slug>"
-  traces: OpenTelemetry resource attribute bjjeire.tenant
+  traces: OpenTelemetry resource attribute bjj_platform.tenant
   covers: ["#9152"]
 pointers:
   feature_spec: specs/features/platform.md

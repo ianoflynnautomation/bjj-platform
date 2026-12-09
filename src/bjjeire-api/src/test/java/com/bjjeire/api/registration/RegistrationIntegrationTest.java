@@ -29,7 +29,7 @@ import org.springframework.http.ResponseEntity;
  * Helpers shared by the sign-up integration tests. Adds no Spring configuration, so it reuses the one shared context.
  */
 abstract class RegistrationIntegrationTest extends MongoIntegrationTest {
-    /** Must match bjjeire.stripe.webhook-secret in src/test/resources/application.yml. */
+    /** Must match bjj-platform.stripe.webhook-secret in src/test/resources/application.yml. */
     static final String WEBHOOK_SECRET = "whsec_integration_test_secret";
 
     static final LocalDate COMPETITION_DAY = LocalDate.of(2026, 6, 27);

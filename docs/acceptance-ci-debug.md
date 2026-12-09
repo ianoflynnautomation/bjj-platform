@@ -3,13 +3,13 @@
 How to turn a red GitHub Actions job in the BJJ Éire acceptance pipelines into a
 cause, without re-running the whole matrix first.
 
-The Playwright suites live in [`bjjeire-tests`](https://github.com/ianoflynnautomation/bjj-platform-tests).
+The Playwright suites live in [`bjj-platform-tests`](https://github.com/ianoflynnautomation/bjj-platform-tests).
 Reusable workflows live in [`bjj-platform-ci-templates`](https://github.com/ianoflynnautomation/bjj-platform-ci-templates).
-Preview environments are created by Flux in [`bjjeire-gitops`](https://github.com/ianoflynnautomation/bjj-platform-gitops).
-Identities and GitHub OIDC secrets are owned by [`bjjeire-terraform-azurerm-aks`](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks).
+Preview environments are created by Flux in [`bjj-platform-gitops`](https://github.com/ianoflynnautomation/bjj-platform-gitops).
+Identities and GitHub OIDC secrets are owned by [`bjj-platform-terraform-azurerm-aks`](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks).
 
 Run `az` and `terraform` in that repo's dev container, and `kubectl` in the
-bjjeire-gitops or bjjeire-deploy dev container. This container has `gh` and
+bjj-platform-gitops or bjj-platform-deploy dev container. This container has `gh` and
 the Stripe CLI.
 
 ## Which pipeline is this?
@@ -56,8 +56,8 @@ teardown + provision: Terraform created a new UAMI, GitHub kept the old GUID.
 Confirm:
 
 ```bash
-az identity show -g rg-bjjeire-dev-sdc-01 -n uami-gha-prenv-dev-sdc --query clientId -o tsv
-terraform -chdir=/path/to/bjjeire-terraform-azurerm-aks output -raw gha_pr_env_identity_client_id
+az identity show -g rg-bjj-platform-dev-sdc-01 -n uami-gha-prenv-dev-sdc --query clientId -o tsv
+terraform -chdir=/path/to/bjj-platform-terraform-azurerm-aks output -raw gha_pr_env_identity_client_id
 gh secret list --repo ianoflynnautomation/bjj-platform   # UpdatedAt older than the last AKS apply is a smell
 ```
 
@@ -68,7 +68,7 @@ The federated credential subject for PR jobs is immutable OIDC:
 Fix: rewrite the secrets from Terraform outputs (or `terraform apply` with
 `TF_VAR_github_token=$(gh auth token)` so `github_actions_secret.oidc` is in
 state). `AZURE_CLIENT_ID` must match `uami-gha-prenv-*`. Tests app id is
-`bjjeire_tests_client_id`. Then re-run the failed job — do not rebuild images.
+`bjj_platform_tests_client_id`. Then re-run the failed job — do not rebuild images.
 
 The diagnostics step after a failed AKS login is expected to be thin (no
 kubeconfig). A ~1 KB `k8s-diagnostics-*.zip` is the login failure, not a
@@ -85,7 +85,7 @@ registration (or you copied the secret *id* instead of the secret *value*).
 Same teardown class of bug as 700016.
 
 ```bash
-terraform -chdir=bjjeire-terraform-azurerm-aks output -raw bjjeire_tests_client_secret \
+terraform -chdir=bjj-platform-terraform-azurerm-aks output -raw bjj_platform_tests_client_secret \
   | gh secret set AZURE_TESTS_CLIENT_SECRET --repo ianoflynnautomation/bjj-platform
 ```
 
@@ -95,7 +95,7 @@ recreated. Re-run the **Acceptance Tests** job only.
 If `fail-fast: true` on the caller, one failing API shard cancels every UI
 shard — you will not have Firefox/Chromium evidence from that run.
 
-### Preview wait: HelmRelease `bjj-eire` never appears
+### Preview wait: HelmRelease `bjj-platform` never appears
 
 **Where:** `Wait until HelmRelease exists` / `Wait for HelmRelease Ready`.
 
@@ -104,7 +104,7 @@ shard — you will not have Firefox/Chromium evidence from that run.
 - The pull request does not have the `deploy-preview` label, or it is still a
   draft. CI does not add the label. The provider also drops a fourth labeled
   pull request (`filter.limit: 3`) and every `dependabot/` branch.
-- `ResourceSetInputProvider/bjj-eire-prs` not exporting this PR
+- `ResourceSetInputProvider/bjj-platform-prs` not exporting this PR
 - `flux-preview` ClusterRole missing a verb (was `authorizationpolicies`, later
   `peerauthentications`)
 - HelmRelease installed then stuck NotReady (image pull, ExternalSecret, seeder)
@@ -203,7 +203,7 @@ above). Fix the shards; do not debug `merge-reports`.
 
 **Where:** Flux CLI on the cluster, not GitHub Actions.
 
-The live HelmRelease can be Ready while `kustomization/bjj-eire-image-automation`
+The live HelmRelease can be Ready while `kustomization/bjj-platform-image-automation`
 is False. Flux 2.9 removed `image.toolkit.fluxcd.io/v1beta2`. Bump those
 manifests to `v1`. Unrelated to Playwright.
 

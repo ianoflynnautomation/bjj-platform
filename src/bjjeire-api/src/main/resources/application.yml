@@ -18,7 +18,7 @@ spring:
       completion-mode: delete
   mongodb:
     uri: ${MONGODB_URI:mongodb://localhost:27017}
-    database: ${MONGODB_DATABASE:bjjeire_dev}
+    database: ${MONGODB_DATABASE:bjj_platform_dev}
   jackson:
     property-naming-strategy: LOWER_CAMEL_CASE
     default-property-inclusion: non_null
@@ -44,29 +44,29 @@ management:
       probes:
         enabled: true
 
-# Every line names the organisation this process serves (#9152). The value is bjjeire.tenant below.
+# Every line names the organisation this process serves (#9152). The value is bjj-platform.tenant below.
 logging:
   structured:
     format:
       console: logstash
     json:
       add:
-        tenant: ${bjjeire.tenant}
+        tenant: ${bjj-platform.tenant}
 
 # The trace resource carries the same slug. A dot in the attribute name needs the bracket form.
 otel:
   resource:
     attributes:
-      "[bjjeire.tenant]": ${bjjeire.tenant}
+      "[bjj_platform.tenant]": ${bjj-platform.tenant}
 
-bjjeire:
-  # This process's organisation, on logs, metrics and traces (#9152). The slug when BJJEIRE_TENANT is unset.
-  tenant: ${BJJEIRE_TENANT:${BJJEIRE_ORGANISATION_SLUG:bjjeire}}
+bjj-platform:
+  # This process's organisation, on logs, metrics and traces (#9152). The slug when BJJPLATFORM_TENANT is unset.
+  tenant: ${BJJPLATFORM_TENANT:${BJJPLATFORM_ORGANISATION_SLUG:bjjeire}}
   # /metrics is served only on this port, never on server.port, which the public route reaches (MetricsPortConfig).
   metrics:
     port: ${METRICS_PORT:9464}
   auth:
-    writer-scope: ${BJJ_EIRE_WRITER_SCOPE:access_as_writer}
+    writer-scope: ${BJJPLATFORM_AUTH_WRITERSCOPE:access_as_writer}
   # BJJ Éire competition registration (specs/001-tournament-registration, ADR-0012, ADR-0013). The all-zero
   # tenant and the REPLACE_ME keys are placeholders. account-auth is read by SecurityConfig;
   # stripe, mail and registration by the registration package.
@@ -103,22 +103,22 @@ bjjeire:
   # profile a missing or invalid name, slug, public URL or contact email refuses startup. The mail sender
   # name defaults to the organisation name when this is blank.
   organisation:
-    slug: ${BJJEIRE_ORGANISATION_SLUG:}
-    name: ${BJJEIRE_ORGANISATION_NAME:}
-    public-url: ${BJJEIRE_ORGANISATION_PUBLIC_URL:}
-    mail-sender-name: ${BJJEIRE_ORGANISATION_MAIL_SENDER_NAME:}
-    contact-email: ${BJJEIRE_ORGANISATION_CONTACT_EMAIL:}
+    slug: ${BJJPLATFORM_ORGANISATION_SLUG:}
+    name: ${BJJPLATFORM_ORGANISATION_NAME:}
+    public-url: ${BJJPLATFORM_ORGANISATION_PUBLICURL:}
+    mail-sender-name: ${BJJPLATFORM_ORGANISATION_MAILSENDERNAME:}
+    contact-email: ${BJJPLATFORM_ORGANISATION_CONTACTEMAIL:}
   # The first location, created when the organisation has none (spec 007 slice 4). A blank part falls back to Ireland.
   bootstrap:
     location:
-      name: ${BJJEIRE_BOOTSTRAP_LOCATION_NAME:}
-      street: ${BJJEIRE_BOOTSTRAP_LOCATION_STREET:}
-      postcode: ${BJJEIRE_BOOTSTRAP_LOCATION_POSTCODE:}
-      city: ${BJJEIRE_BOOTSTRAP_LOCATION_CITY:}
-      region: ${BJJEIRE_BOOTSTRAP_LOCATION_REGION:}
-      country: ${BJJEIRE_BOOTSTRAP_LOCATION_COUNTRY:}
-      time-zone: ${BJJEIRE_BOOTSTRAP_LOCATION_TIME_ZONE:}
-      currency: ${BJJEIRE_BOOTSTRAP_LOCATION_CURRENCY:}
+      name: ${BJJPLATFORM_BOOTSTRAP_LOCATION_NAME:}
+      street: ${BJJPLATFORM_BOOTSTRAP_LOCATION_STREET:}
+      postcode: ${BJJPLATFORM_BOOTSTRAP_LOCATION_POSTCODE:}
+      city: ${BJJPLATFORM_BOOTSTRAP_LOCATION_CITY:}
+      region: ${BJJPLATFORM_BOOTSTRAP_LOCATION_REGION:}
+      country: ${BJJPLATFORM_BOOTSTRAP_LOCATION_COUNTRY:}
+      time-zone: ${BJJPLATFORM_BOOTSTRAP_LOCATION_TIMEZONE:}
+      currency: ${BJJPLATFORM_BOOTSTRAP_LOCATION_CURRENCY:}
   # FR-019: a place is held for 30 minutes while the competitor pays, Stripe Checkout's shortest expiry.
   registration:
     hold: ${REGISTRATION_HOLD:PT30M}

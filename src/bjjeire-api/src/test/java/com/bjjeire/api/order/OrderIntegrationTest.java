@@ -34,7 +34,7 @@ import tools.jackson.databind.ObjectMapper;
  * Calls the order routes the way the SPA and Stripe do. Adds no context configuration, so it shares the one context.
  */
 abstract class OrderIntegrationTest extends MongoIntegrationTest {
-    /** Must match bjjeire.stripe.shop-webhook-secret in src/test/resources/application.yml. */
+    /** Must match bjj-platform.stripe.shop-webhook-secret in src/test/resources/application.yml. */
     static final String SHOP_WEBHOOK_SECRET = "whsec_shop_integration_test_secret";
 
     static final String SITE = "http://localhost:5173";

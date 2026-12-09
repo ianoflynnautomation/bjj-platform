@@ -78,7 +78,7 @@ public abstract class MongoIntegrationTest {
     protected static final String ACCOUNT_TOKEN_AS = "competitor-token-as-";
 
     protected static final String ACCOUNT_SCOPE = "access_as_account";
-    // Must match bjjeire.account-auth.issuer-uri in src/test/resources/application.yml.
+    // Must match bjj-platform.account-auth.issuer-uri in src/test/resources/application.yml.
     protected static final String ACCOUNT_ISSUER =
             "https://11111111-1111-1111-1111-111111111111.ciamlogin.com/" + "11111111-1111-1111-1111-111111111111/v2.0";
 

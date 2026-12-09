@@ -8,7 +8,7 @@
 >
 > The Irish directory of gyms, events and stores was retired (spec 006), to make room for the gym platform.
 
-[![Release](https://github.com/ianoflynnautomation/bjjeire/actions/workflows/release.yml/badge.svg)](https://github.com/ianoflynnautomation/bjjeire/actions/workflows/release.yml)
+[![Release](https://github.com/ianoflynnautomation/bjj-platform/actions/workflows/release.yml/badge.svg)](https://github.com/ianoflynnautomation/bjj-platform/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Java](https://img.shields.io/badge/Java-25-007396?logo=openjdk)](https://openjdk.org/projects/jdk/25/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4-6DB33F?logo=springboot)](https://spring.io/projects/spring-boot)
@@ -92,7 +92,7 @@ SPRING_PROFILES_ACTIVE=local
 SERVER_PORT=8080
 MONGODB_USER=admin
 MONGODB_PASSWORD=your-password
-MONGODB_DB=bjjeire_dev
+MONGODB_DB=bjj_platform_dev
 ENTRA_ISSUER_URI=https://login.microsoftonline.com/your-tenant-id/v2.0
 ENTRA_AUDIENCE=api://your-api-client-id
 APP_ORGANISATION_NAME=BJJ Éire
@@ -188,7 +188,7 @@ sequenceDiagram
     participant GHCR as GHCR
     participant Rel as release.yml
     participant Flux as Flux
-    participant Git as bjjeire-gitops
+    participant Git as bjj-platform-gitops
 
     Dev->>PR: Open a pull request to main
     PR->>PR: Path filters, then the merge gates
@@ -215,7 +215,7 @@ still allows the tag. Contract publish and the image build overlap.
 
 `release.yml` retags `:main` only when release-please cuts a release, and it
 does not wait on `ci-main.yml`. Flux follows `vX.Y.Z`, not `:main`. On dev,
-image automation commits that tag straight to `bjjeire-gitops` `main`. It does
+image automation commits that tag straight to `bjj-platform-gitops` `main`. It does
 not open a pull request. Staging and prod change through a reviewed pull
 request in that repo, and Flux reconciles after the merge.
 
