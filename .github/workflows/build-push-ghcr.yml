@@ -85,7 +85,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
     with:
       image-name: bjj-platform-api
       dockerfile: ./src/bjjeire-api/Dockerfile
@@ -122,7 +122,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
     with:
       image-name: bjj-platform-frontend
       dockerfile: ./src/bjjeire-app/Dockerfile
@@ -160,7 +160,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/docker-build-push.yml@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
     with:
       image-name: bjj-platform-seeder
       dockerfile: ./src/bjjeire-api/seeder.Dockerfile
