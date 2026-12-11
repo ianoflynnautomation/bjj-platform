@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Accepted. Slice 0 (records) is built: requirement ids in `specs/stc/platform/`, ADR-0028, and the naming rule in the living spec [specs/features/platform.md](../features/platform.md) (User Story 10). Slice 1 (deploy) is built and committed on its branch; slice 2 (terraform code), slice 3 (gitops) and slice 4 (app settings, CI and seed) are built, uncommitted. Slices 5–7 are open.
+**Status**: Accepted. Slice 0 (records) is built: requirement ids in `specs/stc/platform/`, ADR-0028, and the naming rule in the living spec [specs/features/platform.md](../features/platform.md) (User Story 10). Slice 1 (deploy) is built and committed on its branch; slice 2 (terraform code) and slice 3 (gitops) are built, uncommitted; slice 4 (app settings, CI and seed) is committed; slice 5 (tests repo) is built, uncommitted, apart from `.env.dev.example`, which the owner edits. Slices 6–7 are open.
 
 **Input**: User description: "we need to continue with regarding and I want to rename all bjjeire with bjj-platform, BjjEire comments with Bjj Platform etc. in all bjjeire-gitops and bjjeire-deploy repos. for example /workspaces/bjjeire-gitops/kubernetes/apps/base/bjj-eire should be /workspaces/bjjeire-gitops/kubernetes/apps/base/bjj-platform and /Users/ianoflynn/Sources/bjjeire-deploy/bjj-eire /Users/ianoflynn/Sources/bjjeire-deploy/bjj-platform"
 

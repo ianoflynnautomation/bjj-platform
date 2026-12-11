@@ -45,7 +45,7 @@ export default function DirectoryClosedPage(): JSX.Element {
               <li>
                 <Link
                   to={paths.competitions.getHref()}
-                  className={buttonVariants({ className: 'w-full' })}
+                  className={buttonVariants({ className: 'min-h-11 w-full' })}
                   data-testid={DirectoryClosedTestIds.COMPETITIONS_LINK}
                 >
                   {directoryClosed.competitionsLink}
@@ -56,7 +56,7 @@ export default function DirectoryClosedPage(): JSX.Element {
               <li>
                 <Link
                   to={paths.shop.getHref()}
-                  className={buttonVariants({ className: 'w-full' })}
+                  className={buttonVariants({ className: 'min-h-11 w-full' })}
                   data-testid={DirectoryClosedTestIds.SHOP_LINK}
                 >
                   {directoryClosed.shopLink}

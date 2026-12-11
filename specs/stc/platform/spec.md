@@ -320,7 +320,7 @@ Given the BJJ Éire organisation's values in each environment,
 When the rename lands,
 Then its name, slug, domains and contact email are unchanged and the site still presents itself as BJJ Éire.
 
-**Owns**: T6 acceptance (one planned scenario in `bjjeire-tests/specs/features/platform.md`). The values are compared before and after in the gitops overlays (tasks.md T029, T040).
+**Owns**: T6 acceptance (`bjjeire-tests/tests/features/platform/platform-rename.ui.acceptance.spec.ts`, scenario 14 in `bjjeire-tests/specs/features/platform.md`). It reads the expected name and contact email from the suite's environment profile, which mirrors the overlay, not from `/config.json`. The values are compared before and after in the gitops overlays (tasks.md T029, T040).
 
 ### `#9187` — Each environment runs on its renamed cluster, namespace and database (P1)
 

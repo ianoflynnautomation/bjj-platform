@@ -19,8 +19,6 @@ services:
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-false}
       FEATURE_COMPETITIONS: ${FEATURE_COMPETITIONS:-true}
       FEATURE_MERCH: ${FEATURE_MERCH:-true}
-      # ADR-0013: Stripe test mode. Forward events with the Stripe CLI and put the secret it prints in
-      # STRIPE_WEBHOOK_SECRET (docs/stripe-local.md). Checkout returns the competitor to the local SPA.
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_REPLACE_ME}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_REPLACE_ME}
       STRIPE_SHOP_WEBHOOK_SECRET: ${STRIPE_SHOP_WEBHOOK_SECRET:-whsec_REPLACE_ME}
@@ -29,11 +27,9 @@ services:
       BJJPLATFORM_ORGANISATION_NAME: "${BJJPLATFORM_ORGANISATION_NAME:-BJJ Éire}"
       BJJPLATFORM_ORGANISATION_PUBLICURL: ${BJJPLATFORM_ORGANISATION_PUBLICURL:-http://localhost:3000}
       BJJPLATFORM_ORGANISATION_CONTACTEMAIL: ${BJJPLATFORM_ORGANISATION_CONTACTEMAIL:-info@bjjeire.com}
-      # Research R6: sign-up mail goes to Mailpit; read it at http://127.0.0.1:8025.
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: 1025
       MAIL_FROM: ${MAIL_FROM:-no-reply@bjjeire.local}
-      # ADR-0014: organiser sign-in without Entra. Accepted only under the 'local' profile above.
       LOCAL_SIGN_IN_ENABLED: ${LOCAL_SIGN_IN_ENABLED:-true}
       LOCAL_SIGN_IN_SECRET: ${LOCAL_SIGN_IN_SECRET:-local-development-only-not-a-real-secret}
       OTEL_SDK_DISABLED: "true"

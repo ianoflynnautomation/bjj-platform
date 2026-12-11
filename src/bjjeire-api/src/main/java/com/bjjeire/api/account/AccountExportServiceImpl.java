@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -19,7 +20,7 @@ import org.springframework.stereotype.Service;
 /** Builds the export from the account and every {@link AccountDataContributor} (research R7). */
 @Service
 class AccountExportServiceImpl implements AccountExportService {
-    /** Exports one account may make within {@link #EXPORT_WINDOW} (research R7). */
+    /** The default number of exports one account may make within {@link #EXPORT_WINDOW} (research R7). */
     static final int EXPORTS_PER_HOUR = 5;
 
     static final Duration EXPORT_WINDOW = Duration.ofHours(1);
@@ -33,17 +34,25 @@ class AccountExportServiceImpl implements AccountExportService {
     private final AuditRecorder auditRecorder;
     private final ObjectProvider<AccountDataContributor> contributors;
 
+    /** Exports allowed per account per hour: {@link #EXPORTS_PER_HOUR} unless an acceptance stack raises it. */
+    private final int exportsPerHour;
+
     AccountExportServiceImpl(
             AccountService accountService,
             MongoTemplate mongoTemplate,
             AuditInfoProvider auditInfoProvider,
             AuditRecorder auditRecorder,
-            ObjectProvider<AccountDataContributor> contributors) {
+            ObjectProvider<AccountDataContributor> contributors,
+            @Value("${bjj-platform.account-export.per-hour:" + EXPORTS_PER_HOUR + "}") int exportsPerHour) {
+        if (exportsPerHour < 1) {
+            throw new IllegalArgumentException("bjj-platform.account-export.per-hour must be at least 1");
+        }
         this.accountService = accountService;
         this.mongoTemplate = mongoTemplate;
         this.auditInfoProvider = auditInfoProvider;
         this.auditRecorder = auditRecorder;
         this.contributors = contributors;
+        this.exportsPerHour = exportsPerHour;
     }
 
     @Override
@@ -98,13 +107,13 @@ class AccountExportServiceImpl implements AccountExportService {
                         .gt(since))
                 .with(Sort.by(Sort.Direction.ASC, "timestampUtc"));
         List<AuditLogEntry> exports = mongoTemplate.find(recent, AuditLogEntry.class);
-        if (exports.size() < EXPORTS_PER_HOUR) {
+        if (exports.size() < exportsPerHour) {
             return;
         }
         Instant oldest = exports.getFirst().getTimestampUtc();
         long retryAfter = Duration.between(now, oldest.plus(EXPORT_WINDOW)).toSeconds();
         throw ApiProblems.tooManyRequests(
-                "You have downloaded your data " + EXPORTS_PER_HOUR + " times in the last hour. Try again later.",
+                "You have downloaded your data " + exportsPerHour + " times in the last hour. Try again later.",
                 retryAfter);
     }
 }

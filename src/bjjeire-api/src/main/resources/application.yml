@@ -149,6 +149,9 @@ bjj-platform:
     window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:${RateLimitOptions__WindowInSeconds:60}}
     rejection-status-code: ${RATE_LIMIT_REJECTION_STATUS_CODE:${RateLimitOptions__RejectionStatusCode:429}}
     trusted-proxies: ${RATE_LIMIT_TRUSTED_PROXIES:}
+  account-export:
+    # Exports one account may make per hour (research R7). Raise it only for acceptance stacks (local, docker).
+    per-hour: ${ACCOUNT_EXPORTS_PER_HOUR:5}
   read-only-mode:
     enabled: ${READ_ONLY_MODE_ENABLED:${ReadOnlyMode__Enabled:true}}
   feature-flags:
