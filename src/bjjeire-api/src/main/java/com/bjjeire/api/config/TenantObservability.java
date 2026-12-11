@@ -8,12 +8,12 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Labels every metric with this process's organisation (#9152). Logs and traces take the same value from
- * {@code bjjeire.tenant} in {@code application.yml}.
+ * {@code bjj-platform.tenant} in {@code application.yml}.
  */
 @Configuration
 public class TenantObservability {
     @Bean
-    MeterRegistryCustomizer<MeterRegistry> tenantCommonTag(@Value("${bjjeire.tenant}") String tenant) {
+    MeterRegistryCustomizer<MeterRegistry> tenantCommonTag(@Value("${bjj-platform.tenant}") String tenant) {
         return registry -> registry.config().commonTags("tenant", tenant);
     }
 }

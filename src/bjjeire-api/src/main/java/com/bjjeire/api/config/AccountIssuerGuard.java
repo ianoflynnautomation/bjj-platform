@@ -36,7 +36,7 @@ final class AccountIssuerGuard {
         }
         String issuer = accountAuth == null ? null : accountAuth.issuerUri();
         if (issuer == null || issuer.isBlank() || issuer.contains(PLACEHOLDER_TENANT)) {
-            throw new IllegalStateException("bjjeire.account-auth.issuer-uri (ACCOUNT_ISSUER_URI) is blank or the"
+            throw new IllegalStateException("bjj-platform.account-auth.issuer-uri (ACCOUNT_ISSUER_URI) is blank or the"
                     + " all-zero placeholder, but Competitions or Merch is on. Accounts would refuse every"
                     + " sign-in. Set the External ID tenant's issuer, or switch both features off.");
         }

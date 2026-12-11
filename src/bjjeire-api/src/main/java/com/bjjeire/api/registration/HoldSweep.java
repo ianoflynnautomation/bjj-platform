@@ -18,8 +18,8 @@ public class HoldSweep {
     private final RegistrationService registrationService;
 
     @Scheduled(
-            initialDelayString = "${bjjeire.registration.hold-sweep-initial-delay:PT1M}",
-            fixedDelayString = "${bjjeire.registration.hold-sweep-interval:PT1M}")
+            initialDelayString = "${bjj-platform.registration.hold-sweep-initial-delay:PT1M}",
+            fixedDelayString = "${bjj-platform.registration.hold-sweep-interval:PT1M}")
     @SchedulerLock(name = "holdSweep", lockAtMostFor = "PT15M")
     public void sweep() {
         try {

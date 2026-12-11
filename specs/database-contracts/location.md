@@ -4,7 +4,7 @@ One gym of the organisation (spec 007 slice 4). The Java type is `OrganisationLo
 
 **Collection**: `Location`
 **Java**: `com.bjjeire.api.organisation.OrganisationLocation` (embedded `LocationAddress`)
-**Seeder**: test dataset only, `seeder/data-test/locations/` (`_template.json` documents the shape). `acceptance-locations.json` holds two open locations: `bbbbbbbbbbbbbbbbbbbbbbbb` (`BJJ Éire`, Dublin, `Europe/Dublin`, EUR, country `IE`) and `cccccccccccccccccccccccc` (`New York Open`, `America/New_York`, USD, country `US`). The first id is also the id the start-up move assigns when it creates the bootstrap location. There is no production seed: the move creates the first location from `bjjeire.bootstrap.location.*` when none exists.
+**Seeder**: test dataset only, `seeder/data-test/locations/` (`_template.json` documents the shape). `acceptance-locations.json` holds two open locations: `bbbbbbbbbbbbbbbbbbbbbbbb` (`BJJ Éire`, Dublin, `Europe/Dublin`, EUR, country `IE`) and `cccccccccccccccccccccccc` (`New York Open`, `America/New_York`, USD, country `US`). The first id is also the id the start-up move assigns when it creates the bootstrap location. There is no production seed: the move creates the first location from `bjj-platform.bootstrap.location.*` when none exists.
 **API contract**: [../stc/platform/contract.yaml](../stc/platform/contract.yaml)
 **Design record**: [../007-tenant-ready-app/data-model.md](../007-tenant-ready-app/data-model.md)
 

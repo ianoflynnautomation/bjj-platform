@@ -37,6 +37,7 @@ and flipping the old one's status — not editing it.
 | [0025](0025-stripe-connect-standard-direct-charges.md) | Stripe Connect Standard with direct charges and an application fee; Connect events forwarded by id and fetched by the tenant | Accepted |
 | [0026](0026-runtime-spa-config-and-tenant-branding.md) | Runtime SPA config and tenant branding | Accepted |
 | [0027](0027-pact-broker-for-contract-verification.md) | Contract verification goes through a Pact Broker container; GHCR still stores the pact | Accepted |
+| [0028](0028-infrastructure-carries-the-platform-name.md) | Infrastructure carries the platform name `bjj-platform`; organisation names such as BJJ Éire are tenant data | Accepted |
 
 ## Adding one
 

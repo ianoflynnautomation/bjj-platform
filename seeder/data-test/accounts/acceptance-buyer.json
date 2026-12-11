@@ -2,8 +2,8 @@
   {
     "id": "acce66000000000000000003",
     "issuer": "https://local-account-sign-in.bjjeire.invalid",
-    "subject": "local-account:63f561b06a3f387438ec42f5ca4e1d2db1ccaa7e2565b0ee3d90d2ece4392e69",
-    "email": "buyer@acceptance.bjjeire.test",
+    "subject": "local-account:cdf3b092948c5d4537d196b5e2e66a49c039be72711a4631c519150739f2b691",
+    "email": "buyer@acceptance.bjj-platform.test",
     "firstName": "Niamh",
     "lastName": "Ní Dhónaill",
     "competitorDetails": null,

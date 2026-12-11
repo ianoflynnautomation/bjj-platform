@@ -27,7 +27,7 @@ class AccountIssuerGuardTest {
         assertThatThrownBy(() -> AccountIssuerGuard.requireConfigured(
                         auth(PLACEHOLDER), Map.of(flag, true), profiles("production")))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("bjjeire.account-auth.issuer-uri");
+                .hasMessageContaining("bjj-platform.account-auth.issuer-uri");
     }
 
     @ParameterizedTest

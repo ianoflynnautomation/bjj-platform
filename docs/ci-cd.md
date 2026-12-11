@@ -63,7 +63,7 @@ a pull request that is not a draft.
 
 When the label is present and the diff matches `java_api_image`, `frontend`,
 or `seeder`, the workflow builds those three images and Flux
-`ResourceSetInputProvider/bjj-eire-prs` creates namespace `pr-<n>`. The
+`ResourceSetInputProvider/bjj-platform-prs` creates namespace `pr-<n>`. The
 provider keeps at most three of those namespaces. Removing the label lets
 Flux prune the namespace. Closing the pull request removes the label and
 deletes the namespace as a backup.
@@ -113,7 +113,7 @@ a new push supersedes the running job.
 sequenceDiagram
     participant Dev as Developer
     participant PR as ci-pr.yml
-    participant API as bjjeire-api
+    participant API as bjj-platform-api
     participant SPA as bjjeire-app
     participant Smoke as Compose smoke
     participant Gate as pr_complete
@@ -232,7 +232,7 @@ flowchart TD
 | `verify_pact_provider` | after `frontend_pact` succeeds | Starts the Pact Broker, publishes the pact, then `mvn verify -Ppact-provider`. |
 | `frontend_build` | `frontend` | `vite build`. `SERVICES_API_HTTPS_0` is set because the Vite config reads it. |
 | `test_frontend_browser` | `frontend` | Vitest browser-mode in the Playwright container. Uploads traces/screenshots **only on failure**. |
-| `compose_smoke` | `compose` or label | Brings up the full stack via Compose, seeds it, and runs `@smoke` from `bjjeire-tests` across `api` and `chromium-desktop`, 2 shards each. `fail-on-flaky: true`. |
+| `compose_smoke` | `compose` or label | Brings up the full stack via Compose, seeds it, and runs `@smoke` from `bjj-platform-tests` across `api` and `chromium-desktop`, 2 shards each. `fail-on-flaky: true`. |
 | `atest_analyze` | after smoke | Flake scoring — see below. |
 | `package_*_reports` | `always()` | Normalise Surefire/Failsafe, Vitest JUnit, and Playwright JSON into report bundles. |
 | `audit_report` | `always()` | Executive PDF + step summary. `fail-on-test-failure: true`. |
@@ -262,7 +262,7 @@ promotion is never interrupted halfway.
 sequenceDiagram
     participant Push as Push to main
     participant CI as ci-main.yml
-    participant API as bjjeire-api
+    participant API as bjj-platform-api
     participant SPA as bjjeire-app
     participant GHCR as GHCR
     participant AKS as AKS
@@ -389,7 +389,7 @@ ships.
 `acceptance_ephemeral` only runs when the repo variable
 `ACCEPTANCE_AKS_ENABLED` is `'true'`. It provisions a Flux preview environment
 on AKS keyed `sha-<run_id>` with a 4h TTL, then runs `@acceptance` from
-`bjjeire-tests` across seven Playwright projects on the self-hosted
+`bjj-platform-tests` across seven Playwright projects on the self-hosted
 `gha-runner-scale-set`.
 
 `keep-on-failure: true` leaves the namespace up for inspection — clean up with
@@ -466,7 +466,7 @@ PR reports keep 14 days; main reports keep 90.
 | `ATEST_VERSION` | Pins the aplaytest image tag; falls back to `main` |
 
 These are written by the Terraform stack, not set by hand — see
-`bjjeire-terraform-azurerm-aks`.
+`bjj-platform-terraform-azurerm-aks`.
 
 **Secrets**
 

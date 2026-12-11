@@ -8,7 +8,7 @@ import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.ConstructorBinding;
 
-@ConfigurationProperties(prefix = "bjjeire")
+@ConfigurationProperties(prefix = "bjj-platform")
 public record BjjEireProperties(
         Auth auth,
         Cors cors,

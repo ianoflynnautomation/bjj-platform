@@ -22,7 +22,7 @@ on:
         description: >-
           Static ResourceSetInputProvider to delete first. Leave empty to derive
           it from env-id for sha-* envs. PR previews are owned by the
-          bjj-eire-prs provider, so leave empty and remove the deploy-preview
+          bjj-platform-prs provider, so leave empty and remove the deploy-preview
           label instead, or the PR provider will recreate the namespace.
         type: string
         required: false
@@ -81,7 +81,11 @@ jobs:
       env-id: ${{ inputs.env-id }}
       cluster-resource-group: ${{ vars.AKS_RESOURCE_GROUP }}
       cluster-name: ${{ vars.AKS_CLUSTER_NAME }}
-      flux-helmrelease: bjj-eire
+      # Spec 009: the template defaults still name the old label, release and ResourceSet.
+      ephemeral-label: bjj-platform.io/ephemeral
+      helm-release: bjj-platform
+      resourceset-name: bjj-platform-previews
+      flux-helmrelease: bjj-platform
       input-provider: ${{ needs.resolve.outputs.input-provider }}
       wait-timeout: ${{ inputs.wait-timeout }}
     secrets:

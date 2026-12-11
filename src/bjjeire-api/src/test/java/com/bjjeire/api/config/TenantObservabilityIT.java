@@ -63,7 +63,7 @@ class TenantObservabilityIT extends MongoIntegrationTest {
 
         assertThat(openTelemetry).isInstanceOf(OpenTelemetrySdk.class);
         assertThat(traceResource((OpenTelemetrySdk) openTelemetry)
-                        .getAttribute(AttributeKey.stringKey("bjjeire.tenant")))
+                        .getAttribute(AttributeKey.stringKey("bjj_platform.tenant")))
                 .isEqualTo(TENANT);
     }
 

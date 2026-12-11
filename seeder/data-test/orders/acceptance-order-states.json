@@ -28,7 +28,7 @@
     "totalCents": 9150,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "email": "buyer@acceptance.bjjeire.test",
+    "email": "buyer@acceptance.bjj-platform.test",
     "address": {
       "name": "Niamh Ní Dhónaill",
       "line1": "12 Quay Street",
@@ -51,7 +51,7 @@
     "dispatch": {
       "dispatchedAt": "now-5d",
       "trackingReference": "AN123456789IE",
-      "by": "organiser@acceptance.bjjeire.test"
+      "by": "organiser@acceptance.bjj-platform.test"
     },
     "createdAt": "now-6d",
     "expiredAt": null,
@@ -83,7 +83,7 @@
     "totalCents": 5150,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "email": "buyer@acceptance.bjjeire.test",
+    "email": "buyer@acceptance.bjj-platform.test",
     "address": {
       "name": "Niamh Ní Dhónaill",
       "line1": "12 Quay Street",
@@ -110,7 +110,7 @@
       "amountCents": 5150,
       "status": "REFUNDED",
       "requestedAt": "now-3d",
-      "requestedBy": "organiser@acceptance.bjjeire.test"
+      "requestedBy": "organiser@acceptance.bjj-platform.test"
     },
     "dispatch": null,
     "createdAt": "now-4d",
@@ -143,7 +143,7 @@
     "totalCents": 4650,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "email": "buyer@acceptance.bjjeire.test",
+    "email": "buyer@acceptance.bjj-platform.test",
     "address": {
       "name": "Niamh Ní Dhónaill",
       "line1": "4 Botanic Avenue",
@@ -170,7 +170,7 @@
       "amountCents": 4650,
       "status": "FAILED",
       "requestedAt": "now-2d",
-      "requestedBy": "organiser@acceptance.bjjeire.test"
+      "requestedBy": "organiser@acceptance.bjj-platform.test"
     },
     "dispatch": null,
     "createdAt": "now-2d",
@@ -203,7 +203,7 @@
     "totalCents": 3150,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "email": "buyer@acceptance.bjjeire.test",
+    "email": "buyer@acceptance.bjj-platform.test",
     "address": {
       "name": "Niamh Ní Dhónaill",
       "line1": "12 Quay Street",
@@ -254,7 +254,7 @@
     "totalCents": 3150,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "email": "guest@acceptance.bjjeire.test",
+    "email": "guest@acceptance.bjj-platform.test",
     "address": {
       "name": "Niamh Ní Dhónaill",
       "line1": "12 Quay Street",
@@ -305,7 +305,7 @@
     "totalCents": 5150,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "email": "late@acceptance.bjjeire.test",
+    "email": "late@acceptance.bjj-platform.test",
     "address": {
       "name": "Niamh Ní Dhónaill",
       "line1": "12 Quay Street",
@@ -365,7 +365,7 @@
     "totalCents": 4150,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "email": "abandoned@acceptance.bjjeire.test",
+    "email": "abandoned@acceptance.bjj-platform.test",
     "address": {
       "name": "Niamh Ní Dhónaill",
       "line1": "12 Quay Street",

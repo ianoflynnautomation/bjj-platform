@@ -11,7 +11,7 @@ class UnconfiguredIdentityDirectory implements IdentityDirectory {
     @Override
     public void deleteUser(String objectId) {
         throw new IdentityDirectoryException(
-                "No competitor directory credentials are configured (bjjeire.account-directory)."
+                "No competitor directory credentials are configured (bjj-platform.account-directory)."
                         + " Remove the user from the external tenant by hand.");
     }
 }

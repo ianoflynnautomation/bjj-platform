@@ -30,8 +30,8 @@ public class FinancialRecordsSweep {
      *     primitive, because a skipped run has no value to return
      */
     @Scheduled(
-            initialDelayString = "${bjjeire.registration.retention-sweep-initial-delay:PT10M}",
-            fixedDelayString = "${bjjeire.registration.retention-sweep-interval:PT24H}")
+            initialDelayString = "${bjj-platform.registration.retention-sweep-initial-delay:PT10M}",
+            fixedDelayString = "${bjj-platform.registration.retention-sweep-interval:PT24H}")
     @SchedulerLock(name = "financialRecordsSweep", lockAtMostFor = "PT30M")
     public Integer sweep() {
         try {

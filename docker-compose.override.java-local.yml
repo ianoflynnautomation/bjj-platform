@@ -8,8 +8,8 @@ services:
     environment: !override
       SPRING_PROFILES_ACTIVE: local
       PORT: 8080
-      MONGODB_URI: mongodb://${MONGODB_USER:-admin}:${MONGODB_PASSWORD:-password}@mongodb:${MONGODB_PORT:-27017}/${MONGODB_DB:-bjjeire_dev}?authSource=admin&authMechanism=SCRAM-SHA-256
-      MONGODB_DATABASE: ${MONGODB_DB:-bjjeire_dev}
+      MONGODB_URI: mongodb://${MONGODB_USER:-admin}:${MONGODB_PASSWORD:-password}@mongodb:${MONGODB_PORT:-27017}/${MONGODB_DB:-bjj_platform_dev}?authSource=admin&authMechanism=SCRAM-SHA-256
+      MONGODB_DATABASE: ${MONGODB_DB:-bjj_platform_dev}
       ENTRA_ISSUER_URI: ${ENTRA_ISSUER_URI:-https://login.microsoftonline.com/${AZURE_AD_TENANT_ID:-REPLACE_WITH_YOUR_TENANT_ID}/v2.0}
       ENTRA_AUDIENCE: ${ENTRA_AUDIENCE:-${AZURE_AD_AUDIENCE:-api://${AZURE_AD_CLIENT_ID:-REPLACE_WITH_YOUR_CLIENT_ID}}}
       ENTRA_AUDIENCE_URI: ${ENTRA_AUDIENCE_URI:-${ENTRA_AUDIENCE:-${AZURE_AD_AUDIENCE:-api://${AZURE_AD_CLIENT_ID:-REPLACE_WITH_YOUR_CLIENT_ID}}}}
@@ -19,21 +19,17 @@ services:
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-false}
       FEATURE_COMPETITIONS: ${FEATURE_COMPETITIONS:-true}
       FEATURE_MERCH: ${FEATURE_MERCH:-true}
-      # ADR-0013: Stripe test mode. Forward events with the Stripe CLI and put the secret it prints in
-      # STRIPE_WEBHOOK_SECRET (docs/stripe-local.md). Checkout returns the competitor to the local SPA.
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_REPLACE_ME}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_REPLACE_ME}
       STRIPE_SHOP_WEBHOOK_SECRET: ${STRIPE_SHOP_WEBHOOK_SECRET:-whsec_REPLACE_ME}
       STRIPE_SUCCESS_URL_BASE: ${STRIPE_SUCCESS_URL_BASE:-http://localhost:3000}
-      BJJEIRE_ORGANISATION_SLUG: ${BJJEIRE_ORGANISATION_SLUG:-bjjeire}
-      BJJEIRE_ORGANISATION_NAME: "${BJJEIRE_ORGANISATION_NAME:-BJJ Éire}"
-      BJJEIRE_ORGANISATION_PUBLIC_URL: ${BJJEIRE_ORGANISATION_PUBLIC_URL:-http://localhost:3000}
-      BJJEIRE_ORGANISATION_CONTACT_EMAIL: ${BJJEIRE_ORGANISATION_CONTACT_EMAIL:-info@bjjeire.com}
-      # Research R6: sign-up mail goes to Mailpit; read it at http://127.0.0.1:8025.
+      BJJPLATFORM_ORGANISATION_SLUG: ${BJJPLATFORM_ORGANISATION_SLUG:-bjjeire}
+      BJJPLATFORM_ORGANISATION_NAME: "${BJJPLATFORM_ORGANISATION_NAME:-BJJ Éire}"
+      BJJPLATFORM_ORGANISATION_PUBLICURL: ${BJJPLATFORM_ORGANISATION_PUBLICURL:-http://localhost:3000}
+      BJJPLATFORM_ORGANISATION_CONTACTEMAIL: ${BJJPLATFORM_ORGANISATION_CONTACTEMAIL:-info@bjjeire.com}
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: 1025
       MAIL_FROM: ${MAIL_FROM:-no-reply@bjjeire.local}
-      # ADR-0014: organiser sign-in without Entra. Accepted only under the 'local' profile above.
       LOCAL_SIGN_IN_ENABLED: ${LOCAL_SIGN_IN_ENABLED:-true}
       LOCAL_SIGN_IN_SECRET: ${LOCAL_SIGN_IN_SECRET:-local-development-only-not-a-real-secret}
       OTEL_SDK_DISABLED: "true"
@@ -77,9 +73,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: seeder
       ASPNETCORE_ENVIRONMENT: Development
-      MONGODB_URI: mongodb://${MONGODB_USER:-admin}:${MONGODB_PASSWORD:-password}@mongodb:${MONGODB_PORT:-27017}/${MONGODB_DB:-bjjeire_dev}?authSource=admin&authMechanism=SCRAM-SHA-256
-      MONGODB_DATABASE: ${MONGODB_DB:-bjjeire_dev}
-      BJJEIRE_SEEDER_DATAROOT: /seed-data
+      MONGODB_URI: mongodb://${MONGODB_USER:-admin}:${MONGODB_PASSWORD:-password}@mongodb:${MONGODB_PORT:-27017}/${MONGODB_DB:-bjj_platform_dev}?authSource=admin&authMechanism=SCRAM-SHA-256
+      MONGODB_DATABASE: ${MONGODB_DB:-bjj_platform_dev}
+      BJJPLATFORM_SEEDER_DATAROOT: /seed-data
       SEED_DATASET: ${SEED_DATASET:-test}
       OTEL_SDK_DISABLED: "true"
     volumes:
@@ -103,6 +99,43 @@ services:
       - "127.0.0.1:8025:8025"
     networks:
       - bjj-network
+
+  # Stripe test mode (ADR-0013, docs/stripe-local.md): forward test events to the API's two
+  # webhooks over the compose network. Start with `--profile app --profile stripe`. Both
+  # listeners use STRIPE_SECRET_KEY, so both sign with the one secret that
+  # `stripe listen --print-secret` gives for it; put that in STRIPE_WEBHOOK_SECRET and
+  # STRIPE_SHOP_WEBHOOK_SECRET. Each webhook ignores the other's sessions (ADR-0016).
+  stripe-registration: &stripe-cli
+    image: stripe/stripe-cli:v1.56.1@sha256:60f4e41970222f31cb5898c96fbdfa40eff9691abd9a72e46baaf5dbb0a8771b
+    container_name: stripe-registration
+    profiles: ["stripe"]
+    environment:
+      # Empty default: Compose interpolates every service, even with the profile off.
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+    command:
+      - listen
+      - --skip-update
+      - --events
+      - checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
+      - --forward-to
+      - http://api:8080/api/v1/registration/stripe-webhook
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - bjj-network
+
+  stripe-shop:
+    <<: *stripe-cli
+    container_name: stripe-shop
+    command:
+      - listen
+      - --skip-update
+      - --events
+      - checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
+      - --forward-to
+      - http://api:8080/api/v1/order/stripe-webhook
 
   mongodb:
     profiles: !override ["app", "seed"]

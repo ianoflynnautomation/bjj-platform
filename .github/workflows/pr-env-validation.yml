@@ -9,8 +9,8 @@ name: PR Environment Validation
 #   opened / synchronize / reopened / ready_for_review / labeled deploy-preview
 #     label present and the diff matches java_api_image, frontend, or seeder:
 #       1. Build + push pr-<n>-<sha> images (docker-build-push.yml)
-#       2. Wait for HelmRelease bjj-eire in namespace pr-<n>.
-#          ResourceSetInputProvider bjj-eire-prs lists labeled PRs, limit 3.
+#       2. Wait for HelmRelease bjj-platform in namespace pr-<n>.
+#          ResourceSetInputProvider bjj-platform-prs lists labeled PRs, limit 3.
 #       3. Run Playwright @smoke|@acceptance against that preview, with the
 #          hostnames pinned to the in-cluster Istio gateway.
 #     label absent and the diff is deployable:
@@ -225,9 +225,9 @@ jobs:
           NS: ${{ env.PREVIEW_NS }}
         run: |
           set -euo pipefail
-          echo "::group::Waiting for helmrelease/bjj-eire in ${NS}"
+          echo "::group::Waiting for helmrelease/bjj-platform in ${NS}"
           for _ in $(seq 1 60); do
-            if kubectl -n "${NS}" get helmrelease bjj-eire >/dev/null 2>&1; then
+            if kubectl -n "${NS}" get helmrelease bjj-platform >/dev/null 2>&1; then
               echo "  present"
               echo "::endgroup::"
               exit 0
@@ -235,7 +235,7 @@ jobs:
             sleep 5
           done
           echo "::endgroup::"
-          echo "::error title=Preview not created::HelmRelease bjj-eire did not appear in ${NS} within 5m — check that deploy-preview is still on this pull request, that the provider is under its limit of 3, and that ResourceSetInputProvider bjj-eire-prs exported it"
+          echo "::error title=Preview not created::HelmRelease bjj-platform did not appear in ${NS} within 5m — check that deploy-preview is still on this pull request, that the provider is under its limit of 3, and that ResourceSetInputProvider bjj-platform-prs exported it"
           exit 1
 
       - name: Wait for HelmRelease Ready
@@ -243,7 +243,7 @@ jobs:
         uses: ianoflynnautomation/bjj-platform-ci-templates/actions/flux-wait-helmrelease@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           namespace: ${{ env.PREVIEW_NS }}
-          name: bjj-eire
+          name: bjj-platform
           timeout: 10m
           cluster-domain: ${{ vars.AKS_ROOT_DOMAIN != '' && vars.AKS_ROOT_DOMAIN || 'bjjeire.com' }}
           env-id: ${{ env.PREVIEW_NS }}
@@ -253,8 +253,8 @@ jobs:
         uses: ianoflynnautomation/bjj-platform-ci-templates/actions/collect-k8s-diagnostics@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           namespace: ${{ env.PREVIEW_NS }}
-          helm-release: bjj-eire
-          flux-helmrelease: bjj-eire
+          helm-release: bjj-platform
+          flux-helmrelease: bjj-platform
           upload-artifact: "true"
           artifact-name: k8s-diagnostics-${{ env.PREVIEW_NS }}
 
@@ -517,8 +517,11 @@ jobs:
       env-id: pr-${{ github.event.pull_request.number }}
       cluster-resource-group: ${{ vars.AKS_RESOURCE_GROUP }}
       cluster-name: ${{ vars.AKS_CLUSTER_NAME }}
-      helm-release: bjj-eire
-      flux-helmrelease: bjj-eire
+      # Spec 009: the template defaults still name the old label and ResourceSet.
+      ephemeral-label: bjj-platform.io/ephemeral
+      resourceset-name: bjj-platform-previews
+      helm-release: bjj-platform
+      flux-helmrelease: bjj-platform
       runs-on: gha-runner-scale-set
     secrets:
       AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}

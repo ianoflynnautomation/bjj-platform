@@ -17,8 +17,8 @@ public class OrderHoldSweep {
     private final OrderService orderService;
 
     @Scheduled(
-            initialDelayString = "${bjjeire.order.hold-sweep-initial-delay:PT1M}",
-            fixedDelayString = "${bjjeire.order.hold-sweep-interval:PT1M}")
+            initialDelayString = "${bjj-platform.order.hold-sweep-initial-delay:PT1M}",
+            fixedDelayString = "${bjj-platform.order.hold-sweep-interval:PT1M}")
     @SchedulerLock(name = "orderHoldSweep", lockAtMostFor = "PT15M")
     public void sweep() {
         try {

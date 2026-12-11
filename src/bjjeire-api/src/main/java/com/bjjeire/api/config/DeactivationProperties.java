@@ -3,7 +3,7 @@ package com.bjjeire.api.config;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@ConfigurationProperties(prefix = "bjjeire.deactivation")
+@ConfigurationProperties(prefix = "bjj-platform.deactivation")
 public record DeactivationProperties(
         Boolean enabled, Duration initialDelay, Duration interval, Duration leaseDuration) {
     public DeactivationProperties {

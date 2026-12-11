@@ -10,17 +10,52 @@ the owner's Stripe account, test mode.
 
 | Variable | Read as | Notes |
 |---|---|---|
-| `STRIPE_SECRET_KEY` | `bjjeire.stripe.secret-key` | `sk_test_…` |
-| `STRIPE_WEBHOOK_SECRET` | `bjjeire.stripe.webhook-secret` | printed by `stripe listen` (below) |
-| `STRIPE_SUCCESS_URL_BASE` | `bjjeire.stripe.success-url-base` | the SPA's origin; the local override uses `http://localhost:3000` |
+| `STRIPE_SECRET_KEY` | `bjj-platform.stripe.secret-key` | `sk_test_…` |
+| `STRIPE_WEBHOOK_SECRET` | `bjj-platform.stripe.webhook-secret` | printed by `stripe listen` (below) |
+| `STRIPE_SHOP_WEBHOOK_SECRET` | `bjj-platform.stripe.shop-webhook-secret` | the shop's webhook (ADR-0016). Locally the same value as `STRIPE_WEBHOOK_SECRET`, because both listeners use the same key |
+| `STRIPE_SUCCESS_URL_BASE` | `bjj-platform.stripe.success-url-base` | the SPA's origin; the local override uses `http://localhost:3000` |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | `spring.mail.*` | blank host: mail is logged, not sent. The local override points at Mailpit |
-| `MAIL_FROM` | `bjjeire.mail.from` | sender of sign-up mail |
-| `REGISTRATION_HOLD` | `bjjeire.registration.hold` | default `PT30M`; Stripe refuses a Checkout expiry under 30 minutes |
+| `MAIL_FROM` | `bjj-platform.mail.from` | sender of sign-up mail |
+| `REGISTRATION_HOLD` | `bjj-platform.registration.hold` | default `PT30M`; Stripe refuses a Checkout expiry under 30 minutes |
 
 ## Forwarding webhooks
 
-The API confirms a sign-up only from the signed webhook, so a local run needs
-the Stripe CLI to forward test-mode events:
+The API confirms a sign-up or an order only from the signed webhook, so a local
+run needs the Stripe CLI to forward test-mode events to both webhooks:
+`/api/v1/registration/stripe-webhook` and `/api/v1/order/stripe-webhook`.
+
+Use a Stripe **sandbox** (or test mode) key, never a live one. A restricted
+`rk_test_…` key with Checkout and refund permissions is enough. Keep it in `.env`
+only.
+
+### With Docker Compose (recommended)
+
+The local override has two Stripe CLI services in the `stripe` profile. They
+forward to the API over the compose network, using `STRIPE_SECRET_KEY` from `.env`.
+
+1. Once per key, print the webhook signing secret. It stays the same on every
+   run with that key:
+
+   ```bash
+   docker compose --profile stripe -f docker-compose.yml -f docker-compose.override.java-local.yml \
+     run --rm --no-deps stripe-registration listen --print-secret
+   ```
+
+2. Put it in `.env` as both `STRIPE_WEBHOOK_SECRET` and `STRIPE_SHOP_WEBHOOK_SECRET`.
+3. Start the stack with forwarding:
+
+   ```bash
+   docker compose --profile app --profile stripe -f docker-compose.yml \
+     -f docker-compose.override.java-local.yml up --build --wait
+   docker compose -f docker-compose.yml -f docker-compose.override.java-local.yml \
+     logs -f stripe-registration stripe-shop
+   ```
+
+Each forwarded event is logged with the API's answer (`[200]`, `[400]`, `[503]`,
+below). For minikube, see section 12 of `bjj-platform/artifact/LOCAL_DEVELOPMENT.md`
+in the deploy repo.
+
+### With the Stripe CLI on the host
 
 ```bash
 stripe login
@@ -28,6 +63,9 @@ stripe listen --api-key "$STRIPE_SECRET_KEY" \
   --forward-to http://host.docker.internal:5003/api/v1/registration/stripe-webhook \
   --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
 ```
+
+Run a second listener, the same command with `--forward-to` ending
+`/api/v1/order/stripe-webhook`, for shop orders.
 
 The `refund.*` events complete a cancellation's refund ("Refunded" and the
 refund mail) or record it as failed. A deployed endpoint registered in the

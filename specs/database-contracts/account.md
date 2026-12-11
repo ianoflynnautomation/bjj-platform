@@ -2,7 +2,7 @@
 
 **Collections**: `Account`, `DeletedAccount` (formerly `Competitor` and `DeletedCompetitor`, dropped at startup: nothing was live; ADR-0019)
 **Java**: `com.bjjeire.api.account.Account` (embedded `CompetitorDetails`, `Academy`, `PostalAddress`), `com.bjjeire.api.account.DeletedAccount`
-**Seeder**: test dataset only, `seeder/data-test/accounts/` (`_template.json` documents the shape). Real accounts are created only by their holder through `PUT /api/v1/account/me`. The test seed holds two accounts keyed to the local account sign-in (issuer `LocalSignInTokens.ACCOUNT_ISSUER`, subject `local-account:` + SHA-256 of the lower-cased email): `medallist@acceptance.bjjeire.test`, with complete competitor details, which owns two medals of the seeded finished competition; `shopper@acceptance.bjjeire.test`, with basic details only; and `buyer@acceptance.bjjeire.test`, with basic details only, which owns the fulfilled, refunded and waiting orders of `acceptance-order-states.json`, so they never change what the shopper sees. `--prune` never deletes from this collection.
+**Seeder**: test dataset only, `seeder/data-test/accounts/` (`_template.json` documents the shape). Real accounts are created only by their holder through `PUT /api/v1/account/me`. The test seed holds two accounts keyed to the local account sign-in (issuer `LocalSignInTokens.ACCOUNT_ISSUER`, subject `local-account:` + SHA-256 of the lower-cased email): `medallist@acceptance.bjj-platform.test`, with complete competitor details, which owns two medals of the seeded finished competition; `shopper@acceptance.bjj-platform.test`, with basic details only; and `buyer@acceptance.bjj-platform.test`, with basic details only, which owns the fulfilled, refunded and waiting orders of `acceptance-order-states.json`, so they never change what the shopper sees. `--prune` never deletes from this collection.
 **API contract**: [../stc/accounts/contract.yaml](../stc/accounts/contract.yaml); sign-ups and results in [../stc/competitions/contract.yaml](../stc/competitions/contract.yaml)
 **Design record**: [../004-accounts-order-history/data-model.md](../004-accounts-order-history/data-model.md) § Account, research R1 and R11; first built from [../001-tournament-registration/data-model.md](../001-tournament-registration/data-model.md) § Competitor
 
@@ -119,7 +119,7 @@ organiser (`ORGANISER`, User Story 7) or the inactivity sweep (`INACTIVITY`, `#7
 
 ## Inactivity
 
-`AccountInactivitySweep` runs daily (`bjjeire.account.inactivity-sweep-cron`, default 03:30 UTC; research R9, FR-031):
+`AccountInactivitySweep` runs daily (`bjj-platform.account.inactivity-sweep-cron`, default 03:30 UTC; research R9, FR-031):
 
 - **Warning (`#7033`).** An account with no `inactivityWarnedAt` whose `lastSignInAt` (or, with none, `createdAt`) is more than 3 calendar years old, and that no blocker keeps, is claimed by a guarded update that sets `inactivityWarnedAt`, so only one pod mails it. The warning goes to `email`; an account with no email is still marked, and logged. `AuditLog` gets `AccountInactivityWarned`, actor `INACTIVITY`.
 - **Deletion (`#7034`).** An account whose `inactivityWarnedAt` is 30 days old or more, and that no blocker keeps, is claimed by a guarded update that removes `inactivityWarnedAt` while it is still due, so only one pod deletes it and a sign-in that cleared it first wins; it is then deleted through the path above as `INACTIVITY`. If that deletion fails, the account is warned again on a later run rather than deleted without notice.

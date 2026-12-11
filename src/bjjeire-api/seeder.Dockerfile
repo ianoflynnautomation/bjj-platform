@@ -17,5 +17,5 @@ COPY --chown=app:app seeder/data /seed-data/data
 COPY --chown=app:app seeder/data-test /seed-data/data-test
 USER 10001
 ENV SPRING_PROFILES_ACTIVE=seeder \
-    BJJEIRE_SEEDER_DATAROOT=/seed-data
+    BJJPLATFORM_SEEDER_DATAROOT=/seed-data
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

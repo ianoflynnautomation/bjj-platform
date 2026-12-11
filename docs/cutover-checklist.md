@@ -1,8 +1,8 @@
 # .NET → Java Cutover Checklist
 
 Gated, ordered checklist for switching production from the legacy .NET API image
-to the Java API published as `ghcr.io/…/bjjeire-api`. Rollout is owned by GitOps
-(Terraform + Flux in `bjjeire-gitops` / `bjjeire-deploy`); CI's job ends at GHCR.
+to the Java API published as `ghcr.io/…/bjj-platform-api`. Rollout is owned by GitOps
+(Terraform + Flux in `bjj-platform-gitops` / `bjj-platform-deploy`); CI's job ends at GHCR.
 Every phase has a rollback: point the GitOps image ref back at the .NET image and
 let Flux reconcile.
 
@@ -22,7 +22,7 @@ let Flux reconcile.
 - [ ] Merge the Java CI changes; confirm on a PR touching `src/bjjeire-api/**`
       that `Java Build & Test` runs and `PR Checks Complete` stays green when it
       is skipped on unrelated PRs.
-- [ ] Confirm a main-branch run publishes `ghcr.io/<owner>/bjjeire-api`
+- [ ] Confirm a main-branch run publishes `ghcr.io/<owner>/bjj-platform-api`
       with sha/latest tags, cosign signature, SBOM/provenance attestations, and
       a clean (or triaged) Trivy scan.
 - [x] `smoke_tests` runs the Java compose stack
@@ -42,8 +42,8 @@ let Flux reconcile.
 
 ## Phase 2 — Staging via GitOps
 
-- [ ] In `bjjeire-deploy` / `bjjeire-gitops`, add a staging overlay pointing the
-      api workload at `bjjeire-api` with the Java environment contract:
+- [ ] In `bjj-platform-deploy` / `bjj-platform-gitops`, add a staging overlay pointing the
+      api workload at `bjj-platform-api` with the Java environment contract:
       - `MONGODB_URI` (replaces `ConnectionStrings__Mongodb`), `MONGODB_DATABASE`
       - `ENTRA_ISSUER_URI`, `ENTRA_AUDIENCE` (replaces `AzureAd__*`)
       - `CORS_ALLOWED_ORIGIN`, `READ_ONLY_MODE_ENABLED`, `RATE_LIMIT_ENABLED`,
@@ -63,7 +63,7 @@ let Flux reconcile.
 
 - [ ] `mongodump` backup, stored outside the Docker volume (per mongodb rules).
 - [ ] Confirm the Java app user is `readWrite` on the app DB only (SCRAM-SHA-256).
-- [ ] Flip the production GitOps image ref to `bjjeire-api` (digest-pinned);
+- [ ] Flip the production GitOps image ref to `bjj-platform-api` (digest-pinned);
       Flux reconciles the rollout — no Actions involvement.
 - [ ] Post-cutover verification: `/health`, seeded data intact, frontend against
       the live API, error rates/latency vs the .NET baseline, first TTL monitor

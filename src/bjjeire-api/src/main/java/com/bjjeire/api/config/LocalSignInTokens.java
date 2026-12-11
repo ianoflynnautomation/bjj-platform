@@ -23,9 +23,9 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 /**
  * Organiser tokens for local development, so the admin screens work without a real Entra tenant (ADR-0014).
  *
- * <p>Trusted only while {@code bjjeire.local-sign-in.enabled} is true, and {@link #requireSafe} refuses to let the API
- * start that way unless the {@code local} profile is active. A local token carries the writer scope and goes through
- * the same authorization rules as a workforce token; it is never a competitor.
+ * <p>Trusted only while {@code bjj-platform.local-sign-in.enabled} is true, and {@link #requireSafe} refuses to let the
+ * API start that way unless the {@code local} profile is active. A local token carries the writer scope and goes
+ * through the same authorization rules as a workforce token; it is never a competitor.
  */
 public final class LocalSignInTokens {
     /**
@@ -79,14 +79,14 @@ public final class LocalSignInTokens {
         }
         // 'local' must be the only active profile: next to a deployed one it would take two mistakes, not one.
         if (!Arrays.equals(environment.getActiveProfiles(), new String[] {REQUIRED_PROFILE})) {
-            throw new IllegalStateException("bjjeire.local-sign-in.enabled is true, but the active profiles are "
+            throw new IllegalStateException("bjj-platform.local-sign-in.enabled is true, but the active profiles are "
                     + Arrays.toString(environment.getActiveProfiles()) + ". It needs '" + REQUIRED_PROFILE
                     + "' as the only active profile. Local sign-in issues organiser tokens to anyone and must never"
                     + " run outside local development.");
         }
         if (settings.secret().getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
             throw new IllegalStateException(
-                    "bjjeire.local-sign-in.secret must be at least " + MIN_SECRET_BYTES + " bytes.");
+                    "bjj-platform.local-sign-in.secret must be at least " + MIN_SECRET_BYTES + " bytes.");
         }
     }
 

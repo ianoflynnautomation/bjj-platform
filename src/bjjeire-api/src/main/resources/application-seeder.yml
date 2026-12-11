@@ -2,15 +2,15 @@ spring:
   main:
     web-application-type: none
 
-bjjeire:
+bjj-platform:
   # The seeder is not the local profile, so it needs an organisation or it refuses to start (#9142).
   organisation:
-    slug: ${BJJEIRE_ORGANISATION_SLUG:bjjeire}
-    name: ${BJJEIRE_ORGANISATION_NAME:BJJ Éire}
-    public-url: ${BJJEIRE_ORGANISATION_PUBLIC_URL:http://localhost:3000}
-    contact-email: ${BJJEIRE_ORGANISATION_CONTACT_EMAIL:info@bjjeire.com}
+    slug: ${BJJPLATFORM_ORGANISATION_SLUG:bjjeire}
+    name: ${BJJPLATFORM_ORGANISATION_NAME:BJJ Éire}
+    public-url: ${BJJPLATFORM_ORGANISATION_PUBLICURL:http://localhost:3000}
+    contact-email: ${BJJPLATFORM_ORGANISATION_CONTACTEMAIL:info@bjjeire.com}
   deactivation:
     enabled: false
   seeder:
-    data-root: ${BJJEIRE_SEEDER_DATAROOT:../../seeder}
+    data-root: ${BJJPLATFORM_SEEDER_DATAROOT:../../seeder}
     dataset: ${SEED_DATASET:}

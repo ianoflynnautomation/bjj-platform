@@ -18,7 +18,7 @@ class FeatureFlagDefaultsTest {
                 .load("main", new FileSystemResource("src/main/resources/application.yml"))
                 .getFirst();
 
-        assertThat(String.valueOf(config.getProperty("bjjeire.feature-flags.Competitions")))
+        assertThat(String.valueOf(config.getProperty("bjj-platform.feature-flags.Competitions")))
                 .isEqualTo("${FEATURE_COMPETITIONS:false}");
     }
 
@@ -30,7 +30,7 @@ class FeatureFlagDefaultsTest {
                 .load("main", new FileSystemResource("src/main/resources/application.yml"))
                 .getFirst();
 
-        assertThat(String.valueOf(config.getProperty("bjjeire.feature-flags.Merch")))
+        assertThat(String.valueOf(config.getProperty("bjj-platform.feature-flags.Merch")))
                 .isEqualTo("${FEATURE_MERCH:false}");
     }
 }

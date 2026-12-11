@@ -19,14 +19,15 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Issues an organiser token to anyone who asks, so the admin screens work in local development (ADR-0014).
  *
- * <p>Exists only under the {@code local} profile with {@code bjjeire.local-sign-in.enabled}; {@code SecurityConfig}
- * refuses to start with the property on under any other profile. Hidden from the published OpenAPI document.
+ * <p>Exists only under the {@code local} profile with {@code bjj-platform.local-sign-in.enabled};
+ * {@code SecurityConfig} refuses to start with the property on under any other profile. Hidden from the published
+ * OpenAPI document.
  */
 @Hidden
 @RestController
 @RequiredArgsConstructor
 @Profile(LocalSignInTokens.REQUIRED_PROFILE)
-@ConditionalOnProperty(prefix = "bjjeire.local-sign-in", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "bjj-platform.local-sign-in", name = "enabled", havingValue = "true")
 public class LocalSignInController {
     private final BjjEireProperties properties;
     private final Clock clock;

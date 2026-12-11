@@ -218,7 +218,7 @@ public class OrganisationDataMove implements ApplicationRunner {
     private static void requireZone(String timeZone) {
         if (!ZoneId.getAvailableZoneIds().contains(timeZone)) {
             throw new IllegalStateException(
-                    "bjjeire.bootstrap.location.time-zone is not an IANA time zone: " + timeZone);
+                    "bjj-platform.bootstrap.location.time-zone is not an IANA time zone: " + timeZone);
         }
     }
 
@@ -227,7 +227,7 @@ public class OrganisationDataMove implements ApplicationRunner {
             Currency.getInstance(currency);
         } catch (IllegalArgumentException rejected) {
             throw new IllegalStateException(
-                    "bjjeire.bootstrap.location.currency is not an ISO 4217 code: " + currency, rejected);
+                    "bjj-platform.bootstrap.location.currency is not an ISO 4217 code: " + currency, rejected);
         }
     }
 

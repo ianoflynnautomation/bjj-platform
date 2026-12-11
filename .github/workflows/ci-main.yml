@@ -321,6 +321,11 @@ jobs:
       cluster-domain: ${{ vars.AKS_CLUSTER_DOMAIN }}
       root-domain: ${{ vars.AKS_ROOT_DOMAIN != '' && vars.AKS_ROOT_DOMAIN || 'bjjeire.com' }}
       ttl: 4h
+      # Spec 009: the preview objects carry the platform name. The template's own defaults still use the old names.
+      gitops-repo: ianoflynnautomation/bjj-platform-gitops
+      sha-env-path: kubernetes/apps/base/bjj-platform-preview/sha-env/manifests.yaml
+      values-path: kubernetes/apps/base/bjj-platform-preview/controller/values-ephemeral.yaml
+      resourceset-name: bjj-platform-previews
       test-repo: ianoflynnautomation/bjj-platform-tests
       test-tags: '@acceptance'
       shard-total: 4
