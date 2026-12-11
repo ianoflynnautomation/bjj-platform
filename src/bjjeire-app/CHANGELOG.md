@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.4.0...frontend-v2.5.0) (2026-12-11)
+
+
+### Features
+
+* rename to bjj platform ([#355](https://github.com/ianoflynnautomation/bjj-platform/issues/355)) ([05e27ea](https://github.com/ianoflynnautomation/bjj-platform/commit/05e27eafa11e3c009149c95d26e058ab508c9d48))
+
 ## [2.4.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.3.0...frontend-v2.4.0) (2026-12-05)
 
 
