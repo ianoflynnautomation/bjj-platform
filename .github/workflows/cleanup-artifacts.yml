@@ -26,7 +26,7 @@ jobs:
     name: Cleanup Artifacts
     permissions:
       actions: write
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/cleanup-artifacts.yml@513f5c1c68f1cacda89d32f36167f9187b218366  # v1.6.2
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/cleanup-artifacts.yml@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
     with:
       retention-days: ${{ fromJSON(github.event.inputs.retention_days || '30') }}
       dry-run: ${{ (github.event.inputs.dry_run || 'false') == 'true' }}
