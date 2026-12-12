@@ -24,6 +24,11 @@ public class RecordingPaymentGateway implements PaymentGateway {
     private final AtomicReference<CountDownLatch> statusHold = new AtomicReference<>();
     private final java.util.Map<String, RefundResult> refundsByKey = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Stands for the platform's own account in {@link #statusAccounts()}, which cannot hold null. */
+    public static final String PLATFORM_ACCOUNT = "(platform)";
+
+    private final List<String> statusAccounts = new CopyOnWriteArrayList<>();
+
     @Override
     public CheckoutSession createCheckout(CheckoutRequest request) {
         if (failCheckout.get()) {
@@ -51,7 +56,8 @@ public class RecordingPaymentGateway implements PaymentGateway {
     }
 
     @Override
-    public CheckoutStatus checkoutStatus(String checkoutSessionId) {
+    public CheckoutStatus checkoutStatus(String checkoutSessionId, String stripeAccount) {
+        statusAccounts.add(stripeAccount == null ? PLATFORM_ACCOUNT : stripeAccount);
         int call = statusLookups.incrementAndGet();
         CountDownLatch hold = statusHold.get();
         // Only the first lookup waits, so a second copy that also asks Stripe is visible as a second call
@@ -124,7 +130,13 @@ public class RecordingPaymentGateway implements PaymentGateway {
         refundsPending.set(pending);
     }
 
+    /** The account each status lookup was made on, in order; {@link #PLATFORM_ACCOUNT} for the platform's own. */
+    public List<String> statusAccounts() {
+        return List.copyOf(statusAccounts);
+    }
+
     public void reset() {
+        statusAccounts.clear();
         releaseStatusLookups();
         statusHold.set(null);
         checkouts.clear();

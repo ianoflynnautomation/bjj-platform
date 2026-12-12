@@ -62,6 +62,7 @@ describe('admin area by staff role', () => {
         tabs.accounts,
         tabs.locations,
         tabs.dashboard,
+        tabs.payments,
         tabs.staff,
       ],
     },

@@ -111,6 +111,10 @@ export interface AdminRegistrationDto {
   paymentUnconfirmed?: boolean
   profileMismatch?: boolean
   createdAt?: string | null
+  /** The connected Stripe account it was paid into; absent for the platform's own account (spec 007 slice 6). */
+  stripeAccount?: string | null
+  /** The platform fee taken on the payment, in cents; 0 while the rate is 0%. */
+  applicationFeeCents?: number
 }
 
 /** What BJJ Éire competitions have waiting for the organiser (#8003). */

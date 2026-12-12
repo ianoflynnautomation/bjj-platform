@@ -105,6 +105,7 @@ class StripeConfigurationTest {
                 Instant.parse("2026-05-31T00:32:00Z"),
                 "https://bjjeire.com/ok",
                 "https://bjjeire.com/back",
-                "checkout-r-1");
+                "checkout-r-1",
+                com.bjjeire.api.common.PaymentRoute.PLATFORM);
     }
 }

@@ -19,7 +19,7 @@ const inactiveClass = 'text-fg-muted hover:bg-surface-solid hover:text-fg'
 /**
  * The admin area's parts (#8005): the overview always, Competitions while BJJ
  * Éire competitions are on, Shop and Dashboard while merch is on, Accounts,
- * Locations and Staff while either is on. Each also needs a role that covers
+ * Locations, Payments and Staff while either is on. Each also needs a role that covers
  * it (#9103, FR-001a), so a coach sees no Shop tab. A tab stays marked on the
  * detail pages under it.
  */
@@ -72,6 +72,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_DASHBOARD,
       end: false,
       shown: shop && mayUse(staff, 'moneyFigures'),
+    },
+    {
+      // Payment accounts serve both parts (spec 007 slice 6, #9120); owners only.
+      to: paths.adminPayments.getHref(),
+      label: tabs.payments,
+      testId: AdminTestIds.TAB_PAYMENTS,
+      end: false,
+      shown: either && mayUse(staff, 'payments'),
     },
     {
       // Staff logins serve the whole admin area (spec 007, #9101); owners only.

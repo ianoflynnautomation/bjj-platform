@@ -20,8 +20,10 @@ One document. Its id is the string `organisation`, not a generated ObjectId. It 
 | `logoUrl` | `logoUrl` | string \| null | https only, or null. A blank is stored as null. Any other scheme is 400 `LogoUrl` |
 | `faviconUrl` | `faviconUrl` | string \| null | the same rule, field `FaviconUrl` |
 | `contactEmail` | `contactEmail` | string | a valid email, stored trimmed |
-| `paymentMode` | `paymentMode` | enum | `CENTRAL` \| `PER_LOCATION`. Default `CENTRAL`. Switching is the payments slice; a settings write leaves the stored mode as it is |
-| `stripeAccountId` | `stripeAccountId` | string \| null | the central payee. Unused until the payments slice, and not returned by the admin settings read |
+| `paymentMode` | `paymentMode` | enum | `CENTRAL` \| `PER_LOCATION`. Default `CENTRAL`. Changed only by `PUT /organisation/admin/payments/mode` with the owner's confirmation (`#9125`); a settings write leaves it as it is |
+| `stripeAccountId` | `stripeAccountId` | string \| null | the central payee, a connected Stripe account with charges enabled (`#9120`). Null: central payments are taken on the platform account, as before. Returned only by the payments read |
+| `stripeAccountRequestKey` | `stripeAccountRequestKey` | string \| null | the Stripe idempotency key for creating this payee's account: `connect-account-<slug>-<payee>-<uuid>`, stored once before the first create, so a double click opens one account and no other organisation or environment on the same Stripe platform key can replay it |
+| `pendingStripeAccountId` | `pendingStripeAccountId` | string \| null | the central account created at onboarding and not yet able to take charges. Moved to `stripeAccountId`, with one guarded update, when Stripe reports charges enabled (the payments read or `account.updated`) |
 | `version` | `version` | long | 0 when the move creates it, +1 on each settings write. The write filters on the version it was made from; a missing version is 400 and a stale one is 409 |
 
 A logo or favicon that is not https is refused before the version is compared, so a bad address with a stale version is 400.

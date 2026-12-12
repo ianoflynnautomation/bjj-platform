@@ -58,6 +58,12 @@ export const paths = {
     label: 'Locations',
     getHref: () => '/admin/locations',
   },
+  /** The owner's payment accounts and the platform fee (spec 007 slice 6, #9120). */
+  adminPayments: {
+    path: '/admin/payments',
+    label: 'Payments',
+    getHref: () => '/admin/payments',
+  },
   /** The owner's staff logins and support access (spec 007, #9101, #9106). */
   adminStaff: {
     path: '/admin/staff',

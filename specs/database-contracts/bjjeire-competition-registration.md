@@ -46,7 +46,12 @@ again while the hold lasts), `paymentIntentId`, `amountCents` (the
 competition's fee when the sign-up started; a later fee change never touches
 it), `currency` (`EUR`), `status` (`PENDING`, `PAID`, `FAILED`), `paidAt`,
 `unconfirmedAlertedAt` (set once by the hold sweep when Stripe reports the
-session paid but no webhook confirmed it; the hold is kept).
+session paid but no webhook confirmed it; the hold is kept), `stripeAccount`
+(the connected account the session was created on, spec 007 slice 6; absent
+for the platform's own account, as on every sign-up before the organisation
+connected one) and `applicationFeeCents` (the platform fee asked of Stripe, 0
+while the rate is 0%). The status lookups and every refund use
+`stripeAccount`, whatever the payment mode is later (`#9122`, `#9125`).
 
 `Refund`: `refundId`, `amountCents`, `status` (`PENDING`, `REFUNDED`,
 `FAILED`), `requestedAt`, `completedAt`, `failureReason`, `attempts` (how

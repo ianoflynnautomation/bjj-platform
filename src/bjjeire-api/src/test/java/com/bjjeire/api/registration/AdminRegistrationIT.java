@@ -53,7 +53,10 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
             "paymentUnconfirmed",
             "profileMismatch",
             "createdAt",
-            "currency");
+            "currency",
+            // spec 007 slice 6 (#9124): the account the fee was paid into, left out while it is the platform's own.
+            "stripeAccount",
+            "applicationFeeCents");
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -94,7 +97,7 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
         assertThat(aoife.at("/paymentStatus").asString()).isEqualTo("PAID");
         assertThat(fieldNames(aoife))
                 .containsExactlyInAnyOrderElementsOf(ROW_FIELDS.stream()
-                        .filter(field -> !"refundStatus".equals(field))
+                        .filter(field -> !"refundStatus".equals(field) && !"stripeAccount".equals(field))
                         .toList());
         assertThat(aoife.at("/paymentUnconfirmed").asBoolean()).isFalse();
         assertThat(aoife.at("/profileMismatch").asBoolean()).isFalse();

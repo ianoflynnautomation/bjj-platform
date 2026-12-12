@@ -38,6 +38,16 @@ public class OrganisationLocation {
     /** The payee when the organisation pays per location. Unused until the payments slice. */
     private String stripeAccountId;
 
+    /** An account whose onboarding started but which Stripe does not yet report as able to charge (#9120). */
+    private String pendingStripeAccountId;
+
+    /**
+     * The Stripe idempotency key for creating this payee's account: organisation slug, payee and a random nonce, set
+     * once before the first create. Stripe scopes keys to the platform account every organisation and environment
+     * shares, so a key without both would collide.
+     */
+    private String stripeAccountRequestKey;
+
     private Instant closedAt;
 
     @Builder.Default

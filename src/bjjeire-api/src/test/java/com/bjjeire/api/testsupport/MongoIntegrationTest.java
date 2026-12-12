@@ -131,6 +131,9 @@ public abstract class MongoIntegrationTest {
     protected RecordingMailer mailer;
 
     @Autowired
+    protected RecordingStripeConnectGateway connectGateway;
+
+    @Autowired
     private MongoClient mongoClient;
 
     @Autowired
@@ -191,6 +194,7 @@ public abstract class MongoIntegrationTest {
         identityDirectory.reset();
         paymentGateway.reset();
         shopPaymentGateway.reset();
+        connectGateway.reset();
         mailer.reset();
     }
 
@@ -354,6 +358,12 @@ public abstract class MongoIntegrationTest {
         @Primary
         RecordingShopPaymentGateway recordingShopPaymentGateway() {
             return new RecordingShopPaymentGateway();
+        }
+
+        @Bean
+        @Primary
+        RecordingStripeConnectGateway recordingStripeConnectGateway() {
+            return new RecordingStripeConnectGateway();
         }
 
         @Bean

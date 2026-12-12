@@ -224,6 +224,14 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
                         .orElse(null);
     }
 
+    private static String stripeAccount(Payment payment) {
+        return payment == null ? null : payment.getStripeAccount();
+    }
+
+    private static int applicationFee(Payment payment) {
+        return payment == null ? 0 : payment.getApplicationFeeCents();
+    }
+
     private static AdminRegistrationDto row(
             CompetitionDto competition, CompetitionRegistration registration, CompetitorContact contact) {
         Payment payment = registration.getPayment();
@@ -256,7 +264,9 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
                         && payment.getUnconfirmedAlertedAt() != null,
                 registration.isProfileMismatch(),
                 registration.getCreatedOnUtc(),
-                chargedCurrency(payment, competition));
+                chargedCurrency(payment, competition),
+                stripeAccount(payment),
+                applicationFee(payment));
     }
 
     /** The fee's own currency, then the competition's, then euros when both are gone. */

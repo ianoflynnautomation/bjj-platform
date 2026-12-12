@@ -10,6 +10,7 @@ import com.bjjeire.api.common.PaginationRequest;
 import com.bjjeire.api.common.UriService;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.competition.CompetitionStatus;
+import com.bjjeire.api.config.PaymentsProperties;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStatus;
 import com.bjjeire.api.organisation.LocationCommands.CloseLocationCommand;
@@ -52,6 +53,7 @@ public class OrganisationServiceImpl implements OrganisationService {
     private final UriService uriService;
     private final Clock clock;
     private final LocationGuard locationGuard;
+    private final PaymentsProperties payments;
 
     @Override
     public Optional<OrganisationPublicDto> getPublic() {
@@ -64,7 +66,8 @@ public class OrganisationServiceImpl implements OrganisationService {
                 settings.getLogoUrl(),
                 settings.getFaviconUrl(),
                 settings.getContactEmail(),
-                defaultCurrency()));
+                defaultCurrency(),
+                payments.feeBasisPoints()));
     }
 
     @Override

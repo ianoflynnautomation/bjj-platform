@@ -9,6 +9,31 @@ export function isStripeCheckoutUrl(value: string): boolean {
   }
 }
 
+/** Stripe Connect onboarding's origin (spec 007 slice 6, research R10). */
+const CONNECT_ORIGIN = 'https://connect.stripe.com'
+
+export function isStripeOnboardingUrl(value: string): boolean {
+  try {
+    return new URL(value).origin === CONNECT_ORIGIN
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Leaves the site for Stripe's account onboarding, the same way as checkout:
+ * any address that is not Stripe Connect's is refused (#9120).
+ *
+ * @returns false when the address is not a Stripe Connect page
+ */
+export function goToStripeOnboarding(url: string): boolean {
+  if (!isStripeOnboardingUrl(url)) {
+    return false
+  }
+  window.location.assign(url)
+  return true
+}
+
 /**
  * Leaves the site for Stripe's payment page. A full page load, not a router
  * navigation, because Checkout is another origin; any other address is

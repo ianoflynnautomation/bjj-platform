@@ -11,6 +11,9 @@ import java.util.List;
  * @param refund set once a refund was asked for; {@code FAILED} means Stripe could not complete it (#6021)
  * @param releasedAt when the account the order belonged to was deleted; null while it belongs to an account or never
  *     did. A released order is fulfilled as any other, and its mails carry no account link (#7023, #7025)
+ * @param stripeAccount the connected Stripe account the order was paid into; null for the platform's own account,
+ *     before the organisation connected one (spec 007 slice 6)
+ * @param applicationFeeCents the platform fee taken on the payment; 0 while the rate is 0%
  */
 public record AdminOrderDto(
         String id,
@@ -29,4 +32,6 @@ public record AdminOrderDto(
         boolean paymentUnconfirmed,
         AdminOrderRefundDto refund,
         OrderDispatchDto dispatch,
-        Instant releasedAt) {}
+        Instant releasedAt,
+        String stripeAccount,
+        int applicationFeeCents) {}

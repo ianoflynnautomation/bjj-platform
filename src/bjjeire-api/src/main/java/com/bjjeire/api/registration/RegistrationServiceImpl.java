@@ -5,11 +5,13 @@ import com.bjjeire.api.account.AccountService;
 import com.bjjeire.api.account.SignUpProfile;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditInfoProvider;
+import com.bjjeire.api.common.PaymentRoute;
 import com.bjjeire.api.competition.CompetitionDto;
 import com.bjjeire.api.competition.CompetitionService;
 import com.bjjeire.api.competition.DivisionDto;
 import com.bjjeire.api.competition.RegistrationState;
 import com.bjjeire.api.config.BjjEireProperties;
+import com.bjjeire.api.organisation.PaymentAccounts;
 import com.bjjeire.api.registration.PaymentGateway.CheckoutRequest;
 import com.bjjeire.api.registration.PaymentGateway.CheckoutSession;
 import com.bjjeire.api.registration.PaymentGateway.CheckoutStatus;
@@ -63,6 +65,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final Duration hold;
     private final String siteUrl;
     private final RegistrationMetrics metrics;
+    private final PaymentAccounts paymentAccounts;
 
     public RegistrationServiceImpl(
             MongoTemplate mongoTemplate,
@@ -73,7 +76,8 @@ public class RegistrationServiceImpl implements RegistrationService {
             AuditInfoProvider auditInfoProvider,
             Clock clock,
             BjjEireProperties properties,
-            RegistrationMetrics metrics) {
+            RegistrationMetrics metrics,
+            PaymentAccounts paymentAccounts) {
         this.mongoTemplate = mongoTemplate;
         this.competitionService = competitionService;
         this.accountService = accountService;
@@ -84,6 +88,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         this.hold = properties.registration().hold();
         this.siteUrl = properties.publicSiteUrl();
         this.metrics = metrics;
+        this.paymentAccounts = paymentAccounts;
     }
 
     // ---- Sign-up --------------------------------------------------------------------------------------------------
@@ -144,14 +149,20 @@ public class RegistrationServiceImpl implements RegistrationService {
             throw tooManyUnpaid();
         }
 
+        // Where the fee is paid (spec 007 FR-012): refused before a place is taken when the hosting location cannot
+        // take
+        // payments (#9123).
+        PaymentRoute route = paymentAccounts.routeFor(competition.locationId(), competition.entryFeeCents());
         if (!competitionService.takePlace(competition.id())) {
             throw full();
         }
-        CompetitionRegistration registration = insertHoldingASlot(newRegistration(competition, division, profile));
+        CompetitionRegistration registration =
+                insertHoldingASlot(newRegistration(competition, division, profile, route));
 
         CheckoutSession session;
         try {
-            session = paymentGateway.createCheckout(checkoutRequest(competition, division, profile, registration));
+            session =
+                    paymentGateway.createCheckout(checkoutRequest(competition, division, profile, registration, route));
         } catch (PaymentGatewayException failed) {
             // Nothing reached Stripe that can be paid: forget the sign-up and give the place back.
             mongoTemplate.remove(
@@ -341,8 +352,12 @@ public class RegistrationServiceImpl implements RegistrationService {
         RefundResult refund;
         metrics.refundRequested();
         try {
-            refund = paymentGateway.refund(
-                    new RefundRequest(registration.getId(), paymentIntentId, amount, "refund-" + registration.getId()));
+            refund = paymentGateway.refund(new RefundRequest(
+                    registration.getId(),
+                    paymentIntentId,
+                    amount,
+                    "refund-" + registration.getId(),
+                    refundRoute(registration)));
         } catch (PaymentGatewayException failed) {
             recordFailedRefund(registration, paymentIntentId, amount, failed);
             throw failed;
@@ -453,7 +468,9 @@ public class RegistrationServiceImpl implements RegistrationService {
                     : registration.getPayment().getCheckoutSessionId();
             CheckoutStatus atStripe;
             try {
-                atStripe = sessionId == null ? CheckoutStatus.EXPIRED : paymentGateway.checkoutStatus(sessionId);
+                atStripe = sessionId == null
+                        ? CheckoutStatus.EXPIRED
+                        : paymentGateway.checkoutStatus(sessionId, stripeAccountOf(registration));
             } catch (PaymentGatewayException unknown) {
                 if (registration.getHoldExpiresAt().isBefore(clock.instant().minus(UNKNOWN_STATE_ALERT_AFTER))) {
                     // Still unknown a day on: hand it to the organiser and stop asking, so it cannot crowd out the
@@ -559,8 +576,9 @@ public class RegistrationServiceImpl implements RegistrationService {
     /** Whether Stripe already took the money for this sign-up's session; false when it cannot say. */
     private boolean alreadyPaid(CompetitionRegistration registration) {
         try {
-            CheckoutStatus atStripe =
-                    paymentGateway.checkoutStatus(registration.getPayment().getCheckoutSessionId());
+            CheckoutStatus atStripe = paymentGateway.checkoutStatus(
+                    registration.getPayment().getCheckoutSessionId(),
+                    registration.getPayment().getStripeAccount());
             return atStripe == CheckoutStatus.PAID || atStripe == CheckoutStatus.PROCESSING;
         } catch (PaymentGatewayException unknown) {
             log.warn("Could not ask Stripe about registration {}: {}", registration.getId(), unknown.getMessage());
@@ -641,8 +659,20 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     // ---- Helpers --------------------------------------------------------------------------------------------------
 
+    /** The account a sign-up's payment was taken on; null for the platform's own. */
+    private static String stripeAccountOf(CompetitionRegistration registration) {
+        return registration.getPayment() == null
+                ? null
+                : registration.getPayment().getStripeAccount();
+    }
+
+    /** A refund goes back through the account that received the payment (spec 007 FR-014). */
+    private PaymentRoute refundRoute(CompetitionRegistration registration) {
+        return paymentAccounts.refundRoute(stripeAccountOf(registration), registration.getLocationId());
+    }
+
     private CompetitionRegistration newRegistration(
-            CompetitionDto competition, DivisionDto division, SignUpProfile profile) {
+            CompetitionDto competition, DivisionDto division, SignUpProfile profile, PaymentRoute route) {
         Instant now = clock.instant();
         return CompetitionRegistration.builder()
                 .competitionId(competition.id())
@@ -662,6 +692,8 @@ public class RegistrationServiceImpl implements RegistrationService {
                 .payment(Payment.builder()
                         .amountCents(competition.entryFeeCents())
                         .currency(competition.currency())
+                        .stripeAccount(route.stripeAccount())
+                        .applicationFeeCents(route.applicationFeeCents())
                         .status(PaymentStatus.PENDING)
                         .build())
                 .createdOnUtc(auditInfoProvider.currentInstant())
@@ -673,7 +705,8 @@ public class RegistrationServiceImpl implements RegistrationService {
             CompetitionDto competition,
             DivisionDto division,
             SignUpProfile profile,
-            CompetitionRegistration registration) {
+            CompetitionRegistration registration,
+            PaymentRoute route) {
         String id = registration.getId();
         String signUpPage =
                 siteUrl + "/competitions/" + URLEncoder.encode(competition.slug(), StandardCharsets.UTF_8) + "/signup";
@@ -688,7 +721,8 @@ public class RegistrationServiceImpl implements RegistrationService {
                 registration.getHoldExpiresAt().plus(RegistrationRules.CHECKOUT_EXPIRY_MARGIN),
                 signUpPage + "/complete?registration=" + id,
                 signUpPage + "?registration=" + id,
-                "checkout-" + id + "-1");
+                "checkout-" + id + "-1",
+                route);
     }
 
     private boolean hasActive(String accountId, String competitionId, String divisionId) {

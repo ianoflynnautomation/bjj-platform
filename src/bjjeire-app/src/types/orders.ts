@@ -146,6 +146,10 @@ export interface AdminOrderDto {
   dispatch?: OrderDispatchDto | null
   /** Set once the account it belonged to was deleted: it belongs to no account and is still fulfilled (#7023, #7025). */
   releasedAt?: string | null
+  /** The connected Stripe account it was paid into; absent for the platform's own account (spec 007 slice 6). */
+  stripeAccount?: string | null
+  /** The platform fee taken on the payment, in cents; 0 while the rate is 0%. */
+  applicationFeeCents?: number
 }
 
 export interface DispatchCommand {

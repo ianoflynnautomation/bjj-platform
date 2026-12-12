@@ -19,6 +19,9 @@ services:
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_REPLACE_ME}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_REPLACE_ME}
       STRIPE_SHOP_WEBHOOK_SECRET: ${STRIPE_SHOP_WEBHOOK_SECRET:-whsec_REPLACE_ME}
+      # Spec 007 slice 6: the platform's Connect endpoint; the stripe-connect listener signs with the same secret.
+      STRIPE_CONNECT_WEBHOOK_SECRET: ${STRIPE_CONNECT_WEBHOOK_SECRET:-${STRIPE_WEBHOOK_SECRET:-whsec_REPLACE_ME}}
+      BJJPLATFORM_PAYMENTS_FEEBASISPOINTS: ${BJJPLATFORM_PAYMENTS_FEEBASISPOINTS:-0}
       STRIPE_SUCCESS_URL_BASE: ${STRIPE_SUCCESS_URL_BASE:-http://localhost:3000}
       BJJPLATFORM_ORGANISATION_SLUG: ${BJJPLATFORM_ORGANISATION_SLUG:-bjjeire}
       BJJPLATFORM_ORGANISATION_NAME: "${BJJPLATFORM_ORGANISATION_NAME:-BJJ Éire}"
@@ -97,7 +100,7 @@ services:
     networks:
       - bjj-network
 
-  # Stripe test mode (ADR-0013, docs/stripe-local.md): forward test events to the API's two
+  # Stripe test mode (ADR-0013, docs/stripe-local.md): forward test events to the API's
   # webhooks over the compose network. Start with `--profile app --profile stripe`. Both
   # listeners use STRIPE_SECRET_KEY, so both sign with the one secret that
   # `stripe listen --print-secret` gives for it; put that in STRIPE_WEBHOOK_SECRET and
@@ -133,6 +136,19 @@ services:
       - checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
       - --forward-to
       - http://api:8080/api/v1/order/stripe-webhook
+
+  # Events on the organisation's connected accounts (spec 007 slice 6, ADR-0025): the API fetches each one
+  # again from Stripe by id before it acts on it.
+  stripe-connect:
+    <<: *stripe-cli
+    container_name: stripe-connect
+    command:
+      - listen
+      - --skip-update
+      - --events
+      - account.updated,checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
+      - --forward-connect-to
+      - http://api:8080/api/v1/stripe/connect-webhook
 
   mongodb:
     profiles: !override ["app", "seed"]

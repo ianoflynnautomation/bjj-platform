@@ -78,6 +78,38 @@ organisation:
     request: "{ version }"
     answer: 200 LocationDto with state CLOSED. 409 urn:bjjeire:location-in-use while a competition there is still to come or a paid order is unsent (CONFIRMED). Already closed is 409 urn:bjjeire:conflict. The version is checked first
     covers: ["#9112"]
+  - path: /api/v1/organisation/admin/payments
+    methods: [GET]
+    auth: staff OWNER (ORGANISATION_MANAGE)
+    answer: 200 PaymentSettingsDto (mode, feeBasisPoints, central PayeeDto, locations PayeeDto[] by name, version). PayeeDto is locationId (absent for central), name, state NOT_CONNECTED | PENDING | CONNECTED, stripeAccountId (only once connected), locationState, sellingBlocked (per-location mode, open, not connected). A pending account is asked of Stripe on each read and promoted once charges are enabled
+    covers: ["#9120", "#9123"]
+  - path: /api/v1/organisation/admin/payments/onboarding
+    methods: [POST]
+    auth: staff OWNER
+    request: "{ locationId? }: absent or null for the central account"
+    answer: 200 OnboardingLinkDto { url } on https://connect.stripe.com; Stripe returns the owner to /admin/payments. Creates the payee's Stripe account once (idempotency key connect-account-<slug>-<organisation|locationId>-<uuid>, stored on the payee before the first create) and stores it as pending. Unknown location 404; already connected 409 urn:bjjeire:conflict; Stripe unreachable 502 urn:bjjeire:payment-unavailable, no account stored (the request key stays, so a retry reuses it)
+    covers: ["#9120"]
+  - path: /api/v1/organisation/admin/payments/mode
+    methods: [PUT]
+    auth: staff OWNER
+    request: "{ mode, confirm, version }"
+    answer: 200 PaymentSettingsDto. confirm must be true (400 Confirm CONFIRMATION_REQUIRED); a stale version 409. Payments already taken keep their stripeAccount
+    covers: ["#9125"]
+  - path: /api/v1/stripe/connect-webhook
+    methods: [POST]
+    auth: none; Stripe-Signature against bjj-platform.payments.connect-webhook-secret (400 missing or wrong, 503 unconfigured). Hidden from the OpenAPI document
+    answer: 200 once handled. The event is fetched again from Stripe by id on its account; an account the organisation does not hold is acknowledged and ignored; an event Stripe does not hold is acknowledged; any other fetch failure is 503 so Stripe retries. account.updated promotes a pending account; any other event goes to the sign-up and shop handlers, which keep their own idempotency ledgers
+    covers: ["#9120", "#9121", "#9051"]
+    notes: Interim until sub-record 008 moves the signature check to the control plane (research R10).
+  - path: /internal/v1/stripe-events
+    methods: [POST]
+    auth: X-Platform-Service-Token equal to bjj-platform.payments.platform-service-token (401 wrong; 503 unset, which is the default). Hidden from the OpenAPI document
+    request: "{ eventId: evt_…, account: acct_… } (400 EventId or Account otherwise)"
+    answer: as the Connect webhook after its signature check. Unused until 008
+    covers: ["#9121"]
+  - path: payment routing
+    answer: A sign-up or an order is paid on PaymentAccounts.routeFor(locationId) - central mode the central account, or the platform account while none is connected; per-location mode the location's account, else 409 urn:bjjeire:payment-account-missing before anything is held. Sessions, payment intents and refunds carry bjjeireKind, orgSlug and locationId; application_fee_amount = PlatformFee.cents(amount, bjj-platform.payments.fee-basis-points), sent only above 0. Refunds use the payment's stored stripeAccount. Admin sign-up and order rows carry stripeAccount and applicationFeeCents; OrganisationPublicDto carries feeBasisPoints
+    covers: ["#9121", "#9051", "#9122", "#9123", "#9124"]
     notes: Organisation routes are not behind Competitions or Merch, and ReadOnlyModeFilter lets them through. Competition and product commands require locationId (#9113). Checkout of two locations is 409 urn:bjjeire:locations-differ (#9050). The start-up move stamps locationId and logs counts (#9130).
 observability:
   tenant: bjj-platform.tenant (BJJPLATFORM_TENANT, else BJJPLATFORM_ORGANISATION_SLUG, else bjjeire)

@@ -18,6 +18,8 @@ const AREAS = {
   locations: ['OWNER', 'MANAGER'],
   // A manager only views their locations.
   locationsManage: ['OWNER'],
+  // Where the organisation is paid (spec 007 slice 6, #9120).
+  payments: ['OWNER'],
   accounts: ['OWNER'],
   staff: ['OWNER'],
 } as const satisfies Record<string, readonly StaffRole[]>

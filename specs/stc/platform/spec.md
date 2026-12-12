@@ -423,3 +423,63 @@ Given only the new `BJJPLATFORM_*` names,
 Then it starts and binds the configured organisation, which the start-up settings move, mails and Stripe return URLs use. (`/config.json` is served by the SPA container from its own `APP_*` settings, which this rename does not change.)
 
 **Owns**: T2 `OrganisationSettingsIT` (both cases, `@Tag("#9188")`). Both cases load the API's real `application.yml` under a process environment holding only one set of names. The old-names case is the one that depends on that file: it proves no placeholder still reads `BJJEIRE_*`, because the failure names all four organisation settings. The new-names case proves the names bind. The names are in [contracts/settings.md](../../009-bjj-platform-rename/contracts/settings.md).
+
+## Spec 007 slice 6: money goes to the organisation's own payment account
+
+[ADR-0025](../../../docs/adr/0025-stripe-connect-standard-direct-charges.md), research R10. Direct charges on the organisation's connected Stripe account; the platform fee is one rule for every organisation, 0% for now. Until sub-record 008 the tenant API hosts the platform's Connect webhook itself and re-reads every event from Stripe by id.
+
+### `#9120` — An owner connects a payment account and sees the fee first (P1)
+
+Given an owner,
+When they open the payments settings and connect the central account or a location's account,
+Then Stripe onboarding opens, the account shows as waiting until Stripe reports charges enabled, and then as connected. The platform fee (0% for now) is shown before anything is sold. A manager, coach or front desk is refused (`reason` `role`). Stripe being unreachable is 502 and stores nothing.
+
+**Owns**: T2 `organisation/PaymentSettingsIT` (`#9120` cases) and `organisation/ConnectEventIT.shouldConnectAPendingAccountWhenStripeReportsChargesEnabled`; T4 `pages/__tests__/admin-payments-page.integration.test.tsx` for the page.
+
+### `#9121` — A sign-up is paid into the organisation's account and confirmed only by Stripe (P1)
+
+Given a connected account,
+When a competitor pays for a sign-up,
+Then the Checkout Session is created on the competition location's account (or the central one) with `orgSlug`, `locationId` and `bjjeireKind` on the session and its payment, an application fee only above 0, and the sign-up is confirmed only by an event the tenant fetched from Stripe by id on that account. A redelivered event applies once; a forged or unknown event, or an event for another organisation's account, confirms nothing.
+
+**Owns**: T2 `registration/ConnectedSignUpIT` (`#9121` cases) with `organisation/ConnectEventIT` (signature, served event, unknown account, fetch failure, forwarded token); T1 `common/PlatformFeeTest` (rounding) and `registration/StripePaymentGatewayTest` (session metadata, fee only when set).
+
+### `#9051` — An order is paid into the organisation's account (P1)
+
+Given a shopper,
+When they pay for an order,
+Then the payment is taken on the selling location's account (or the central one), stock falls once Stripe confirms, and the order is listed in the admin with the account it was paid into and counted on the dashboard.
+
+**Owns**: T2 `order/ConnectedOrderIT.shouldPayTheOrderIntoTheOrganisationsAccountAndCountItOnceStripeConfirms`; T1 `order/StripeShopPaymentGatewayTest` (metadata, fee).
+
+### `#9122` — A refund comes from the account that took the payment (P1)
+
+Given a paid sign-up or order,
+When staff with the right role refund it,
+Then the refund is created on the account stored with the payment, carrying `orgSlug` and `locationId`, whatever the payment mode is now. A payment taken before any account was connected is refunded from the platform account. The application fee follows Stripe's default for the account (it is not returned).
+
+**Owns**: T2 `registration/ConnectedSignUpIT` and `order/ConnectedOrderIT` (`#9122` cases); T1 refund metadata in both gateway tests.
+
+### `#9123` — A location with no connected account sells nothing (P1)
+
+Given an organisation paying per location,
+When a location has no connected account,
+Then a sign-up or an order there is refused with 409 `urn:bjjeire:payment-account-missing` before a place or stock is held and before Stripe is called, and the payments settings mark that location as unable to sell.
+
+**Owns**: T2 `registration/ConnectedSignUpIT`, `order/ConnectedOrderIT` and `organisation/PaymentSettingsIT` (`#9123` cases); T4 the warning on the payments page.
+
+### `#9124` — Sales figures follow the role and location (P1)
+
+Given an owner, a location manager and a coach,
+When each opens the sales figures,
+Then the owner sees every account's figures, the manager only their locations', and the coach and front desk none (`reason` `role`). The admin sign-up and order data (API rows) name the account paid into and the fee taken.
+
+**Owns**: T2 `staff/StaffScopeIT.shouldShowSalesFiguresByAccountToOwnerAndManagerOnly`.
+
+### `#9125` — Switching mode needs confirmation and leaves taken payments alone (P1)
+
+Given an organisation switching between a central account and accounts per location,
+When the owner confirms the switch,
+Then new sales go to the new accounts, payments already taken stay with (and are refunded from) the account that received them, and an unconfirmed switch is 400 and a stale version 409.
+
+**Owns**: T2 `organisation/PaymentSettingsIT.shouldSwitchModeOnlyWhenTheOwnerConfirms` and `registration/ConnectedSignUpIT.shouldKeepTakenPaymentsWithTheirAccountAfterTheModeSwitches`; T4 the confirmation on the payments page.

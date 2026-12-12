@@ -66,7 +66,7 @@ A snapshot taken when the order is made: a later edit of the product never chang
 
 ### OrderPayment (embedded)
 
-`checkoutSessionId`, `checkoutUrl`, `paymentIntentId?`, `status` (`PENDING`, `PAID`, `FAILED`), `paidAt?`, `unconfirmedAlertedAt?` (set once when the hold sweep found the session paid with no webhook). No card details (FR-010).
+`checkoutSessionId`, `checkoutUrl`, `paymentIntentId?`, `status` (`PENDING`, `PAID`, `FAILED`), `paidAt?`, `unconfirmedAlertedAt?` (set once when the hold sweep found the session paid with no webhook), `stripeAccount?` (the connected account the session was created on, spec 007 slice 6; absent for the platform's own account, as on every order before the organisation connected one) and `applicationFeeCents` (the platform fee asked of Stripe, 0 while the rate is 0%). The status lookups and every refund of the order use `stripeAccount`, whatever the payment mode is later (`#9122`, `#9125`). No card details (FR-010).
 
 ### OrderRefund (embedded)
 

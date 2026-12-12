@@ -18,6 +18,16 @@ public class OrderPayment {
     private String checkoutUrl;
     private String paymentIntentId;
 
+    /**
+     * The connected Stripe account the payment was taken on (spec 007 slice 6). Null means the platform's own account,
+     * for a payment taken before the organisation connected one. Its refund and status lookups go to the same account,
+     * whatever the payment mode is later (FR-014, FR-017).
+     */
+    private String stripeAccount;
+
+    /** The platform fee taken on the payment, in whole cents; 0 while the rate is 0% (FR-011a). */
+    private int applicationFeeCents;
+
     @Builder.Default
     private OrderPaymentStatus status = OrderPaymentStatus.PENDING;
 

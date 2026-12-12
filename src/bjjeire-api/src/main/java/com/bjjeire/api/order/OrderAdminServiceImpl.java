@@ -12,6 +12,7 @@ import com.bjjeire.api.order.ShopPaymentGateway.PaymentGatewayException;
 import com.bjjeire.api.order.ShopPaymentGateway.RefundResult;
 import com.bjjeire.api.order.ShopPaymentGateway.ShopRefundRequest;
 import com.bjjeire.api.organisation.LocationGuard;
+import com.bjjeire.api.organisation.PaymentAccounts;
 import com.bjjeire.api.product.StockLedger;
 import com.bjjeire.api.product.StockLedger.StockLine;
 import com.bjjeire.api.web.ApiProblems;
@@ -60,6 +61,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
     private final UriService uriService;
     private final com.bjjeire.api.config.BjjEireProperties properties;
     private final LocationGuard locationGuard;
+    private final PaymentAccounts paymentAccounts;
 
     /** The order in the account (FR-015); null for a released order (#7025). */
     private String link(MerchOrder order) {
@@ -148,7 +150,9 @@ public class OrderAdminServiceImpl implements OrderAdminService {
                 dto.paymentUnconfirmed(),
                 dto.refund(),
                 dto.dispatch(),
-                dto.releasedAt());
+                dto.releasedAt(),
+                dto.stripeAccount(),
+                dto.applicationFeeCents());
     }
 
     // ---- Dispatch -------------------------------------------------------------------------------------------------
@@ -299,7 +303,13 @@ public class OrderAdminServiceImpl implements OrderAdminService {
         metrics.refundRequested();
         RefundResult result;
         try {
-            result = paymentGateway.refund(new ShopRefundRequest(id, paymentIntentId, refund.getAmountCents(), key));
+            result = paymentGateway.refund(new ShopRefundRequest(
+                    id,
+                    paymentIntentId,
+                    refund.getAmountCents(),
+                    key,
+                    // The account that received the payment, whatever the payment mode is now (FR-014, FR-017).
+                    paymentAccounts.refundRoute(order.getPayment().getStripeAccount(), order.getLocationId())));
         } catch (PaymentGatewayException failed) {
             recordFailure(order, attempt, failed.getMessage());
             return mongoTemplate.findById(id, MerchOrder.class);
@@ -460,6 +470,8 @@ public class OrderAdminServiceImpl implements OrderAdminService {
                         : new OrderDispatchDto(
                                 order.getDispatch().getDispatchedAt(),
                                 order.getDispatch().getTrackingReference()),
-                order.getReleasedAt());
+                order.getReleasedAt(),
+                payment == null ? null : payment.getStripeAccount(),
+                payment == null ? 0 : payment.getApplicationFeeCents());
     }
 }

@@ -6,6 +6,7 @@ import com.bjjeire.api.account.AccountService;
 import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
+import com.bjjeire.api.common.PaymentRoute;
 import com.bjjeire.api.common.UriService;
 import com.bjjeire.api.config.BjjEireProperties;
 import com.bjjeire.api.order.ShopPaymentGateway.CheckoutSession;
@@ -15,6 +16,7 @@ import com.bjjeire.api.order.ShopPaymentGateway.RefundResult;
 import com.bjjeire.api.order.ShopPaymentGateway.ShopCheckoutRequest;
 import com.bjjeire.api.order.ShopPaymentGateway.ShopLineItem;
 import com.bjjeire.api.order.ShopPaymentGateway.ShopRefundRequest;
+import com.bjjeire.api.organisation.PaymentAccounts;
 import com.bjjeire.api.product.ProductOffer;
 import com.bjjeire.api.product.ProductService;
 import com.bjjeire.api.product.StockLedger;
@@ -77,6 +79,7 @@ public class OrderServiceImpl implements OrderService {
     private final String siteUrl;
     private final AccountService accountService;
     private final UriService uriService;
+    private final PaymentAccounts paymentAccounts;
     private final SecureRandom random = new SecureRandom();
 
     public OrderServiceImpl(
@@ -89,7 +92,8 @@ public class OrderServiceImpl implements OrderService {
             Clock clock,
             BjjEireProperties properties,
             AccountService accountService,
-            UriService uriService) {
+            UriService uriService,
+            PaymentAccounts paymentAccounts) {
         this.mongoTemplate = mongoTemplate;
         this.productService = productService;
         this.ledger = ledger;
@@ -101,6 +105,7 @@ public class OrderServiceImpl implements OrderService {
         this.siteUrl = properties.publicSiteUrl();
         this.accountService = accountService;
         this.uriService = uriService;
+        this.paymentAccounts = paymentAccounts;
     }
 
     // ---- Checkout -------------------------------------------------------------------------------------------------
@@ -140,6 +145,10 @@ public class OrderServiceImpl implements OrderService {
         List<OrderLine> lines = command.lines().stream()
                 .map(line -> toLine(line, offers.get(line.productId())))
                 .toList();
+        // Where the order is paid (spec 007 FR-012): refused before any stock is held when the selling location cannot
+        // take payments (#9123).
+        PaymentRoute route = paymentAccounts.routeFor(
+                locationId, OrderRules.totalCents(OrderRules.itemsCents(lines), deliveryCents));
         List<StockLine> stock = stockLines(lines);
         Optional<StockLine> soldOut = ledger.holdAll(stock);
         if (soldOut.isPresent()) {
@@ -153,8 +162,8 @@ public class OrderServiceImpl implements OrderService {
 
         MerchOrder order;
         try {
-            MerchOrder made =
-                    newOrder(lines, deliveryCents, email, command.address(), clientIp, locationId, currencyOf(offers));
+            MerchOrder made = newOrder(
+                    lines, deliveryCents, email, command.address(), clientIp, locationId, currencyOf(offers), route);
             made.setAccountId(accountId);
             order = insertHoldingSlots(made);
         } catch (RuntimeException failed) {
@@ -164,7 +173,7 @@ public class OrderServiceImpl implements OrderService {
 
         CheckoutSession session;
         try {
-            session = paymentGateway.createCheckout(checkoutRequest(order));
+            session = paymentGateway.createCheckout(checkoutRequest(order, route));
         } catch (PaymentGatewayException failed) {
             // Nothing reached Stripe that can be paid: forget the order and give the stock back.
             mongoTemplate.remove(Query.query(Criteria.where("_id").is(order.getId())), MerchOrder.class);
@@ -433,8 +442,8 @@ public class OrderServiceImpl implements OrderService {
         metrics.refundRequested();
         RefundResult refund;
         try {
-            refund = paymentGateway.refund(
-                    new ShopRefundRequest(order.getId(), paymentIntentId, amount, refundKey(order.getId())));
+            refund = paymentGateway.refund(new ShopRefundRequest(
+                    order.getId(), paymentIntentId, amount, refundKey(order.getId()), refundRoute(order)));
         } catch (PaymentGatewayException failed) {
             recordFailedRefund(order, paymentIntentId, amount, failed);
             // The webhook answers 5xx and Stripe's retry asks again with the same idempotency key.
@@ -578,7 +587,9 @@ public class OrderServiceImpl implements OrderService {
                     order.getPayment() == null ? null : order.getPayment().getCheckoutSessionId();
             CheckoutStatus atStripe;
             try {
-                atStripe = sessionId == null ? CheckoutStatus.EXPIRED : paymentGateway.checkoutStatus(sessionId);
+                atStripe = sessionId == null
+                        ? CheckoutStatus.EXPIRED
+                        : paymentGateway.checkoutStatus(sessionId, stripeAccountOf(order));
             } catch (PaymentGatewayException unknown) {
                 if (order.getHoldExpiresAt().isBefore(clock.instant().minus(UNKNOWN_STATE_ALERT_AFTER))) {
                     alertUnconfirmedPayment(order, "UNKNOWN");
@@ -623,8 +634,9 @@ public class OrderServiceImpl implements OrderService {
 
     private boolean alreadyPaid(MerchOrder order) {
         try {
-            CheckoutStatus atStripe =
-                    paymentGateway.checkoutStatus(order.getPayment().getCheckoutSessionId());
+            CheckoutStatus atStripe = paymentGateway.checkoutStatus(
+                    order.getPayment().getCheckoutSessionId(),
+                    order.getPayment().getStripeAccount());
             return atStripe == CheckoutStatus.PAID || atStripe == CheckoutStatus.PROCESSING;
         } catch (PaymentGatewayException unknown) {
             log.warn("Could not ask Stripe about order {}: {}", order.getId(), unknown.getMessage());
@@ -764,7 +776,8 @@ public class OrderServiceImpl implements OrderService {
             DeliveryAddressDto address,
             String clientIp,
             String locationId,
-            String currency) {
+            String currency,
+            PaymentRoute route) {
         Instant now = clock.instant();
         int items = OrderRules.itemsCents(lines);
         return MerchOrder.builder()
@@ -792,13 +805,25 @@ public class OrderServiceImpl implements OrderService {
                 .holdExpiresAt(now.plus(limits.hold()))
                 .payment(OrderPayment.builder()
                         .status(OrderPaymentStatus.PENDING)
+                        .stripeAccount(route.stripeAccount())
+                        .applicationFeeCents(route.applicationFeeCents())
                         .build())
                 .clientIp(clientIp)
                 .createdOnUtc(now)
                 .build();
     }
 
-    private ShopCheckoutRequest checkoutRequest(MerchOrder order) {
+    /** The account an order's payment was taken on; null for the platform's own. */
+    private static String stripeAccountOf(MerchOrder order) {
+        return order.getPayment() == null ? null : order.getPayment().getStripeAccount();
+    }
+
+    /** A refund goes back through the account that received the payment (spec 007 FR-014). */
+    private PaymentRoute refundRoute(MerchOrder order) {
+        return paymentAccounts.refundRoute(stripeAccountOf(order), order.getLocationId());
+    }
+
+    private ShopCheckoutRequest checkoutRequest(MerchOrder order, PaymentRoute route) {
         String id = order.getId();
         return new ShopCheckoutRequest(
                 id,
@@ -815,7 +840,8 @@ public class OrderServiceImpl implements OrderService {
                 // Stripe puts the session id in: the return page asks by it, never by order id (research R5).
                 siteUrl + "/shop/checkout/complete?session_id={CHECKOUT_SESSION_ID}",
                 siteUrl + "/shop/basket?checkout=cancelled",
-                "order-checkout-" + id + "-1");
+                "order-checkout-" + id + "-1",
+                route);
     }
 
     private static String refundKey(String orderId) {
