@@ -1,5 +1,6 @@
 package com.bjjeire.api.order;
 
+import com.bjjeire.api.common.PaymentRoute;
 import com.bjjeire.api.common.StripeMetadata;
 import com.bjjeire.api.common.StripeSecrets;
 import com.bjjeire.api.config.BjjEireProperties;
@@ -8,7 +9,6 @@ import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Refund;
 import com.stripe.model.checkout.Session;
-import com.stripe.net.RequestOptions;
 import com.stripe.param.RefundCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import java.util.Locale;
@@ -40,7 +40,9 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
             Session session = client.v1()
                     .checkout()
                     .sessions()
-                    .create(checkoutParams(request, organisationName), idempotent(request.idempotencyKey()));
+                    .create(
+                            checkoutParams(request, organisationName),
+                            request.route().requestOptions(request.idempotencyKey()));
             return new CheckoutSession(session.getId(), session.getUrl());
         } catch (StripeException failed) {
             throw new PaymentGatewayException("Stripe refused the Checkout Session: " + failed.getMessage(), failed);
@@ -48,10 +50,17 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
     }
 
     @Override
-    public CheckoutStatus checkoutStatus(String checkoutSessionId) {
+    public CheckoutStatus checkoutStatus(String checkoutSessionId, String stripeAccount) {
         requireConfigured();
         try {
-            Session session = client.v1().checkout().sessions().retrieve(checkoutSessionId);
+            Session session = client.v1()
+                    .checkout()
+                    .sessions()
+                    .retrieve(
+                            checkoutSessionId,
+                            com.stripe.param.checkout.SessionRetrieveParams.builder()
+                                    .build(),
+                            PaymentRoute.onAccount(stripeAccount));
             return CheckoutStatus.of(session.getStatus(), session.getPaymentStatus());
         } catch (StripeException failed) {
             return statusWhenRetrieveFails(failed);
@@ -78,7 +87,9 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
     public RefundResult refund(ShopRefundRequest request) {
         requireConfigured();
         try {
-            Refund refund = client.v1().refunds().create(refundParams(request), idempotent(request.idempotencyKey()));
+            Refund refund = client.v1()
+                    .refunds()
+                    .create(refundParams(request), request.route().requestOptions(request.idempotencyKey()));
             return new RefundResult(refund.getId(), "succeeded".equals(refund.getStatus()));
         } catch (StripeException failed) {
             throw new PaymentGatewayException("Stripe refused the refund: " + failed.getMessage(), failed);
@@ -100,10 +111,6 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
         return organisationName + " order " + number;
     }
 
-    private static RequestOptions idempotent(String key) {
-        return RequestOptions.builder().setIdempotencyKey(key).build();
-    }
-
     /**
      * One session per order: a line per order line at the shop's price, and one for delivery. The address the API
      * checked goes to Stripe as the shipping address; Stripe's own address collection is not used, because it cannot
@@ -112,6 +119,27 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
     static SessionCreateParams checkoutParams(ShopCheckoutRequest request, String organisationName) {
         String currency = request.currency().toLowerCase(Locale.ROOT);
         DeliveryAddressDto address = request.address();
+        PaymentRoute route = request.route();
+        SessionCreateParams.PaymentIntentData.Builder paymentIntent = SessionCreateParams.PaymentIntentData.builder()
+                .setDescription(paymentDescription(organisationName, request.number()))
+                .putMetadata(StripeMetadata.KIND, StripeMetadata.KIND_ORDER)
+                .putMetadata("orderId", request.orderId())
+                .putAllMetadata(route.metadata())
+                .setShipping(SessionCreateParams.PaymentIntentData.Shipping.builder()
+                        .setName(address.name())
+                        .setPhone(address.phone())
+                        .setAddress(SessionCreateParams.PaymentIntentData.Shipping.Address.builder()
+                                .setLine1(address.line1())
+                                .setLine2(address.line2())
+                                .setCity(address.town())
+                                .setState(address.county())
+                                .setPostalCode(address.postcode())
+                                .setCountry(address.country().toUpperCase(Locale.ROOT))
+                                .build())
+                        .build());
+        if (route.takesFee()) {
+            paymentIntent.setApplicationFeeAmount((long) route.applicationFeeCents());
+        }
         SessionCreateParams.Builder builder = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setClientReferenceId(request.orderId())
@@ -121,23 +149,8 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
                 .setExpiresAt(request.expiresAt().getEpochSecond())
                 .setSuccessUrl(request.successUrl())
                 .setCancelUrl(request.cancelUrl())
-                .setPaymentIntentData(SessionCreateParams.PaymentIntentData.builder()
-                        .setDescription(paymentDescription(organisationName, request.number()))
-                        .putMetadata(StripeMetadata.KIND, StripeMetadata.KIND_ORDER)
-                        .putMetadata("orderId", request.orderId())
-                        .setShipping(SessionCreateParams.PaymentIntentData.Shipping.builder()
-                                .setName(address.name())
-                                .setPhone(address.phone())
-                                .setAddress(SessionCreateParams.PaymentIntentData.Shipping.Address.builder()
-                                        .setLine1(address.line1())
-                                        .setLine2(address.line2())
-                                        .setCity(address.town())
-                                        .setState(address.county())
-                                        .setPostalCode(address.postcode())
-                                        .setCountry(address.country().toUpperCase(Locale.ROOT))
-                                        .build())
-                                .build())
-                        .build());
+                .putAllMetadata(route.metadata())
+                .setPaymentIntentData(paymentIntent.build());
         for (ShopLineItem line : request.lines()) {
             builder.addLineItem(lineItem(line.name(), line.unitAmountCents(), line.quantity(), currency));
         }
@@ -154,6 +167,7 @@ public class StripeShopPaymentGateway implements ShopPaymentGateway {
                 .setAmount((long) request.amountCents())
                 .putMetadata(StripeMetadata.KIND, StripeMetadata.KIND_ORDER)
                 .putMetadata("orderId", request.orderId())
+                .putAllMetadata(request.route().metadata())
                 .build();
     }
 

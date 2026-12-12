@@ -1,5 +1,6 @@
 package com.bjjeire.api.order;
 
+import com.bjjeire.api.common.PaymentRoute;
 import java.time.Instant;
 import java.util.List;
 
@@ -27,7 +28,7 @@ public interface ShopPaymentGateway {
      *
      * @throws PaymentGatewayException when the provider cannot be reached or refuses
      */
-    CheckoutStatus checkoutStatus(String checkoutSessionId);
+    CheckoutStatus checkoutStatus(String checkoutSessionId, String stripeAccount);
 
     /** What a Checkout Session's {@code status} and {@code payment_status} mean for an order. */
     enum CheckoutStatus {
@@ -70,6 +71,7 @@ public interface ShopPaymentGateway {
      * @param address passed to Stripe as the payment's shipping address
      * @param expiresAt the hold's end plus the Checkout margin
      * @param idempotencyKey {@code order-checkout-<orderId>-1}
+     * @param route the account the order is paid into, its platform fee and metadata (spec 007 slice 6)
      */
     record ShopCheckoutRequest(
             String orderId,
@@ -82,13 +84,26 @@ public interface ShopPaymentGateway {
             Instant expiresAt,
             String successUrl,
             String cancelUrl,
-            String idempotencyKey) {}
+            String idempotencyKey,
+            PaymentRoute route) {
+        public ShopCheckoutRequest {
+            route = route == null ? PaymentRoute.PLATFORM : route;
+        }
+    }
 
     /** @param id the Checkout Session id; @param url the hosted page */
     record CheckoutSession(String id, String url) {}
 
-    /** @param idempotencyKey {@code order-refund-<orderId>-<attempt>} */
-    record ShopRefundRequest(String orderId, String paymentIntentId, int amountCents, String idempotencyKey) {}
+    /**
+     * @param idempotencyKey {@code order-refund-<orderId>-<attempt>}
+     * @param route the account that received the payment: the refund is made there (spec 007 FR-014)
+     */
+    record ShopRefundRequest(
+            String orderId, String paymentIntentId, int amountCents, String idempotencyKey, PaymentRoute route) {
+        public ShopRefundRequest {
+            route = route == null ? PaymentRoute.PLATFORM : route;
+        }
+    }
 
     /** @param succeeded true when already completed, false while the provider reports it pending */
     record RefundResult(String refundId, boolean succeeded) {}

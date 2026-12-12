@@ -9,6 +9,10 @@ import com.bjjeire.api.organisation.LocationCommands.CreateLocationCommand;
 import com.bjjeire.api.organisation.LocationCommands.UpdateLocationCommand;
 import com.bjjeire.api.organisation.OrganisationDtos.LocationDto;
 import com.bjjeire.api.organisation.OrganisationDtos.OrganisationAdminDto;
+import com.bjjeire.api.organisation.PaymentDtos.OnboardingCommand;
+import com.bjjeire.api.organisation.PaymentDtos.OnboardingLinkDto;
+import com.bjjeire.api.organisation.PaymentDtos.PaymentSettingsDto;
+import com.bjjeire.api.organisation.PaymentDtos.SwitchPaymentModeCommand;
 import com.bjjeire.api.web.ApiProblems;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -42,6 +46,7 @@ public class OrganisationAdminController {
     private static final String LOCATIONS = ADMIN + "/location";
 
     private final OrganisationService organisationService;
+    private final PaymentSettingsService paymentSettingsService;
 
     @GetMapping
     @Operation(summary = "The organisation's settings, including its payment mode")
@@ -104,6 +109,43 @@ public class OrganisationAdminController {
             @PathVariable @ValidObjectId String id, @RequestBody @Valid CloseLocationCommand command) {
         return organisationService
                 .closeLocation(id, command)
+                .map(ResponseEntity::ok)
+                .orElseThrow(ApiProblems::notFound);
+    }
+
+    @GetMapping("/payments")
+    @Operation(
+            summary = "Where the organisation's takings are paid, and the platform fee",
+            description = "The payment mode, the platform fee in basis points (0 is 0%), the central account and one"
+                    + " entry per location. A payee whose Stripe onboarding started is PENDING until Stripe reports it"
+                    + " can take charges; this read asks Stripe and connects it then. sellingBlocked marks a location"
+                    + " that cannot sell until its account is connected.")
+    public ResponseEntity<PaymentSettingsDto> getPaymentSettings() {
+        return paymentSettingsService.get().map(ResponseEntity::ok).orElseThrow(ApiProblems::notFound);
+    }
+
+    @PostMapping("/payments/onboarding")
+    @Operation(
+            summary = "Start or resume Stripe onboarding for a payment account",
+            description =
+                    "Without locationId, the organisation's central account; with it, that location's own. Returns"
+                            + " Stripe's single-use onboarding address, which comes back to /admin/payments. Creates the"
+                            + " Stripe account once and reuses it, so it is safe to retry. An account already connected is 409."
+                            + " Stripe unreachable is 502 payment-unavailable.")
+    public ResponseEntity<OnboardingLinkDto> startPaymentOnboarding(
+            @RequestBody(required = false) @Valid OnboardingCommand command) {
+        return ResponseEntity.ok(paymentSettingsService.startOnboarding(command));
+    }
+
+    @PutMapping("/payments/mode")
+    @Operation(
+            summary = "Switch between one central account and an account per location",
+            description = "confirm must be true, or 400 with field Confirm. Send the organisation's version from the"
+                    + " last read; a stale one is 409. Payments already taken stay with the account that received"
+                    + " them, and are refunded from it.")
+    public ResponseEntity<PaymentSettingsDto> switchPaymentMode(@RequestBody @Valid SwitchPaymentModeCommand command) {
+        return paymentSettingsService
+                .switchMode(command)
                 .map(ResponseEntity::ok)
                 .orElseThrow(ApiProblems::notFound);
     }

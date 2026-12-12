@@ -72,6 +72,12 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/AdminLocationsPage')),
   },
   {
+    // Payment accounts serve both parts, so they stay while either is on (spec 007 slice 6, #9120).
+    flag: ['Competitions', 'Merch'],
+    path: paths.adminPayments.path,
+    Component: lazyWithPreload(() => import('@/pages/AdminPaymentsPage')),
+  },
+  {
     // Staff logins serve the whole admin area, so they stay while either part is on (spec 007, #9101).
     flag: ['Competitions', 'Merch'],
     path: paths.adminStaff.path,

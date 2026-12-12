@@ -22,7 +22,9 @@ No `createdAt` or `createdBy`. A location write is recorded in `AuditLog` with e
 | `timeZone` | `timeZone` | string | a valid IANA `ZoneId`. Anything else is 400 `TimeZone` |
 | `currency` | `currency` | string | ISO 4217, stored upper case. Anything else is 400 `Currency`. EUR at launch for the BJJ Éire location |
 | `state` | `state` | enum | `OPEN` \| `CLOSED`. A new location is `OPEN` |
-| `stripeAccountId` | `stripeAccountId` | string \| null | the payee when the organisation pays per location. Unused until the payments slice, and not returned on the location read |
+| `stripeAccountId` | `stripeAccountId` | string \| null | the payee when the organisation pays per location, a connected Stripe account with charges enabled. Null in per-location mode: nothing is sold here (`#9123`). Returned only by the payments read |
+| `stripeAccountRequestKey` | `stripeAccountRequestKey` | string \| null | the Stripe idempotency key for creating this payee's account: `connect-account-<slug>-<locationId>-<uuid>`, stored once before the first create, so a double click opens one account and no other organisation or environment on the same Stripe platform key can replay it |
+| `pendingStripeAccountId` | `pendingStripeAccountId` | string \| null | the location's account created at onboarding and not yet able to take charges; promoted as on `OrganisationSettings` |
 | `closedAt` | `closedAt` | Instant \| null | set when the location is closed |
 | `version` | `version` | long | 0 on create, +1 on each write. A missing version is 400 and a stale one is 409 |
 

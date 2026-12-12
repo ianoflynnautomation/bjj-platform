@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bjjeire.api.order.ShopPaymentGateway.CheckoutStatus;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.product.SizeId;
+import com.bjjeire.api.testsupport.ConnectTestSupport;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -51,6 +52,22 @@ class OrderHoldSweepIT extends OrderIntegrationTest {
         assertThat(orderService.expireLapsedHolds()).isZero();
         assertThat(order(id).getStatus()).isEqualTo(OrderStatus.AWAITING_PAYMENT);
         assertThat(held(harp.getId(), SizeId.M)).isEqualTo(1);
+    }
+
+    @Test
+    @Tag("#9051")
+    void shouldAskStripeAboutAConnectedCheckoutOnTheAccountThatHoldsIt() {
+        // Asked on the platform account, Stripe would not know the session, and the sweep would release paid stock.
+        ConnectTestSupport.connectCentral(mongoTemplate, "acct_shop");
+        Product harp = product("connected-sweep", 4500, stock(SizeId.M, 5));
+        String id = lapsed(harp, 1);
+        assertThat(order(id).getPayment().getStripeAccount()).isEqualTo("acct_shop");
+        shopPaymentGateway.setCheckoutStatus(order(id).getPayment().getCheckoutSessionId(), CheckoutStatus.PAID);
+
+        orderService.expireLapsedHolds();
+
+        assertThat(shopPaymentGateway.statusAccounts()).containsOnly("acct_shop");
+        assertThat(order(id).getStatus()).isEqualTo(OrderStatus.AWAITING_PAYMENT);
     }
 
     @Test

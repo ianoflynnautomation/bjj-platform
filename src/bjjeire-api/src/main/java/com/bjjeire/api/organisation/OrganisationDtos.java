@@ -7,9 +7,12 @@ import java.time.Instant;
 public final class OrganisationDtos {
     private OrganisationDtos() {}
 
-    /** What a visitor may see. {@code currency} is the default open location's. */
+    /**
+     * What a visitor may see. {@code currency} is the default open location's; {@code feeBasisPoints} is the platform
+     * fee, one rule for every organisation (spec 007 FR-011a).
+     */
     public record OrganisationPublicDto(
-            String name, String logoUrl, String faviconUrl, String contactEmail, String currency) {}
+            String name, String logoUrl, String faviconUrl, String contactEmail, String currency, int feeBasisPoints) {}
 
     /** What an owner sees, including the payment mode. */
     public record OrganisationAdminDto(

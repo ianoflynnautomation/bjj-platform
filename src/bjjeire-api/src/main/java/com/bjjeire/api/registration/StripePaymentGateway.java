@@ -1,5 +1,6 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.common.PaymentRoute;
 import com.bjjeire.api.common.StripeMetadata;
 import com.bjjeire.api.common.StripeSecrets;
 import com.bjjeire.api.config.BjjEireProperties;
@@ -8,7 +9,6 @@ import com.stripe.exception.InvalidRequestException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Refund;
 import com.stripe.model.checkout.Session;
-import com.stripe.net.RequestOptions;
 import com.stripe.param.RefundCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import java.util.Locale;
@@ -31,7 +31,10 @@ public class StripePaymentGateway implements PaymentGateway {
         requireConfigured();
         SessionCreateParams params = checkoutParams(request);
         try {
-            Session session = client.v1().checkout().sessions().create(params, idempotent(request.idempotencyKey()));
+            Session session = client.v1()
+                    .checkout()
+                    .sessions()
+                    .create(params, request.route().requestOptions(request.idempotencyKey()));
             return new CheckoutSession(session.getId(), session.getUrl());
         } catch (StripeException failed) {
             throw new PaymentGatewayException("Stripe refused the Checkout Session: " + failed.getMessage(), failed);
@@ -39,10 +42,17 @@ public class StripePaymentGateway implements PaymentGateway {
     }
 
     @Override
-    public CheckoutStatus checkoutStatus(String checkoutSessionId) {
+    public CheckoutStatus checkoutStatus(String checkoutSessionId, String stripeAccount) {
         requireConfigured();
         try {
-            Session session = client.v1().checkout().sessions().retrieve(checkoutSessionId);
+            Session session = client.v1()
+                    .checkout()
+                    .sessions()
+                    .retrieve(
+                            checkoutSessionId,
+                            com.stripe.param.checkout.SessionRetrieveParams.builder()
+                                    .build(),
+                            PaymentRoute.onAccount(stripeAccount));
             return CheckoutStatus.of(session.getStatus(), session.getPaymentStatus());
         } catch (StripeException failed) {
             return statusWhenRetrieveFails(failed);
@@ -71,7 +81,8 @@ public class StripePaymentGateway implements PaymentGateway {
         requireConfigured();
         RefundCreateParams params = refundParams(request);
         try {
-            Refund refund = client.v1().refunds().create(params, idempotent(request.idempotencyKey()));
+            Refund refund =
+                    client.v1().refunds().create(params, request.route().requestOptions(request.idempotencyKey()));
             return new RefundResult(refund.getId(), "succeeded".equals(refund.getStatus()));
         } catch (StripeException failed) {
             throw new PaymentGatewayException("Stripe refused the refund: " + failed.getMessage(), failed);
@@ -85,12 +96,20 @@ public class StripePaymentGateway implements PaymentGateway {
         }
     }
 
-    private static RequestOptions idempotent(String key) {
-        return RequestOptions.builder().setIdempotencyKey(key).build();
-    }
-
-    /** The session for one sign-up. Marked as registration's, so the shop's webhook leaves its events alone. */
+    /**
+     * The session for one sign-up. Marked as registration's, so the shop's webhook leaves its events alone, and named
+     * for the organisation and hosting location (ADR-0025). On a connected account it is a direct charge; the platform
+     * fee is asked for only when above zero.
+     */
     static SessionCreateParams checkoutParams(CheckoutRequest request) {
+        PaymentRoute route = request.route();
+        SessionCreateParams.PaymentIntentData.Builder paymentIntent = SessionCreateParams.PaymentIntentData.builder()
+                .putMetadata(StripeMetadata.KIND, StripeMetadata.KIND_REGISTRATION)
+                .putMetadata("registrationId", request.registrationId())
+                .putAllMetadata(route.metadata());
+        if (route.takesFee()) {
+            paymentIntent.setApplicationFeeAmount((long) route.applicationFeeCents());
+        }
         return SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setClientReferenceId(request.registrationId())
@@ -98,6 +117,8 @@ public class StripePaymentGateway implements PaymentGateway {
                 .putMetadata("registrationId", request.registrationId())
                 .putMetadata("competitionId", request.competitionId())
                 .putMetadata("divisionId", request.divisionId())
+                .putAllMetadata(route.metadata())
+                .setPaymentIntentData(paymentIntent.build())
                 .setCustomerEmail(request.customerEmail())
                 .setExpiresAt(request.expiresAt().getEpochSecond())
                 .setSuccessUrl(request.successUrl())
@@ -122,6 +143,7 @@ public class StripePaymentGateway implements PaymentGateway {
                 .setAmount((long) request.amountCents())
                 .putMetadata(StripeMetadata.KIND, StripeMetadata.KIND_REGISTRATION)
                 .putMetadata("registrationId", request.registrationId())
+                .putAllMetadata(request.route().metadata())
                 .build();
     }
 }

@@ -1188,6 +1188,415 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/staff/admin/login/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Change a staff member's name, role or locations
+     * @description Applies to their next request, within a minute. Send the version from the last read: a stale one is 409. Demoting the only active owner is 409 last-owner.
+     */
+    put: operations['updateStaff']
+    post?: never
+    /**
+     * Remove a staff member
+     * @description Ends their sessions; they cannot sign in again. Removing the only active owner is 409 last-owner.
+     */
+    delete: operations['removeStaff']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/organisation/admin/payments/mode': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Switch between one central account and an account per location
+     * @description confirm must be true, or 400 with field Confirm. Send the organisation's version from the last read; a stale one is 409. Payments already taken stay with the account that received them, and are refunded from it.
+     */
+    put: operations['switchPaymentMode']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/session/refresh': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Renew the access token
+     * @description Exchanges the refresh cookie for a new access token and a new cookie. Presenting a cookie that was already exchanged ends the whole sign-in.
+     */
+    post: operations['refreshStaffSession']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/session/passkey': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Sign in with a passkey
+     * @description Sets the refresh cookie.
+     */
+    post: operations['signInWithStaffPasskey']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/session/passkey/options': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Start a passkey sign-in
+     * @description Options for navigator.credentials.get. Answer within 5 minutes.
+     */
+    post: operations['startStaffPasskeySignIn']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/session/link': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Ask for a sign-in link
+     * @description Always 202, whether or not the email is a staff login. An active login is mailed a link that works once within 15 minutes.
+     */
+    post: operations['requestStaffSignInLink']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/session/link/redeem': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Sign in with a mailed link
+     * @description An invitation (first sign-in, which makes the login active), a sign-in link, or a support link. Each works once. Sets the refresh cookie.
+     */
+    post: operations['redeemStaffSignInLink']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/me/passkey': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Register a passkey
+     * @description 400 when the answer does not verify.
+     */
+    post: operations['registerStaffPasskey']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/me/passkey/options': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Start registering a passkey
+     * @description Options for navigator.credentials.create. Answer within 5 minutes.
+     */
+    post: operations['startStaffPasskeyRegistration']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/admin/support-grant': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List support grants
+     * @description Newest first.
+     */
+    get: operations['listSupportGrants']
+    put?: never
+    /**
+     * Grant an operator support access
+     * @description For 1 to 8 hours. Mails the operator a link that works once. Everything they do is recorded.
+     */
+    post: operations['createSupportGrant']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/admin/support-grant/{id}/end': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * End support access now
+     * @description 409 when it has already ended.
+     */
+    post: operations['endSupportGrant']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/admin/login': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List staff
+     * @description Invited and active logins, by name.
+     */
+    get: operations['listStaffLogins']
+    put?: never
+    /**
+     * Invite a staff member
+     * @description Mails a link that works once within 7 days. An owner has no locations; every other role needs at least one open location. An email already invited or active is 409; a removed one is invited again.
+     */
+    post: operations['inviteStaff']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/admin/login/{id}/invite': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Send a new invitation
+     * @description For a login that has not signed in yet. Earlier invitations stop working.
+     */
+    post: operations['reinviteStaff']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/organisation/admin/payments/onboarding': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Start or resume Stripe onboarding for a payment account
+     * @description Without locationId, the organisation's central account; with it, that location's own. Returns Stripe's single-use onboarding address, which comes back to /admin/payments. Creates the Stripe account once and reuses it, so it is safe to retry. An account already connected is 409. Stripe unreachable is 502 payment-unavailable.
+     */
+    post: operations['startPaymentOnboarding']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/me': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Who is signed in
+     * @description The role and locations as they stand now.
+     */
+    get: operations['getStaffMe']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/admin/support-grant/{id}/action': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * What was done under a support grant
+     * @description Every request and write, oldest first.
+     */
+    get: operations['listSupportGrantActions']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/organisation/admin/payments': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Where the organisation's takings are paid, and the platform fee
+     * @description The payment mode, the platform fee in basis points (0 is 0%), the central account and one entry per location. A payee whose Stripe onboarding started is PENDING until Stripe reports it can take charges; this read asks Stripe and connects it then. sellingBlocked marks a location that cannot sell until its account is connected.
+     */
+    get: operations['getPaymentSettings']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/session': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Sign out
+     * @description Ends the sign-in the refresh cookie belongs to and clears it.
+     */
+    delete: operations['signOutStaff']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/me/passkey/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Remove one of my passkeys */
+    delete: operations['removeStaffPasskey']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/admin/login/{id}/passkey/{passkeyId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Remove a staff member's passkey
+     * @description For a lost device.
+     */
+    delete: operations['removeStaffMemberPasskey']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1454,6 +1863,9 @@ export interface components {
       /** Format: date-time */
       createdAt?: string
       currency?: string
+      stripeAccount?: string
+      /** Format: int32 */
+      applicationFeeCents?: number
     }
     RecordResultCommand: {
       goldRegistrationId: string
@@ -1644,6 +2056,9 @@ export interface components {
       dispatch?: components['schemas']['OrderDispatchDto']
       /** Format: date-time */
       releasedAt?: string
+      stripeAccount?: string
+      /** Format: int32 */
+      applicationFeeCents?: number
     }
     AdminOrderRefundDto: {
       /** @enum {string} */
@@ -1797,6 +2212,8 @@ export interface components {
       faviconUrl?: string
       contactEmail?: string
       currency?: string
+      /** Format: int32 */
+      feeBasisPoints?: number
     }
     PagedResponseLocationDto: {
       data?: components['schemas']['LocationDto'][]
@@ -2195,6 +2612,158 @@ export interface components {
       /** Format: date */
       competitionDate?: string
       status?: string
+    }
+    UpdateStaffCommand: {
+      displayName: string
+      /** @enum {string} */
+      role: 'OWNER' | 'MANAGER' | 'COACH' | 'FRONT_DESK'
+      locationIds: string[]
+      /** Format: int64 */
+      version: number
+    }
+    SwitchPaymentModeCommand: {
+      /** @enum {string} */
+      mode: 'CENTRAL' | 'PER_LOCATION'
+      confirm?: boolean
+      /** Format: int64 */
+      version: number
+    }
+    PayeeDto: {
+      locationId?: string
+      name?: string
+      /** @enum {string} */
+      state?: 'NOT_CONNECTED' | 'PENDING' | 'CONNECTED'
+      stripeAccountId?: string
+      /** @enum {string} */
+      locationState?: 'OPEN' | 'CLOSED'
+      sellingBlocked?: boolean
+    }
+    PaymentSettingsDto: {
+      /** @enum {string} */
+      mode?: 'CENTRAL' | 'PER_LOCATION'
+      /** Format: int32 */
+      feeBasisPoints?: number
+      central?: components['schemas']['PayeeDto']
+      locations?: components['schemas']['PayeeDto'][]
+      /** Format: int64 */
+      version?: number
+    }
+    StaffMeDto: {
+      id?: string
+      email?: string
+      displayName?: string
+      /** @enum {string} */
+      role?: 'OWNER' | 'MANAGER' | 'COACH' | 'FRONT_DESK'
+      locationIds?: string[]
+      support?: boolean
+      /** Format: date-time */
+      supportEndsAt?: string
+      passkeys?: components['schemas']['StaffPasskeyDto'][]
+    }
+    StaffPasskeyDto: {
+      id?: string
+      label?: string
+      /** Format: date-time */
+      createdAt?: string
+      /** Format: date-time */
+      lastUsedAt?: string
+    }
+    StaffSessionDto: {
+      accessToken?: string
+      /** Format: date-time */
+      expiresAt?: string
+      staff?: components['schemas']['StaffMeDto']
+    }
+    PasskeySignInCommand: {
+      ceremonyId: string
+      /** @description PublicKeyCredential (JSON form) */
+      credential: string
+    }
+    PasskeyOptionsDto: {
+      ceremonyId?: string
+      /** @description WebAuthn options (JSON form) */
+      publicKey?: string
+    }
+    SignInLinkCommand: {
+      /** Format: email */
+      email: string
+    }
+    RedeemLinkCommand: {
+      token: string
+    }
+    RegisterPasskeyCommand: {
+      ceremonyId: string
+      /** @description PublicKeyCredential (JSON form) */
+      credential: string
+      label?: string
+    }
+    CreateSupportGrantCommand: {
+      /** Format: email */
+      operatorEmail: string
+      reason: string
+      /** Format: int32 */
+      hours?: number
+    }
+    SupportGrantDto: {
+      id?: string
+      operatorEmail?: string
+      reason?: string
+      grantedBy?: string
+      /** Format: date-time */
+      startsAt?: string
+      /** Format: date-time */
+      endsAt?: string
+      /** Format: date-time */
+      endedAt?: string
+      live?: boolean
+    }
+    InviteStaffCommand: {
+      /** Format: email */
+      email: string
+      displayName: string
+      /** @enum {string} */
+      role: 'OWNER' | 'MANAGER' | 'COACH' | 'FRONT_DESK'
+      locationIds: string[]
+    }
+    StaffLoginDto: {
+      id?: string
+      email?: string
+      displayName?: string
+      /** @enum {string} */
+      role?: 'OWNER' | 'MANAGER' | 'COACH' | 'FRONT_DESK'
+      locationIds?: string[]
+      /** @enum {string} */
+      state?: 'INVITED' | 'ACTIVE' | 'REMOVED'
+      passkeys?: components['schemas']['StaffPasskeyDto'][]
+      /** Format: date-time */
+      createdAt?: string
+      /** Format: int64 */
+      version?: number
+    }
+    OnboardingCommand: {
+      locationId?: string
+    }
+    OnboardingLinkDto: {
+      url?: string
+    }
+    PagedResponseSupportGrantDto: {
+      data?: components['schemas']['SupportGrantDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    PagedResponseSupportActionDto: {
+      data?: components['schemas']['SupportActionDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    SupportActionDto: {
+      /** Format: date-time */
+      at?: string
+      action?: string
+      entityType?: string
+      entityId?: string
+    }
+    PagedResponseStaffLoginDto: {
+      data?: components['schemas']['StaffLoginDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
     }
   }
   responses: never
@@ -4158,6 +4727,565 @@ export interface operations {
         content: {
           'application/problem+json': unknown
         }
+      }
+    }
+  }
+  updateStaff: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateStaffCommand']
+      }
+    }
+    responses: {
+      /** @description Stale or last-owner */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  removeStaff: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Removed */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description last-owner */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  switchPaymentMode: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SwitchPaymentModeCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PaymentSettingsDto']
+        }
+      }
+    }
+  }
+  refreshStaffSession: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: {
+        bjj_staff_refresh?: string
+      }
+    }
+    requestBody?: never
+    responses: {
+      /** @description Renewed */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['StaffSessionDto']
+        }
+      }
+      /** @description No valid cookie, or the login was removed */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  signInWithStaffPasskey: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PasskeySignInCommand']
+      }
+    }
+    responses: {
+      /** @description Signed in */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['StaffSessionDto']
+        }
+      }
+      /** @description The passkey did not verify, or the login is not active */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  startStaffPasskeySignIn: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PasskeyOptionsDto']
+        }
+      }
+    }
+  }
+  requestStaffSignInLink: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignInLinkCommand']
+      }
+    }
+    responses: {
+      /** @description Accepted */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  redeemStaffSignInLink: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RedeemLinkCommand']
+      }
+    }
+    responses: {
+      /** @description Signed in */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['StaffSessionDto']
+        }
+      }
+      /** @description The link is unknown, used or expired */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  registerStaffPasskey: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegisterPasskeyCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['StaffPasskeyDto']
+        }
+      }
+    }
+  }
+  startStaffPasskeyRegistration: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PasskeyOptionsDto']
+        }
+      }
+    }
+  }
+  listSupportGrants: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseSupportGrantDto']
+        }
+      }
+    }
+  }
+  createSupportGrant: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateSupportGrantCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SupportGrantDto']
+        }
+      }
+    }
+  }
+  endSupportGrant: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SupportGrantDto']
+        }
+      }
+    }
+  }
+  listStaffLogins: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseStaffLoginDto']
+        }
+      }
+    }
+  }
+  inviteStaff: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InviteStaffCommand']
+      }
+    }
+    responses: {
+      /** @description Invited */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['StaffLoginDto']
+        }
+      }
+      /** @description Already staff */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': unknown
+        }
+      }
+    }
+  }
+  reinviteStaff: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['StaffLoginDto']
+        }
+      }
+    }
+  }
+  startPaymentOnboarding: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['OnboardingCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['OnboardingLinkDto']
+        }
+      }
+    }
+  }
+  getStaffMe: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['StaffMeDto']
+        }
+      }
+    }
+  }
+  listSupportGrantActions: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseSupportActionDto']
+        }
+      }
+    }
+  }
+  getPaymentSettings: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PaymentSettingsDto']
+        }
+      }
+    }
+  }
+  signOutStaff: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: {
+        bjj_staff_refresh?: string
+      }
+    }
+    requestBody?: never
+    responses: {
+      /** @description Signed out */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  removeStaffPasskey: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  removeStaffMemberPasskey: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        passkeyId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

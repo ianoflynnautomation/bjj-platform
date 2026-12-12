@@ -4,6 +4,7 @@ import com.bjjeire.api.account.AccountIdentity;
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.competition.CompetitionDto;
 import com.bjjeire.api.competition.CompetitionService;
+import com.bjjeire.api.organisation.PaymentAccounts;
 import com.bjjeire.api.registration.PaymentGateway.PaymentGatewayException;
 import com.bjjeire.api.registration.PaymentGateway.RefundRequest;
 import com.bjjeire.api.registration.PaymentGateway.RefundResult;
@@ -39,6 +40,7 @@ public class CancellationServiceImpl implements CancellationService {
     private final RegistrationSupport support;
     private final Clock clock;
     private final RegistrationMetrics metrics;
+    private final PaymentAccounts paymentAccounts;
 
     public CancellationServiceImpl(
             MongoTemplate mongoTemplate,
@@ -47,7 +49,8 @@ public class CancellationServiceImpl implements CancellationService {
             PaymentGateway paymentGateway,
             RegistrationSupport support,
             Clock clock,
-            RegistrationMetrics metrics) {
+            RegistrationMetrics metrics,
+            PaymentAccounts paymentAccounts) {
         this.mongoTemplate = mongoTemplate;
         this.competitionService = competitionService;
         this.registrationService = registrationService;
@@ -56,6 +59,7 @@ public class CancellationServiceImpl implements CancellationService {
         this.clock = clock;
         // The same counters the late-payment refund uses: one alert for every refund that needs the organiser.
         this.metrics = metrics;
+        this.paymentAccounts = paymentAccounts;
     }
 
     @Override
@@ -303,8 +307,14 @@ public class CancellationServiceImpl implements CancellationService {
         }
         metrics.refundRequested();
         try {
-            RefundResult result =
-                    paymentGateway.refund(new RefundRequest(id, paymentIntentId, refund.getAmountCents(), key));
+            RefundResult result = paymentGateway.refund(new RefundRequest(
+                    id,
+                    paymentIntentId,
+                    refund.getAmountCents(),
+                    key,
+                    // The account that received the payment, whatever the payment mode is now (FR-014, FR-017).
+                    paymentAccounts.refundRoute(
+                            registration.getPayment().getStripeAccount(), registration.getLocationId())));
             Update update = support.audited(new Update()
                     .set("refund.attempts", attempt)
                     .set("refund.refundId", result.refundId())

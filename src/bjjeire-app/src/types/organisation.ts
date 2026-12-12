@@ -35,3 +35,39 @@ export interface CreateLocationCommand {
 export interface UpdateLocationCommand extends CreateLocationCommand {
   version: number
 }
+
+/** Where the organisation's takings are paid (spec 007 slice 6). */
+export type PaymentMode = 'CENTRAL' | 'PER_LOCATION'
+
+/** How far a payee's Stripe account has got (#9120). */
+export type PayeeState = 'NOT_CONNECTED' | 'PENDING' | 'CONNECTED'
+
+/** One account money can be paid into: the central one (no locationId) or a location's. */
+export interface PayeeDto {
+  locationId?: string | null
+  name: string
+  state: PayeeState
+  stripeAccountId?: string | null
+  locationState?: LocationState | null
+  /** Nothing can be sold here until this account is connected (#9123). */
+  sellingBlocked: boolean
+}
+
+export interface PaymentSettingsDto {
+  mode: PaymentMode
+  /** The platform fee; 0 is 0% (FR-011). */
+  feeBasisPoints: number
+  central: PayeeDto
+  locations: PayeeDto[]
+  version: number
+}
+
+export interface OnboardingLinkDto {
+  url: string
+}
+
+export interface SwitchPaymentModeCommand {
+  mode: PaymentMode
+  confirm: boolean
+  version: number
+}

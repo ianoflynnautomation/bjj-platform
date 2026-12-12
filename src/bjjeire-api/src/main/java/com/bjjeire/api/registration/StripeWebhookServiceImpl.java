@@ -1,5 +1,6 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.common.StripeEventHandler;
 import com.bjjeire.api.common.StripeMetadata;
 import com.bjjeire.api.common.StripeSecrets;
 import com.bjjeire.api.common.StripeSignature;
@@ -28,7 +29,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 @Slf4j
 @Service
-public class StripeWebhookServiceImpl implements StripeWebhookService {
+public class StripeWebhookServiceImpl implements StripeWebhookService, StripeEventHandler {
     static final String SESSION_COMPLETED = "checkout.session.completed";
     static final String SESSION_ASYNC_SUCCEEDED = "checkout.session.async_payment_succeeded";
     static final String SESSION_EXPIRED = "checkout.session.expired";
@@ -81,7 +82,15 @@ public class StripeWebhookServiceImpl implements StripeWebhookService {
             throw ApiProblems.serviceUnavailable("Payment confirmation is not configured.");
         }
         verify(payload, signatureHeader);
-        JsonNode event = read(payload);
+        applyEvent(read(payload));
+    }
+
+    /**
+     * Applies one event known to come from Stripe: this endpoint's verified delivery, or a Connect event fetched back
+     * from Stripe by id (spec 007 slice 6, ADR-0025). Only this feature's objects are applied and recorded.
+     */
+    @Override
+    public void applyEvent(JsonNode event) {
         String eventId = text(event.at("/id"));
         String type = text(event.at("/type"));
         if (eventId == null || type == null) {

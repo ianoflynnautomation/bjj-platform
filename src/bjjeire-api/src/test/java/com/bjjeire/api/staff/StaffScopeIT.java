@@ -157,6 +157,46 @@ class StaffScopeIT extends StaffIntegrationTest {
                 .containsExactlyInAnyOrder(productHere.getId(), productThere.getId());
     }
 
+    /**
+     * With each location paid into its own account, the owner sees every account's figures, a manager only their own
+     * location's, and a coach or front desk none (spec 007 FR-016, #9124).
+     */
+    @Test
+    @Tag("#9124")
+    void shouldShowSalesFiguresByAccountToOwnerAndManagerOnly() {
+        com.bjjeire.api.testsupport.ConnectTestSupport.connectLocation(mongoTemplate, HERE, "acct_here");
+        com.bjjeire.api.testsupport.ConnectTestSupport.connectLocation(mongoTemplate, there, "acct_there");
+        com.bjjeire.api.testsupport.ConnectTestSupport.setMode(
+                mongoTemplate, com.bjjeire.api.organisation.PaymentMode.PER_LOCATION);
+        for (MerchOrder order : List.of(orderHere, orderThere)) {
+            mongoTemplate.updateFirst(
+                    org.springframework.data.mongodb.core.query.Query.query(
+                            org.springframework.data.mongodb.core.query.Criteria.where("_id")
+                                    .is(order.getId())),
+                    new org.springframework.data.mongodb.core.query.Update()
+                            .set("payment.stripeAccount", order == orderHere ? "acct_here" : "acct_there"),
+                    MerchOrder.class);
+        }
+        String dashboard = ApiRoutes.ORDER + "/admin/dashboard?period=TODAY";
+
+        assertThat(body(get(dashboard, OWNER_TOKEN)).at("/takenCents").asLong())
+                .isEqualTo(orderHere.getTotalCents() + orderThere.getTotalCents());
+        assertThat(body(get(dashboard, MANAGER_TOKEN)).at("/takenCents").asLong())
+                .isEqualTo(orderHere.getTotalCents());
+        assertThat(body(get(ApiRoutes.ORDER + "/admin", MANAGER_TOKEN))
+                        .at("/data/0/stripeAccount")
+                        .asString())
+                .isEqualTo("acct_here");
+        for (String token : List.of(COACH_TOKEN, FRONT_DESK_TOKEN)) {
+            for (String figures :
+                    List.of(dashboard, ApiRoutes.ORDER + "/admin/summary", ApiRoutes.COMPETITION + "/admin/summary")) {
+                ResponseEntity<String> refused = get(figures, token);
+                assertThat(refused.getStatusCode()).as(figures).isEqualTo(HttpStatus.FORBIDDEN);
+                assertThat(body(refused).at("/reason").asString()).isEqualTo("role");
+            }
+        }
+    }
+
     @Test
     @Tag("#9102")
     void shouldRefuseARecordAtAnotherLocationWithReasonLocation() {

@@ -29,14 +29,15 @@ public class ReadOnlyModeFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        // Competition, merch, account and organisation routes are governed by their own rules, not by read-only
-        // mode (ADR-0013, ADR-0016).
+        // Competition, merch, account and organisation routes, and Stripe Connect events, are governed by their own
+        // rules, not by read-only mode (ADR-0013, ADR-0016, ADR-0025).
         if (!properties.readOnlyMode().enabled()
                 || ALLOWED_METHODS.contains(request.getMethod())
                 || ApiRoutes.isCompetitionFeaturePath(request.getRequestURI())
                 || ApiRoutes.isMerchFeaturePath(request.getRequestURI())
                 || ApiRoutes.isAccountFeaturePath(request.getRequestURI())
-                || ApiRoutes.isOrganisationFeaturePath(request.getRequestURI())) {
+                || ApiRoutes.isOrganisationFeaturePath(request.getRequestURI())
+                || ApiRoutes.isPaymentEventPath(request.getRequestURI())) {
             filterChain.doFilter(request, response);
             return;
         }

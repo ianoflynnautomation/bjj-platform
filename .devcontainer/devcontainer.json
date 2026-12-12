@@ -22,7 +22,15 @@
       "version": "26",
       "nodeGypDependencies": true
     },
-    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    // Local feature, copied from bjjeire-tests: makes localhost:8080 in here reach the Mac's localhost:8080, where
+    // `kubectl port-forward -n bjj-platform-app service/bjj-frontend 8080:80` serves the minikube stack. QA and the
+    // staff passkey sign-in need localhost, the only plain-HTTP secure context. See features/host-relay/install.sh
+    // for why it is a feature and not a postStartCommand. Ports already bound are skipped.
+    "./features/host-relay": {
+      "ports": "8080",
+      "target": "host.docker.internal"
+    }
   },
   "remoteUser": "vscode",
   "runArgs": [

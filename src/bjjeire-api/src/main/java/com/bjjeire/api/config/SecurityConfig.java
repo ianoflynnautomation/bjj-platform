@@ -255,6 +255,11 @@ public class SecurityConfig {
     private static void organisationRules(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize) {
         authorize
+                // Stripe Connect events (spec 007 slice 6): every method, so a method the route lacks answers 405. The
+                // webhook verifies Stripe's signature; the internal route checks the platform service token. Both
+                // trust only the event id and fetch the event from Stripe.
+                .requestMatchers(ApiRoutes.STRIPE_CONNECT_WEBHOOK, ApiRoutes.INTERNAL_STRIPE_EVENTS)
+                .permitAll()
                 .requestMatchers(HttpMethod.GET, ApiRoutes.ORGANISATION + "/admin/location")
                 .access(may(StaffPermission.LOCATION_VIEW))
                 .requestMatchers(ApiRoutes.ORGANISATION + "/admin", ApiRoutes.ORGANISATION + "/admin/**")

@@ -104,5 +104,8 @@ public final class ProblemTypes {
     /** Demoting or removing the organisation's only active owner (spec 007 FR-002, #9104). */
     public static final URI LAST_OWNER = URI.create("urn:bjjeire:last-owner");
 
+    /** A sale at a location with no connected payment account, in per-location mode (spec 007 FR-015, #9123). */
+    public static final URI PAYMENT_ACCOUNT_MISSING = URI.create("urn:bjjeire:payment-account-missing");
+
     private ProblemTypes() {}
 }

@@ -20,6 +20,11 @@ public class RecordingShopPaymentGateway implements ShopPaymentGateway {
     private final Map<String, CheckoutStatus> statuses = new ConcurrentHashMap<>();
     private final Map<String, RefundResult> refundsByKey = new ConcurrentHashMap<>();
 
+    /** Stands for the platform's own account in {@link #statusAccounts()}, which cannot hold null. */
+    public static final String PLATFORM_ACCOUNT = "(platform)";
+
+    private final List<String> statusAccounts = new CopyOnWriteArrayList<>();
+
     @Override
     public CheckoutSession createCheckout(ShopCheckoutRequest request) {
         if (failCheckout.get()) {
@@ -47,7 +52,8 @@ public class RecordingShopPaymentGateway implements ShopPaymentGateway {
     }
 
     @Override
-    public CheckoutStatus checkoutStatus(String checkoutSessionId) {
+    public CheckoutStatus checkoutStatus(String checkoutSessionId, String stripeAccount) {
+        statusAccounts.add(stripeAccount == null ? PLATFORM_ACCOUNT : stripeAccount);
         if (failStatus.get()) {
             throw new PaymentGatewayException("Stripe is unreachable (test)", null);
         }
@@ -84,7 +90,13 @@ public class RecordingShopPaymentGateway implements ShopPaymentGateway {
         return List.copyOf(refunds);
     }
 
+    /** The account each status lookup was made on, in order; {@link #PLATFORM_ACCOUNT} for the platform's own. */
+    public List<String> statusAccounts() {
+        return List.copyOf(statusAccounts);
+    }
+
     public void reset() {
+        statusAccounts.clear();
         checkouts.clear();
         refunds.clear();
         failCheckout.set(false);

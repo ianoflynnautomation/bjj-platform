@@ -82,6 +82,16 @@ bjj-platform:
     federated-token-file: ${ACCOUNT_DIRECTORY_FEDERATED_TOKEN_FILE:}
     authority-host: ${ACCOUNT_DIRECTORY_AUTHORITY_HOST:https://login.microsoftonline.com/}
     graph-base-url: ${ACCOUNT_DIRECTORY_GRAPH_BASE_URL:https://graph.microsoft.com/v1.0}
+  # Payments on the organisation's own Stripe account (spec 007 slice 6, ADR-0025, research R10).
+  # fee-basis-points: the platform fee, one rule for every organisation, set by the operator; 0 is 0%.
+  # connect-webhook-secret: the platform's Connect endpoint, /api/v1/stripe/connect-webhook, interim until the control
+  #   plane receives Connect events (008). Key Vault: bjj-api-stripe-connect-webhook-secret.
+  # platform-service-token: what the control plane sends to /internal/v1/stripe-events. Blank refuses every call;
+  #   unused until 008.
+  payments:
+    fee-basis-points: ${BJJPLATFORM_PAYMENTS_FEEBASISPOINTS:0}
+    connect-webhook-secret: ${STRIPE_CONNECT_WEBHOOK_SECRET:whsec_REPLACE_ME}
+    platform-service-token: ${BJJPLATFORM_PAYMENTS_PLATFORMSERVICETOKEN:}
   stripe:
     secret-key: ${STRIPE_SECRET_KEY:sk_test_REPLACE_ME}
     webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_REPLACE_ME}

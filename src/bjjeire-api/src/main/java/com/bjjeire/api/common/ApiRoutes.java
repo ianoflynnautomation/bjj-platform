@@ -43,6 +43,17 @@ public final class ApiRoutes {
     /** The shop's own signed webhook, the second write with no bearer token (ADR-0016). */
     public static final String ORDER_STRIPE_WEBHOOK = ORDER + "/stripe-webhook";
 
+    /**
+     * The platform's Stripe Connect webhook, interim until the control plane receives Connect events (spec 007 research
+     * R10). A write with no bearer token: authenticated by Stripe's signature, then re-read from Stripe by id.
+     */
+    public static final String STRIPE_CONNECT_WEBHOOK = "/api/v1/stripe/connect-webhook";
+
+    /** The control plane forwards a Connect event id here (ADR-0025). Platform service token only; unused until 008. */
+    public static final String INTERNAL_STRIPE_EVENTS = "/internal/v1/stripe-events";
+
+    private static final String[] PAYMENT_EVENT_PREFIXES = {STRIPE_CONNECT_WEBHOOK, INTERNAL_STRIPE_EVENTS};
+
     private static final String[] COMPETITION_FEATURE_PREFIXES = {COMPETITION, REGISTRATION};
 
     private static final String[] ACCOUNT_FEATURE_PREFIXES = {ACCOUNT};
@@ -107,6 +118,18 @@ public final class ApiRoutes {
      */
     public static boolean isOrganisationFeaturePath(String requestUri) {
         return startsWithAny(requestUri, ORGANISATION_FEATURE_PREFIXES);
+    }
+
+    /**
+     * Tells whether a request path receives Stripe Connect events (spec 007 slice 6). Stripe must reach them while the
+     * site is read-only, as it reaches the two feature webhooks. They are not behind a feature flag: an event may be
+     * for either feature.
+     *
+     * @param requestUri the raw request URI, as {@code HttpServletRequest.getRequestURI()} returns it
+     * @return true for the Connect webhook or the internal event route
+     */
+    public static boolean isPaymentEventPath(String requestUri) {
+        return startsWithAny(requestUri, PAYMENT_EVENT_PREFIXES);
     }
 
     private static boolean startsWithAny(String requestUri, String[] prefixes) {

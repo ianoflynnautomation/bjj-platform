@@ -149,6 +149,7 @@ describe('AdminPage: one admin area', () => {
       copy.tabs.accounts,
       copy.tabs.locations,
       copy.tabs.dashboard,
+      copy.tabs.payments,
       copy.tabs.staff,
     ])
     expect(
@@ -717,6 +718,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.accounts,
         copy.tabs.locations,
         copy.tabs.dashboard,
+        copy.tabs.payments,
         copy.tabs.staff,
       ],
     },
@@ -727,6 +729,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.competitions,
         copy.tabs.accounts,
         copy.tabs.locations,
+        copy.tabs.payments,
         copy.tabs.staff,
       ],
     },
@@ -738,6 +741,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.accounts,
         copy.tabs.locations,
         copy.tabs.dashboard,
+        copy.tabs.payments,
         copy.tabs.staff,
       ],
     },

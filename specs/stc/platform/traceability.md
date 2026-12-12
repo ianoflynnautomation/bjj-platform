@@ -105,3 +105,20 @@ Requirement issues are defined in [spec.md](spec.md). Narrative SSOT:
 | `#9132` | T2 IT (owner) | `staff/StaffManagementIT.java` (`#9132`), `config/LocalSignInIT.java` | `staff/StaffBootstrap`, `web/LocalSignInController` |
 | `#9133` | T1 unit (owner) | `config/IssuerAwareAuthoritiesConverterTest.java` (`#9133`) | `config/IssuerAwareAuthoritiesConverter` |
 | `#9133` | T2 IT | `staff/StaffManagementIT.shouldGiveAnAthleteTokenNoStaffRight` | `config/SecurityConfig` |
+| `#9120` | T2 IT (owner) | `organisation/PaymentSettingsIT.java` (`#9120`) | `organisation/PaymentSettingsServiceImpl`, `organisation/StripeConnectGatewayImpl`, `organisation/OrganisationAdminController` (`/payments`) |
+| `#9120` | T2 IT | `organisation/ConnectEventIT.shouldConnectAPendingAccountWhenStripeReportsChargesEnabled` | `organisation/ConnectEventServiceImpl`, `PaymentSettingsServiceImpl.onAccountUpdated` |
+| `#9120` | T4 SPA | `pages/__tests__/admin-payments-page.integration.test.tsx` (`#9120`) | `pages/AdminPaymentsPage.tsx`, `features/organisation/components/{payments-panel,payee-row}.tsx`, `lib/checkout-redirect.ts` (`goToStripeOnboarding`), `features/staff/utils/staff-access.ts` (`payments`) |
+| `#9121` | T2 IT (owner) | `registration/ConnectedSignUpIT.java` (`#9121`) | `registration/RegistrationServiceImpl`, `organisation/PaymentAccountsImpl`, `registration/StripeWebhookServiceImpl.applyEvent` |
+| `#9121` | T2 IT | `organisation/ConnectEventIT.java` (signature, served event, unknown account, fetch failure, forwarded token, invalid id) | `organisation/ConnectEventServiceImpl`, `ConnectWebhookController`, `InternalStripeEventController`, `config/SecurityConfig`, `config/ReadOnlyModeFilter` |
+| `#9121` | T1 unit | `common/PlatformFeeTest.java`, `registration/StripePaymentGatewayTest.java` (`#9121`) | `common/PlatformFee`, `common/PaymentRoute`, `registration/StripePaymentGateway` |
+| `#9051` | T2 IT (owner) | `order/ConnectedOrderIT.shouldPayTheOrderIntoTheOrganisationsAccountAndCountItOnceStripeConfirms` | `order/OrderServiceImpl`, `order/OrderWebhookServiceImpl.applyEvent`, `order/OrderAdminServiceImpl.toDto` |
+| `#9051` | T1 unit | `order/StripeShopPaymentGatewayTest.java` (`#9051`) | `order/StripeShopPaymentGateway` |
+| `#9051` | T2 IT | `order/OrderHoldSweepIT.shouldAskStripeAboutAConnectedCheckoutOnTheAccountThatHoldsIt` | `OrderServiceImpl` hold sweep (`checkoutStatus` on the order's `stripeAccount`) |
+| `#9121` | T2 IT | `registration/HoldSweepIT.shouldAskStripeAboutAConnectedCheckoutOnTheAccountThatHoldsIt` | `RegistrationServiceImpl` hold sweep (`checkoutStatus` on the payment's `stripeAccount`) |
+| `#9122` | T2 IT (owner) | `registration/ConnectedSignUpIT.java`, `order/ConnectedOrderIT.java` (`#9122`) | `PaymentAccountsImpl.refundRoute`, `registration/CancellationServiceImpl`, `order/OrderAdminServiceImpl`, `OrderServiceImpl.refundLatePayment` |
+| `#9122` | T1 unit | `registration/StripePaymentGatewayTest`, `order/StripeShopPaymentGatewayTest` (`#9122`) | both gateways' `refundParams` |
+| `#9123` | T2 IT (owner) | `registration/ConnectedSignUpIT`, `order/ConnectedOrderIT`, `organisation/PaymentSettingsIT` (`#9123`) | `PaymentAccountsImpl.routeFor`, `web/ProblemTypes.PAYMENT_ACCOUNT_MISSING`, `PaymentSettingsServiceImpl` (`sellingBlocked`) |
+| `#9123` | T4 SPA | `pages/__tests__/admin-payments-page.integration.test.tsx` (`#9123`) | `features/organisation/components/payee-row.tsx` |
+| `#9124` | T2 IT (owner) | `staff/StaffScopeIT.shouldShowSalesFiguresByAccountToOwnerAndManagerOnly` | `registration/AdminRegistrationDto`, `order/AdminOrderDto` (`stripeAccount`, `applicationFeeCents`), the slice 5 `MONEY_FIGURES` rules |
+| `#9125` | T2 IT (owner) | `organisation/PaymentSettingsIT.shouldSwitchModeOnlyWhenTheOwnerConfirms`, `registration/ConnectedSignUpIT.shouldKeepTakenPaymentsWithTheirAccountAfterTheModeSwitches` | `PaymentSettingsServiceImpl.switchMode` |
+| `#9125` | T4 SPA | `pages/__tests__/admin-payments-page.integration.test.tsx` (`#9125`) | `features/organisation/components/payment-mode-switch.tsx` |

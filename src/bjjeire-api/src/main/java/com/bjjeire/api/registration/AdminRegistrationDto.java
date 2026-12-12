@@ -21,6 +21,9 @@ import java.time.LocalDate;
  * @param profileMismatch the profile's belt or gender no longer fits the division
  * @param currency the currency the fee was charged in. A list across competitions cannot take it from one competition
  *     (#9113)
+ * @param stripeAccount the connected Stripe account the fee was paid into; null for the platform's own account, before
+ *     the organisation connected one (spec 007 slice 6)
+ * @param applicationFeeCents the platform fee taken on the payment; 0 while the rate is 0%
  */
 public record AdminRegistrationDto(
         String registrationId,
@@ -44,4 +47,6 @@ public record AdminRegistrationDto(
         boolean paymentUnconfirmed,
         boolean profileMismatch,
         Instant createdAt,
-        String currency) {}
+        String currency,
+        String stripeAccount,
+        int applicationFeeCents) {}

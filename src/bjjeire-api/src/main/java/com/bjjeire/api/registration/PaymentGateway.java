@@ -1,5 +1,6 @@
 package com.bjjeire.api.registration;
 
+import com.bjjeire.api.common.PaymentRoute;
 import java.time.Instant;
 
 /**
@@ -30,10 +31,11 @@ public interface PaymentGateway {
      * (ADR-0013). Used so a paid session is neither offered again nor expired as unpaid.
      *
      * @param checkoutSessionId the session
+     * @param stripeAccount the connected account the session was opened on; null for the platform's own (spec 007)
      * @return its state
      * @throws PaymentGatewayException when the provider cannot be reached or refuses
      */
-    CheckoutStatus checkoutStatus(String checkoutSessionId);
+    CheckoutStatus checkoutStatus(String checkoutSessionId, String stripeAccount);
 
     /** What a Checkout Session's {@code status} and {@code payment_status} mean for a sign-up. */
     enum CheckoutStatus {
@@ -70,6 +72,7 @@ public interface PaymentGateway {
      * @param amountCents the competition's fee, never a client value
      * @param expiresAt the hold's end
      * @param idempotencyKey {@code checkout-<registrationId>-<attempt>}
+     * @param route the account the sign-up is paid into, its platform fee and metadata (spec 007 slice 6)
      */
     record CheckoutRequest(
             String registrationId,
@@ -82,7 +85,12 @@ public interface PaymentGateway {
             Instant expiresAt,
             String successUrl,
             String cancelUrl,
-            String idempotencyKey) {}
+            String idempotencyKey,
+            PaymentRoute route) {
+        public CheckoutRequest {
+            route = route == null ? PaymentRoute.PLATFORM : route;
+        }
+    }
 
     /**
      * @param id the Checkout Session id
@@ -93,8 +101,14 @@ public interface PaymentGateway {
     /**
      * @param paymentIntentId the payment to return
      * @param idempotencyKey {@code refund-<registrationId>}
+     * @param route the account that received the payment: the refund is made there (spec 007 FR-014)
      */
-    record RefundRequest(String registrationId, String paymentIntentId, int amountCents, String idempotencyKey) {}
+    record RefundRequest(
+            String registrationId, String paymentIntentId, int amountCents, String idempotencyKey, PaymentRoute route) {
+        public RefundRequest {
+            route = route == null ? PaymentRoute.PLATFORM : route;
+        }
+    }
 
     /**
      * @param refundId the provider's refund id

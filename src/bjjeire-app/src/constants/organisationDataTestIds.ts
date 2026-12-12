@@ -17,3 +17,17 @@ export const HostingLocationTestIds = {
   COMPETITION: 'competition-hosting-location',
   PRODUCT: 'product-hosting-location',
 } as const
+
+/** The owner's payment accounts (spec 007 slice 6, #9120). */
+export const PaymentsTestIds = {
+  ROOT: 'admin-payments',
+  ERROR: 'admin-payments-error',
+  FEE: 'admin-payments-fee',
+  MODE: 'admin-payments-mode',
+  PAYEE: 'admin-payments-payee',
+  PAYEE_STATE: 'admin-payments-payee-state',
+  CONNECT: 'admin-payments-connect',
+  BLOCKED: 'admin-payments-blocked',
+  SWITCH_FORM: 'admin-payments-switch',
+  NOTICE: 'admin-payments-notice',
+} as const

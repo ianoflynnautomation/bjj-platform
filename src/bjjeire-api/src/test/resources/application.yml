@@ -70,6 +70,11 @@ bjj-platform:
     shop-webhook-secret: whsec_shop_integration_test_secret
     # Diverges from the organisation public URL so a checkout that still uses this base fails #9140.
     success-url-base: http://old-stripe-base.invalid
+  # Payments on the organisation's own account (spec 007 slice 6). PaymentIntegrationSupport must match.
+  payments:
+    fee-basis-points: 0
+    connect-webhook-secret: whsec_connect_integration_test_secret
+    platform-service-token: platform-service-token-for-tests
   organisation:
     slug: bjjeire
     name: Test Organisation

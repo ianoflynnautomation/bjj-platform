@@ -6,6 +6,7 @@ import com.bjjeire.api.competition.Belt;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.competition.Division;
 import com.bjjeire.api.competition.Gender;
+import com.bjjeire.api.testsupport.ConnectTestSupport;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Tag;
@@ -77,6 +78,24 @@ class HoldSweepIT extends RegistrationIntegrationTest {
         assertThat(status(holding)).isEqualTo(RegistrationStatus.AWAITING_PAYMENT);
         assertThat(status(lapsed)).isEqualTo(RegistrationStatus.EXPIRED);
         assertThat(placesTaken(competition.getId())).isEqualTo(2);
+    }
+
+    @Test
+    @Tag("#9121")
+    void shouldAskStripeAboutAConnectedCheckoutOnTheAccountThatHoldsIt() {
+        // Asked on the platform account, Stripe would not know the session, and the sweep would release a paid place.
+        ConnectTestSupport.connectCentral(mongoTemplate, "acct_central");
+        Division division = maleWhiteAdult("-76 kg");
+        Competition competition = publishedCompetition("sweep-connected", 5, division);
+        CompetitionRegistration paid = signUpAs(AOIFE, "Aoife", competition, division);
+        assertThat(paid.getPayment().getStripeAccount()).isEqualTo("acct_central");
+        lapse(paid);
+        paymentGateway.setCheckoutStatus(paid.getPayment().getCheckoutSessionId(), PaymentGateway.CheckoutStatus.PAID);
+
+        holdSweep.sweep();
+
+        assertThat(paymentGateway.statusAccounts()).containsOnly("acct_central");
+        assertThat(status(paid)).isEqualTo(RegistrationStatus.AWAITING_PAYMENT);
     }
 
     @Test

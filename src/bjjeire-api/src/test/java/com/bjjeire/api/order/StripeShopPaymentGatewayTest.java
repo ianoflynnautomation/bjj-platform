@@ -2,6 +2,7 @@ package com.bjjeire.api.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bjjeire.api.common.PaymentRoute;
 import com.bjjeire.api.order.ShopPaymentGateway.ShopCheckoutRequest;
 import com.bjjeire.api.order.ShopPaymentGateway.ShopLineItem;
 import com.bjjeire.api.order.ShopPaymentGateway.ShopRefundRequest;
@@ -26,7 +27,8 @@ class StripeShopPaymentGatewayTest {
             Instant.parse("2026-05-31T00:32:00Z"),
             "https://bjjeire.test/shop/checkout/complete?session_id={CHECKOUT_SESSION_ID}",
             "https://bjjeire.test/shop/basket?checkout=cancelled",
-            "order-checkout-order1-1");
+            "order-checkout-order1-1",
+            PaymentRoute.PLATFORM);
 
     @Test
     @Tag("#6006")
@@ -65,7 +67,8 @@ class StripeShopPaymentGatewayTest {
                 REQUEST.expiresAt(),
                 REQUEST.successUrl(),
                 REQUEST.cancelUrl(),
-                REQUEST.idempotencyKey());
+                REQUEST.idempotencyKey(),
+                PaymentRoute.PLATFORM);
 
         assertThat(StripeShopPaymentGateway.checkoutParams(free, "Northside Grappling")
                         .getLineItems())
@@ -107,7 +110,7 @@ class StripeShopPaymentGatewayTest {
     @Test
     void shouldMarkEveryRefundAsAnOrder() {
         RefundCreateParams params = StripeShopPaymentGateway.refundParams(
-                new ShopRefundRequest("order1", "pi_1", 5150, "order-refund-order1-1"));
+                new ShopRefundRequest("order1", "pi_1", 5150, "order-refund-order1-1", PaymentRoute.PLATFORM));
 
         assertThat(params.getPaymentIntent()).isEqualTo("pi_1");
         assertThat(params.getAmount()).isEqualTo(5150L);
@@ -115,5 +118,58 @@ class StripeShopPaymentGatewayTest {
                 .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.MAP)
                 .containsEntry("bjjeireKind", "order")
                 .containsEntry("orderId", "order1");
+    }
+
+    private static ShopCheckoutRequest routed(PaymentRoute route) {
+        return new ShopCheckoutRequest(
+                REQUEST.orderId(),
+                REQUEST.number(),
+                REQUEST.lines(),
+                REQUEST.deliveryCents(),
+                "EUR",
+                REQUEST.customerEmail(),
+                REQUEST.address(),
+                REQUEST.expiresAt(),
+                REQUEST.successUrl(),
+                REQUEST.cancelUrl(),
+                REQUEST.idempotencyKey(),
+                route);
+    }
+
+    /** ADR-0025: the session and its payment name the organisation and the selling location. */
+    @Test
+    @Tag("#9051")
+    void shouldNameTheOrganisationAndLocationOnTheSessionAndItsPayment() {
+        SessionCreateParams params = StripeShopPaymentGateway.checkoutParams(
+                routed(new PaymentRoute("acct_1", 0, "bjjeire", "loc1")), "Northside Grappling");
+
+        assertThat(params.getMetadata()).containsEntry("orgSlug", "bjjeire").containsEntry("locationId", "loc1");
+        assertThat(params.getPaymentIntentData().getMetadata())
+                .containsEntry("bjjeireKind", "order")
+                .containsEntry("orgSlug", "bjjeire")
+                .containsEntry("locationId", "loc1");
+        assertThat(params.getPaymentIntentData().getApplicationFeeAmount()).isNull();
+    }
+
+    @Test
+    @Tag("#9051")
+    void shouldAskForTheApplicationFeeWhenAboveZero() {
+        SessionCreateParams params = StripeShopPaymentGateway.checkoutParams(
+                routed(new PaymentRoute("acct_1", 207, "bjjeire", "loc1")), "Northside Grappling");
+
+        assertThat(params.getPaymentIntentData().getApplicationFeeAmount()).isEqualTo(207L);
+    }
+
+    @Test
+    @Tag("#9122")
+    void shouldNameTheOrganisationAndLocationOnTheRefund() {
+        RefundCreateParams params = StripeShopPaymentGateway.refundParams(new ShopRefundRequest(
+                "order1", "pi_1", 5150, "order-refund-order1-1", new PaymentRoute("acct_1", 0, "bjjeire", "loc1")));
+
+        assertThat(params.getMetadata())
+                .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.MAP)
+                .containsEntry("bjjeireKind", "order")
+                .containsEntry("orgSlug", "bjjeire")
+                .containsEntry("locationId", "loc1");
     }
 }

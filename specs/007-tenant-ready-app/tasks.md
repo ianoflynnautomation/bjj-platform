@@ -239,36 +239,36 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 ### Phase 1: Specs & contracts
 
-- [ ] T095 [US3] Add `#9120`–`#9125`, `#9051` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md`
-- [ ] T096 [P] [US3] `payment.stripeAccount` ("null = the platform's own account, before connection") and `payment.applicationFeeCents` in `bjjeire-competition-registration.md` and `merch-order.md`; `stripeAccountId` in `organisation-settings.md` and `location.md`
-- [ ] T097 [P] [US3] Slice 6 routes in `specs/stc/platform/contract.yaml` once served; `/internal/v1/stripe-events` noted as unused by callers until 008
+- [x] T095 [US3] Add `#9120`–`#9125`, `#9051` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md`
+- [x] T096 [P] [US3] `payment.stripeAccount` ("null = the platform's own account, before connection") and `payment.applicationFeeCents` in `bjjeire-competition-registration.md` and `merch-order.md`; `stripeAccountId` in `organisation-settings.md` and `location.md`
+- [x] T097 [P] [US3] Slice 6 routes in `specs/stc/platform/contract.yaml` once served; `/internal/v1/stripe-events` noted as unused by callers until 008
 
 ### Phase 2: Tests first
 
-- [ ] T098 [P] [US3] T1: fee arithmetic from basis points (0 gives no `application_fee_amount`; rounding to whole cents)
-- [ ] T099 [P] [US3] `#9120` JUnit IT: onboarding returns a Stripe link per payee (central or per location); the account id is stored only once Stripe reports charges enabled; the fee shown is the configured basis points (0)
-- [ ] T100 [P] [US3] `#9121`, `#9051` JUnit IT with `RecordingPaymentGateway`: sign-up and order Checkout Sessions are created on the hosting or selling location's payee, with `orgSlug`, `locationId` and `bjjeireKind` metadata, no fee at 0%; stock and confirmation follow the re-read event
-- [ ] T101 [P] [US3] `#9122` JUnit IT: refunds are created on the payment's `stripeAccount`; a payment with none refunds on the platform account
-- [ ] T102 [P] [US3] `#9123` JUnit IT: in per-location mode a location with no connected account refuses sign-ups and checkout with a clear problem
-- [ ] T103 [P] [US3] `#9124` JUnit IT: summary and dashboard figures for owner (all), manager (own locations), coach (refused)
-- [ ] T104 [P] [US3] `#9125` JUnit IT: switching mode needs `confirm: true`; payments already taken keep their account
-- [ ] T105 [P] [US3] JUnit IT: the Connect webhook verifies the signature, fetches the event by id with the account header, and processes it once (duplicate and out-of-order events as ADR-0013); `/internal/v1/stripe-events` requires the platform service token
-- [ ] T106 [P] [US3] Vitest integration tests: payments settings page (mode, onboarding per payee, fee shown "0%")
-- [ ] T107 [US3] `#9120`, `#9121`, `#9051`, `#9124` scenarios listed for `bjjeire-tests`
+- [x] T098 [P] [US3] T1: fee arithmetic from basis points (0 gives no `application_fee_amount`; rounding to whole cents)
+- [x] T099 [P] [US3] `#9120` JUnit IT: onboarding returns a Stripe link per payee (central or per location); the account id is stored only once Stripe reports charges enabled; the fee shown is the configured basis points (0)
+- [x] T100 [P] [US3] `#9121`, `#9051` JUnit IT with `RecordingPaymentGateway`: sign-up and order Checkout Sessions are created on the hosting or selling location's payee, with `orgSlug`, `locationId` and `bjjeireKind` metadata, no fee at 0%; stock and confirmation follow the re-read event
+- [x] T101 [P] [US3] `#9122` JUnit IT: refunds are created on the payment's `stripeAccount`; a payment with none refunds on the platform account
+- [x] T102 [P] [US3] `#9123` JUnit IT: in per-location mode a location with no connected account refuses sign-ups and checkout with a clear problem
+- [x] T103 [P] [US3] `#9124` JUnit IT: summary and dashboard figures for owner (all), manager (own locations), coach (refused)
+- [x] T104 [P] [US3] `#9125` JUnit IT: switching mode needs `confirm: true`; payments already taken keep their account
+- [x] T105 [P] [US3] JUnit IT: the Connect webhook verifies the signature, fetches the event by id with the account header, and processes it once (duplicate and out-of-order events as ADR-0013); `/internal/v1/stripe-events` requires the platform service token
+- [x] T106 [P] [US3] Vitest integration tests: payments settings page (mode, onboarding per payee, fee shown "0%")
+- [x] T107 [US3] `#9120`, `#9121`, `#9051`, `#9124` scenarios listed for `bjjeire-tests`
 
 ### Phase 3: Implementation
 
-- [ ] T108 [US3] Confirm Stripe's current onboarding for new Standard accounts (Accounts v2 or OAuth, research R10) and record the choice in research.md
-- [ ] T109 [US3] `organisation` payments: onboarding, account links, mode switch; `bjjeire.platform-fee.basis-points` default `0`
-- [ ] T110 [US3] Both gateways (`registration`, `order`): `RequestOptions.setStripeAccount`, `application_fee_amount` when above zero, metadata `orgSlug` and `locationId` via `common.StripeMetadata`; store `stripeAccount` and `applicationFeeCents`; refunds on the same account
-- [ ] T111 [US3] Connect webhook and the internal event route; processing reuses the existing `StripeEvent` and `OrderStripeEvent` stores
-- [ ] T112 [US3] Figures scoped by role and location in the order and competition summaries
-- [ ] T113 [US3] SPA payments section of `/admin/settings`
-- [ ] T114 [P] [US3] `bjjeire-gitops` values: Connect webhook secret reference and `PLATFORM_FEE_BASIS_POINTS=0`
+- [x] T108 [US3] Confirm Stripe's current onboarding for new Standard accounts (Accounts v2 or OAuth, research R10) and record the choice in research.md
+- [x] T109 [US3] `organisation` payments: onboarding, account links, mode switch; `bjj-platform.payments.fee-basis-points` default `0`
+- [x] T110 [US3] Both gateways (`registration`, `order`): `RequestOptions.setStripeAccount`, `application_fee_amount` when above zero, metadata `orgSlug` and `locationId` via `common.StripeMetadata`; store `stripeAccount` and `applicationFeeCents`; refunds on the same account
+- [x] T111 [US3] Connect webhook and the internal event route; processing reuses the existing `StripeEvent` and `OrderStripeEvent` stores
+- [x] T112 [US3] Figures scoped by role and location in the order and competition summaries
+- [x] T113 [US3] SPA payments page (built as its own owner tab, `/admin/payments`, beside Locations and Staff; there is no `/admin/settings` page)
+- [x] T114 [P] [US3] `bjjeire-gitops` values: `BJJPLATFORM_PAYMENTS_FEEBASISPOINTS=0` in the base release. The Connect webhook secret has no cluster reference yet, as no Stripe secret does: it needs the Key Vault secret `bjj-api-stripe-connect-webhook-secret` in terraform first (owner). Local: compose and the deploy repo's local values
 
 ### Phase 4: Verify
 
-- [ ] T115 [US3] `mvn -pl src/bjjeire-api verify`; SPA checks; quickstart slice 6 with the Stripe CLI and test keys
+- [ ] T115 [US3] `mvn -pl src/bjjeire-api verify`; SPA checks (both done 2026-12-12); quickstart slice 6 with the Stripe CLI and test keys (not run: needs the owner's Stripe test keys)
 
 ---
 
@@ -276,7 +276,7 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 - [ ] T116 Run `spec-verifier` per slice (each `/build-feature` does) and `qa-subagent` for slices 1, 2, 4, 5 and 6 against the local stack
 - [ ] T117 Fix the umbrella `specs/005-bjj-gym-platform/spec.md` wording "operator = BJJ Éire staff" and move its Story 2 ids off `#9010`–`#9015` (or record that 008 does it)
-- [ ] T118 Set this record's status to "Implemented — living spec: `specs/features/platform.md`" once slice 6 ships; ADR-0021–0026 statuses note which parts applied in 007
+- [ ] T118 Set this record's status to "Implemented — living spec: `specs/features/platform.md`" once slice 6 ships (status set 2026-12-12); ADR-0021–0026 statuses note which parts applied in 007
 - [ ] T119 Hand `/cover-feature platform` to the `bjjeire-tests` dev container
 
 ## Dependencies
