@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.6.0...frontend-v2.7.0) (2026-12-12)
+
+
+### Features
+
+* add owner and manager roles ([#364](https://github.com/ianoflynnautomation/bjj-platform/issues/364)) ([2e75cf9](https://github.com/ianoflynnautomation/bjj-platform/commit/2e75cf9f95ea78a103d4bca0ee2fa610b74c903b))
+
 ## [2.6.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.5.0...frontend-v2.6.0) (2026-12-12)
 
 
