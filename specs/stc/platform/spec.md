@@ -1,16 +1,16 @@
 ---
 feature: platform
 ssot: specs/features/platform.md
-database: OrganisationSettings and Location (specs/database-contracts/organisation-settings.md, location.md); academy keys on BjjEireCompetitionRegistration; specs/database-contracts/bjjeire-competition-registration.md, account.md
-api_package: com.bjjeire.api.organisation, com.bjjeire.api.web (FeatureFlag), com.bjjeire.api.competition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
-spa: src/bjjeire-app/src/pages/DirectoryClosedPage.tsx, config/paths.ts (legacyRedirects), config/features.ts, components/layout/navigation, features/account/components/academy-picker.tsx, features/competitions (academy-name-field, useAcademySuggestions)
+database: OrganisationSettings and Location (specs/database-contracts/organisation-settings.md, location.md); StaffLogin, StaffCredential, StaffLink, StaffSession, StaffCeremony, SupportGrant (staff-login.md, staff-credential.md, staff-link.md, staff-session.md, staff-ceremony.md, support-grant.md); academy keys on BjjEireCompetitionRegistration; specs/database-contracts/bjjeire-competition-registration.md, account.md
+api_package: com.bjjeire.api.staff, com.bjjeire.api.common (StaffRole, StaffPermission, StaffAccess), com.bjjeire.api.organisation, com.bjjeire.api.web (FeatureFlag), com.bjjeire.api.competition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
+spa: src/bjjeire-app/src/lib/staff-auth.ts, lib/webauthn.ts, features/staff, pages/StaffSignInPage.tsx, StaffSignInLinkPage.tsx, AdminStaffPage.tsx, features/admin (role-aware tabs and frame), pages/DirectoryClosedPage.tsx, config/paths.ts (legacyRedirects), config/features.ts, components/layout/navigation, features/account/components/academy-picker.tsx, features/competitions (academy-name-field, useAcademySuggestions)
 acceptance: bjjeire-tests/specs/features/platform.md
 status: living
 ---
 
 # STC: Platform
 
-**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4; spec 009 `#9180`–`#9188`. Provisional until the issues exist. The range continues for spec 005's later sub-records)
+**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4; `#9101`–`#9107` and `#9131`–`#9133` for spec 007 slice 5; spec 009 `#9180`–`#9188`. Provisional until the issues exist. The range continues for spec 005's later sub-records)
 
 ## User intent
 
@@ -258,6 +258,90 @@ When an owner publishes products,
 Then they appear on that organisation's shop and each names one location. A checkout whose products name two locations is 409 `urn:bjjeire:locations-differ`.
 
 **Owns**: T2 `OrderLocationIT`. T6 smoke.
+
+## Spec 007 slice 5: owners manage their own staff
+
+The organisation issues its own staff tokens (ADR-0024). Microsoft work tokens are 401 everywhere. Living story: User Stories 11 and 12 in [specs/features/platform.md](../../features/platform.md). Served surface: `staff` in [contract.yaml](contract.yaml).
+
+### `#9101` — An owner invites staff, who sign in with a passkey (P1)
+
+Given an owner,
+When they invite a person by email with a name, a role and, unless owner, at least one open location,
+Then the person is mailed a link that works once within 7 days; redeeming it signs them in and activates the login, the site offers to register a passkey, and from then on they sign in with it. A sign-in link request is always 202 and mails only an active login.
+
+**Owns**: T2 `staff/StaffSignInIT` (the WebAuthn4J test authenticator registers and signs in; links work once; 7-day expiry; another site's passkey answer and an unknown passkey are 401; refresh rotation and reuse end the sign-in). The SPA's sign-in page, link page and passkey registration are T4 `pages/__tests__/staff-sign-in.integration.test.tsx` with WebAuthn faked, and `lib/__tests__/staff-auth.integration.test.ts` for the session. T6 drives a real passkey in Chromium's virtual authenticator.
+
+### `#9102` — A staff member sees only their locations (P1)
+
+Given a staff member scoped to some locations,
+When they list or open any record,
+Then lists hold only their locations' records, and a record elsewhere is 403 with `reason` `location`.
+
+**Owns**: T2 `staff/StaffScopeIT` (lists, refusals with reason `location`, work at their own location).
+
+### `#9107` — Coaches and front desk see no personal details (P1)
+
+Given a coach or a front-desk login,
+When they read sign-ups or orders, or their CSV,
+Then no email, phone or date of birth is present, and front desk sees an order's delivery name, address and items only.
+
+**Owns**: T2 `staff/StaffScopeIT` (`#9107` cases). The SPA shows what the API returns.
+
+### `#9103` — A role is refused what it does not allow (P1)
+
+Given a staff member,
+When they try something their role does not allow under FR-001a,
+Then it is 403 with `reason` `role` and nothing changes.
+
+**Owns**: T2 `staff/StaffRoleIT` (every route family × every role, from `StaffPermission`), with T1 `common/StaffPermissionTest` for the table itself. The SPA's role-aware tabs and "not allowed" page are T4 `pages/__tests__/admin-roles.integration.test.tsx`.
+
+### `#9104` — An organisation always keeps an owner (P1)
+
+Given one active owner,
+When anyone demotes or removes them, including two owners demoting each other at once,
+Then it is 409 `urn:bjjeire:last-owner` and one owner remains.
+
+**Owns**: T2 `staff/StaffManagementIT` (`#9104` cases, including the concurrent demotions). The SPA shows the refusal: `pages/__tests__/admin-staff.integration.test.tsx`.
+
+### `#9105` — A role change or removal applies within a minute (P1)
+
+Given an owner changes or removes a login,
+When that person next calls with an older token,
+Then the call follows the change (at once on the copy that made it, within 30 seconds on another), and a removed person is 401 and cannot refresh.
+
+**Owns**: T2 `staff/StaffManagementIT` (`#9105` cases) for the request path; T1 `staff/StaffDirectoryTest` for the 30-second cache with a moving clock.
+
+### `#9106` — Support access is granted, recorded and ended by the owner (P1)
+
+Given an owner grants an operator support access for 1 to 8 hours,
+When the operator acts,
+Then they act as an owner except for support grants and changes to staff logins (so no standing login outlives the grant), every request is recorded with the grant id, and the grant ends at its end time or when the owner ends it, after which the operator is 401.
+
+**Owns**: T2 `staff/StaffManagementIT` (`#9106` cases, including `shouldRefuseAnOperatorEveryChangeToStaffLogins`). The owner's support panel and the operator's read-only staff list is T4 `pages/__tests__/admin-staff.integration.test.tsx`.
+
+### `#9131` — Athletes sign in to the same account after the move (P1)
+
+Given an athlete with an account,
+When they sign in after the move,
+Then the same athlete sign-in finds the same account, unchanged.
+
+**Owns**: T2 `staff/StaffManagementIT.shouldSignAnAthleteInToTheSameAccountAfterTheMove`.
+
+### `#9132` — The first owner is invited once; work tokens are refused (P1)
+
+Given `bjj-platform.bootstrap.owner-email` and no owner,
+When the API starts,
+Then that email is invited as owner once, even when two copies start together, and a second start sends nothing. An existing staff login with that email that is not removed is left as it is. A Microsoft work token is 401 on every route.
+
+**Owns**: T2 `staff/StaffManagementIT` (`#9132` cases); local staff sign-in under ADR-0014 in T2 `config/LocalSignInIT`.
+
+### `#9133` — An athlete token has no staff right (P1)
+
+Given an athlete token,
+When it calls any staff route,
+Then it is 403: it carries `ROLE_ACCOUNT` and nothing else.
+
+**Owns**: T1 `config/IssuerAwareAuthoritiesConverterTest` (`#9133`), with T2 `staff/StaffManagementIT.shouldGiveAnAthleteTokenNoStaffRight`.
 
 ## Spec 009: the platform's infrastructure carries the platform name
 

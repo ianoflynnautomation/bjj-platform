@@ -43,7 +43,7 @@ class MerchFeatureOffIT extends MongoIntegrationTest {
                 "/api/v1/%6frder/admin"
             })
     void shouldAnswerNotFoundBeforeAuthenticationOnEveryMerchRead(String path) {
-        for (String token : new String[] {null, ACCOUNT_TOKEN, "integration-test-token"}) {
+        for (String token : new String[] {null, ACCOUNT_TOKEN, OWNER_TOKEN}) {
             assertFeatureAbsent(exchange(HttpMethod.GET, path, token));
         }
     }
@@ -59,7 +59,7 @@ class MerchFeatureOffIT extends MongoIntegrationTest {
                 ApiRoutes.PRODUCT + "/admin" + ID + "/publish"
             })
     void shouldAnswerNotFoundBeforeAuthenticationOnEveryMerchWrite(String path) {
-        for (String token : new String[] {null, ACCOUNT_TOKEN, "integration-test-token"}) {
+        for (String token : new String[] {null, ACCOUNT_TOKEN, OWNER_TOKEN}) {
             assertFeatureAbsent(exchange(HttpMethod.POST, path, token));
         }
     }

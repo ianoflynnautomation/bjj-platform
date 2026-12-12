@@ -10,6 +10,8 @@ import { COMPETITION_ADMIN_SUMMARY_KEY } from '@/features/competition-admin/api/
 import { useFeatureFlag } from '@/features/feature-flags'
 import { getOrderAdminSummary } from '@/features/merch-admin/api/merch-admin-api'
 import { ORDER_ADMIN_SUMMARY_KEY } from '@/features/merch-admin/api/query-keys'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 
 const { overview: copy } = uiContent.admin
 
@@ -86,8 +88,10 @@ const Count = function Count({
  * the others showing. A part that is off contributes nothing.
  */
 export const AdminOverview = function AdminOverview(): JSX.Element {
-  const competitionsOn = useFeatureFlag('Competitions')
-  const shopOn = useFeatureFlag('Merch')
+  // The counts are money figures (FR-001a): a coach or front desk sees none, and is pointed at the tabs (#9103).
+  const figures = mayUse(useStaff(), 'moneyFigures')
+  const competitionsOn = useFeatureFlag('Competitions') && figures
+  const shopOn = useFeatureFlag('Merch') && figures
   const shop = useQuery({
     queryKey: ORDER_ADMIN_SUMMARY_KEY,
     queryFn: getOrderAdminSummary,
@@ -110,7 +114,9 @@ export const AdminOverview = function AdminOverview(): JSX.Element {
       <h2 id="admin-overview-heading" className="text-xl font-bold text-fg">
         {copy.heading}
       </h2>
-      <p className="text-sm text-fg-subtle">{copy.intro}</p>
+      <p className="text-sm text-fg-subtle">
+        {figures ? copy.intro : uiContent.staff.overview.roleNote}
+      </p>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {shopOn && (
           <>

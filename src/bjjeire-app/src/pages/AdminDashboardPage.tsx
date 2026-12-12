@@ -10,7 +10,10 @@ const copy = uiContent.merchAdmin.dashboard
 export default function AdminDashboardPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <AdminFrame signInMessage={uiContent.merchAdmin.signInMessage}>
+    <AdminFrame
+      signInMessage={uiContent.merchAdmin.signInMessage}
+      area="moneyFigures"
+    >
       <div className="space-y-6">
         <div className="space-y-2">
           <h1 className="display-expanded text-3xl font-bold text-fg">

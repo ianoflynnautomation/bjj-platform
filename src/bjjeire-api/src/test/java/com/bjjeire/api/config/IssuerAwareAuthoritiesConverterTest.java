@@ -9,7 +9,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/** ADR-0012: authorities depend on which tenant issued the token. */
+/**
+ * ADR-0012, ADR-0023: an athlete token gets the account role and nothing else; any other token reaching this mapping
+ * gets nothing (staff tokens have their own, spec 007 slice 5).
+ */
 class IssuerAwareAuthoritiesConverterTest {
     private static final String WORKFORCE_ISSUER = "https://login.microsoftonline.com/workforce/v2.0";
     private static final String ACCOUNT_ISSUER = "https://competitors.ciamlogin.com/competitors/v2.0";
@@ -18,24 +21,22 @@ class IssuerAwareAuthoritiesConverterTest {
     private final IssuerAwareAuthoritiesConverter converter =
             new IssuerAwareAuthoritiesConverter(ACCOUNT_ISSUER, ACCOUNT_SCOPE);
 
+    /** Spec 007 slice 5: a Microsoft work token's scopes and roles are not authorities any more. */
     @Test
-    void shouldMapWorkforceScopeToScopeAuthority() {
-        assertThat(authorities(jwt(WORKFORCE_ISSUER).claim("scp", "access_as_writer")))
-                .containsExactly("SCOPE_access_as_writer");
+    @Tag("#9133")
+    void shouldGrantAWorkTokenNothing() {
+        assertThat(authorities(jwt(WORKFORCE_ISSUER)
+                        .claim("scp", "access_as_writer")
+                        .claim("roles", List.of("STAFF_OWNER", "Tests.Invoke"))))
+                .isEmpty();
     }
 
     @Test
-    void shouldMapWorkforceRolesToRoleAuthorities() {
-        assertThat(authorities(jwt(WORKFORCE_ISSUER).claim("roles", List.of("Tests.Invoke"))))
-                .containsExactly("ROLE_Tests.Invoke");
-    }
-
-    @Test
-    void shouldKeepMappingScopesWhenTokenHasNoIssuerClaim() {
+    void shouldGrantATokenWithNoIssuerNothing() {
         Jwt.Builder token =
                 Jwt.withTokenValue("t").header("alg", "none").claim("sub", "u").claim("scope", "access_as_writer");
 
-        assertThat(authorities(token)).containsExactly("SCOPE_access_as_writer");
+        assertThat(authorities(token)).isEmpty();
     }
 
     @Test
@@ -58,7 +59,7 @@ class IssuerAwareAuthoritiesConverterTest {
                 .containsExactly("ROLE_ACCOUNT");
         // Without local sign-in its issuer is no account tenant.
         assertThat(authorities(jwt(LocalSignInTokens.ACCOUNT_ISSUER).claim("scope", ACCOUNT_SCOPE)))
-                .containsExactly("SCOPE_" + ACCOUNT_SCOPE);
+                .isEmpty();
     }
 
     @Test
@@ -79,9 +80,9 @@ class IssuerAwareAuthoritiesConverterTest {
     }
 
     @Test
-    void shouldNotGrantCompetitorRoleToWorkforceTokenWithCompetitorScope() {
+    void shouldNotGrantCompetitorRoleToWorkTokenWithCompetitorScope() {
         assertThat(authorities(jwt(WORKFORCE_ISSUER).claim("scp", ACCOUNT_SCOPE)))
-                .containsExactly("SCOPE_" + ACCOUNT_SCOPE);
+                .isEmpty();
     }
 
     @Test
@@ -93,9 +94,7 @@ class IssuerAwareAuthoritiesConverterTest {
                 .claim("scp", ACCOUNT_SCOPE)
                 .build();
 
-        assertThat(noCompetitors.convert(token))
-                .extracting(GrantedAuthority::getAuthority)
-                .containsExactly("SCOPE_" + ACCOUNT_SCOPE);
+        assertThat(noCompetitors.convert(token)).isEmpty();
     }
 
     private Collection<String> authorities(Jwt.Builder token) {

@@ -10,6 +10,12 @@ import com.bjjeire.api.organisation.OrganisationLocation;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
+import com.bjjeire.api.staff.StaffCeremony;
+import com.bjjeire.api.staff.StaffCredential;
+import com.bjjeire.api.staff.StaffLink;
+import com.bjjeire.api.staff.StaffLogin;
+import com.bjjeire.api.staff.StaffSession;
+import com.bjjeire.api.staff.SupportGrant;
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
@@ -66,6 +72,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
 
     private void ensureIndexes() {
         ensureLocationIndexes();
+        ensureStaffIndexes();
         ensureCompetitionIndexes();
         ensureProductIndexes();
         ensureOrderIndexes();
@@ -331,6 +338,68 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .named("ux_location_name")
                         .unique()
                         .collation(Collation.of("en").strength(Collation.ComparisonLevel.secondary())));
+    }
+
+    /** Staff logins, passkeys, links, sessions, ceremonies and support grants (spec 007 slice 5). */
+    private void ensureStaffIndexes() {
+        // Emails are stored lower case, so a plain unique index is enough.
+        ensure(
+                StaffLogin.ENTITY_NAME,
+                new Index()
+                        .on("email", Sort.Direction.ASC)
+                        .named("ux_staff_email")
+                        .unique());
+        ensure(
+                StaffLogin.ENTITY_NAME,
+                new Index()
+                        .on("role", Sort.Direction.ASC)
+                        .on("state", Sort.Direction.ASC)
+                        .named("ix_staff_role_state"));
+        ensure(
+                StaffCredential.ENTITY_NAME,
+                new Index()
+                        .on("credentialId", Sort.Direction.ASC)
+                        .named("ux_staff_credential_id")
+                        .unique());
+        ensure(
+                StaffCredential.ENTITY_NAME,
+                new Index().on("staffLoginId", Sort.Direction.ASC).named("ix_staff_credential_login"));
+        ensure(
+                StaffLink.ENTITY_NAME,
+                new Index()
+                        .on("tokenHash", Sort.Direction.ASC)
+                        .named("ux_staff_link_token")
+                        .unique());
+        ensure(
+                StaffLink.ENTITY_NAME,
+                new Index()
+                        .on("expiresAt", Sort.Direction.ASC)
+                        .named("ttl_staff_link_expiresAt")
+                        .expire(EXPIRE_AT_STORED_DATE));
+        ensure(
+                StaffSession.ENTITY_NAME,
+                new Index()
+                        .on("refreshTokenHash", Sort.Direction.ASC)
+                        .named("ux_staff_session_token")
+                        .unique());
+        ensure(
+                StaffSession.ENTITY_NAME,
+                new Index().on("family", Sort.Direction.ASC).named("ix_staff_session_family"));
+        ensure(
+                StaffSession.ENTITY_NAME,
+                new Index()
+                        .on("expiresAt", Sort.Direction.ASC)
+                        .named("ttl_staff_session_expiresAt")
+                        .expire(EXPIRE_AT_STORED_DATE));
+        ensure(
+                StaffCeremony.ENTITY_NAME,
+                new Index()
+                        .on("expiresAt", Sort.Direction.ASC)
+                        .named("ttl_staff_ceremony_expiresAt")
+                        .expire(EXPIRE_AT_STORED_DATE));
+        ensure(
+                SupportGrant.ENTITY_NAME,
+                new Index().on("startsAt", Sort.Direction.DESC).named("ix_support_grant_startsAt"));
     }
 
     private void ensureCompetitionIndexes() {

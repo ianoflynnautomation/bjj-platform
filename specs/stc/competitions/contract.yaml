@@ -25,7 +25,7 @@ bjjeire_competitions:
 
   auth:
     public: no token
-    admin: workforce-tenant token with scope access_as_writer (unchanged)
+    admin: staff token; each route family needs the role its StaffPermission lists (spec 007 slice 5, specs/stc/platform/contract.yaml staff)
     competitor: external-tenant token with scope access_as_competitor; identity = (iss, sub)
     stripe: Stripe-Signature header verified against the webhook secret
 

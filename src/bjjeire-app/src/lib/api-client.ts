@@ -9,7 +9,8 @@ import { logger } from '@/lib/logger'
  * list drafts, stock or private details and answer 401 without one:
  * `/competition/admin…`, `/competition/{id}/registration`,
  * the shop's `/product/admin…` and `/order/admin…` (ADR-0016), the
- * account tools' `/account/admin…` (#7030), and `/organisation/admin…`.
+ * account tools' `/account/admin…` (#7030), `/organisation/admin…`, and the
+ * staff routes `/staff/me…` and `/staff/admin…` (spec 007 slice 5).
  */
 function isAdminRead(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`
@@ -20,12 +21,19 @@ function isAdminRead(url: string | undefined): boolean {
     productsAdmin,
     ordersAdmin,
     organisationAdmin,
+    staffMe,
+    staffAdmin,
   } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
-    [competitionsAdmin, productsAdmin, ordersAdmin, organisationAdmin].some(
-      admin => route === admin || route.startsWith(`${admin}/`)
-    ) ||
+    [
+      competitionsAdmin,
+      productsAdmin,
+      ordersAdmin,
+      organisationAdmin,
+      staffMe,
+      staffAdmin,
+    ].some(admin => route === admin || route.startsWith(`${admin}/`)) ||
     (route.startsWith(`${competitions}/`) &&
       /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))
   )
@@ -126,7 +134,7 @@ class ApiService {
         return config
       }
       // Public reads never need a token, so the sign-in code loads only for a write or an admin read.
-      const { getAdminToken } = await import('@/lib/admin-auth')
+      const { getAdminToken } = await import('@/lib/staff-auth')
       let token: string | null
       try {
         token = await getAdminToken()

@@ -31,4 +31,10 @@ public class AuditLogEntry {
 
     private String correlationId;
     private Instant timestampUtc;
+
+    /** The staff login that acted, when a staff member did (spec 007 slice 5). */
+    private String staffLoginId;
+
+    /** The support grant an operator acted under (FR-006, #9106). */
+    private String supportGrantId;
 }

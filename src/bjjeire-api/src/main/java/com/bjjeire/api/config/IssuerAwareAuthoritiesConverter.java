@@ -2,9 +2,7 @@ package com.bjjeire.api.config;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,11 +11,13 @@ import org.springframework.security.oauth2.jwt.JwtClaimNames;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
 /**
- * Maps a validated token to authorities according to the tenant that issued it (ADR-0012).
+ * Maps a validated athlete token to authorities (ADR-0012, ADR-0023).
  *
  * <p>A token from the account issuer is granted {@link #ACCOUNT_AUTHORITY} when it carries the account scope, and
- * nothing else. Its scopes and roles are never turned into authorities, so a member of the public cannot obtain the
- * directory's writer authority by naming a scope in their own tenant. Every other token keeps the workforce mapping.
+ * nothing else. Its scopes and roles are never turned into authorities, so a member of the public cannot obtain a staff
+ * right by naming a scope or role in their own tenant (#9133). Any other token is granted nothing: staff tokens are
+ * mapped by the staff issuer ({@code staff.StaffTokenAuthentication}), and Microsoft work tokens are no longer accepted
+ * (spec 007 slice 5).
  */
 public final class IssuerAwareAuthoritiesConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
     /** Role name, for {@code hasRole}. */
@@ -49,45 +49,17 @@ public final class IssuerAwareAuthoritiesConverter implements Converter<Jwt, Col
 
     @Override
     public Collection<GrantedAuthority> convert(Jwt jwt) {
-        if (isAccountToken(jwt)) {
-            boolean hasAccountScope = scopes.convert(jwt).stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .anyMatch(accountScopeAuthority::equals);
-            return hasAccountScope ? List.of(new SimpleGrantedAuthority(ACCOUNT_AUTHORITY)) : List.of();
+        if (!isAccountToken(jwt)) {
+            return List.of();
         }
-        return Stream.concat(scopes.convert(jwt).stream(), roleAuthorities(jwt).stream())
-                .toList();
+        boolean hasAccountScope = scopes.convert(jwt).stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(accountScopeAuthority::equals);
+        return hasAccountScope ? List.of(new SimpleGrantedAuthority(ACCOUNT_AUTHORITY)) : List.of();
     }
 
     private boolean isAccountToken(Jwt jwt) {
         String issuer = jwt.getClaimAsString(JwtClaimNames.ISS);
         return issuer != null && accountIssuers.contains(issuer);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Collection<GrantedAuthority> roleAuthorities(Jwt jwt) {
-        Collection<?> values;
-        Object roles = jwt.getClaims().get("roles");
-        if (roles instanceof Collection<?> roleValues) {
-            values = roleValues;
-        } else {
-            Object resourceAccess = jwt.getClaims().get("resource_access");
-            if (!(resourceAccess instanceof Map<?, ?> map)) {
-                return List.of();
-            }
-
-            values = map.values().stream()
-                    .filter(Map.class::isInstance)
-                    .map(value -> ((Map<String, Object>) value).get("roles"))
-                    .filter(Collection.class::isInstance)
-                    .flatMap(value -> ((Collection<?>) value).stream())
-                    .toList();
-        }
-
-        return values.stream()
-                .filter(String.class::isInstance)
-                .map(String.class::cast)
-                .<GrantedAuthority>map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                .toList();
     }
 }

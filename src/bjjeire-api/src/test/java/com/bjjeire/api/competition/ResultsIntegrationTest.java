@@ -19,7 +19,7 @@ import org.springframework.http.ResponseEntity;
  * shared context. Sign-ups are inserted directly as confirmed: how they got there is the registration tests' concern.
  */
 abstract class ResultsIntegrationTest extends MongoIntegrationTest {
-    static final String ADMIN_TOKEN = "integration-test-token";
+    static final String ADMIN_TOKEN = OWNER_TOKEN;
 
     /** A well-formed id no document has. Named, so it never sits beside a token on one line (gitleaks). */
     static final String UNKNOWN_ID = "665f1c2b9b1e8a0012345678";

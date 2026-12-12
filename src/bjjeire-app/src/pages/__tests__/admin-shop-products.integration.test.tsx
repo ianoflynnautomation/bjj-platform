@@ -1,5 +1,7 @@
+import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
+import { signInAsStaff } from '@/testing/staff-session'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { uiContent } from '@/config/ui-content'
 import { MerchAdminTestIds } from '@/constants/merchDataTestIds'
 import {
@@ -22,28 +24,13 @@ import {
 } from '@/testing/factories/product.factory'
 import type { AdminProductDto } from '@/types/products'
 
-const { mockMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-  },
-}))
-
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
+const signIn = uiContent.staff.signIn
 
 const copy = uiContent.merchAdmin
-const { signIn } = uiContent.competitionAdmin
 const ID = '0000000000000000000000aa'
 
 function signedIn(): void {
-  mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
+  signInAsStaff()
 }
 
 function draft(overrides: Partial<AdminProductDto> = {}): AdminProductDto {
@@ -56,10 +43,6 @@ function draft(overrides: Partial<AdminProductDto> = {}): AdminProductDto {
     ...overrides,
   })
 }
-
-beforeEach(() => {
-  mockMsal.getAllAccounts.mockReturnValue([])
-})
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -109,7 +92,7 @@ describe('AdminShopPage', () => {
       copy.statuses.PUBLISHED,
       copy.statuses.HIDDEN,
     ])
-    expect(list.authorization[0]).toBe('Bearer organiser-token')
+    expect(list.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
   })
 
   // #6013
@@ -149,7 +132,7 @@ describe('AdminShopPage', () => {
         sizes: [{ id: 'M', stock: 4 }],
       },
     ])
-    expect(created.authorization[0]).toBe('Bearer organiser-token')
+    expect(created.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
   })
 
   // #6013
@@ -191,7 +174,7 @@ describe('AdminShopProductPage', () => {
       expect(screen.getAllByTestId(MerchAdminTestIds.PHOTO)).toHaveLength(1)
     )
     expect(upload.calls).toHaveLength(1)
-    expect(upload.authorization[0]).toBe('Bearer organiser-token')
+    expect(upload.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
   })
 
   // #6013

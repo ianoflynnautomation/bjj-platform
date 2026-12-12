@@ -76,7 +76,7 @@ class AccountOrderIT extends OrderIntegrationTest {
                 .isEqualTo(HttpStatus.NO_CONTENT);
 
         assertThat(postOrder(body, deleted).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(postOrder(body, "integration-test-token").getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(postOrder(body, OWNER_TOKEN).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(orderCount()).isZero();
         assertThat(held(harp.getId(), SizeId.M)).isZero();
     }
@@ -224,8 +224,7 @@ class AccountOrderIT extends OrderIntegrationTest {
         });
         assertThat(json(accountOrders(ACCOUNT_TOKEN)).at("/data").size()).isZero();
         assertThat(accountOrders(null).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(accountOrder(theirs, "integration-test-token").getStatusCode())
-                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(accountOrder(theirs, OWNER_TOKEN).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     @Test

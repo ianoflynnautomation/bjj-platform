@@ -1,6 +1,8 @@
+import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
+import { seedPasskeySignIn, signInAsStaff } from '@/testing/staff-session'
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
 import { uiContent } from '@/config/ui-content'
 import { CompetitionAdminTestIds } from '@/constants/competitionDataTestIds'
@@ -21,32 +23,24 @@ import {
   seedCreate,
 } from '@/features/competition-admin/testing/competition-admin-test-helpers'
 
-const { mockMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-  },
+const signIn = uiContent.staff.signIn
+
+const { mockGetPasskey } = vi.hoisted(() => ({
+  mockGetPasskey: vi.fn<() => Promise<Record<string, unknown>>>(),
 }))
 
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
+// jsdom has no WebAuthn: the device's answer is faked; the API's check is the IT's (#9101).
+vi.mock('@/lib/webauthn', () => ({
+  passkeysSupported: (): boolean => true,
+  getPasskey: mockGetPasskey,
+  createPasskey: vi.fn(),
 }))
 
-const { form, signIn, validation } = uiContent.competitionAdmin
+const { form, validation } = uiContent.competitionAdmin
 
 function signedIn(): void {
-  mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
+  signInAsStaff()
 }
-
-beforeEach(() => {
-  mockMsal.getAllAccounts.mockReturnValue([])
-  mockMsal.loginPopup.mockReset()
-})
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -67,7 +61,8 @@ describe('AdminCompetitionsPage', () => {
     expect(list.calls).toHaveLength(0)
   })
 
-  it('given nobody is signed in, when the organiser signs in, then every competition is listed with its status, drafts included', async () => {
+  // #9101
+  it('given nobody is signed in, when the staff member signs in with a passkey, then every competition is listed with its status, drafts included', async () => {
     const list = seedAdminCompetitions([
       createCompetitionSummary({
         id: 'draft-id',
@@ -79,13 +74,13 @@ describe('AdminCompetitionsPage', () => {
         status: 'PUBLISHED',
       }),
     ])
-    mockMsal.loginPopup.mockImplementation(() => {
-      signedIn()
-      return Promise.resolve({})
-    })
+    mockGetPasskey.mockResolvedValue({ id: 'credential-1' })
+    const { answers } = seedPasskeySignIn()
     const { user } = renderAdminCompetitionsPage()
 
-    await user.click(await screen.findByRole('button', { name: signIn.button }))
+    await user.click(
+      await screen.findByRole('button', { name: signIn.passkey })
+    )
 
     const items = await screen.findAllByTestId(
       CompetitionAdminTestIds.LIST_ITEM
@@ -99,20 +94,23 @@ describe('AdminCompetitionsPage', () => {
       within(items[0]).getByRole('link', { name: /edit.*bjjeire/i })
     ).toHaveAttribute('href', '/admin/competitions/draft-id')
     expect(items[1]).toHaveTextContent('Published')
-    expect(mockMsal.loginPopup).toHaveBeenCalledWith({
-      scopes: ['access_as_writer'],
-    })
-    expect(list.authorization).toEqual(['Bearer organiser-token'])
+    expect(answers).toEqual([
+      { ceremonyId: 'ceremony-1', credential: { id: 'credential-1' } },
+    ])
+    expect(list.authorization).toEqual([`Bearer ${STAFF_TOKEN}`])
   })
 
-  it('given the sign-in window is closed without signing in, when it fails, then the organiser is told and can retry', async () => {
-    mockMsal.loginPopup.mockRejectedValue(new Error('user_cancelled'))
+  it('given the passkey prompt is closed without signing in, when it fails, then the staff member is told and can retry', async () => {
+    seedPasskeySignIn()
+    mockGetPasskey.mockRejectedValue(new Error('NotAllowedError'))
     const { user } = renderAdminCompetitionsPage()
 
-    await user.click(await screen.findByRole('button', { name: signIn.button }))
+    await user.click(
+      await screen.findByRole('button', { name: signIn.passkey })
+    )
 
     expect(await screen.findByRole('alert')).toHaveTextContent(signIn.failed)
-    expect(screen.getByRole('button', { name: signIn.button })).toBeEnabled()
+    expect(screen.getByRole('button', { name: signIn.passkey })).toBeEnabled()
   })
 
   it('given a signed-in organiser, when they submit an empty form, then each missing field is named and nothing is sent', async () => {
@@ -197,7 +195,7 @@ describe('AdminCompetitionsPage', () => {
         ],
       },
     ])
-    expect(created.authorization).toEqual(['Bearer organiser-token'])
+    expect(created.authorization).toEqual([`Bearer ${STAFF_TOKEN}`])
   })
 
   // #9111, #9113: the competition belongs to the chosen location and its window is that zone.

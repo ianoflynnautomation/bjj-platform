@@ -83,6 +83,10 @@ public record BjjEireProperties(
         }
     }
 
+    /**
+     * Unused since spec 007 slice 5: staff tokens come from the organisation's own issuer and carry no scope. Kept so
+     * existing configuration still binds.
+     */
     public record Auth(String writerScope) {}
 
     /**

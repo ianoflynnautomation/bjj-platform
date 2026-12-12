@@ -1,3 +1,5 @@
+import { signInAsStaff } from '@/testing/staff-session'
+import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { uiContent } from '@/config/ui-content'
@@ -26,22 +28,6 @@ import {
 } from '@/features/competition-admin/testing/competition-admin-test-helpers'
 import type { CompetitionDto } from '@/types/competitions'
 
-const { mockMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-  },
-}))
-
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
-
 const { signUps, cancelCompetition, merge } = uiContent.competitionAdmin
 const ID = 'competition-with-sign-ups'
 const light = createDivision({ id: 'division-light', weightClass: '-76 kg' })
@@ -60,7 +46,7 @@ function published(overrides: Partial<CompetitionDto> = {}): CompetitionDto {
 }
 
 beforeEach(() => {
-  mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
+  signInAsStaff()
 })
 
 afterEach(() => {
@@ -116,7 +102,7 @@ describe('AdminCompetitionPage: sign-ups (FR-006, FR-007)', () => {
     expect(
       within(rows[1]).queryByTestId(CompetitionAdminSignUpsTestIds.ROW_CANCEL)
     ).toBeNull()
-    expect(list.authorization[0]).toBe('Bearer organiser-token')
+    expect(list.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
   })
 
   // #9113
@@ -164,7 +150,7 @@ describe('AdminCompetitionPage: sign-ups (FR-006, FR-007)', () => {
     // #3011, #3013: the file name matches the API's Content-Disposition.
     expect(fileNames).toEqual([`competition-${ID}-signups.csv`])
     expect(createObjectURL).toHaveBeenCalledTimes(1)
-    expect(list.authorization.at(-1)).toBe('Bearer organiser-token')
+    expect(list.authorization.at(-1)).toBe(`Bearer ${STAFF_TOKEN}`)
     click.mockRestore()
   })
 
@@ -293,7 +279,7 @@ describe('AdminCompetitionPage: cancel the competition (#5026)', () => {
     await user.click(screen.getByTestId(CompetitionAdminCancelTestIds.CONFIRM))
 
     await waitFor(() => expect(cancelled.calls).toHaveLength(1))
-    expect(cancelled.authorization[0]).toBe('Bearer organiser-token')
+    expect(cancelled.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
     expect(
       await screen.findByTestId(CompetitionAdminCancelTestIds.NOTICE)
     ).toHaveTextContent(cancelCompetition.cancelled)

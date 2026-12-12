@@ -14,7 +14,7 @@ interface MockMsal {
   logoutPopup: ReturnType<typeof vi.fn<(request?: object) => Promise<void>>>
 }
 
-const { adminMsal, accountMsal } = vi.hoisted(() => {
+const { mockGetAdminToken, accountMsal } = vi.hoisted(() => {
   const make = (token: string): MockMsal => ({
     initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
     getAllAccounts: vi.fn<() => object[]>(() => []),
@@ -27,7 +27,9 @@ const { adminMsal, accountMsal } = vi.hoisted(() => {
     ),
   })
   return {
-    adminMsal: make('organiser-token'),
+    mockGetAdminToken: vi.fn<() => Promise<string | null>>(() =>
+      Promise.resolve('staff-token')
+    ),
     accountMsal: make('competitor-token'),
   }
 })
@@ -35,10 +37,7 @@ const { adminMsal, accountMsal } = vi.hoisted(() => {
 vi.mock('@/config/env', () => ({
   env: { API_URL: 'http://localhost' },
 }))
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: adminMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
+vi.mock('@/lib/staff-auth', () => ({ getAdminToken: mockGetAdminToken }))
 vi.mock('@/lib/account-msal-config', () => ({
   accountMsalInstance: accountMsal,
   accountLoginRequest: { scopes: ['access_as_account'] },
@@ -65,7 +64,6 @@ function captureAuthorization(
 }
 
 beforeEach(() => {
-  adminMsal.getAllAccounts.mockReturnValue([{ username: 'owner' }])
   accountMsal.getAllAccounts.mockReturnValue([{ username: 'aoife' }])
 })
 
@@ -90,7 +88,7 @@ describe('api client: the competitor token (ADR-0012)', () => {
       await api[method](path)
 
       expect(seen.header).toBe('Bearer competitor-token')
-      expect(adminMsal.acquireTokenSilent).not.toHaveBeenCalled()
+      expect(mockGetAdminToken).not.toHaveBeenCalled()
     }
   )
 
@@ -99,7 +97,7 @@ describe('api client: the competitor token (ADR-0012)', () => {
 
     await api.post('competition', {})
 
-    expect(seen.header).toBe('Bearer organiser-token')
+    expect(seen.header).toBe('Bearer staff-token')
     expect(accountMsal.acquireTokenSilent).not.toHaveBeenCalled()
   })
 
@@ -110,7 +108,7 @@ describe('api client: the competitor token (ADR-0012)', () => {
     await api.get('account/me')
 
     expect(seen.header).toBeNull()
-    expect(adminMsal.acquireTokenSilent).not.toHaveBeenCalled()
+    expect(mockGetAdminToken).not.toHaveBeenCalled()
   })
 
   it('given a public competition read, when it is sent, then no token of either kind is attached', async () => {
@@ -134,7 +132,6 @@ describe('competitor auth with the competitor tenant', () => {
     expect(accountMsal.loginPopup).toHaveBeenCalledWith({
       scopes: ['access_as_account'],
     })
-    expect(adminMsal.loginPopup).not.toHaveBeenCalled()
   })
 
   it('given a signed-in competitor, when they sign out, then the competitor tenant signs them out', async () => {
@@ -143,6 +140,5 @@ describe('competitor auth with the competitor tenant', () => {
     expect(accountMsal.logoutPopup).toHaveBeenCalledWith(
       expect.objectContaining({ account: { username: 'aoife' } })
     )
-    expect(adminMsal.logoutPopup).not.toHaveBeenCalled()
   })
 })

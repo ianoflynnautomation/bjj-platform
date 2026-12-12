@@ -17,14 +17,11 @@ const EnvSchema = z.object({
   APP_MOCK_API_PORT: z._default(positiveInt, 443),
   PAGE_SIZE: z._default(positiveInt, 20),
   PAGE_NUMBER: z._default(positiveInt, 1),
-  MSAL_CLIENT_ID: z._default(z.string(), ''),
-  MSAL_AUTHORITY: optionalUrl,
-  MSAL_API_SCOPE: z._default(z.string(), ''),
   // ADR-0012, ADR-0019: accounts live in the external tenant, with their own app registration.
   ACCOUNT_CLIENT_ID: z._default(z.string(), ''),
   ACCOUNT_AUTHORITY: optionalUrl,
   ACCOUNT_SCOPE: z._default(z.string(), ''),
-  // ADR-0014: organiser sign-in through the local API, for local development only.
+  // ADR-0014: staff sign-in through the local API, for local development only.
   LOCAL_SIGN_IN: z._default(
     z.pipe(
       z.enum(['true', 'false']),

@@ -1,6 +1,12 @@
 package com.bjjeire.api.config;
 
+import com.bjjeire.api.audit.AuditRecorder;
 import com.bjjeire.api.common.ApiRoutes;
+import com.bjjeire.api.common.StaffPermission;
+import com.bjjeire.api.common.StaffRole;
+import com.bjjeire.api.staff.StaffTokenAuthentication;
+import com.bjjeire.api.staff.StaffTokens;
+import com.bjjeire.api.staff.SupportRequestAudit;
 import com.bjjeire.api.web.AccountFeatureGateFilter;
 import com.bjjeire.api.web.CompetitionFeatureGateFilter;
 import com.bjjeire.api.web.FeatureFlag;
@@ -13,6 +19,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -21,6 +28,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authorization.AuthorityAuthorizationManager;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -30,6 +38,7 @@ import org.springframework.security.config.annotation.web.configurers.AuthorizeH
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimNames;
 import org.springframework.security.oauth2.jwt.JwtClaimValidator;
@@ -59,7 +68,10 @@ public class SecurityConfig {
             Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter,
             SecurityProblemHandlers problemHandlers,
             BjjEireProperties properties,
-            JwtDecoder workforceJwtDecoder,
+            ObjectProvider<JwtDecoder> fallbackJwtDecoder,
+            StaffTokens staffTokens,
+            StaffTokenAuthentication staffAuthentication,
+            AuditRecorder auditRecorder,
             FeatureFlagService featureFlags,
             ObjectMapper objectMapper,
             Clock clock,
@@ -67,26 +79,21 @@ public class SecurityConfig {
             RevokedAccounts revokedAccounts)
             throws Exception {
         BjjEireProperties.LocalSignIn localSignIn = properties.localSignIn();
-        // Fail startup rather than issue organiser tokens outside local development (ADR-0014).
+        // Fail startup rather than sign anyone in without a passkey outside local development (ADR-0014).
         LocalSignInTokens.requireSafe(localSignIn, environment);
         // Fail startup rather than refuse every account sign-in (ADR-0019).
         AccountIssuerGuard.requireConfigured(properties.accountAuth(), properties.featureFlags(), environment);
         OrganisationSettingsGuard.requireConfigured(properties.organisation(), environment);
-        String writerAuthority = "SCOPE_" + properties.auth().writerScope();
         Set<String> accountIssuers = accountIssuers(properties);
-        JwtDecoder routingDecoder =
-                bearerDecoder(properties, workforceJwtDecoder, featureFlags, clock, revokedAccounts);
-        // "Authenticated" has always meant a workforce account. A self-registered competitor does not inherit it.
-        AuthorizationManager<RequestAuthorizationContext> workforceAccount = (authentication, context) -> {
-            Authentication current = authentication.get();
-            boolean workforce = current != null
-                    && current.isAuthenticated()
-                    && !(current instanceof AnonymousAuthenticationToken)
-                    && !isAccountPrincipal(current, accountIssuers);
-            return new AuthorizationDecision(workforce);
-        };
-        // A competitor is a principal from the account tenant holding the account role. A workforce
-        // account with an app role of the same name is not one.
+        JwtDecoder routingDecoder = bearerDecoder(
+                properties,
+                fallbackJwtDecoder.getIfAvailable(() -> SecurityConfig::refuse),
+                staffTokens.issuer(),
+                staffAuthentication.decoder(),
+                featureFlags,
+                clock,
+                revokedAccounts);
+        // A competitor is a principal from the account tenant holding the account role.
         AuthorizationManager<RequestAuthorizationContext> accountHolder = (authentication, context) -> {
             Authentication current = authentication.get();
             boolean competitor = current != null
@@ -105,6 +112,9 @@ public class SecurityConfig {
                         new MerchFeatureGateFilter(featureFlags, objectMapper), BearerTokenAuthenticationFilter.class)
                 .addFilterBefore(
                         new AccountFeatureGateFilter(featureFlags, objectMapper), BearerTokenAuthenticationFilter.class)
+                // After authentication and before authorization: a refused request under support access is recorded
+                // too.
+                .addFilterAfter(new SupportRequestAudit(auditRecorder), BearerTokenAuthenticationFilter.class)
                 .csrf(csrf -> csrf.disable())
                 .exceptionHandling(handling ->
                         handling.authenticationEntryPoint(problemHandlers).accessDeniedHandler(problemHandlers))
@@ -127,11 +137,12 @@ public class SecurityConfig {
                             .permitAll()
                             .requestMatchers(HttpMethod.GET, ApiRoutes.DONATE + "/**")
                             .permitAll();
-                    accountAndCompetitionRules(authorize, writerAuthority, accountHolder);
-                    // Ahead of the writer-only catch-all below.
-                    merchRules(authorize, writerAuthority, guestOrAccountHolder(accountHolder));
-                    organisationRules(authorize, writerAuthority);
-                    writerCatchAll(authorize, writerAuthority, workforceAccount);
+                    staffRules(authorize);
+                    accountAndCompetitionRules(authorize, accountHolder);
+                    merchRules(authorize, guestOrAccountHolder(accountHolder));
+                    organisationRules(authorize);
+                    // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
+                    authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
                 })
                 .oauth2ResourceServer(oauth2 -> oauth2.authenticationEntryPoint(problemHandlers)
                         .accessDeniedHandler(problemHandlers)
@@ -139,76 +150,122 @@ public class SecurityConfig {
                 .build();
     }
 
+    /** Grants a route family to the roles one permission lists (spec 007 FR-001a). */
+    private static AuthorizationManager<RequestAuthorizationContext> may(StaffPermission permission) {
+        return AuthorityAuthorizationManager.hasAnyAuthority(permission.authorities());
+    }
+
     /**
-     * The account (ADR-0019) and the competition feature (ADR-0012, ADR-0013). Order matters: the first match wins, and
-     * everything not named here falls through to the writer-only rules.
+     * Staff sign-in is public: it is how a token is obtained. The signed-in staff member's own routes take any staff
+     * token. Support grants are an owner's own: an operator under support access cannot grant or end one (FR-006).
+     */
+    private static void staffRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize) {
+        AuthorizationManager<RequestAuthorizationContext> ownerNotSupport =
+                notUnderSupport(AuthorityAuthorizationManager.hasAuthority(StaffRole.OWNER.authority()));
+        authorize
+                .requestMatchers(
+                        HttpMethod.POST,
+                        ApiRoutes.STAFF_SESSION + "/link",
+                        ApiRoutes.STAFF_SESSION + "/link/redeem",
+                        ApiRoutes.STAFF_SESSION + "/passkey/options",
+                        ApiRoutes.STAFF_SESSION + "/passkey",
+                        ApiRoutes.STAFF_SESSION + "/refresh")
+                .permitAll()
+                .requestMatchers(HttpMethod.DELETE, ApiRoutes.STAFF_SESSION)
+                .permitAll()
+                .requestMatchers(ApiRoutes.STAFF_ME, ApiRoutes.STAFF_ME + "/**")
+                .hasAuthority(StaffRole.STAFF_AUTHORITY)
+                .requestMatchers(ApiRoutes.STAFF_ADMIN_SUPPORT_GRANTS, ApiRoutes.STAFF_ADMIN_SUPPORT_GRANTS + "/**")
+                .access(ownerNotSupport)
+                // An operator may read the staff list but not change it, so support access leaves no standing
+                // login behind (FR-006).
+                .requestMatchers(HttpMethod.GET, ApiRoutes.STAFF_ADMIN_LOGINS, ApiRoutes.STAFF_ADMIN_LOGINS + "/**")
+                .access(may(StaffPermission.ORGANISATION_MANAGE))
+                .requestMatchers(ApiRoutes.STAFF_ADMIN_LOGINS, ApiRoutes.STAFF_ADMIN_LOGINS + "/**")
+                .access(notUnderSupport(may(StaffPermission.ORGANISATION_MANAGE)))
+                .requestMatchers(ApiRoutes.STAFF_ADMIN, ApiRoutes.STAFF_ADMIN + "/**")
+                .access(may(StaffPermission.ORGANISATION_MANAGE));
+    }
+
+    /** {@code allowed}, but never for an operator acting under a support grant (FR-006). */
+    private static AuthorizationManager<RequestAuthorizationContext> notUnderSupport(
+            AuthorizationManager<RequestAuthorizationContext> allowed) {
+        return (authentication, context) -> {
+            Authentication current = authentication.get();
+            boolean underSupport = current != null
+                    && current.getAuthorities().stream()
+                            .anyMatch(authority -> StaffRole.SUPPORT_AUTHORITY.equals(authority.getAuthority()));
+            return underSupport ? new AuthorizationDecision(false) : allowed.authorize(authentication, context);
+        };
+    }
+
+    /**
+     * The account (ADR-0019) and the competition feature (ADR-0012, ADR-0013), with each staff route family mapped to
+     * its permission (spec 007 FR-001a). Order matters: the first match wins.
      */
     private static void accountAndCompetitionRules(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
-            String writerAuthority,
             AuthorizationManager<RequestAuthorizationContext> accountHolder) {
+        String competition = ApiRoutes.COMPETITION;
         authorize
                 // Every method, so a method the route lacks answers 405, not 401. Only POST is mapped, and its
                 // controller verifies the Stripe signature.
                 .requestMatchers(ApiRoutes.STRIPE_WEBHOOK)
                 .permitAll()
-                // The organiser's account tools (research R8), above the account holder's rule, which would otherwise
-                // match /account/admin. Every method, so PUT and PATCH answer 405 to the organiser (#7032).
+                // The owner's account tools (research R8), above the account holder's rule, which would otherwise
+                // match /account/admin. Every method, so PUT and PATCH answer 405 to the owner (#7032).
                 .requestMatchers(ApiRoutes.ACCOUNT + "/admin", ApiRoutes.ACCOUNT + "/admin/**")
-                .hasAuthority(writerAuthority)
+                .access(may(StaffPermission.ORGANISATION_MANAGE))
                 .requestMatchers(ApiRoutes.ACCOUNT + "/**", ApiRoutes.REGISTRATION + "/**")
                 .access(accountHolder)
                 // No method restriction on these: Spring MVC serves HEAD through the GET handler.
-                .requestMatchers(ApiRoutes.COMPETITION + "/*/eligible-division")
+                .requestMatchers(competition + "/*/eligible-division")
                 .access(accountHolder)
+                .requestMatchers(competition + "/admin/summary")
+                .access(may(StaffPermission.MONEY_FIGURES))
+                .requestMatchers(competition + "/admin/registration")
+                .access(may(StaffPermission.SIGN_UP_VIEW))
+                .requestMatchers(competition + "/admin", competition + "/admin/**")
+                .access(may(StaffPermission.COMPETITION_VIEW))
+                .requestMatchers(HttpMethod.GET, competition + "/*/registration")
+                .access(may(StaffPermission.SIGN_UP_VIEW))
+                .requestMatchers(HttpMethod.HEAD, competition + "/*/registration")
+                .access(may(StaffPermission.SIGN_UP_VIEW))
+                .requestMatchers(competition + "/*/registration", competition + "/*/registration/**")
+                .access(may(StaffPermission.SIGN_UP_MANAGE))
+                .requestMatchers(competition + "/*/team-merge", competition + "/*/division/*/result")
+                .access(may(StaffPermission.RESULT_RECORD))
+                .requestMatchers(HttpMethod.GET, competition, competition + "/**")
+                .permitAll()
                 .requestMatchers(
-                        ApiRoutes.COMPETITION + "/admin",
-                        ApiRoutes.COMPETITION + "/admin/**",
-                        ApiRoutes.COMPETITION + "/*/registration",
-                        ApiRoutes.COMPETITION + "/*/registration/**")
-                .hasAuthority(writerAuthority)
-                .requestMatchers(HttpMethod.GET, ApiRoutes.COMPETITION, ApiRoutes.COMPETITION + "/**")
-                .permitAll();
+                        competition,
+                        competition + "/*",
+                        competition + "/*/publish",
+                        competition + "/*/finish",
+                        competition + "/*/cancel")
+                .access(may(StaffPermission.COMPETITION_EDIT));
     }
 
     /**
-     * The organisation and its locations. Admin routes need the writer scope and come first: a public {@code GET
-     * /organisation/**} would otherwise make {@code /organisation/admin} public. The exact public read is open.
+     * The organisation and its locations (spec 007 slice 4). Admin routes come first: a public {@code GET
+     * /organisation/**} would otherwise make {@code /organisation/admin} public. A manager may list locations; the
+     * service shows them their own.
      */
     private static void organisationRules(
-            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
-            String writerAuthority) {
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize) {
         authorize
+                .requestMatchers(HttpMethod.GET, ApiRoutes.ORGANISATION + "/admin/location")
+                .access(may(StaffPermission.LOCATION_VIEW))
                 .requestMatchers(ApiRoutes.ORGANISATION + "/admin", ApiRoutes.ORGANISATION + "/admin/**")
-                .hasAuthority(writerAuthority)
+                .access(may(StaffPermission.ORGANISATION_MANAGE))
                 .requestMatchers(HttpMethod.GET, ApiRoutes.ORGANISATION)
                 .permitAll();
     }
 
     /**
-     * Last: every write not named above needs the writer scope, and anything else a workforce account (constitution
-     * principle V).
-     */
-    private static void writerCatchAll(
-            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
-            String writerAuthority,
-            AuthorizationManager<RequestAuthorizationContext> workforceAccount) {
-        authorize
-                .requestMatchers(HttpMethod.POST, "/**")
-                .hasAuthority(writerAuthority)
-                .requestMatchers(HttpMethod.PUT, "/**")
-                .hasAuthority(writerAuthority)
-                .requestMatchers(HttpMethod.PATCH, "/**")
-                .hasAuthority(writerAuthority)
-                .requestMatchers(HttpMethod.DELETE, "/**")
-                .hasAuthority(writerAuthority)
-                .anyRequest()
-                .access(workforceAccount);
-    }
-
-    /**
      * Checkout takes no token (a guest) or an account token (ADR-0019, research R10). A token that is not valid never
-     * gets here (401), and any other principal, such as the organiser's, is refused rather than treated as a guest.
+     * gets here (401), and any other principal, such as a staff member's, is refused rather than treated as a guest.
      */
     private static AuthorizationManager<RequestAuthorizationContext> guestOrAccountHolder(
             AuthorizationManager<RequestAuthorizationContext> accountHolder) {
@@ -230,15 +287,25 @@ public class SecurityConfig {
      */
     private static void merchRules(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
-            String writerAuthority,
             AuthorizationManager<RequestAuthorizationContext> guestOrAccountHolder) {
+        String orderAdmin = ApiRoutes.ORDER + "/admin";
         authorize
-                .requestMatchers(
-                        ApiRoutes.PRODUCT + "/admin",
-                        ApiRoutes.PRODUCT + "/admin/**",
-                        ApiRoutes.ORDER + "/admin",
-                        ApiRoutes.ORDER + "/admin/**")
-                .hasAuthority(writerAuthority)
+                .requestMatchers(ApiRoutes.PRODUCT + "/admin", ApiRoutes.PRODUCT + "/admin/**")
+                .access(may(StaffPermission.SHOP_MANAGE))
+                .requestMatchers(orderAdmin + "/summary", orderAdmin + "/dashboard")
+                .access(may(StaffPermission.MONEY_FIGURES))
+                .requestMatchers(orderAdmin + "/settings")
+                .access(may(StaffPermission.ORGANISATION_MANAGE))
+                .requestMatchers(orderAdmin + "/*/refund")
+                .access(may(StaffPermission.REFUND))
+                .requestMatchers(orderAdmin + "/*/dispatch")
+                .access(may(StaffPermission.ORDER_DISPATCH))
+                .requestMatchers(HttpMethod.GET, orderAdmin)
+                .access(may(StaffPermission.ORDER_VIEW))
+                .requestMatchers(HttpMethod.HEAD, orderAdmin)
+                .access(may(StaffPermission.ORDER_VIEW))
+                .requestMatchers(orderAdmin, orderAdmin + "/**")
+                .hasAuthority(StaffRole.OWNER.authority())
                 // Every method, as for registration's webhook: its controller verifies the signature.
                 .requestMatchers(ApiRoutes.ORDER_STRIPE_WEBHOOK)
                 .permitAll()
@@ -254,13 +321,16 @@ public class SecurityConfig {
     }
 
     /**
-     * Two issuers, one filter chain (ADR-0012). The JwtDecoder bean stays the workforce decoder, so Spring Boot's
-     * configuration and the integration-test stub both keep working. A deleted account's tokens are refused before any
-     * rule sees them (research R11).
+     * The issuers, one filter chain (ADR-0012, ADR-0024): the organisation's staff issuer, the athlete tenant, and the
+     * local account issuer where local sign-in is on. Any other token goes to the fallback decoder, which refuses it in
+     * production; the integration tests supply one that understands their competitor tokens. A deleted account's tokens
+     * are refused before any rule sees them (research R11).
      */
     private static JwtDecoder bearerDecoder(
             BjjEireProperties properties,
-            JwtDecoder workforceJwtDecoder,
+            JwtDecoder fallback,
+            String staffIssuer,
+            JwtDecoder staff,
             FeatureFlagService featureFlags,
             Clock clock,
             RevokedAccounts revokedAccounts) {
@@ -268,37 +338,51 @@ public class SecurityConfig {
         BjjEireProperties.LocalSignIn localSignIn = properties.localSignIn();
         boolean accountsEnabled = accountsEnabled(featureFlags);
         return new RevocationCheckingJwtDecoder(
-                routingDecoder(
-                        workforceJwtDecoder,
+                new RoutingJwtDecoder(
+                        fallback,
                         accountJwtDecoder(accountAuth, clock),
-                        accountAuth,
-                        accountsEnabled,
-                        localSignIn.enabled() ? LocalSignInTokens.decoder(localSignIn.secret(), clock) : null),
+                        accountsEnabled ? accountAuth.issuerUri() : "",
+                        localSignIn.enabled() ? LocalSignInTokens.decoder(localSignIn.secret(), clock) : null,
+                        staffIssuer,
+                        staff),
                 accountIssuers(properties),
                 revokedAccounts);
     }
 
+    /** The fallback where no other decoder is configured: no token from an unknown issuer is ever accepted. */
+    private static Jwt refuse(String token) {
+        throw new BadJwtException("This token's issuer is not trusted here.");
+    }
+
     /**
      * The account serves competitions and merch: either on sends account tokens to the account tenant (#7001,
-     * ADR-0019). With both off they go to the workforce decoder, which refuses their issuer.
+     * ADR-0019). With both off they go to the fallback decoder, which refuses their issuer.
      */
     static boolean accountsEnabled(FeatureFlagService featureFlags) {
         return featureFlags.isEnabled(FeatureFlag.COMPETITIONS, FeatureFlagContext.anonymous())
                 || featureFlags.isEnabled(FeatureFlag.MERCH, FeatureFlagContext.anonymous());
     }
 
+    /**
+     * Staff tokens become a staff caller with the login's current role (ADR-0024). Every other token gets the athlete
+     * mapping, which grants an account token {@code ROLE_ACCOUNT} and anything else nothing (ADR-0012).
+     */
     @Bean
-    Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter(BjjEireProperties properties) {
+    Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter(
+            BjjEireProperties properties, StaffTokens staffTokens, StaffTokenAuthentication staffAuthentication) {
         BjjEireProperties.AccountAuth accountAuth = properties.accountAuth();
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(
+        JwtAuthenticationConverter athlete = new JwtAuthenticationConverter();
+        athlete.setJwtGrantedAuthoritiesConverter(
                 new IssuerAwareAuthoritiesConverter(accountIssuers(properties), accountAuth.scope()));
-        return converter;
+        String staffIssuer = staffTokens.issuer();
+        return jwt -> staffIssuer.equals(jwt.getClaimAsString(JwtClaimNames.ISS))
+                ? staffAuthentication.convert(jwt)
+                : athlete.convert(jwt);
     }
 
     /**
      * Issuers whose tokens are competitors: the account tenant, plus the local account issuer where local sign-in is on
-     * (ADR-0014). Every other issuer keeps the workforce mapping.
+     * (ADR-0014).
      */
     static Set<String> accountIssuers(BjjEireProperties properties) {
         Set<String> issuers = new HashSet<>();
@@ -309,28 +393,6 @@ public class SecurityConfig {
             issuers.add(LocalSignInTokens.ACCOUNT_ISSUER);
         }
         return Set.copyOf(issuers);
-    }
-
-    /**
-     * Chooses between the two decoders. With both features that use accounts off, no token is ever sent to the account
-     * tenant: the workforce decoder sees it and rejects its issuer.
-     */
-    static JwtDecoder routingDecoder(
-            JwtDecoder workforce,
-            JwtDecoder competitor,
-            BjjEireProperties.AccountAuth accountAuth,
-            boolean accountsEnabled) {
-        return routingDecoder(workforce, competitor, accountAuth, accountsEnabled, null);
-    }
-
-    /** As above, plus the local sign-in decoder where local sign-in is on, or null (ADR-0014). */
-    static JwtDecoder routingDecoder(
-            JwtDecoder workforce,
-            JwtDecoder competitor,
-            BjjEireProperties.AccountAuth accountAuth,
-            boolean accountsEnabled,
-            JwtDecoder local) {
-        return new RoutingJwtDecoder(workforce, competitor, accountsEnabled ? accountAuth.issuerUri() : "", local);
     }
 
     /**

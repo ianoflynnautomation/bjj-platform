@@ -251,7 +251,7 @@ export const merchAdmin = {
   documentTitle: 'Manage shop | {orgName}',
   productDocumentTitle: 'Manage product | {orgName}',
   listTitle: 'Shop products',
-  signInMessage: 'Sign in with the organiser account to manage the shop.',
+  signInMessage: 'Sign in with your staff passkey to manage the shop.',
   backLink: 'All products',
   statuses: {
     DRAFT: 'Draft',

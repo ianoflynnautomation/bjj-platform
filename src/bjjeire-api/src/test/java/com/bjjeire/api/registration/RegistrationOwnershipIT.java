@@ -193,10 +193,10 @@ class RegistrationOwnershipIT extends RegistrationIntegrationTest {
     @Test
     void shouldRefuseVisitorsAndTheOrganiser() {
         assertThat(get(ME, null).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(get(ME, "organiser-token").getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(get(ME, OWNER_TOKEN).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(signUp(null, UNKNOWN_COMPETITION_ID, UNKNOWN_DIVISION_ID).getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(signUp("organiser-token", UNKNOWN_COMPETITION_ID, UNKNOWN_DIVISION_ID)
+        assertThat(signUp(OWNER_TOKEN, UNKNOWN_COMPETITION_ID, UNKNOWN_DIVISION_ID)
                         .getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
     }

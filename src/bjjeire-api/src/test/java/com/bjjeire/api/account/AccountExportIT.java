@@ -264,7 +264,7 @@ class AccountExportIT extends MongoIntegrationTest {
                         .exchange(EXPORT, HttpMethod.GET, jsonEntity(null, null), String.class)
                         .getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(export("integration-test-token").getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(export(OWNER_TOKEN).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     private void seedFinishedCompetitionWithHerGold(String accountId) {

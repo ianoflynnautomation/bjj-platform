@@ -29,7 +29,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 class CompetitionAdminSummaryIT extends RegistrationIntegrationTest {
     private static final String ADMIN = ApiRoutes.COMPETITION + "/admin";
-    private static final String ADMIN_TOKEN = "integration-test-token";
+    private static final String ADMIN_TOKEN = OWNER_TOKEN;
     private static final String AOIFE = accountToken("aoife");
     private static final String CIARAN = accountToken("ciaran");
     private static final String NIAMH = accountToken("niamh");
@@ -133,8 +133,13 @@ class CompetitionAdminSummaryIT extends RegistrationIntegrationTest {
                 new Caller(null, HttpStatus.UNAUTHORIZED),
                 new Caller(ACCOUNT_TOKEN, HttpStatus.FORBIDDEN),
                 new Caller(ACCOUNT_TOKEN_WITHOUT_SCOPE, HttpStatus.FORBIDDEN),
-                new Caller(READER_TOKEN, HttpStatus.FORBIDDEN))) {
+                new Caller(FRONT_DESK_TOKEN, HttpStatus.FORBIDDEN))) {
             for (String path : List.of("/summary", "/registration?status=AWAITING_PAYMENT", "?openForSignUp=true")) {
+                // Front desk may view sign-ups (spec 007 FR-001a): only the summary and the competition list are
+                // refused.
+                if (FRONT_DESK_TOKEN.equals(caller.token()) && path.startsWith("/registration")) {
+                    continue;
+                }
                 ResponseEntity<String> refused = admin(path, caller.token());
                 if (refused.getStatusCode().value() != caller.expected().value()) {
                     failures.add(path + " with " + caller.token() + ": " + refused.getStatusCode());

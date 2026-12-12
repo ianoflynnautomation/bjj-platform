@@ -1,3 +1,5 @@
+import { signInAsStaff, signOutOfStaff } from '@/testing/staff-session'
+import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { uiContent } from '@/config/ui-content'
@@ -16,23 +18,9 @@ import {
 } from '@/features/competition-admin/testing/competition-admin-test-helpers'
 import type { CompetitionDto } from '@/types/competitions'
 
-const { mockMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-  },
-}))
+const signIn = uiContent.staff.signIn
 
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
-
-const { divisions, edit, publish, form, signIn } = uiContent.competitionAdmin
+const { divisions, edit, publish, form } = uiContent.competitionAdmin
 const ID = 'competition-under-edit'
 
 function draft(overrides: Partial<CompetitionDto> = {}): CompetitionDto {
@@ -59,7 +47,7 @@ async function generate(
 }
 
 beforeEach(() => {
-  mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
+  signInAsStaff()
 })
 
 afterEach(() => {
@@ -68,7 +56,7 @@ afterEach(() => {
 
 describe('AdminCompetitionPage', () => {
   it('given nobody is signed in, when the page opens, then it asks for the organiser sign-in', async () => {
-    mockMsal.getAllAccounts.mockReturnValue([])
+    signOutOfStaff()
     renderAdminCompetitionPage(ID)
 
     expect(
@@ -184,7 +172,7 @@ describe('AdminCompetitionPage', () => {
         weightClass: '-82 kg',
       },
     ])
-    expect(updated.authorization).toEqual(['Bearer organiser-token'])
+    expect(updated.authorization).toEqual([`Bearer ${STAFF_TOKEN}`])
     await waitFor(() =>
       expect(screen.getByTestId(CompetitionAdminTestIds.PUBLISH)).toBeEnabled()
     )
@@ -208,7 +196,7 @@ describe('AdminCompetitionPage', () => {
       await screen.findByTestId(CompetitionAdminTestIds.FORM_NOTICE)
     ).toHaveTextContent(publish.published)
     expect(published.calls).toHaveLength(1)
-    expect(published.authorization).toEqual(['Bearer organiser-token'])
+    expect(published.authorization).toEqual([`Bearer ${STAFF_TOKEN}`])
     expect(
       screen.getByTestId(CompetitionAdminTestIds.STATUS)
     ).toHaveTextContent('Published')

@@ -5,7 +5,7 @@ export const accountAdmin = {
   intro:
     'Answer a request to see or delete an account. Search by the whole email address the request came from.',
   signInMessage:
-    'Sign in with the organiser account to look up and delete accounts.',
+    'Sign in with your staff passkey to look up and delete accounts.',
   search: {
     label: 'Email address',
     placeholder: 'name@example.com',

@@ -51,6 +51,7 @@ public class OrganisationServiceImpl implements OrganisationService {
     private final ApiCache cache;
     private final UriService uriService;
     private final Clock clock;
+    private final LocationGuard locationGuard;
 
     @Override
     public Optional<OrganisationPublicDto> getPublic() {
@@ -98,7 +99,11 @@ public class OrganisationServiceImpl implements OrganisationService {
 
     @Override
     public PagedResponse<LocationDto> listLocations(PaginationRequest pagination, String basePath) {
+        // A manager lists only the locations they work at (spec 007 #9102).
         Query query = new Query();
+        locationGuard
+                .reachable()
+                .ifPresent(ids -> query.addCriteria(Criteria.where("_id").in(ids)));
         long total = mongoTemplate.count(query, OrganisationLocation.class);
         query.with(PageRequest.of(pagination.page() - 1, pagination.pageSize(), Sort.by(Sort.Direction.ASC, "name")));
         List<LocationDto> locations = mongoTemplate.find(query, OrganisationLocation.class).stream()

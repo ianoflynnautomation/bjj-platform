@@ -1,0 +1,33 @@
+import type { StaffMeDto, StaffRole } from '@/types/staff'
+
+/**
+ * The parts of the admin area, and the roles that may use each (spec 007
+ * FR-001a). The API's `StaffPermission` is the rule; this only keeps the
+ * screens from offering what the API refuses (#9103).
+ */
+const AREAS = {
+  overview: ['OWNER', 'MANAGER', 'COACH', 'FRONT_DESK'],
+  competitions: ['OWNER', 'MANAGER', 'COACH'],
+  // Create, edit, publish, finish and cancel; move, cancel and refund sign-ups. A coach views and records results.
+  competitionsManage: ['OWNER', 'MANAGER'],
+  signUpsAwaitingPayment: ['OWNER', 'MANAGER', 'COACH', 'FRONT_DESK'],
+  shop: ['OWNER', 'MANAGER', 'FRONT_DESK'],
+  shopManage: ['OWNER', 'MANAGER'],
+  moneyFigures: ['OWNER', 'MANAGER'],
+  refunds: ['OWNER', 'MANAGER'],
+  locations: ['OWNER', 'MANAGER'],
+  // A manager only views their locations.
+  locationsManage: ['OWNER'],
+  accounts: ['OWNER'],
+  staff: ['OWNER'],
+} as const satisfies Record<string, readonly StaffRole[]>
+
+export type StaffArea = keyof typeof AREAS
+
+/** Whether this staff member's role covers this part of the admin area. */
+export function mayUse(staff: StaffMeDto | null, area: StaffArea): boolean {
+  if (staff === null) {
+    return false
+  }
+  return (AREAS[area] as readonly StaffRole[]).includes(staff.role)
+}

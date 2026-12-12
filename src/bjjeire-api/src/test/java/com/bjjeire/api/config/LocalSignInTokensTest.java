@@ -13,23 +13,11 @@ import org.springframework.mock.env.MockEnvironment;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 
-/** ADR-0014: an organiser token for local development, never trusted anywhere else. */
+/** ADR-0014: a competitor token for local development, never trusted anywhere else. */
 class LocalSignInTokensTest {
     private static final String SECRET = "local-development-only-0123456789abcdef";
     private static final Instant NOW = Instant.parse("2026-11-14T10:00:00Z");
     private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
-
-    @Test
-    void shouldIssueAnOrganiserTokenThatTheLocalDecoderAccepts() {
-        LocalSignInTokens.Issued issued = LocalSignInTokens.issue(SECRET, "access_as_writer", CLOCK);
-
-        Jwt jwt = LocalSignInTokens.decoder(SECRET, CLOCK).decode(issued.accessToken());
-
-        assertThat(jwt.getIssuer()).hasToString(LocalSignInTokens.ISSUER);
-        assertThat(jwt.getSubject()).isEqualTo(LocalSignInTokens.SUBJECT);
-        assertThat(jwt.getClaimAsString("scope")).isEqualTo("access_as_writer");
-        assertThat(issued.expiresAt()).isEqualTo(NOW.plus(LocalSignInTokens.LIFETIME));
-    }
 
     /** ADR-0014, slice 2: a local competitor, named by the email they type, for the competitor screens. */
     @Test
@@ -62,7 +50,8 @@ class LocalSignInTokensTest {
 
     @Test
     void shouldRejectATokenSignedWithAnotherSecret() {
-        String forged = LocalSignInTokens.issue("someone-elses-secret-0123456789abcdef", "access_as_writer", CLOCK)
+        String forged = LocalSignInTokens.issueAccount(
+                        "someone-elses-secret-0123456789abcdef", "access_as_account", "a@example.test", CLOCK)
                 .accessToken();
 
         assertThatThrownBy(() -> LocalSignInTokens.decoder(SECRET, CLOCK).decode(forged))
@@ -71,8 +60,8 @@ class LocalSignInTokensTest {
 
     @Test
     void shouldRejectAnExpiredToken() {
-        String token =
-                LocalSignInTokens.issue(SECRET, "access_as_writer", CLOCK).accessToken();
+        String token = LocalSignInTokens.issueAccount(SECRET, "access_as_account", "a@example.test", CLOCK)
+                .accessToken();
         Clock later = Clock.offset(CLOCK, LocalSignInTokens.LIFETIME.plus(Duration.ofMinutes(2)));
 
         assertThatThrownBy(() -> LocalSignInTokens.decoder(SECRET, later).decode(token))

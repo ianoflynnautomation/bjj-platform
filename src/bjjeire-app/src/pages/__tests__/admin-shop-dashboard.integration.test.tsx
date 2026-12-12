@@ -1,3 +1,5 @@
+import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
+import { signInAsStaff } from '@/testing/staff-session'
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { uiContent } from '@/config/ui-content'
@@ -15,27 +17,11 @@ import {
   createDashboardStock,
 } from '@/testing/factories/order.factory'
 
-const { mockMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-  },
-}))
-
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
-
 const { dashboard: copy } = uiContent.merchAdmin
 const { tabs } = uiContent.admin
 
 function signedIn(): void {
-  mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
+  signInAsStaff()
 }
 
 /** The figure shown under one totals tile's label. */
@@ -51,7 +37,6 @@ function total(label: string): string {
 }
 
 beforeEach(() => {
-  mockMsal.getAllAccounts.mockReturnValue([])
   seedAdminProducts([])
 })
 
@@ -68,7 +53,7 @@ describe('AdminShopPage: dashboard', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: uiContent.competitionAdmin.signIn.heading,
+        name: uiContent.staff.signIn.heading,
       })
     ).toBeInTheDocument()
     expect(dashboard.calls).toHaveLength(0)
@@ -95,7 +80,7 @@ describe('AdminShopPage: dashboard', () => {
     expect(total(copy.refunded)).toBe(formatPrice(4500, 'EUR'))
     expect(total(copy.net)).toBe(formatPrice(12000, 'EUR'))
     expect(dashboard.calls[0].get('period')).toBe('TODAY')
-    expect(dashboard.authorization[0]).toBe('Bearer organiser-token')
+    expect(dashboard.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
   })
 
   // #6022

@@ -98,6 +98,37 @@ public final class ApiProblems {
     }
 
     /**
+     * A 403 for a staff member acting on a record at a location outside their own (spec 007 FR-004, {@code #9102}).
+     *
+     * @return the exception to throw
+     */
+    public static ResponseStatusException forbiddenLocation() {
+        ResponseStatusException exception = problem(
+                HttpStatus.FORBIDDEN,
+                ProblemTypes.FORBIDDEN,
+                "Forbidden",
+                "This belongs to a location you do not work at.");
+        exception.getBody().setProperty("reason", FORBIDDEN_LOCATION);
+        return exception;
+    }
+
+    /** {@code reason} of a 403 refused by role (spec 007 FR-004). */
+    public static final String FORBIDDEN_ROLE = "role";
+
+    /** {@code reason} of a 403 refused by location (spec 007 FR-004). */
+    public static final String FORBIDDEN_LOCATION = "location";
+
+    /**
+     * A 401 for credentials that are not valid: a one-time link, a passkey answer or a refresh token.
+     *
+     * @param detail what failed, without saying which part
+     * @return the exception to throw
+     */
+    public static ResponseStatusException unauthorized(String detail) {
+        return problem(HttpStatus.UNAUTHORIZED, ProblemTypes.UNAUTHORIZED, "Unauthorized", detail);
+    }
+
+    /**
      * A 502 for an upstream service the request needed and could not reach.
      *
      * @param type a {@link ProblemTypes} URI

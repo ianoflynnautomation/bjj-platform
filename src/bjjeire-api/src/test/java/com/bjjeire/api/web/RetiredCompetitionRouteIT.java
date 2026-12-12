@@ -39,7 +39,7 @@ class RetiredCompetitionRouteIT extends MongoIntegrationTest {
                 OLD_PREFIX + "/665f1c2b9b1e8a0012345678/eligible-division"
             })
     void shouldAnswerTheOldCompetitionAddressLikeOneThatNeverExisted(String path) {
-        for (String token : new String[] {null, "integration-test-token", ACCOUNT_TOKEN}) {
+        for (String token : new String[] {null, OWNER_TOKEN, ACCOUNT_TOKEN}) {
             for (HttpMethod method : METHODS) {
                 ResponseEntity<String> old = restTemplate.exchange(path, method, jsonEntity("{}", token), String.class);
                 ResponseEntity<String> unknown =

@@ -10,7 +10,10 @@ const copy = uiContent.admin.awaitingPayment
 export default function AdminSignUpsAwaitingPaymentPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <AdminFrame signInMessage={uiContent.competitionAdmin.signIn.message}>
+    <AdminFrame
+      signInMessage={uiContent.competitionAdmin.signIn.message}
+      area="signUpsAwaitingPayment"
+    >
       <div className="space-y-6">
         <h1 className="display-expanded text-3xl font-bold text-fg">
           {copy.heading}

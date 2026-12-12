@@ -18,7 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 /** Calls the product routes the way the SPA does. Adds no context configuration, so it shares the one context. */
 abstract class ProductIntegrationTest extends MongoIntegrationTest {
     protected static final String ADMIN = ApiRoutes.PRODUCT + "/admin";
-    protected static final String ORGANISER_TOKEN = "integration-test-token";
+    protected static final String ORGANISER_TOKEN = OWNER_TOKEN;
 
     @Autowired
     protected ObjectMapper objectMapper;

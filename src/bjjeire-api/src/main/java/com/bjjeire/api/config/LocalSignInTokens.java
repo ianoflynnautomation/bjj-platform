@@ -21,26 +21,19 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 /**
- * Organiser tokens for local development, so the admin screens work without a real Entra tenant (ADR-0014).
+ * Local development sign-in (ADR-0014): athlete tokens for a typed email, without a real athlete tenant, and the guard
+ * on the local staff sign-in.
  *
  * <p>Trusted only while {@code bjj-platform.local-sign-in.enabled} is true, and {@link #requireSafe} refuses to let the
- * API start that way unless the {@code local} profile is active. A local token carries the writer scope and goes
- * through the same authorization rules as a workforce token; it is never a competitor.
+ * API start that way unless the {@code local} profile is active. Staff sign in locally through the staff issuer itself
+ * ({@code POST /api/v1/local-sign-in}, spec 007 slice 5); this class no longer issues an organiser token.
  */
 public final class LocalSignInTokens {
-    /**
-     * Issuer of every local token. Spring reads {@code iss} as a URL; {@code .invalid} is reserved (RFC 2606) and never
-     * resolves, so this can never be a real tenant.
-     */
-    public static final String ISSUER = "https://local-sign-in.bjjeire.invalid";
-
     /**
      * Issuer of local account tokens (ADR-0014, slice 2). Mapped like the account tenant: the account role and nothing
      * else.
      */
     public static final String ACCOUNT_ISSUER = "https://local-account-sign-in.bjjeire.invalid";
-
-    public static final String SUBJECT = "local-organiser";
 
     /**
      * Prefix of a local competitor's subject. The rest is the SHA-256 of their lower-cased email: the same email is the
@@ -81,34 +74,13 @@ public final class LocalSignInTokens {
         if (!Arrays.equals(environment.getActiveProfiles(), new String[] {REQUIRED_PROFILE})) {
             throw new IllegalStateException("bjj-platform.local-sign-in.enabled is true, but the active profiles are "
                     + Arrays.toString(environment.getActiveProfiles()) + ". It needs '" + REQUIRED_PROFILE
-                    + "' as the only active profile. Local sign-in issues organiser tokens to anyone and must never"
+                    + "' as the only active profile. Local sign-in signs anyone in as staff or an athlete and must never"
                     + " run outside local development.");
         }
         if (settings.secret().getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
             throw new IllegalStateException(
                     "bjj-platform.local-sign-in.secret must be at least " + MIN_SECRET_BYTES + " bytes.");
         }
-    }
-
-    /**
-     * Issues an organiser token.
-     *
-     * @param secret the shared signing secret
-     * @param writerScope the scope the workforce mapping turns into the writer authority
-     * @param clock source of the issue time
-     * @return the signed token
-     */
-    public static Issued issue(String secret, String writerScope, Clock clock) {
-        Instant now = clock.instant();
-        Instant expiresAt = now.plus(LIFETIME);
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(ISSUER)
-                .subject(SUBJECT)
-                .issuedAt(now)
-                .expiresAt(expiresAt)
-                .claim("scope", writerScope)
-                .build();
-        return new Issued(sign(secret, claims), expiresAt);
     }
 
     private static String sha256Hex(String value) {
@@ -156,7 +128,7 @@ public final class LocalSignInTokens {
     }
 
     /**
-     * Builds the decoder that validates local tokens: signature, issuer, and expiry against {@code clock}.
+     * Builds the decoder that validates local account tokens: signature, issuer, and expiry against {@code clock}.
      *
      * @param secret the shared signing secret
      * @param clock source of the current time
@@ -171,9 +143,7 @@ public final class LocalSignInTokens {
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 timestamps,
                 new JwtClaimValidator<Object>(
-                        JwtClaimNames.ISS,
-                        issuer -> issuer != null
-                                && (ISSUER.equals(issuer.toString()) || ACCOUNT_ISSUER.equals(issuer.toString())))));
+                        JwtClaimNames.ISS, issuer -> issuer != null && ACCOUNT_ISSUER.equals(issuer.toString()))));
         return decoder;
     }
 

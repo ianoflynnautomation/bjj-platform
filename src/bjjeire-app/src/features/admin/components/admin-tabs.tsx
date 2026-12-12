@@ -4,6 +4,8 @@ import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { AdminTestIds } from '@/constants/adminDataTestIds'
 import { useFeatureFlag } from '@/features/feature-flags'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 import { cn } from '@/lib/cn'
 
 const { tabs } = uiContent.admin
@@ -16,12 +18,16 @@ const inactiveClass = 'text-fg-muted hover:bg-surface-solid hover:text-fg'
 
 /**
  * The admin area's parts (#8005): the overview always, Competitions while BJJ
- * Éire competitions are on, Shop and Dashboard while merch is on, Accounts
- * while either is on. A tab stays marked on the detail pages under it.
+ * Éire competitions are on, Shop and Dashboard while merch is on, Accounts,
+ * Locations and Staff while either is on. Each also needs a role that covers
+ * it (#9103, FR-001a), so a coach sees no Shop tab. A tab stays marked on the
+ * detail pages under it.
  */
 export const AdminTabs = function AdminTabs(): JSX.Element {
   const competitions = useFeatureFlag('Competitions')
   const shop = useFeatureFlag('Merch')
+  const staff = useStaff()
+  const either = competitions || shop
   const items = [
     {
       to: paths.admin.getHref(),
@@ -35,14 +41,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       label: tabs.competitions,
       testId: AdminTestIds.TAB_COMPETITIONS,
       end: false,
-      shown: competitions,
+      shown: competitions && mayUse(staff, 'competitions'),
     },
     {
       to: paths.adminShop.getHref(),
       label: tabs.shop,
       testId: AdminTestIds.TAB_SHOP,
       end: false,
-      shown: shop,
+      shown: shop && mayUse(staff, 'shop'),
     },
     {
       // One account serves both parts, so its tools stay while either is on (#7030, ADR-0019).
@@ -50,7 +56,7 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       label: tabs.accounts,
       testId: AdminTestIds.TAB_ACCOUNTS,
       end: false,
-      shown: competitions || shop,
+      shown: either && mayUse(staff, 'accounts'),
     },
     {
       // Locations serve both parts, so the tab stays while either is on (#9110).
@@ -58,14 +64,22 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       label: tabs.locations,
       testId: AdminTestIds.TAB_LOCATIONS,
       end: false,
-      shown: competitions || shop,
+      shown: either && mayUse(staff, 'locations'),
     },
     {
       to: paths.adminDashboard.getHref(),
       label: tabs.dashboard,
       testId: AdminTestIds.TAB_DASHBOARD,
       end: false,
-      shown: shop,
+      shown: shop && mayUse(staff, 'moneyFigures'),
+    },
+    {
+      // Staff logins serve the whole admin area (spec 007, #9101); owners only.
+      to: paths.adminStaff.getHref(),
+      label: tabs.staff,
+      testId: AdminTestIds.TAB_STAFF,
+      end: false,
+      shown: either && mayUse(staff, 'staff'),
     },
   ].filter(item => item.shown)
 

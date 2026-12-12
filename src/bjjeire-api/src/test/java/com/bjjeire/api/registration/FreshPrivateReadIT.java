@@ -51,7 +51,7 @@ class FreshPrivateReadIT extends RegistrationIntegrationTest {
                         .exchange(
                                 ADMIN + "?status=AWAITING_PAYMENT",
                                 HttpMethod.GET,
-                                jsonEntity("", "integration-test-token"),
+                                jsonEntity("", OWNER_TOKEN),
                                 String.class)
                         .getBody())
                 .doesNotContain(registration.getId());
@@ -66,7 +66,7 @@ class FreshPrivateReadIT extends RegistrationIntegrationTest {
 
     private String adminStatus(String status) throws Exception {
         var response = restTemplate.exchange(
-                ADMIN + "?status=" + status, HttpMethod.GET, jsonEntity("", "integration-test-token"), String.class);
+                ADMIN + "?status=" + status, HttpMethod.GET, jsonEntity("", OWNER_TOKEN), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         return objectMapper.readTree(response.getBody()).at("/data/0/status").asString();
     }

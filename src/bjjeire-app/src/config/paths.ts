@@ -58,6 +58,25 @@ export const paths = {
     label: 'Locations',
     getHref: () => '/admin/locations',
   },
+  /** The owner's staff logins and support access (spec 007, #9101, #9106). */
+  adminStaff: {
+    path: '/admin/staff',
+    label: 'Staff',
+    getHref: () => '/admin/staff',
+  },
+  /** Staff sign-in with a passkey, or a request for an emailed link (spec 007, #9101). */
+  staffSignIn: {
+    path: '/staff/sign-in',
+    label: 'Staff sign-in',
+    getHref: () => '/staff/sign-in',
+  },
+  /** Where an emailed staff link lands: an invitation, a sign-in link or a support link (#9101, #9106). */
+  staffSignInLink: {
+    path: '/staff/sign-in/link',
+    label: 'Signing in',
+    getHref: (token: string) =>
+      `/staff/sign-in/link?token=${encodeURIComponent(token)}`,
+  },
   adminShop: {
     path: '/admin/shop',
     label: 'Manage shop',

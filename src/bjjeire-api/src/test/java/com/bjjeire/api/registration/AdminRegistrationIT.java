@@ -27,7 +27,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** The organiser's sign-up tools (FR-006, FR-007). */
 class AdminRegistrationIT extends RegistrationIntegrationTest {
-    private static final String ADMIN = "integration-test-token";
+    private static final String ADMIN = OWNER_TOKEN;
     private static final String AOIFE = accountToken("aoife");
     private static final String CIARAN = accountToken("ciaran");
 
@@ -99,6 +99,29 @@ class AdminRegistrationIT extends RegistrationIntegrationTest {
         assertThat(aoife.at("/paymentUnconfirmed").asBoolean()).isFalse();
         assertThat(aoife.at("/profileMismatch").asBoolean()).isFalse();
         assertThat(rowFor(rows, "Ciaran Byrne").at("/status").asString()).isEqualTo("AWAITING_PAYMENT");
+    }
+
+    /** A sign-up whose account is gone (deleted, or a guest) still lists, on a page with no linked account at all. */
+    @Test
+    @Tag("#9107")
+    void shouldListAPageOfSignUpsThatNameNoAccount() {
+        Division division = maleWhiteAdult("-76 kg");
+        Competition competition = publishedCompetition("admin-no-account", null, division);
+        saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
+        confirmedSignUp(AOIFE, competition, division);
+        mongoTemplate.updateMulti(
+                org.springframework.data.mongodb.core.query.Query.query(
+                        org.springframework.data.mongodb.core.query.Criteria.where("competitionId")
+                                .is(competition.getId())),
+                new org.springframework.data.mongodb.core.query.Update().unset("accountId"),
+                CompetitionRegistration.class);
+
+        ResponseEntity<String> response = get(competition.getId(), "?page=1&pageSize=20", ADMIN);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        JsonNode row = objectMapper.readTree(response.getBody()).at("/data/0");
+        assertThat(row.at("/displayName").asString()).isEqualTo("Aoife Byrne");
+        assertThat(row.has("email")).isFalse();
     }
 
     /** A dollar fee must not be sent as a bare cent amount the organiser's list then paints as euros (#9113). */

@@ -14,6 +14,8 @@ import { useLocations } from '../hooks/useLocations'
 import { emptyLocationForm, locationFormFrom } from '../utils/location-form'
 import { problemMessage } from '../utils/problem-message'
 import { LocationForm } from './location-form'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 
 const copy = uiContent.organisation
 
@@ -25,6 +27,8 @@ function placeOf(location: LocationDto): string {
 export const LocationsPanel = function LocationsPanel(): JSX.Element {
   const queryClient = useQueryClient()
   const locations = useLocations()
+  // A manager views their locations; only an owner adds, edits or closes one (FR-001a).
+  const manage = mayUse(useStaff(), 'locationsManage')
   const [editing, setEditing] = useState<LocationDto | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -115,37 +119,39 @@ export const LocationsPanel = function LocationsPanel(): JSX.Element {
                   {`${placeOf(location)} · ${location.timeZone} · ${location.currency} · ${copy.states[location.state]}`}
                 </p>
               </div>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setEditing(location)
-                    setError(null)
-                    setNotice(null)
-                    setFormKey(current => current + 1)
-                  }}
-                  data-testid={OrganisationTestIds.EDIT}
-                >
-                  {copy.edit}
-                </Button>
-                {location.state === 'OPEN' && (
+              {manage && (
+                <div className="flex gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={close.isPending}
                     onClick={() => {
+                      setEditing(location)
                       setError(null)
-                      close.mutate(location)
+                      setNotice(null)
+                      setFormKey(current => current + 1)
                     }}
-                    data-testid={OrganisationTestIds.CLOSE}
+                    data-testid={OrganisationTestIds.EDIT}
                   >
-                    {close.isPending ? copy.closing : copy.close}
+                    {copy.edit}
                   </Button>
-                )}
-              </div>
+                  {location.state === 'OPEN' && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={close.isPending}
+                      onClick={() => {
+                        setError(null)
+                        close.mutate(location)
+                      }}
+                      data-testid={OrganisationTestIds.CLOSE}
+                    >
+                      {close.isPending ? copy.closing : copy.close}
+                    </Button>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -157,30 +163,32 @@ export const LocationsPanel = function LocationsPanel(): JSX.Element {
         </p>
       )}
 
-      <LocationForm
-        key={`${editing?.id ?? 'new'}-${formKey}`}
-        initialValues={
-          editing ? locationFormFrom(editing) : emptyLocationForm()
-        }
-        version={editing?.version ?? null}
-        isSaving={saving}
-        error={error}
-        onCreate={command => {
-          setError(null)
-          create.mutate(command)
-        }}
-        onUpdate={command => {
-          if (editing) {
-            setError(null)
-            update.mutate({ id: editing.id, command })
+      {manage && (
+        <LocationForm
+          key={`${editing?.id ?? 'new'}-${formKey}`}
+          initialValues={
+            editing ? locationFormFrom(editing) : emptyLocationForm()
           }
-        }}
-        onCancelEdit={() => {
-          setEditing(null)
-          setError(null)
-          setFormKey(current => current + 1)
-        }}
-      />
+          version={editing?.version ?? null}
+          isSaving={saving}
+          error={error}
+          onCreate={command => {
+            setError(null)
+            create.mutate(command)
+          }}
+          onUpdate={command => {
+            if (editing) {
+              setError(null)
+              update.mutate({ id: editing.id, command })
+            }
+          }}
+          onCancelEdit={() => {
+            setEditing(null)
+            setError(null)
+            setFormKey(current => current + 1)
+          }}
+        />
+      )}
     </div>
   )
 }

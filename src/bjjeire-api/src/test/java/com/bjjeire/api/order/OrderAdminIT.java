@@ -358,7 +358,7 @@ class OrderAdminIT extends OrderIntegrationTest {
                 new Caller(null, HttpStatus.UNAUTHORIZED),
                 new Caller(ACCOUNT_TOKEN, HttpStatus.FORBIDDEN),
                 new Caller(ACCOUNT_TOKEN_WITHOUT_SCOPE, HttpStatus.FORBIDDEN),
-                new Caller(READER_TOKEN, HttpStatus.FORBIDDEN))) {
+                new Caller(COACH_TOKEN, HttpStatus.FORBIDDEN))) {
             for (Call call : List.of(
                     new Call(HttpMethod.GET, "", null),
                     new Call(HttpMethod.GET, "?format=csv", null),

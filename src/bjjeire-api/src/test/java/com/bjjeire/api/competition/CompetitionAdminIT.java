@@ -126,7 +126,7 @@ class CompetitionAdminIT extends MongoIntegrationTest {
                 new Caller(null, HttpStatus.UNAUTHORIZED),
                 new Caller(ACCOUNT_TOKEN, HttpStatus.FORBIDDEN),
                 new Caller(ACCOUNT_TOKEN_WITHOUT_SCOPE, HttpStatus.FORBIDDEN),
-                new Caller(READER_TOKEN, HttpStatus.FORBIDDEN))) {
+                new Caller(FRONT_DESK_TOKEN, HttpStatus.FORBIDDEN))) {
             assertThat(exchange(HttpMethod.POST, ApiRoutes.COMPETITION, create, caller.token())
                             .getStatusCode())
                     .as("create with %s", caller.token())

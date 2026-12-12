@@ -6,10 +6,12 @@ import com.bjjeire.api.audit.AuditRecorder;
 import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
+import com.bjjeire.api.common.StaffAccess;
 import com.bjjeire.api.common.UriService;
 import com.bjjeire.api.order.ShopPaymentGateway.PaymentGatewayException;
 import com.bjjeire.api.order.ShopPaymentGateway.RefundResult;
 import com.bjjeire.api.order.ShopPaymentGateway.ShopRefundRequest;
+import com.bjjeire.api.organisation.LocationGuard;
 import com.bjjeire.api.product.StockLedger;
 import com.bjjeire.api.product.StockLedger.StockLine;
 import com.bjjeire.api.web.ApiProblems;
@@ -57,6 +59,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
     private final AuditRecorder auditRecorder;
     private final UriService uriService;
     private final com.bjjeire.api.config.BjjEireProperties properties;
+    private final LocationGuard locationGuard;
 
     /** The order in the account (FR-015); null for a released order (#7025). */
     private String link(MerchOrder order) {
@@ -75,7 +78,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
         long totalItems = mongoTemplate.count(query, MerchOrder.class);
         query.with(PageRequest.of(paginationRequest.page() - 1, paginationRequest.pageSize(), NEWEST_FIRST));
         List<AdminOrderDto> orders = mongoTemplate.find(query, MerchOrder.class).stream()
-                .map(OrderAdminServiceImpl::toDto)
+                .map(this::view)
                 .toList();
         return PagedResponses.withNavigationLinks(
                 PagedResponses.of(orders, paginationRequest, totalItems), uriService, basePath);
@@ -85,7 +88,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
     public String exportCsv(OrderStatus status, Collection<OrderRefundStatus> refundStatuses) {
         Query query = Query.query(filter(status, refundStatuses)).with(NEWEST_FIRST);
         return OrderCsv.write(mongoTemplate.find(query, MerchOrder.class).stream()
-                .map(OrderAdminServiceImpl::toDto)
+                .map(this::view)
                 .toList());
     }
 
@@ -97,12 +100,55 @@ public class OrderAdminServiceImpl implements OrderAdminService {
     }
 
     /** The list's filter. The overview's counts use the same one, so a count and its list always agree (FR-008). */
-    private static Criteria filter(OrderStatus status, Collection<OrderRefundStatus> refundStatuses) {
+    private Criteria filter(OrderStatus status, Collection<OrderRefundStatus> refundStatuses) {
         Criteria criteria =
                 status == null ? new Criteria() : Criteria.where("status").is(status);
-        return refundStatuses == null || refundStatuses.isEmpty()
-                ? criteria
-                : criteria.and("refund.status").in(refundStatuses);
+        if (refundStatuses != null && !refundStatuses.isEmpty()) {
+            criteria = criteria.and("refund.status").in(refundStatuses);
+        }
+        // A manager or front desk sees only their locations' orders and counts (spec 007 #9102).
+        Criteria reach = locationGuard.reachableCriteria("locationId");
+        return reach == null ? criteria : new Criteria().andOperator(criteria, reach);
+    }
+
+    /**
+     * The order as the caller may see it: front desk gets the delivery name, address and items but no email or phone
+     * (spec 007 FR-001b, #9107). The CSV is written from the same view.
+     */
+    private AdminOrderDto view(MerchOrder order) {
+        AdminOrderDto dto = toDto(order);
+        if (StaffAccess.current().map(StaffAccess::seesPersonalDetails).orElse(true)) {
+            return dto;
+        }
+        DeliveryAddressDto address = dto.address() == null
+                ? null
+                : new DeliveryAddressDto(
+                        dto.address().name(),
+                        dto.address().line1(),
+                        dto.address().line2(),
+                        dto.address().town(),
+                        dto.address().county(),
+                        dto.address().postcode(),
+                        dto.address().country(),
+                        null);
+        return new AdminOrderDto(
+                dto.id(),
+                dto.number(),
+                dto.status(),
+                dto.createdAt(),
+                dto.paidAt(),
+                dto.lines(),
+                dto.itemsCents(),
+                dto.deliveryCents(),
+                dto.totalCents(),
+                dto.currency(),
+                null,
+                address,
+                dto.paymentStatus(),
+                dto.paymentUnconfirmed(),
+                dto.refund(),
+                dto.dispatch(),
+                dto.releasedAt());
     }
 
     // ---- Dispatch -------------------------------------------------------------------------------------------------
@@ -113,8 +159,9 @@ public class OrderAdminServiceImpl implements OrderAdminService {
         if (order == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(order.getLocationId());
         if (order.getStatus() == OrderStatus.DISPATCHED) {
-            return Optional.of(toDto(order));
+            return Optional.of(view(order));
         }
         if (order.getStatus() != OrderStatus.CONFIRMED) {
             throw notConfirmed();
@@ -138,14 +185,14 @@ public class OrderAdminServiceImpl implements OrderAdminService {
             // Another tab dispatched or refunded it a moment ago.
             MerchOrder current = mongoTemplate.findById(id, MerchOrder.class);
             if (current != null && current.getStatus() == OrderStatus.DISPATCHED) {
-                return Optional.of(toDto(current));
+                return Optional.of(view(current));
             }
             throw notConfirmed();
         }
         auditRecorder.record(AuditAction.Update, MerchOrder.ENTITY_NAME, id, 1);
         log.info("Order {} dispatched", id);
         mailSender.send(OrderMails.dispatched(dispatched, link(dispatched)));
-        return Optional.of(toDto(dispatched));
+        return Optional.of(view(dispatched));
     }
 
     private static RuntimeException notConfirmed() {
@@ -161,6 +208,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
         if (order == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(order.getLocationId());
         boolean confirmDispatched = command != null && command.confirmDispatched();
         switch (order.getStatus()) {
             case AWAITING_PAYMENT -> throw neverPaid();

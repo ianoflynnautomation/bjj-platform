@@ -1,0 +1,62 @@
+[
+  {
+    "id": "5eed00000000000000000001",
+    "email": "owner@bjjeire.test",
+    "displayName": "Acceptance Owner",
+    "role": "OWNER",
+    "locationIds": [],
+    "state": "ACTIVE",
+    "securityVersion": 0,
+    "userHandle": null,
+    "ownerGuard": 0,
+    "version": 0,
+    "createdAt": "2026-05-01T09:00:00Z",
+    "createdBy": "SEEDER",
+    "removedAt": null
+  },
+  {
+    "id": "5eed00000000000000000002",
+    "email": "manager@bjjeire.test",
+    "displayName": "Acceptance Manager",
+    "role": "MANAGER",
+    "locationIds": ["bbbbbbbbbbbbbbbbbbbbbbbb"],
+    "state": "ACTIVE",
+    "securityVersion": 0,
+    "userHandle": null,
+    "ownerGuard": 0,
+    "version": 0,
+    "createdAt": "2026-05-01T09:00:00Z",
+    "createdBy": "SEEDER",
+    "removedAt": null
+  },
+  {
+    "id": "5eed00000000000000000003",
+    "email": "front-desk@bjjeire.test",
+    "displayName": "Acceptance Front Desk",
+    "role": "FRONT_DESK",
+    "locationIds": ["bbbbbbbbbbbbbbbbbbbbbbbb"],
+    "state": "ACTIVE",
+    "securityVersion": 0,
+    "userHandle": null,
+    "ownerGuard": 0,
+    "version": 0,
+    "createdAt": "2026-05-01T09:00:00Z",
+    "createdBy": "SEEDER",
+    "removedAt": null
+  },
+  {
+    "id": "5eed00000000000000000004",
+    "email": "coach@bjjeire.test",
+    "displayName": "Acceptance Coach",
+    "role": "COACH",
+    "locationIds": ["cccccccccccccccccccccccc"],
+    "state": "ACTIVE",
+    "securityVersion": 0,
+    "userHandle": null,
+    "ownerGuard": 0,
+    "version": 0,
+    "createdAt": "2026-05-01T09:00:00Z",
+    "createdBy": "SEEDER",
+    "removedAt": null
+  }
+]

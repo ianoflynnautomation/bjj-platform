@@ -211,7 +211,7 @@ class DivisionResultIT extends ResultsIntegrationTest {
         assertThat(recordResult(null, competition.getId(), division.getId(), aoife, null)
                         .getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(recordResult(READER_TOKEN, competition.getId(), division.getId(), aoife, null)
+        assertThat(recordResult(FRONT_DESK_TOKEN, competition.getId(), division.getId(), aoife, null)
                         .getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(clearResult(ACCOUNT_TOKEN, competition.getId(), division.getId())

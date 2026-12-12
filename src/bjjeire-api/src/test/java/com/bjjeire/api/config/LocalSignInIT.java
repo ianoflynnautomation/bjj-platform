@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import java.time.Clock;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -27,7 +28,40 @@ import tools.jackson.databind.ObjectMapper;
 class LocalSignInIT extends MongoIntegrationTest {
     static final String SECRET = "local-development-only-0123456789abcdef";
 
+    private static final Clock FIXED_NOW_CLOCK = Clock.fixed(FIXED_NOW, java.time.ZoneOffset.UTC);
+
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    /** Spec 007 slice 5: local sign-in is a real staff session for the first owner, with the refresh cookie. */
+    @Test
+    @Tag("#9132")
+    void shouldSignInLocallyAsTheFirstOwnerWithARealStaffSession() throws Exception {
+        ResponseEntity<String> response =
+                restTemplate.postForEntity(ApiRoutes.LOCAL_SIGN_IN, jsonEntity("", null), String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        JsonNode body = objectMapper.readTree(response.getBody());
+        assertThat(body.at("/staff/role").asString()).isEqualTo("OWNER");
+        assertThat(body.at("/staff/id").asString()).isEqualTo(OWNER_LOGIN_ID);
+        assertThat(response.getHeaders().getFirst("Set-Cookie")).startsWith("bjj_staff_refresh=");
+    }
+
+    /** Typing a staff email signs in as that login, with that role's limits. */
+    @Test
+    @Tag("#9132")
+    void shouldSignInLocallyAsATypedStaffEmail() throws Exception {
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                ApiRoutes.LOCAL_SIGN_IN, jsonEntity("{ \"email\": \"coach@example.test\" }", null), String.class);
+        String token =
+                objectMapper.readTree(response.getBody()).at("/accessToken").asString();
+
+        assertThat(objectMapper.readTree(response.getBody()).at("/staff/role").asString())
+                .isEqualTo("COACH");
+        assertThat(restTemplate
+                        .postForEntity(ApiRoutes.COMPETITION, jsonEntity(competitionJson(), token), String.class)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+    }
 
     @Test
     void shouldLetALocalOrganiserCreateAndListCompetitions() throws Exception {
@@ -120,8 +154,8 @@ class LocalSignInIT extends MongoIntegrationTest {
 
     @Test
     void shouldRejectALocalTokenSignedWithAnotherSecret() {
-        String forged = LocalSignInTokens.issue(
-                        "someone-elses-secret-0123456789abcdef", "access_as_writer", Clock.systemUTC())
+        String forged = LocalSignInTokens.issueAccount(
+                        "someone-elses-secret-0123456789abcdef", "access_as_account", "a@example.test", FIXED_NOW_CLOCK)
                 .accessToken();
 
         ResponseEntity<String> response =

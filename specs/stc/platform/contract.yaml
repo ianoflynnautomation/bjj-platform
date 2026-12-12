@@ -1,4 +1,4 @@
-# Served surface of the platform overlay (specs/features/platform.md, spec 006).
+# Served surface of the platform overlay (specs/features/platform.md, spec 006, spec 007 slices 4 and 5).
 feature: platform
 routes:
   - path: /api/v1/gym, /api/v1/bjjevent, /api/v1/store, and everything under them
@@ -58,23 +58,23 @@ organisation:
     covers: ["#9110"]
   - path: /api/v1/organisation/admin
     methods: [GET, PUT]
-    auth: writer scope (access_as_writer). Account tokens do not satisfy it
+    auth: staff OWNER (ORGANISATION_MANAGE). Account tokens do not satisfy it
     answer: OrganisationAdminDto (slug, name, logoUrl, faviconUrl, contactEmail, paymentMode, version). PUT changes name, logo, favicon and contact email only. Slug and paymentMode stay. A logo or favicon must be https; that check is 400 before a stale version is 409. A missing version is 400
     covers: ["#9110"]
   - path: /api/v1/organisation/admin/location
     methods: [GET, POST]
-    auth: writer scope
+    auth: GET staff OWNER or MANAGER (LOCATION_VIEW; a manager lists only their locations, #9102); POST OWNER
     query: page (1-based), pageSize (1-100, default 20). A pageSize outside that range is 400
     answer: GET PagedResponse of LocationDto, by name. POST 201 LocationDto and Location /api/v1/organisation/admin/location/{id}. Country, time zone and currency are validated (400 Address.Country, TimeZone, Currency). A duplicate name, ignoring case, is 409 urn:bjjeire:conflict
     covers: ["#9110"]
   - path: /api/v1/organisation/admin/location/{id}
     methods: [PUT]
-    auth: writer scope
+    auth: staff OWNER
     answer: 200 LocationDto. Full resource plus version. A missing version is 400, a stale one is 409, an unknown id is 404. A closed location can be edited and stays closed
     covers: ["#9110"]
   - path: /api/v1/organisation/admin/location/{id}/close
     methods: [POST]
-    auth: writer scope
+    auth: staff OWNER
     request: "{ version }"
     answer: 200 LocationDto with state CLOSED. 409 urn:bjjeire:location-in-use while a competition there is still to come or a paid order is unsent (CONFIRMED). Already closed is 409 urn:bjjeire:conflict. The version is checked first
     covers: ["#9112"]
@@ -92,3 +92,94 @@ pointers:
   ui_strings_file: src/bjjeire-app/src/config/content/directory-closed.ts
   test_ids: src/bjjeire-app/src/constants/directoryClosedDataTestIds.ts
   adr: docs/adr/0020-retire-the-irish-directory.md
+staff:
+  # Spec 007 slice 5, ADR-0024. Staff tokens: ES256, iss = bjj-platform.organisation.public-url, aud bjjeire-staff, 15
+  # minutes. A Microsoft work token, and the retired local organiser issuer, are 401 on every route (#9132).
+  # A request applies the login's current role and locations, read through a 30-second per-copy cache (#9105).
+  refresh_cookie: bjj_staff_refresh; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/staff/session; a 12-hour sign-in, rotated on every refresh, and a reused value ends the sign-in
+  authorization:
+    role_refusal: 403 urn:bjjeire:forbidden with reason "role" (#9103)
+    location_refusal: 403 urn:bjjeire:forbidden with reason "location", from the feature service once the record is found (#9102)
+    unnamed_routes: staff OWNER only
+    permissions: common.StaffPermission is the table (FR-001a); SecurityConfig maps each admin route family to one
+    personal_details: coach and front desk get no email, phone or dateOfBirth on AdminRegistrationDto or its CSV; front desk gets AdminOrderDto with no email and no address.phone, the delivery name, address and items kept (#9107)
+    covers: ["#9102", "#9103", "#9107"]
+  routes:
+    - path: /api/v1/staff/session/link
+      methods: [POST]
+      auth: public
+      request: "{ email }"
+      answer: 202 always. An ACTIVE login is mailed a sign-in link that works once within 15 minutes
+      covers: ["#9101"]
+    - path: /api/v1/staff/session/link/redeem
+      methods: [POST]
+      auth: public
+      request: "{ token }"
+      answer: 200 StaffSessionDto { accessToken, expiresAt, staff StaffMeDto } and the refresh cookie. An invitation makes the login ACTIVE. A support link starts a support session. Unknown, used or expired is 401
+      covers: ["#9101", "#9106"]
+    - path: /api/v1/staff/session/passkey/options
+      methods: [POST]
+      auth: public
+      answer: 200 PasskeyOptionsDto { ceremonyId, publicKey } (WebAuthn request options, JSON form; relying party id the public URL's host). Answer within 5 minutes
+      covers: ["#9101"]
+    - path: /api/v1/staff/session/passkey
+      methods: [POST]
+      auth: public
+      request: "{ ceremonyId, credential }"
+      answer: 200 StaffSessionDto and the refresh cookie. A ceremony that is unknown, used or expired, an answer from another origin, an unknown passkey, or a login that is not ACTIVE is 401
+      covers: ["#9101"]
+    - path: /api/v1/staff/session/refresh
+      methods: [POST]
+      auth: the refresh cookie
+      answer: 200 StaffSessionDto and a new cookie. No cookie, a used one (the sign-in then ends), a removed login or an ended grant is 401
+      covers: ["#9101", "#9105", "#9106"]
+    - path: /api/v1/staff/session
+      methods: [DELETE]
+      auth: the refresh cookie, if any
+      answer: 204 and the cookie cleared (Max-Age=0)
+      covers: ["#9101"]
+    - path: /api/v1/staff/me
+      methods: [GET]
+      auth: any staff token
+      answer: 200 StaffMeDto { id, email, displayName, role, locationIds (empty for an owner or support), support, supportEndsAt, passkeys }
+      covers: ["#9101", "#9105"]
+    - path: /api/v1/staff/me/passkey/options, /api/v1/staff/me/passkey, /api/v1/staff/me/passkey/{id}
+      methods: [POST, POST, DELETE]
+      auth: a staff login's token; 403 under support access
+      answer: registration options; 201 StaffPasskeyDto, or 400 when the answer does not verify; 204, or 404 for another login's passkey
+      covers: ["#9101"]
+    - path: /api/v1/staff/admin/login
+      methods: [GET, POST]
+      auth: staff OWNER; under support access GET only (POST 403 reason role)
+      answer: GET PagedResponse of StaffLoginDto, INVITED and ACTIVE by name. POST { email, displayName, role, locationIds } 201 INVITED, mails a link that works once within 7 days. A non-owner needs at least one open location (400 LocationIds, 409 location-closed, 404 unknown). An email already INVITED or ACTIVE is 409; a REMOVED one is invited again
+      covers: ["#9101"]
+    - path: /api/v1/staff/admin/login/{id}
+      methods: [PUT, DELETE]
+      auth: staff OWNER; 403 under support access
+      answer: PUT { displayName, role, locationIds, version } 200; stale version 409. DELETE 204, ends the login's sessions. Demoting or removing the only ACTIVE owner is 409 urn:bjjeire:last-owner, also when two owners demote each other at once
+      covers: ["#9104", "#9105"]
+    - path: /api/v1/staff/admin/login/{id}/invite, /api/v1/staff/admin/login/{id}/passkey/{passkeyId}
+      methods: [POST, DELETE]
+      auth: staff OWNER; 403 under support access
+      answer: a new invitation for an INVITED login (older ones stop working; 409 once ACTIVE); remove a lost device's passkey 204
+      covers: ["#9101"]
+    - path: /api/v1/staff/admin/support-grant
+      methods: [GET, POST]
+      auth: staff OWNER's own login; 403 under support access
+      answer: GET PagedResponse of SupportGrantDto, newest first. POST { operatorEmail, reason, hours 1-8 } 201 and a support link mailed. The operator then acts as an owner, except support grants and staff-login changes, until endsAt
+      covers: ["#9106"]
+    - path: /api/v1/staff/admin/support-grant/{id}/end, /api/v1/staff/admin/support-grant/{id}/action
+      methods: [POST, GET]
+      auth: staff OWNER's own login
+      answer: end now 200 (409 when already ended; the operator's next call is 401); every request made under the grant (action SupportRequest, entity type method and path) and every write, oldest first
+      covers: ["#9106"]
+    - path: /api/v1/local-sign-in
+      methods: [POST]
+      auth: public, only with bjj-platform.local-sign-in.enabled under the local profile alone (ADR-0014); hidden from OpenAPI
+      request: "{ email } or no body (the first owner)"
+      answer: 200 StaffSessionDto and the refresh cookie, as a passkey sign-in gives
+      covers: ["#9132"]
+  bootstrap:
+    setting: bjj-platform.bootstrap.owner-email (BJJPLATFORM_BOOTSTRAP_OWNEREMAIL)
+    answer: at start, with no INVITED or ACTIVE owner, that email is invited as OWNER and mailed once
+    covers: ["#9132"]

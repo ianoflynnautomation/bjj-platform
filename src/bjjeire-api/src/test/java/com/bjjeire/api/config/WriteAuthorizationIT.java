@@ -39,7 +39,7 @@ class WriteAuthorizationIT extends MongoIntegrationTest {
     @Test
     void shouldRejectCreateWhenTokenLacksWriterScope() {
         ResponseEntity<String> response =
-                restTemplate.postForEntity(CREATE, jsonEntity("{}", "reader-token-without-writer-scope"), String.class);
+                restTemplate.postForEntity(CREATE, jsonEntity("{}", COACH_TOKEN), String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(response.getBody()).contains("urn:bjjeire:forbidden");

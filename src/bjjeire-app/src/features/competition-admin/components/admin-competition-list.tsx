@@ -11,6 +11,8 @@ import { CompetitionAdminTestIds } from '@/constants/competitionDataTestIds'
 import { formatDate } from '@/utils/date-utils'
 import { ADMIN_COMPETITIONS_KEY } from '../api/query-keys'
 import { getAdminCompetitions } from '../api/competition-admin-api'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 
 const { list } = uiContent.competitionAdmin
 const { statuses } = uiContent.competition
@@ -31,6 +33,10 @@ export const AdminCompetitionList =
     // ?open=true, from the overview's count, lists exactly the competitions open for sign-up (#8003).
     const [searchParams] = useSearchParams()
     const openOnly = searchParams.get('open') === 'true'
+    // A coach opens a competition to view it and record results; only owner and manager edit it.
+    const linkLabel = mayUse(useStaff(), 'competitionsManage')
+      ? list.editLink
+      : list.openLink
     const { data, isLoading, error, refetch } = useQuery({
       queryKey: openOnly
         ? [...ADMIN_COMPETITIONS_KEY, 'open']
@@ -95,10 +101,10 @@ export const AdminCompetitionList =
                 />
                 <Link
                   to={paths.adminCompetition.getHref(competition.id)}
-                  aria-label={`${list.editLink}: ${competition.name}`}
+                  aria-label={`${linkLabel}: ${competition.name}`}
                   className={linkClass}
                 >
-                  {list.editLink}
+                  {linkLabel}
                 </Link>
               </div>
             </li>

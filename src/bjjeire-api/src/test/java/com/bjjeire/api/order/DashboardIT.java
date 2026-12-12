@@ -170,7 +170,7 @@ class DashboardIT extends OrderIntegrationTest {
                 new Caller(null, HttpStatus.UNAUTHORIZED),
                 new Caller(ACCOUNT_TOKEN, HttpStatus.FORBIDDEN),
                 new Caller(ACCOUNT_TOKEN_WITHOUT_SCOPE, HttpStatus.FORBIDDEN),
-                new Caller(READER_TOKEN, HttpStatus.FORBIDDEN))) {
+                new Caller(COACH_TOKEN, HttpStatus.FORBIDDEN))) {
             HttpStatus got = HttpStatus.valueOf(admin(HttpMethod.GET, "/dashboard?period=TODAY", null, caller.token())
                     .getStatusCode()
                     .value());

@@ -13,9 +13,23 @@ import { ShopAdminTabs } from '@/features/merch-admin/components/shop-admin-tabs
 import { ProductForm } from '@/features/merch-admin/components/product-form'
 import { problemMessage } from '@/features/merch-admin/utils/problem-message'
 import { emptyProductForm } from '@/features/merch-admin/utils/product-form'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 const copy = uiContent.merchAdmin
+
+/** Front desk views and dispatches orders, and nothing else in the shop (FR-001a, #9103). */
+const OrdersOnly = function OrdersOnly(): JSX.Element {
+  return (
+    <div className="space-y-8">
+      <h1 className="display-expanded text-3xl font-bold text-fg">
+        {uiContent.admin.tabs.shop}
+      </h1>
+      <AdminOrderList />
+    </div>
+  )
+}
 
 const AdminShop = function AdminShop(): JSX.Element {
   const navigate = useNavigate()
@@ -69,12 +83,17 @@ const AdminShop = function AdminShop(): JSX.Element {
   )
 }
 
+const ShopForRole = function ShopForRole(): JSX.Element {
+  const staff = useStaff()
+  return mayUse(staff, 'shopManage') ? <AdminShop /> : <OrdersOnly />
+}
+
 /** The organiser's shop admin: products (User Story 4), orders (User Story 5) and the delivery fee. The dashboard is the admin area's own tab (AdminDashboardPage). */
 export default function AdminShopPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <AdminFrame signInMessage={copy.signInMessage}>
-      <AdminShop />
+    <AdminFrame signInMessage={copy.signInMessage} area="shop">
+      <ShopForRole />
     </AdminFrame>
   )
 }

@@ -101,5 +101,8 @@ public final class ProblemTypes {
     /** A basket whose products belong to more than one location (#9050). */
     public static final URI LOCATIONS_DIFFER = URI.create("urn:bjjeire:locations-differ");
 
+    /** Demoting or removing the organisation's only active owner (spec 007 FR-002, #9104). */
+    public static final URI LAST_OWNER = URI.create("urn:bjjeire:last-owner");
+
     private ProblemTypes() {}
 }

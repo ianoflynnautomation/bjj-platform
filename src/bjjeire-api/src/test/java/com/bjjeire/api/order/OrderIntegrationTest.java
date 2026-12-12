@@ -313,7 +313,7 @@ abstract class OrderIntegrationTest extends MongoIntegrationTest {
     // ---- Organiser ------------------------------------------------------------------------------------------------
 
     static final String ADMIN = ApiRoutes.ORDER + "/admin";
-    static final String ORGANISER_TOKEN = "integration-test-token";
+    static final String ORGANISER_TOKEN = OWNER_TOKEN;
 
     /** Places a one-line order and pays it; returns the confirmed order. */
     protected MerchOrder confirmedOrder(String email, Product product, SizeId sizeId, int quantity) {

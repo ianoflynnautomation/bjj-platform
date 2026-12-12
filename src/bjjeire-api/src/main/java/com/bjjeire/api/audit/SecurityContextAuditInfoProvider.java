@@ -1,5 +1,6 @@
 package com.bjjeire.api.audit;
 
+import com.bjjeire.api.common.StaffAccess;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;
 import java.time.Clock;
@@ -39,6 +40,16 @@ public class SecurityContextAuditInfoProvider implements AuditInfoProvider {
         }
 
         return "system";
+    }
+
+    @Override
+    public String staffLoginId() {
+        return StaffAccess.current().map(StaffAccess::staffLoginId).orElse(null);
+    }
+
+    @Override
+    public String supportGrantId() {
+        return StaffAccess.current().map(StaffAccess::supportGrantId).orElse(null);
     }
 
     @Override

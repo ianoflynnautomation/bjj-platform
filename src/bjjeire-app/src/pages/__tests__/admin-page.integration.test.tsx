@@ -34,7 +34,8 @@ import { server } from '@/testing/msw/server'
 import { http, HttpResponse } from 'msw'
 import { API_ROUTES } from '@/config/api-routes'
 import { testApiUrl } from '@/testing/seed-helpers'
-import { ORGANISER_SIGNED_OUT_KEY } from '@/lib/admin-auth'
+import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
+import { seedPasskeySignIn, signInAsStaff } from '@/testing/staff-session'
 import {
   createAdminProduct,
   createPaginatedProducts,
@@ -44,17 +45,8 @@ import {
   createCompetitionAdminSummary,
 } from '@/testing/factories/registration.factory'
 
-const { mockMsal, mockAccountMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-    ssoSilent: vi.fn<() => Promise<object>>(),
-    logoutPopup: vi.fn<() => Promise<void>>(),
-  },
+const { mockGetPasskey, mockAccountMsal } = vi.hoisted(() => ({
+  mockGetPasskey: vi.fn<() => Promise<Record<string, unknown>>>(),
   mockAccountMsal: {
     initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
     getAllAccounts: vi.fn<() => object[]>(() => []),
@@ -64,9 +56,11 @@ const { mockMsal, mockAccountMsal } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
+// jsdom has no WebAuthn: the device's answer is faked; the API's check is the IT's (#9101).
+vi.mock('@/lib/webauthn', () => ({
+  passkeysSupported: (): boolean => true,
+  getPasskey: mockGetPasskey,
+  createPasskey: vi.fn(),
 }))
 
 vi.mock('@/lib/account-msal-config', () => ({
@@ -76,19 +70,14 @@ vi.mock('@/lib/account-msal-config', () => ({
 
 const copy = uiContent.admin
 const { counts } = copy.overview
-const SIGN_IN_HEADING = uiContent.competitionAdmin.signIn.heading
-const ORGANISER = [{ username: 'owner@bjjeire.test' }]
-
+const SIGN_IN_HEADING = uiContent.staff.signIn.heading
 function signedIn(): void {
-  mockMsal.getAllAccounts.mockReturnValue(ORGANISER)
+  signInAsStaff()
 }
 
-/** The page was reloaded, but Entra still holds the organiser's session. */
-function stillSignedInToMicrosoft(): void {
-  mockMsal.ssoSilent.mockImplementation(() => {
-    signedIn()
-    return Promise.resolve({})
-  })
+/** The page was reloaded: the access token is gone, but the refresh cookie still holds the sign-in. */
+function stillSignedIn(): void {
+  signInAsStaff()
 }
 
 function countCard(label: string): HTMLElement {
@@ -106,19 +95,10 @@ async function overview(): Promise<HTMLElement> {
 }
 
 beforeEach(() => {
-  localStorage.removeItem(ORGANISER_SIGNED_OUT_KEY)
-  mockMsal.getAllAccounts.mockReturnValue([])
-  // A fresh page with no Microsoft session to find: Entra answers login_required.
-  mockMsal.ssoSilent.mockRejectedValue(new Error('login_required'))
   mockAccountMsal.getAllAccounts.mockReturnValue([])
-  mockMsal.loginPopup.mockImplementation(() => {
-    signedIn()
-    return Promise.resolve({})
-  })
-  mockMsal.logoutPopup.mockImplementation(() => {
-    mockMsal.getAllAccounts.mockReturnValue([])
-    return Promise.resolve()
-  })
+  // A fresh page with no refresh cookie; a passkey on this device signs in.
+  mockGetPasskey.mockResolvedValue({ id: 'credential-1' })
+  seedPasskeySignIn()
 })
 
 afterEach(() => {
@@ -151,7 +131,7 @@ describe('AdminPage: one admin area', () => {
     await user.click(
       await screen.findByRole(
         'button',
-        { name: uiContent.competitionAdmin.signIn.button },
+        { name: uiContent.staff.signIn.passkey },
         LAZY_PAGE
       )
     )
@@ -169,15 +149,16 @@ describe('AdminPage: one admin area', () => {
       copy.tabs.accounts,
       copy.tabs.locations,
       copy.tabs.dashboard,
+      copy.tabs.staff,
     ])
     expect(
       within(tabs).getByRole('link', { name: copy.tabs.overview })
     ).toHaveAttribute('aria-current', 'page')
-    expect(mockMsal.loginPopup).toHaveBeenCalledTimes(1)
+    expect(mockGetPasskey).toHaveBeenCalledTimes(1)
     await waitFor(() => expect(shop.authorization).toHaveLength(1))
     await waitFor(() => expect(competitions.authorization).toHaveLength(1))
-    expect(shop.authorization[0]).toBe('Bearer organiser-token')
-    expect(competitions.authorization[0]).toBe('Bearer organiser-token')
+    expect(shop.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
+    expect(competitions.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
   })
 })
 
@@ -497,7 +478,7 @@ describe('AdminPage: one sign-in for every tab', () => {
     await user.click(
       await screen.findByRole(
         'button',
-        { name: uiContent.competitionAdmin.signIn.button },
+        { name: uiContent.staff.signIn.passkey },
         LAZY_PAGE
       )
     )
@@ -522,7 +503,7 @@ describe('AdminPage: one sign-in for every tab', () => {
     await user.click(screen.getByRole('link', { name: copy.tabs.overview }))
     await overview()
 
-    expect(mockMsal.loginPopup).toHaveBeenCalledTimes(1)
+    expect(mockGetPasskey).toHaveBeenCalledTimes(1)
     expect(
       screen.queryByRole('heading', { name: SIGN_IN_HEADING })
     ).not.toBeInTheDocument()
@@ -547,19 +528,19 @@ describe('AdminPage: one sign-in for every tab', () => {
       expect(
         screen.queryByRole('heading', { name: SIGN_IN_HEADING })
       ).not.toBeInTheDocument()
-      expect(mockMsal.loginPopup).not.toHaveBeenCalled()
+      expect(mockGetPasskey).not.toHaveBeenCalled()
     }
   )
 
-  // #8004: tokens stay in memory, so a bookmark is a fresh page; Entra's own session signs it in silently.
+  // #8004: tokens stay in memory, so a bookmark is a fresh page; the refresh cookie continues the sign-in.
   it.each([
     paths.admin.path,
     paths.adminCompetitions.path,
     paths.adminShop.path,
   ])(
-    'given the organiser is still signed in to Microsoft, when a bookmark to %s opens a fresh page, then it opens without the sign-in',
+    'given the refresh cookie still holds the staff sign-in, when a bookmark to %s opens a fresh page, then it opens without the sign-in',
     async route => {
-      stillSignedInToMicrosoft()
+      stillSignedIn()
 
       renderAdminRoute(route)
 
@@ -569,10 +550,7 @@ describe('AdminPage: one sign-in for every tab', () => {
       expect(
         screen.queryByRole('heading', { name: SIGN_IN_HEADING })
       ).not.toBeInTheDocument()
-      expect(mockMsal.ssoSilent).toHaveBeenCalledWith({
-        scopes: ['access_as_writer'],
-      })
-      expect(mockMsal.loginPopup).not.toHaveBeenCalled()
+      expect(mockGetPasskey).not.toHaveBeenCalled()
     }
   )
 
@@ -604,9 +582,9 @@ describe('AdminPage: one sign-in for every tab', () => {
       },
     },
   ])(
-    'given the organiser is still signed in to Microsoft, when a bookmark to a $page detail page opens a fresh page, then it opens under its tab without the sign-in',
+    'given the refresh cookie still holds the staff sign-in, when a bookmark to a $page detail page opens a fresh page, then it opens under its tab without the sign-in',
     async ({ route, tab, name, seed }) => {
-      stillSignedInToMicrosoft()
+      stillSignedIn()
       seed()
 
       renderAdminRoute(route)
@@ -621,18 +599,18 @@ describe('AdminPage: one sign-in for every tab', () => {
       expect(
         screen.queryByRole('heading', { name: SIGN_IN_HEADING })
       ).not.toBeInTheDocument()
-      expect(mockMsal.loginPopup).not.toHaveBeenCalled()
+      expect(mockGetPasskey).not.toHaveBeenCalled()
     }
   )
 
   // #8004
-  it('given the browser cannot confirm a Microsoft session silently, when a bookmark to the shop tab opens, then it asks for the sign-in and one sign-in opens it', async () => {
+  it('given the browser holds no staff sign-in, when a bookmark to the shop tab opens, then it asks for the sign-in and one sign-in opens it', async () => {
     const { user } = renderAdminRoute(paths.adminShop.path)
 
     await user.click(
       await screen.findByRole(
         'button',
-        { name: uiContent.competitionAdmin.signIn.button },
+        { name: uiContent.staff.signIn.passkey },
         LAZY_PAGE
       )
     )
@@ -644,8 +622,7 @@ describe('AdminPage: one sign-in for every tab', () => {
         LAZY_PAGE
       )
     ).toBeInTheDocument()
-    expect(mockMsal.ssoSilent).toHaveBeenCalledTimes(1)
-    expect(mockMsal.loginPopup).toHaveBeenCalledTimes(1)
+    expect(mockGetPasskey).toHaveBeenCalledTimes(1)
   })
 
   // #8004
@@ -659,7 +636,6 @@ describe('AdminPage: one sign-in for every tab', () => {
     expect(
       await screen.findByRole('heading', { name: SIGN_IN_HEADING })
     ).toBeInTheDocument()
-    expect(mockMsal.logoutPopup).toHaveBeenCalledTimes(1)
     expect(screen.queryByTestId(AdminTestIds.OVERVIEW)).not.toBeInTheDocument()
   })
 
@@ -668,7 +644,7 @@ describe('AdminPage: one sign-in for every tab', () => {
     'given the organiser signed out, when %s opens, then it asks for the sign-in again and does not sign them back in silently',
     async route => {
       signedIn()
-      stillSignedInToMicrosoft()
+      stillSignedIn()
       const { user } = renderAdminRoute(paths.admin.path)
       await overview()
       await user.click(screen.getByRole('button', { name: copy.signOut }))
@@ -681,14 +657,13 @@ describe('AdminPage: one sign-in for every tab', () => {
           screen.getAllByRole('heading', { name: SIGN_IN_HEADING })
         ).toHaveLength(2)
       )
-      expect(mockMsal.ssoSilent).not.toHaveBeenCalled()
     }
   )
 
-  // #8004: a new browser tab shares no sessionStorage and no MSAL memory, only the browser's storage.
-  it('given the organiser signed out, when they open the admin area in a new browser tab while Microsoft still holds their session, then it asks for the sign-in and does not sign them back in', async () => {
+  // #8004: a new browser tab shares no memory, only the cookie the sign-out ended.
+  it('given the organiser signed out, when they open the admin area in a new browser tab, then it asks for the sign-in and does not sign them back in', async () => {
     signedIn()
-    stillSignedInToMicrosoft()
+    stillSignedIn()
     const { user, unmount } = renderAdminRoute(paths.admin.path)
     await overview()
     await user.click(screen.getByRole('button', { name: copy.signOut }))
@@ -701,13 +676,16 @@ describe('AdminPage: one sign-in for every tab', () => {
     expect(
       await screen.findByRole('heading', { name: SIGN_IN_HEADING }, LAZY_PAGE)
     ).toBeInTheDocument()
-    expect(mockMsal.ssoSilent).not.toHaveBeenCalled()
   })
 
   // #8004
   it('given the sign-out fails while the organiser is still signed in, when they sign out, then the area stays open, says so, and lets them try again', async () => {
     signedIn()
-    mockMsal.logoutPopup.mockRejectedValue(new Error('popup_window_error'))
+    server.use(
+      http.delete(testApiUrl(API_ROUTES.staffSession), () =>
+        HttpResponse.json(null, { status: 503 })
+      )
+    )
     const { user } = renderAdminRoute(paths.admin.path)
     await overview()
 
@@ -718,25 +696,6 @@ describe('AdminPage: one sign-in for every tab', () => {
     )
     expect(screen.getByRole('button', { name: copy.signOut })).toBeEnabled()
     expect(screen.getByTestId(AdminTestIds.OVERVIEW)).toBeInTheDocument()
-  })
-
-  // #8004
-  it('given the Microsoft sign-out does not finish, when the organiser signs out, then the admin area asks for the sign-in and says Microsoft did not confirm the sign-out', async () => {
-    signedIn()
-    mockMsal.logoutPopup.mockImplementation(() => {
-      mockMsal.getAllAccounts.mockReturnValue([])
-      return Promise.reject(new Error('user_cancelled'))
-    })
-    const { user } = renderAdminRoute(paths.admin.path)
-    await overview()
-
-    await user.click(screen.getByRole('button', { name: copy.signOut }))
-
-    expect(
-      await screen.findByRole('heading', { name: SIGN_IN_HEADING })
-    ).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent(copy.signOutIncomplete)
-    expect(screen.queryByTestId(AdminTestIds.OVERVIEW)).not.toBeInTheDocument()
   })
 })
 
@@ -758,6 +717,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.accounts,
         copy.tabs.locations,
         copy.tabs.dashboard,
+        copy.tabs.staff,
       ],
     },
     {
@@ -767,6 +727,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.competitions,
         copy.tabs.accounts,
         copy.tabs.locations,
+        copy.tabs.staff,
       ],
     },
     {
@@ -777,6 +738,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.accounts,
         copy.tabs.locations,
         copy.tabs.dashboard,
+        copy.tabs.staff,
       ],
     },
   ])(

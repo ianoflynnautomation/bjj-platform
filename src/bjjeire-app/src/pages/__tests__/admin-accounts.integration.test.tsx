@@ -1,5 +1,7 @@
+import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
+import { signInAsStaff } from '@/testing/staff-session'
 import { screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { uiContent } from '@/config/ui-content'
 import { AccountAdminTestIds } from '@/constants/accountDataTestIds'
 import {
@@ -14,30 +16,10 @@ import {
   createCompetitorDetails,
 } from '@/testing/factories/account.factory'
 
-const { mockMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-    ssoSilent: vi.fn<() => Promise<object>>(() =>
-      Promise.reject(new Error('no session'))
-    ),
-    logoutPopup: vi.fn<() => Promise<void>>(),
-  },
-}))
-
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
-
 const copy = uiContent.accountAdmin
 
 function signedIn(): void {
-  mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
+  signInAsStaff()
 }
 
 async function search(
@@ -49,10 +31,6 @@ async function search(
   await user.type(input, email)
   await user.click(screen.getByRole('button', { name: copy.search.submit }))
 }
-
-beforeEach(() => {
-  mockMsal.getAllAccounts.mockReturnValue([])
-})
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -67,7 +45,7 @@ describe('AdminAccountsPage', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: uiContent.competitionAdmin.signIn.heading,
+        name: uiContent.staff.signIn.heading,
       })
     ).toBeInTheDocument()
     expect(screen.queryByLabelText(copy.search.label)).not.toBeInTheDocument()
@@ -98,7 +76,7 @@ describe('AdminAccountsPage', () => {
 
     const shown = await screen.findByTestId(AccountAdminTestIds.ACCOUNT)
     expect(lookup.calls).toEqual(['aoife@example.test'])
-    expect(lookup.authorization[0]).toBe('Bearer organiser-token')
+    expect(lookup.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
     expect(within(shown).getByText('aoife@example.test')).toBeInTheDocument()
     expect(within(shown).getByText('Aoife Byrne')).toBeInTheDocument()
     expect(
@@ -215,7 +193,7 @@ describe('AdminAccountsPage', () => {
       await screen.findByTestId(AccountAdminTestIds.DELETED)
     ).toHaveTextContent(copy.delete.deleted)
     expect(remove.calls).toEqual([account.id])
-    expect(remove.authorization[0]).toBe('Bearer organiser-token')
+    expect(remove.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
     expect(
       screen.queryByTestId(AccountAdminTestIds.ACCOUNT)
     ).not.toBeInTheDocument()

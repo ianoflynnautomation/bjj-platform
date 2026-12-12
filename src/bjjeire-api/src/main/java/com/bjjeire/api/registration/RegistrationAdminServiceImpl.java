@@ -9,11 +9,13 @@ import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
+import com.bjjeire.api.common.StaffAccess;
 import com.bjjeire.api.common.UriService;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.competition.CompetitionDto;
 import com.bjjeire.api.competition.CompetitionService;
 import com.bjjeire.api.competition.DivisionDto;
+import com.bjjeire.api.organisation.LocationGuard;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.util.List;
@@ -46,6 +48,7 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
     private final AuditRecorder auditRecorder;
     private final ApiCache cache;
     private final UriService uriService;
+    private final LocationGuard locationGuard;
 
     @Override
     public PagedResponse<AdminRegistrationDto> list(String competitionId, PaginationRequest paginationRequest) {
@@ -60,7 +63,7 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
     @Override
     public PagedResponse<AdminRegistrationDto> listAll(
             RegistrationStatus status, PaginationRequest paginationRequest, String basePath) {
-        Query query = byStatus(status);
+        Query query = withinReach(byStatus(status));
         long total = mongoTemplate.count(query, CompetitionRegistration.class);
         query.with(PageRequest.of(paginationRequest.page() - 1, paginationRequest.pageSize(), OLDEST_FIRST));
         List<CompetitionRegistration> registrations = mongoTemplate.find(query, CompetitionRegistration.class);
@@ -75,7 +78,7 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
                 .map(registration -> row(
                         competitions.get(registration.getCompetitionId()),
                         registration,
-                        contacts.get(registration.getAccountId())))
+                        contactOf(contacts, registration)))
                 .toList();
         return PagedResponses.withNavigationLinks(
                 PagedResponses.of(rows, paginationRequest, total), uriService, basePath);
@@ -83,7 +86,14 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
 
     @Override
     public long countAwaitingPayment() {
-        return mongoTemplate.count(byStatus(RegistrationStatus.AWAITING_PAYMENT), CompetitionRegistration.class);
+        return mongoTemplate.count(
+                withinReach(byStatus(RegistrationStatus.AWAITING_PAYMENT)), CompetitionRegistration.class);
+    }
+
+    /** Narrows a list across competitions to the staff member's locations (spec 007 #9102). */
+    private Query withinReach(Query query) {
+        Criteria reach = locationGuard.reachableCriteria("locationId");
+        return reach == null ? query : query.addCriteria(reach);
     }
 
     /** The cross-competition list's filter; the overview's count uses the same one (FR-008). */
@@ -169,15 +179,36 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
     private List<AdminRegistrationDto> rows(CompetitionDto competition, List<CompetitionRegistration> registrations) {
         Map<String, CompetitorContact> contacts = contacts(registrations);
         return registrations.stream()
-                .map(registration -> row(competition, registration, contacts.get(registration.getAccountId())))
+                .map(registration -> row(competition, registration, contactOf(contacts, registration)))
                 .toList();
     }
 
+    /**
+     * The competitors' contact details, or none at all for a coach or front desk: they see a sign-up's name, division,
+     * academy and team only (spec 007 FR-001b, #9107). The same rows feed the CSV, so the export follows.
+     */
     private Map<String, CompetitorContact> contacts(List<CompetitionRegistration> registrations) {
+        if (!StaffAccess.current().map(StaffAccess::seesPersonalDetails).orElse(true)) {
+            return accountService
+                    .findContacts(registrations.stream()
+                            .map(CompetitionRegistration::getAccountId)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toSet()))
+                    .entrySet()
+                    .stream()
+                    .collect(Collectors.toMap(
+                            Map.Entry::getKey, entry -> entry.getValue().withoutPersonalDetails()));
+        }
         return accountService.findContacts(registrations.stream()
                 .map(CompetitionRegistration::getAccountId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
+    }
+
+    /** Null for a sign-up with no account (deleted, or never linked); {@code Map.of()} refuses a null key. */
+    private static CompetitorContact contactOf(
+            Map<String, CompetitorContact> contacts, CompetitionRegistration registration) {
+        return registration.getAccountId() == null ? null : contacts.get(registration.getAccountId());
     }
 
     /** Null when the competition is gone. */

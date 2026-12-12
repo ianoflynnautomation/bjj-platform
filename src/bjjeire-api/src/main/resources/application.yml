@@ -22,14 +22,6 @@ spring:
   jackson:
     property-naming-strategy: LOWER_CAMEL_CASE
     default-property-inclusion: non_null
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: ${ENTRA_ISSUER_URI:https://login.microsoftonline.com/REPLACE_WITH_YOUR_TENANT_ID/v2.0}
-          audiences:
-            - ${ENTRA_AUDIENCE:api://REPLACE_WITH_YOUR_CLIENT_ID}
-            - ${ENTRA_AUDIENCE_URI:${ENTRA_AUDIENCE:api://REPLACE_WITH_YOUR_CLIENT_ID}}
 
 server:
   port: ${SERVER_PORT:${PORT:8080}}
@@ -65,8 +57,11 @@ bjj-platform:
   # /metrics is served only on this port, never on server.port, which the public route reaches (MetricsPortConfig).
   metrics:
     port: ${METRICS_PORT:9464}
-  auth:
-    writer-scope: ${BJJPLATFORM_AUTH_WRITERSCOPE:access_as_writer}
+  # Staff sign-in (spec 007 slice 5, ADR-0024). The organisation issues its own staff tokens: the issuer is
+  # organisation.public-url, and this private EC P-256 JWK signs them. Required outside the 'local' profile, which
+  # generates a key per start when it is blank.
+  staff:
+    signing-key: ${BJJPLATFORM_STAFF_SIGNINGKEY:}
   # BJJ Éire competition registration (specs/001-tournament-registration, ADR-0012, ADR-0013). The all-zero
   # tenant and the REPLACE_ME keys are placeholders. account-auth is read by SecurityConfig;
   # stripe, mail and registration by the registration package.
@@ -109,7 +104,9 @@ bjj-platform:
     mail-sender-name: ${BJJPLATFORM_ORGANISATION_MAILSENDERNAME:}
     contact-email: ${BJJPLATFORM_ORGANISATION_CONTACTEMAIL:}
   # The first location, created when the organisation has none (spec 007 slice 4). A blank part falls back to Ireland.
+  # owner-email: invited as the first owner when the organisation has none (#9132). Mailed once.
   bootstrap:
+    owner-email: ${BJJPLATFORM_BOOTSTRAP_OWNEREMAIL:}
     location:
       name: ${BJJPLATFORM_BOOTSTRAP_LOCATION_NAME:}
       street: ${BJJPLATFORM_BOOTSTRAP_LOCATION_STREET:}
@@ -133,7 +130,7 @@ bjj-platform:
     max-unpaid-per-email: ${ORDER_MAX_UNPAID_PER_EMAIL:3}
     max-unpaid-per-ip: ${ORDER_MAX_UNPAID_PER_IP:3}
     low-stock: ${ORDER_LOW_STOCK:5}
-  # ADR-0014: organiser sign-in without Entra, for local development only. The API refuses to start with
+  # ADR-0014: staff and athlete sign-in without a passkey or a tenant, for local development only. The API refuses to start with
   # this on unless the 'local' profile is active. docker-compose.override.java-local.yml turns it on.
   local-sign-in:
     enabled: ${LOCAL_SIGN_IN_ENABLED:false}

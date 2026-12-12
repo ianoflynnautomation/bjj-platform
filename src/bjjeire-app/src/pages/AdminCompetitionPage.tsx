@@ -26,6 +26,8 @@ import { problemMessage } from '@/features/competition-admin/utils/problem-messa
 import { toFormValues } from '@/features/competition-admin/utils/competition-form'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { CompetitionCommand, CompetitionDto } from '@/types/competitions'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 
 const copy = uiContent.competitionAdmin
 const { statuses } = uiContent.competition
@@ -43,6 +45,8 @@ const CompetitionEditor = function CompetitionEditor({
   const [revision, setRevision] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // A coach views the competition, its results and sign-ups; only owner and manager change it (#9103).
+  const manage = mayUse(useStaff(), 'competitionsManage')
 
   function stored(saved: CompetitionDto, message: string): void {
     queryClient.setQueryData(['admin-competition', saved.id], saved)
@@ -144,35 +148,39 @@ const CompetitionEditor = function CompetitionEditor({
       {readOnly && (
         <p className="text-sm text-fg-muted">{copy.edit.readOnly}</p>
       )}
-      <div className="flex flex-wrap items-start gap-3">
-        <CompetitionFinishAction competition={competition} />
-        <CompetitionCancelAction
-          competition={competition}
-          hasFailedRefunds={hasFailedRefunds}
+      {manage && (
+        <div className="flex flex-wrap items-start gap-3">
+          <CompetitionFinishAction competition={competition} />
+          <CompetitionCancelAction
+            competition={competition}
+            hasFailedRefunds={hasFailedRefunds}
+          />
+        </div>
+      )}
+      {manage && (
+        <CompetitionForm
+          key={revision}
+          initialValues={toFormValues(competition)}
+          initialDivisions={competition.divisions}
+          existingVenue={competition.venue}
+          readOnly={readOnly}
+          submitLabel={copy.edit.submit}
+          savingLabel={copy.edit.saving}
+          isSaving={save.isPending}
+          error={error}
+          notice={notice}
+          onDirty={() => {
+            setDirty(true)
+            setNotice(null)
+          }}
+          onSubmit={command => {
+            setError(null)
+            setNotice(null)
+            save.mutate(command)
+          }}
+          actions={publishAction}
         />
-      </div>
-      <CompetitionForm
-        key={revision}
-        initialValues={toFormValues(competition)}
-        initialDivisions={competition.divisions}
-        existingVenue={competition.venue}
-        readOnly={readOnly}
-        submitLabel={copy.edit.submit}
-        savingLabel={copy.edit.saving}
-        isSaving={save.isPending}
-        error={error}
-        notice={notice}
-        onDirty={() => {
-          setDirty(true)
-          setNotice(null)
-        }}
-        onSubmit={command => {
-          setError(null)
-          setNotice(null)
-          save.mutate(command)
-        }}
-        actions={publishAction}
-      />
+      )}
       {(competition.status === 'PUBLISHED' ||
         competition.status === 'FINISHED') && (
         <DivisionResults competition={competition} />
@@ -216,7 +224,7 @@ const AdminCompetition = function AdminCompetition(): JSX.Element {
 export default function AdminCompetitionPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <AdminFrame signInMessage={copy.signIn.message}>
+    <AdminFrame signInMessage={copy.signIn.message} area="competitions">
       <AdminCompetition />
     </AdminFrame>
   )

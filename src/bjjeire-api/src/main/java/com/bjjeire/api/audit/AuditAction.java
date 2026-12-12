@@ -15,5 +15,7 @@ public enum AuditAction {
     /** An inactive account was warned it will be deleted (FR-031). */
     AccountInactivityWarned,
     /** An account holder downloaded their data; the actor is SELF and the entity the account id (FR-026). */
-    AccountDataExported
+    AccountDataExported,
+    /** One request an operator made under a support grant: entity type is the method and path (FR-006, #9106). */
+    SupportRequest
 }

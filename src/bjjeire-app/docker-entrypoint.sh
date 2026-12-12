@@ -54,9 +54,6 @@ ATHLETE_ID=$(trim "${APP_ATHLETE_CLIENT_ID:-}")
 ATHLETE_AUTHORITY=$(trim "${APP_ATHLETE_AUTHORITY:-}")
 ATHLETE_SCOPE=$(trim "${APP_ATHLETE_SCOPE:-}")
 STAFF_ISSUER=$(trim "${APP_STAFF_ISSUER:-}")
-MSAL_ID=$(trim "${APP_MSAL_CLIENT_ID:-}")
-MSAL_AUTHORITY=$(trim "${APP_MSAL_AUTHORITY:-}")
-MSAL_SCOPE=$(trim "${APP_MSAL_API_SCOPE:-}")
 INSTAGRAM=$(trim "${APP_SOCIAL_INSTAGRAM_URL:-}")
 FACEBOOK=$(trim "${APP_SOCIAL_FACEBOOK_URL:-}")
 GITHUB=$(trim "${APP_GITHUB_URL:-}")
@@ -66,7 +63,6 @@ require_url "$LOGO" "APP_LOGO_URL"
 require_url "$FAVICON" "APP_FAVICON_URL"
 require_url "$ATHLETE_AUTHORITY" "APP_ATHLETE_AUTHORITY"
 require_url "$STAFF_ISSUER" "APP_STAFF_ISSUER"
-require_url "$MSAL_AUTHORITY" "APP_MSAL_AUTHORITY"
 require_url "$INSTAGRAM" "APP_SOCIAL_INSTAGRAM_URL"
 require_url "$FACEBOOK" "APP_SOCIAL_FACEBOOK_URL"
 require_url "$GITHUB" "APP_GITHUB_URL"
@@ -94,9 +90,6 @@ cat > /tmp/runtime-config.json <<EOF
   "athleteAuthority": "$(json_escape "$ATHLETE_AUTHORITY")",
   "athleteScope": "$(json_escape "$ATHLETE_SCOPE")",
   "staffIssuer": "$(json_escape "$STAFF_ISSUER")",
-  "msalClientId": "$(json_escape "$MSAL_ID")",
-  "msalAuthority": "$(json_escape "$MSAL_AUTHORITY")",
-  "msalApiScope": "$(json_escape "$MSAL_SCOPE")",
   "socialInstagramUrl": "$(json_escape "$INSTAGRAM")",
   "socialFacebookUrl": "$(json_escape "$FACEBOOK")",
   "githubUrl": "$(json_escape "$GITHUB")",

@@ -1,6 +1,7 @@
+import { signInAsStaff } from '@/testing/staff-session'
 import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
@@ -15,32 +16,12 @@ import { renderWithProviders } from '@/testing/render-utils'
 import { testApiUrl } from '@/testing/seed-helpers'
 import type { CreateLocationCommand } from '@/types/organisation'
 
-const { mockMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-  },
-}))
-
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
-
 const copy = uiContent.organisation
 const LOCATIONS = testApiUrl(`${API_ROUTES.organisationAdmin}/location`)
 
 function signedIn(): void {
-  mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
+  signInAsStaff()
 }
-
-beforeEach(() => {
-  mockMsal.getAllAccounts.mockReturnValue([])
-})
 
 describe('AdminLocationsPage', () => {
   // #9110

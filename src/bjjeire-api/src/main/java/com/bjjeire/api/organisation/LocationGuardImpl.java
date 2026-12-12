@@ -1,5 +1,6 @@
 package com.bjjeire.api.organisation;
 
+import com.bjjeire.api.common.StaffAccess;
 import com.bjjeire.api.competition.CompetitionRules;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
@@ -11,6 +12,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -117,6 +120,19 @@ public class LocationGuardImpl implements LocationGuard {
             zones.put(location.getId(), ZoneId.of(location.getTimeZone()));
         }
         return zones;
+    }
+
+    @Override
+    public void requireReach(String locationId) {
+        Optional<StaffAccess> access = StaffAccess.current();
+        if (access.isPresent() && !access.get().canReach(locationId)) {
+            throw ApiProblems.forbiddenLocation();
+        }
+    }
+
+    @Override
+    public Optional<Set<String>> reachable() {
+        return StaffAccess.current().filter(access -> !access.everyLocation()).map(StaffAccess::locationIds);
     }
 
     private OrganisationLocation find(String locationId) {
