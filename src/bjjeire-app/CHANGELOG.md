@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.5.0...frontend-v2.6.0) (2026-12-12)
+
+
+### Features
+
+* add staff issuer ([#362](https://github.com/ianoflynnautomation/bjj-platform/issues/362)) ([f159d34](https://github.com/ianoflynnautomation/bjj-platform/commit/f159d341bcfa9c82f6b7ae3ebef4185390c34cc3))
+
 ## [2.5.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.4.0...frontend-v2.5.0) (2026-12-11)
 
 

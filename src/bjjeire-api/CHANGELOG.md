@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.6.0...api-v2.7.0) (2026-12-12)
+
+
+### Features
+
+* add staff issuer ([#362](https://github.com/ianoflynnautomation/bjj-platform/issues/362)) ([f159d34](https://github.com/ianoflynnautomation/bjj-platform/commit/f159d341bcfa9c82f6b7ae3ebef4185390c34cc3))
+
 ## [2.6.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.5.0...api-v2.6.0) (2026-12-11)
 
 
