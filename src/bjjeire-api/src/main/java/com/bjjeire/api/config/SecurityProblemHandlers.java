@@ -1,5 +1,7 @@
 package com.bjjeire.api.config;
 
+import com.bjjeire.api.common.StaffAccess;
+import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;
@@ -46,6 +48,19 @@ public class SecurityProblemHandlers implements AuthenticationEntryPoint, Access
     public void handle(
             HttpServletRequest request, HttpServletResponse response, AccessDeniedException accessDeniedException)
             throws IOException {
+        // A staff member refused here is refused by role (spec 007 FR-004: every refusal says why). A location refusal
+        // comes from the feature service instead, after the record is found (ApiProblems.forbiddenLocation).
+        if (StaffAccess.current().isPresent()) {
+            write(
+                    request,
+                    response,
+                    HttpStatus.FORBIDDEN,
+                    ProblemTypes.FORBIDDEN,
+                    "Forbidden",
+                    "Your staff role does not allow this.",
+                    ApiProblems.FORBIDDEN_ROLE);
+            return;
+        }
         write(
                 request,
                 response,
@@ -63,6 +78,18 @@ public class SecurityProblemHandlers implements AuthenticationEntryPoint, Access
             String title,
             String detail)
             throws IOException {
+        write(request, response, status, type, title, detail, null);
+    }
+
+    private void write(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            HttpStatus status,
+            URI type,
+            String title,
+            String detail,
+            String reason)
+            throws IOException {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setTitle(title);
         problem.setType(type);
@@ -70,6 +97,9 @@ public class SecurityProblemHandlers implements AuthenticationEntryPoint, Access
         SpanContext spanContext = Span.current().getSpanContext();
         String traceId = spanContext.isValid() ? spanContext.getTraceId() : request.getRequestId();
         problem.setProperty("traceId", traceId);
+        if (reason != null) {
+            problem.setProperty("reason", reason);
+        }
 
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);

@@ -1,8 +1,10 @@
 package com.bjjeire.api.seeder;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.bjjeire.api.account.Account;
+import com.bjjeire.api.common.StaffRole;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.competition.CompetitionStatus;
 import com.bjjeire.api.config.LocalSignInTokens;
@@ -14,6 +16,8 @@ import com.bjjeire.api.product.ProductStatus;
 import com.bjjeire.api.product.SizeId;
 import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.RegistrationStatus;
+import com.bjjeire.api.staff.StaffLogin;
+import com.bjjeire.api.staff.StaffLoginState;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
@@ -63,16 +67,22 @@ class SeederIT extends MongoIntegrationTest {
         org.bson.Document gym = new org.bson.Document("_id", "old-gym").append("name", "Old Gym");
         mongoTemplate.insert(gym, "Gym");
 
+        long staffBefore = mongoTemplate.count(new Query(), StaffLogin.class);
+
         runner.run("--force", "--prune");
 
         assertThat(runner.getExitCode()).isZero();
         for (SeederCollection collection : SeederCollection.ALL) {
-            // The data move leaves the organisation and its first location. A production seed does not add or prune
-            // them.
-            long expected = collection.slug().equals("organisation")
-                            || collection.slug().equals("locations")
-                    ? 1
-                    : 0;
+            // The data move leaves the organisation and its first location, and the test fixture's staff logins stand
+            // for people invited through the API. A production seed does not add or prune them.
+            long expected;
+            if (collection.slug().equals("organisation") || collection.slug().equals("locations")) {
+                expected = 1;
+            } else if (collection.slug().equals("staff-logins")) {
+                expected = staffBefore;
+            } else {
+                expected = 0;
+            }
             assertThat(mongoTemplate.count(new Query(), collection.type()))
                     .as(collection.name())
                     .isEqualTo(expected);
@@ -108,6 +118,36 @@ class SeederIT extends MongoIntegrationTest {
         assertThat(mongoTemplate.findById("202607180000000000000001", Product.class))
                 .isNull();
         assertThat(mongoTemplate.count(new Query(), Product.class)).isPositive();
+    }
+
+    /**
+     * Spec 007 slice 5 (T069): acceptance signs in as each role with local sign-in by email, so the test dataset seeds
+     * one login per role, scoped as specs/database-contracts/staff-login.md says. Never pruned: a prune must not delete
+     * an invitation made through the API or the first owner the start-up move invited.
+     */
+    @Test
+    @Tag("#9103")
+    void shouldSeedOneActiveStaffLoginPerRoleOnlyFromTheTestDatasetAndNeverPruneThem() {
+        StaffLogin invited = insertStaff(
+                "5af0000000000000000000ee", "invited@example.test", "Invited Later", StaffRole.COACH, List.of());
+        runner.run("--force");
+        assertThat(mongoTemplate.find(Query.query(Criteria.where("email").regex("@bjjeire\\.test$")), StaffLogin.class))
+                .isEmpty();
+
+        SeederRunner testRunner = testDatasetRunner();
+        testRunner.run("--force", "--prune");
+
+        assertThat(testRunner.getExitCode()).isZero();
+        List<StaffLogin> seeded =
+                mongoTemplate.find(Query.query(Criteria.where("email").regex("@bjjeire\\.test$")), StaffLogin.class);
+        assertThat(seeded)
+                .extracting(StaffLogin::getRole, StaffLogin::getLocationIds, StaffLogin::getState)
+                .containsExactlyInAnyOrder(
+                        tuple(StaffRole.OWNER, List.of(), StaffLoginState.ACTIVE),
+                        tuple(StaffRole.MANAGER, List.of("bbbbbbbbbbbbbbbbbbbbbbbb"), StaffLoginState.ACTIVE),
+                        tuple(StaffRole.FRONT_DESK, List.of("bbbbbbbbbbbbbbbbbbbbbbbb"), StaffLoginState.ACTIVE),
+                        tuple(StaffRole.COACH, List.of("cccccccccccccccccccccccc"), StaffLoginState.ACTIVE));
+        assertThat(mongoTemplate.findById(invited.getId(), StaffLogin.class)).isNotNull();
     }
 
     @Test

@@ -21,20 +21,29 @@ vi.mock('@/config/env', () => ({
   },
 }))
 
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: {
-    initialize: (): Promise<void> => Promise.resolve(),
-    getAllAccounts: (): object[] => [],
-    acquireTokenSilent: vi.fn(),
-  },
-  loginRequest: { scopes: [] },
-}))
+/**
+ * The staff session lives in module memory; each test starts signed out. Imported here, not at the
+ * top, so a test file's vi.mock of what staff-auth imports (such as @/lib/webauthn) still applies.
+ * A test file that mocks staff-auth itself has no session to forget: the mock refuses the reset.
+ */
+async function resetStaffSession(): Promise<void> {
+  try {
+    const { resetAdminSessionForTests } = await import('@/lib/staff-auth')
+    resetAdminSessionForTests()
+    const { resetRedemptionsForTests } =
+      await import('@/features/staff/utils/redeem-once')
+    resetRedemptionsForTests()
+  } catch {
+    // staff-auth is mocked in this file.
+  }
+}
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 
-afterEach(() => {
+afterEach(async () => {
   resetBranding()
+  await resetStaffSession()
   server.resetHandlers()
   resetCompetitionIdCounter()
   resetProductIdCounter()

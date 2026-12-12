@@ -4,7 +4,7 @@ export const organisation = {
   heading: 'Locations',
   intro:
     'A location is a place you sell from. Competitions and products belong to one, and use its time zone and currency.',
-  signInMessage: 'Sign in with the organiser account to manage locations.',
+  signInMessage: 'Sign in with your staff passkey to manage locations.',
   listLabel: 'Locations',
   empty: 'No locations yet. Add the first one below.',
   loadFailed: 'The locations could not be loaded.',

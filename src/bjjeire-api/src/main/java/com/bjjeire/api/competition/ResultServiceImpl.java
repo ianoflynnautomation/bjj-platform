@@ -4,6 +4,7 @@ import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
 import com.bjjeire.api.common.ApiCache;
+import com.bjjeire.api.organisation.LocationGuard;
 import com.bjjeire.api.web.ApiProblems;
 import com.bjjeire.api.web.ProblemTypes;
 import java.time.Instant;
@@ -54,6 +55,7 @@ public class ResultServiceImpl implements ResultService {
     private final AuditRecorder auditRecorder;
     private final ApiCache cache;
     private final DivisionSignUps divisionSignUps;
+    private final LocationGuard locationGuard;
 
     @Override
     public Optional<LeaderboardDto> getLeaderboard(String competitionId) {
@@ -69,6 +71,7 @@ public class ResultServiceImpl implements ResultService {
         if (competition == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(competition.getLocationId());
         Map<String, List<ResultCompetitorDto>> byDivision = new HashMap<>();
         for (ResultEntrant entrant : divisionSignUps.confirmed(competitionId)) {
             byDivision
@@ -90,6 +93,7 @@ public class ResultServiceImpl implements ResultService {
         if (competition == null || findDivision(competition, divisionId) == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(competition.getLocationId());
         requireRecordable(competition);
 
         List<String> named = new ArrayList<>();
@@ -141,6 +145,7 @@ public class ResultServiceImpl implements ResultService {
         if (competition == null || findDivision(competition, divisionId) == null) {
             return false;
         }
+        locationGuard.requireReach(competition.getLocationId());
         requireRecordable(competition);
         if (findDivision(competition, divisionId).getResult() == null) {
             return true;

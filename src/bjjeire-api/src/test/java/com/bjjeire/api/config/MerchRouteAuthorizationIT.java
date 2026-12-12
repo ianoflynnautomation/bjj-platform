@@ -91,10 +91,10 @@ class MerchRouteAuthorizationIT extends MongoIntegrationTest {
             assertThat(status(call.method(), call.path(), ACCOUNT_TOKEN_WITHOUT_SCOPE))
                     .as("account tenant without scope %s", label)
                     .isEqualTo(HttpStatus.FORBIDDEN);
-            assertThat(status(call.method(), call.path(), READER_TOKEN))
+            assertThat(status(call.method(), call.path(), COACH_TOKEN))
                     .as("reader %s", label)
                     .isEqualTo(HttpStatus.FORBIDDEN);
-            assertAllowed(status(call.method(), call.path(), "integration-test-token"), "organiser " + label);
+            assertAllowed(status(call.method(), call.path(), OWNER_TOKEN), "organiser " + label);
         }
     }
 

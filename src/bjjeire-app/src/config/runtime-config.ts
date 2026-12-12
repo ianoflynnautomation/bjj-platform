@@ -15,9 +15,6 @@ const ConfigSchema = z.object({
   athleteAuthority: optionalUrl,
   athleteScope: z._default(z.string(), ''),
   staffIssuer: optionalUrl,
-  msalClientId: z._default(z.string(), ''),
-  msalAuthority: optionalUrl,
-  msalApiScope: z._default(z.string(), ''),
   socialInstagramUrl: optionalUrl,
   socialFacebookUrl: optionalUrl,
   githubUrl: optionalUrl,
@@ -104,9 +101,6 @@ export function applyRuntimeConfig(config: RuntimeConfig): void {
   env.ACCOUNT_CLIENT_ID = config.athleteClientId
   env.ACCOUNT_AUTHORITY = config.athleteAuthority
   env.ACCOUNT_SCOPE = config.athleteScope
-  env.MSAL_CLIENT_ID = config.msalClientId
-  env.MSAL_AUTHORITY = config.msalAuthority
-  env.MSAL_API_SCOPE = config.msalApiScope
   env.SOCIAL_INSTAGRAM_URL = config.socialInstagramUrl
   env.SOCIAL_FACEBOOK_URL = config.socialFacebookUrl
   env.GITHUB_URL = config.githubUrl

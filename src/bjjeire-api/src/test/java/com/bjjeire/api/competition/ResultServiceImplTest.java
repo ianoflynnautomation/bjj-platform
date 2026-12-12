@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.bjjeire.api.audit.AuditInfoProvider;
 import com.bjjeire.api.audit.AuditRecorder;
 import com.bjjeire.api.common.ApiCache;
+import com.bjjeire.api.organisation.LocationGuard;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,8 +72,8 @@ class ResultServiceImplTest {
         given(mongoTemplate.findAndModify(
                         any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(Competition.class)))
                 .willReturn(written, competition(2L, null));
-        ResultServiceImpl service =
-                new ResultServiceImpl(mongoTemplate, auditInfoProvider, auditRecorder, cache, divisionSignUps);
+        ResultServiceImpl service = new ResultServiceImpl(
+                mongoTemplate, auditInfoProvider, auditRecorder, cache, divisionSignUps, mock(LocationGuard.class));
 
         assertThatThrownBy(() -> service.record(COMPETITION, DIVISION, new RecordResultCommand(GOLD, null, null)))
                 .isInstanceOfSatisfying(
@@ -110,8 +112,8 @@ class ResultServiceImplTest {
         given(mongoTemplate.findAndModify(
                         any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(Competition.class)))
                 .willReturn(competition(1L, written), null, competition(3L, null));
-        ResultServiceImpl service =
-                new ResultServiceImpl(mongoTemplate, auditInfoProvider, auditRecorder, cache, divisionSignUps);
+        ResultServiceImpl service = new ResultServiceImpl(
+                mongoTemplate, auditInfoProvider, auditRecorder, cache, divisionSignUps, mock(LocationGuard.class));
 
         assertThatThrownBy(() -> service.record(COMPETITION, DIVISION, new RecordResultCommand(GOLD, null, null)))
                 .isInstanceOfSatisfying(
@@ -154,8 +156,8 @@ class ResultServiceImplTest {
         given(mongoTemplate.findAndModify(
                         any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(Competition.class)))
                 .willReturn(competition(1L, asStored), null, competition(3L, null));
-        ResultServiceImpl service =
-                new ResultServiceImpl(mongoTemplate, auditInfoProvider, auditRecorder, cache, divisionSignUps);
+        ResultServiceImpl service = new ResultServiceImpl(
+                mongoTemplate, auditInfoProvider, auditRecorder, cache, divisionSignUps, mock(LocationGuard.class));
 
         assertThatThrownBy(() -> service.record(COMPETITION, DIVISION, new RecordResultCommand(GOLD, null, null)))
                 .isInstanceOf(ResponseStatusException.class);
@@ -185,8 +187,8 @@ class ResultServiceImplTest {
         given(mongoTemplate.findAndModify(
                         any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(Competition.class)))
                 .willReturn(competition(1L, written), (Competition) null);
-        ResultServiceImpl service =
-                new ResultServiceImpl(mongoTemplate, auditInfoProvider, auditRecorder, cache, divisionSignUps);
+        ResultServiceImpl service = new ResultServiceImpl(
+                mongoTemplate, auditInfoProvider, auditRecorder, cache, divisionSignUps, mock(LocationGuard.class));
 
         assertThatThrownBy(() -> service.record(COMPETITION, DIVISION, new RecordResultCommand(GOLD, null, null)))
                 .isInstanceOf(ResponseStatusException.class);

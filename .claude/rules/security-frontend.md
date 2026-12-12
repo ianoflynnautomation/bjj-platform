@@ -6,12 +6,12 @@ paths:
 
 # Frontend Security
 
-## Tokens (MSAL / Entra)
-- `msal-config.ts` keeps tokens in `memoryStorage`. Do not move the cache to `localStorage` or `sessionStorage`
-- A fresh admin page (bookmark, reload, new tab) restores the organiser with `ssoSilent` against the Entra session, not from storage (`lib/admin-auth.ts`, #8004). The only thing it stores is a signed-out marker in `localStorage`, `ORGANISER_SIGNED_OUT_KEY`, which stops the silent check in every tab after a sign-out, even one Entra did not finish; never a token or an account
-- `api-client.ts` loads MSAL only for a write and attaches the Bearer token in the request interceptor. Public reads carry no token
-- When silent token acquisition fails, the interceptor throws. Do not change it to send the write unauthenticated
-- The only scope requested is `env.MSAL_API_SCOPE`. Do not add `/.default` or wider scopes
+## Tokens
+- Staff (ADR-0024, `lib/staff-auth.ts`): the access token lives in module memory only. A fresh admin page (bookmark, reload, new tab) restores the sign-in by calling `/api/v1/staff/session/refresh` with `credentials: 'include'`; the refresh token is an `HttpOnly` cookie the SPA never reads. Never store a staff token in `localStorage`, `sessionStorage` or a readable cookie
+- Athletes (MSAL, `lib/account-msal-config.ts`) keep tokens in `memoryStorage`. Do not move that cache to storage
+- `api-client.ts` attaches the Bearer token in the request interceptor for writes and admin reads. Public reads carry no token
+- When a token cannot be had or renewed, `getAdminToken` throws. Do not change it to send the request unauthenticated
+- Passkeys go through `lib/webauthn.ts` only; never send a credential's private material (the browser never exposes it)
 - Never log a token. `logger.error` calls log status, URL, and message only; keep it that way
 
 ## Requests

@@ -17,7 +17,7 @@ import org.springframework.http.ResponseEntity;
 class ResultRecordedIT extends RegistrationIntegrationTest {
     private static final String AOIFE = accountToken("aoife-medal");
     private static final String CIARAN = accountToken("ciaran-medal");
-    private static final String ADMIN = "integration-test-token";
+    private static final String ADMIN = OWNER_TOKEN;
 
     @Test
     @Tag("#5028")

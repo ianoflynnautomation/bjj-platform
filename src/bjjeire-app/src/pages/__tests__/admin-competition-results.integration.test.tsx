@@ -1,3 +1,5 @@
+import { signInAsStaff } from '@/testing/staff-session'
+import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
 import { screen, waitFor, within } from '@testing-library/react'
 import { HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
@@ -26,22 +28,6 @@ import type {
   AdminDivisionResultDto,
   CompetitionDto,
 } from '@/types/competitions'
-
-const { mockMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-  },
-}))
-
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
 
 const { results, finish } = uiContent.competitionAdmin
 const ID = 'competition-with-results'
@@ -92,7 +78,7 @@ async function lightCard(): Promise<HTMLElement> {
 }
 
 beforeEach(() => {
-  mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
+  signInAsStaff()
 })
 
 afterEach(() => {
@@ -142,7 +128,7 @@ describe('AdminCompetitionPage: results (FR-031, #5028, #5033)', () => {
         bronzeRegistrationIds: [niamh.registrationId],
       },
     })
-    expect(recorded.authorization[0]).toBe('Bearer organiser-token')
+    expect(recorded.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
     expect(
       await within(card).findByTestId(CompetitionAdminResultsTestIds.NOTICE)
     ).toHaveTextContent(results.saved)
@@ -312,7 +298,7 @@ describe('AdminCompetitionPage: finish (#5041)', () => {
     await user.click(screen.getByTestId(CompetitionAdminFinishTestIds.CONFIRM))
 
     await waitFor(() => expect(finished.calls).toHaveLength(1))
-    expect(finished.authorization[0]).toBe('Bearer organiser-token')
+    expect(finished.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
     expect(
       await screen.findByTestId(CompetitionAdminFinishTestIds.NOTICE)
     ).toHaveTextContent(finish.finished)

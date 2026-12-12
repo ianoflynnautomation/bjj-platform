@@ -6,6 +6,8 @@ import { formatPrice } from '@/features/merch/utils/merch-format'
 import type { AdminOrderDto } from '@/types/orders'
 import { dispatchOrder, refundOrder } from '../api/merch-admin-api'
 import { problemMessage } from '../utils/problem-message'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 
 const { orders: copy } = uiContent.merchAdmin
 
@@ -48,9 +50,11 @@ export const OrderRowActions = function OrderRowActions({
 
   const busy = dispatch.isPending || refund.isPending
   const amount = formatPrice(order.totalCents, order.currency)
-  const refundFailed = order.refund?.status === 'FAILED'
+  // Front desk dispatches but cannot refund (FR-001a, #9103).
+  const mayRefund = mayUse(useStaff(), 'refunds')
+  const refundFailed = mayRefund && order.refund?.status === 'FAILED'
   const canRefund =
-    order.status === 'CONFIRMED' || order.status === 'DISPATCHED'
+    mayRefund && (order.status === 'CONFIRMED' || order.status === 'DISPATCHED')
 
   function askRefund(): void {
     const dispatched = order.status === 'DISPATCHED'
@@ -62,13 +66,15 @@ export const OrderRowActions = function OrderRowActions({
     }
   }
 
-  if (!canRefund && !refundFailed) {
+  const canDispatch = order.status === 'CONFIRMED'
+
+  if (!canDispatch && !canRefund && !refundFailed) {
     return null
   }
 
   return (
     <div className="flex flex-col gap-2">
-      {order.status === 'CONFIRMED' && (
+      {canDispatch && (
         <div className="flex flex-col gap-1">
           <label
             htmlFor={`tracking-${order.id}`}

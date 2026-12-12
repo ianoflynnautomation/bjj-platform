@@ -5,17 +5,12 @@ import { NavigationTestIds } from '@/constants/commonDataTestIds'
 import { AccountNavTestIds } from '@/constants/accountDataTestIds'
 import { AdminTestIds } from '@/constants/adminDataTestIds'
 import { LOCAL_ACCOUNT_SESSION_KEY } from '@/lib/account-auth'
-import {
-  LOCAL_SESSION_KEY,
-  hasAdminSession,
-  signInAdmin,
-  signOutAdmin,
-} from '@/lib/admin-auth'
+import { signInLocally, signOutAdmin } from '@/lib/staff-auth'
 import { BasketTestIds } from '@/constants/merchDataTestIds'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
+import { createStaffSession } from '@/testing/factories/staff.factory'
 import { renderWithProviders } from '@/testing/render-utils'
-import type * as EnvModule from '@/config/env'
 
 // Navigation renders the theme toggle, whose useTheme hook reads localStorage.
 vi.stubGlobal('localStorage', {
@@ -24,45 +19,27 @@ vi.stubGlobal('localStorage', {
   removeItem: vi.fn(),
 })
 
-// Which organiser sign-in the Admin link tests use, fixed here rather than read from the machine: local sign-in
-// (ADR-0014) by default, or Microsoft through a mocked MSAL, the path every deployed build takes.
-const { signIn, mockMsal } = vi.hoisted(() => ({
-  signIn: { local: true },
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    loginPopup: vi.fn<() => Promise<object>>(() => Promise.resolve({})),
-    logoutPopup: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-  },
-}))
-
-vi.mock('@/config/env', async importOriginal => {
-  const actual = await importOriginal<typeof EnvModule>()
-  return {
-    env: {
-      ...actual.env,
-      get LOCAL_SIGN_IN(): boolean {
-        return signIn.local
-      },
-    },
-  }
-})
-
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
+// The staff sign-in goes through the API (ADR-0024); this unit test has no MSW, so fetch answers here.
+vi.stubGlobal(
+  'fetch',
+  vi.fn((_url: string, init?: RequestInit) =>
+    Promise.resolve(
+      init?.method === 'DELETE'
+        ? new Response(null, { status: 204 })
+        : Response.json(createStaffSession())
+    )
+  )
+)
 
 const SESSION = JSON.stringify({
   accessToken: 'token',
   expiresAt: '2999-01-01T00:00:00Z',
 })
 
-/** Local sign-in, which this test build uses (ADR-0014): a stored organiser session, then the check that finds it. */
+/** A staff member signs in; the session store announces it to the header. */
 async function organiserSignsIn(): Promise<void> {
-  sessionStorage.setItem(LOCAL_SESSION_KEY, SESSION)
   await act(async () => {
-    await hasAdminSession()
+    await signInLocally('')
   })
 }
 
@@ -115,49 +92,6 @@ describe('Navigation', () => {
       expect(
         screen.queryByTestId(AdminTestIds.HEADER_LINK)
       ).not.toBeInTheDocument()
-    })
-
-    // #8002, on the Microsoft sign-in every deployed build uses.
-    it('given Microsoft sign-in, when the organiser signs in, then an Admin link appears, and it goes when they sign out', async () => {
-      signIn.local = false
-      mockMsal.loginPopup.mockImplementation(() => {
-        mockMsal.getAllAccounts.mockReturnValue([
-          { username: 'owner@bjjeire.test' },
-        ])
-        return Promise.resolve({})
-      })
-      mockMsal.logoutPopup.mockImplementation(() => {
-        mockMsal.getAllAccounts.mockReturnValue([])
-        return Promise.resolve()
-      })
-      try {
-        renderWithProviders(<Navigation />, {
-          featureFlags: { ...featureFlags, Merch: true },
-        })
-        expect(
-          screen.queryByTestId(AdminTestIds.HEADER_LINK)
-        ).not.toBeInTheDocument()
-
-        await act(async () => {
-          await signInAdmin()
-        })
-
-        expect(
-          screen.getByRole('link', { name: uiContent.admin.headerLink })
-        ).toHaveAttribute('href', paths.admin.getHref())
-
-        await act(async () => {
-          await signOutAdmin()
-        })
-
-        expect(mockMsal.logoutPopup).toHaveBeenCalledTimes(1)
-        expect(
-          screen.queryByTestId(AdminTestIds.HEADER_LINK)
-        ).not.toBeInTheDocument()
-      } finally {
-        signIn.local = true
-        mockMsal.getAllAccounts.mockReturnValue([])
-      }
     })
 
     // #8002: an account holder's sign-in is not the organiser's.

@@ -7,6 +7,7 @@ import com.bjjeire.api.organisation.OrganisationLocation;
 import com.bjjeire.api.organisation.OrganisationSettings;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.CompetitionRegistration;
+import com.bjjeire.api.staff.StaffLogin;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -44,6 +45,16 @@ public record SeederCollection(
                     entity -> {},
                     true,
                     true),
+            // One login per role for acceptance's local sign-in (spec 007 slice 5, test dataset only). Never pruned:
+            // invitations made through the API and the first owner the start-up move invited (#9132) must survive.
+            new SeederCollection(
+                    StaffLogin.ENTITY_NAME,
+                    "staff-logins",
+                    StaffLogin.class,
+                    entity -> ((StaffLogin) entity).getId(),
+                    entity -> {},
+                    true,
+                    false),
             new SeederCollection(
                     Competition.ENTITY_NAME,
                     "bjjeire-competitions",

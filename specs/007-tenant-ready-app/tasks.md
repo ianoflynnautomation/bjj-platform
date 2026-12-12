@@ -189,43 +189,43 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 ### Phase 1: Specs & contracts
 
-- [ ] T066 [US1] Add `#9101`–`#9107`, `#9131`–`#9133` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md`
-- [ ] T067 [P] [US1] New `specs/database-contracts/staff-login.md` (role `OWNER` | `MANAGER` | `COACH` | `FRONT_DESK`; `locationIds` "empty for `OWNER` (every location); at least one otherwise"; `email` lower-cased unique `ux_staff_email`; `securityVersion` "+1 on role, location or state change"; invariant "at least one `ACTIVE` `OWNER`"), plus `staff-credential.md`, `staff-link.md` (invite 7 days, sign-in 15 minutes, single use, TTL), `staff-session.md`, `staff-ceremony.md` (5 minutes), `support-grant.md` ("`endsAt` at most `startsAt` + 8 hours")
-- [ ] T068 [P] [US1] Add the workforce-token removal and new staff routes to `contracts/openapi-accepted-breaks.txt` where the gate flags them; Pact interactions for the staff session and admin routes
-- [ ] T069 [P] [US1] Seeder test dataset `seeder/data-test/staff-logins/`: one owner, one manager, one coach, one front desk, scoped to the two seeded locations
-- [ ] T070 [P] [US1] Update ADR-0014's local sign-in scope note: local sign-in becomes the staff issuer's development mode (ADR-0024)
+- [x] T066 [US1] Add `#9101`–`#9107`, `#9131`–`#9133` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md`
+- [x] T067 [P] [US1] New `specs/database-contracts/staff-login.md` (role `OWNER` | `MANAGER` | `COACH` | `FRONT_DESK`; `locationIds` "empty for `OWNER` (every location); at least one otherwise"; `email` lower-cased unique `ux_staff_email`; `securityVersion` "+1 on role, location or state change"; invariant "at least one `ACTIVE` `OWNER`"), plus `staff-credential.md`, `staff-link.md` (invite 7 days, sign-in 15 minutes, single use, TTL), `staff-session.md`, `staff-ceremony.md` (5 minutes), `support-grant.md` ("`endsAt` at most `startsAt` + 8 hours")
+- [ ] T068 [P] [US1] (open: no route was removed from the OpenAPI document, so no accepted break; staff Pact interactions not yet written) Add the workforce-token removal and new staff routes to `contracts/openapi-accepted-breaks.txt` where the gate flags them; Pact interactions for the staff session and admin routes
+- [x] T069 [P] [US1] Seeder test dataset `seeder/data-test/staff-logins/`: one owner, one manager, one coach, one front desk, scoped to the two seeded locations
+- [x] T070 [P] [US1] Update ADR-0014's local sign-in scope note: local sign-in becomes the staff issuer's development mode (ADR-0024)
 
 ### Phase 2: Tests first
 
-- [ ] T071 [P] [US1] T1: FR-001a as a table-driven unit test of the role → permission map (every cell, including refusals)
-- [ ] T072 [P] [US1] `#9102`, `#9103` JUnit IT: a generated matrix of every admin route family in `contracts/api-changes.md` × every role × own and other location; expected status from the table; refusals are 403 `urn:bjjeire:forbidden` with reason `role` or `location`
-- [ ] T073 [P] [US1] `#9107` JUnit IT: sign-up lists, order lists and CSV exports for coach and front desk carry no email, phone or date of birth; front desk sees an order's delivery name, delivery address and items; owner and manager see everything
-- [ ] T074 [P] [US1] `#9101` JUnit IT: an owner invites by email with role and locations; the invitee redeems the mailed link, registers a passkey (WebAuthn4J test authenticator), and signs in with it
-- [ ] T075 [P] [US1] `#9104` JUnit IT: removing or demoting the only active owner is 409 `urn:bjjeire:last-owner`, including two concurrent demotions of two owners
-- [ ] T076 [P] [US1] `#9105` JUnit IT with the fixed clock: after a role change or removal, the next request with the old token follows the new role within 60 seconds
-- [ ] T077 [P] [US1] `#9106` JUnit IT: a support grant lets the operator act; it ends at 8 hours and when the owner ends it; every request under it is in the audit log with the grant id; the owner can list it
-- [ ] T078 [P] [US1] JUnit IT: refresh rotation; reuse of a rotated refresh token revokes the session family; sign-in link request always 202
-- [ ] T079 [P] [US4] `#9131`, `#9133` JUnit IT: an athlete token signs in to the same account after the move and gets `ROLE_ACCOUNT` only; it is refused on every staff route
-- [ ] T080 [P] [US4] `#9132` JUnit IT: the move invites `bjjeire.bootstrap.owner-email` as owner once; a second start sends nothing
-- [ ] T081 [P] [US1] JUnit IT: a workforce (Entra) token is refused on every admin route
-- [ ] T082 [P] [US1] Vitest integration tests: staff sign-in pages, link redeem and passkey registration, staff management page, role-aware admin navigation (hidden tabs, "not allowed" page)
-- [ ] T083 [US1] `#9101`–`#9104`, `#9107`, `#9131`, `#9132` scenarios listed for `bjjeire-tests` (passkeys via Chromium's virtual authenticator)
+- [x] T071 [P] [US1] T1: FR-001a as a table-driven unit test of the role → permission map (every cell, including refusals)
+- [x] T072 [P] [US1] `#9102`, `#9103` JUnit IT: a generated matrix of every admin route family in `contracts/api-changes.md` × every role × own and other location; expected status from the table; refusals are 403 `urn:bjjeire:forbidden` with reason `role` or `location`
+- [x] T073 [P] [US1] `#9107` JUnit IT: sign-up lists, order lists and CSV exports for coach and front desk carry no email, phone or date of birth; front desk sees an order's delivery name, delivery address and items; owner and manager see everything
+- [x] T074 [P] [US1] `#9101` JUnit IT: an owner invites by email with role and locations; the invitee redeems the mailed link, registers a passkey (WebAuthn4J test authenticator), and signs in with it
+- [x] T075 [P] [US1] `#9104` JUnit IT: removing or demoting the only active owner is 409 `urn:bjjeire:last-owner`, including two concurrent demotions of two owners
+- [x] T076 [P] [US1] `#9105` JUnit IT with the fixed clock: after a role change or removal, the next request with the old token follows the new role within 60 seconds
+- [x] T077 [P] [US1] `#9106` JUnit IT: a support grant lets the operator act; it ends at 8 hours and when the owner ends it; every request under it is in the audit log with the grant id; the owner can list it
+- [x] T078 [P] [US1] JUnit IT: refresh rotation; reuse of a rotated refresh token revokes the session family; sign-in link request always 202
+- [x] T079 [P] [US4] `#9131`, `#9133` JUnit IT: an athlete token signs in to the same account after the move and gets `ROLE_ACCOUNT` only; it is refused on every staff route
+- [x] T080 [P] [US4] `#9132` JUnit IT: the move invites `bjjeire.bootstrap.owner-email` as owner once; a second start sends nothing
+- [x] T081 [P] [US1] JUnit IT: a workforce (Entra) token is refused on every admin route
+- [x] T082 [P] [US1] Vitest integration tests: staff sign-in pages, link redeem and passkey registration, staff management page, role-aware admin navigation (hidden tabs, "not allowed" page)
+- [x] T083 [US1] `#9101`–`#9104`, `#9107`, `#9131`, `#9132` scenarios listed for `bjjeire-tests` (passkeys via Chromium's virtual authenticator)
 
 ### Phase 3: Implementation
 
-- [ ] T084 [US1] New `staff` package: entities and repositories per T067; one-time links through `Mailer`; WebAuthn ceremonies with challenges in `StaffCeremony` (verify Spring Security's WebAuthn API for stateless use first, research R9)
-- [ ] T085 [US1] Token service: `NimbusJwtEncoder` ES256, 15-minute tokens with `sub`, `role`, `loc`, `sv`, `grant`; signing key from settings (Key Vault in clusters, a local key under `local`); refresh cookie `HttpOnly`, `Secure`, `SameSite=Strict`, path `/api/v1/staff/session`
-- [ ] T086 [US1] `RoutingJwtDecoder` and `IssuerAwareAuthoritiesConverter`: add the staff issuer, map to `ROLE_STAFF` and `STAFF_<ROLE>`; remove the workforce decoder; `sv` check filter with a 30-second per-replica cache
-- [ ] T087 [US1] `SecurityConfig`: admin route families per FR-001a; services call `LocationGuard`; problem type `urn:bjjeire:forbidden` with reason
-- [ ] T088 [US1] `StaffView` mapper used by every admin DTO and CSV export carrying personal details (FR-001b)
-- [ ] T089 [US1] Support grants, their audit entries (`staffLoginId`, `supportGrantId` on `AuditLog`), and the owner's grant list
-- [ ] T090 [US4] Bootstrap the first owner from `bjjeire.bootstrap.owner-email` in the start-up move
-- [ ] T091 [US1] SPA: `lib/staff-auth.ts` replaces `lib/admin-auth.ts`; `features/staff` sign-in, link redeem, passkey registration, staff management and support grants; admin navigation by role
-- [ ] T092 [P] [US1] Remove MSAL workforce config from the SPA, `/config.json` (`staffIssuer` in) and gitops values; terraform's workforce app registration is left for its own cleanup (note it in the PR)
+- [x] T084 [US1] New `staff` package: entities and repositories per T067; one-time links through `Mailer`; WebAuthn ceremonies with challenges in `StaffCeremony` (verify Spring Security's WebAuthn API for stateless use first, research R9)
+- [x] T085 [US1] Token service: `NimbusJwtEncoder` ES256, 15-minute tokens with `sub`, `role`, `loc`, `sv`, `grant`; signing key from settings (Key Vault in clusters, a local key under `local`); refresh cookie `HttpOnly`, `Secure`, `SameSite=Strict`, path `/api/v1/staff/session`
+- [x] T086 [US1] `RoutingJwtDecoder` and `IssuerAwareAuthoritiesConverter`: add the staff issuer, map to `ROLE_STAFF` and `STAFF_<ROLE>`; remove the workforce decoder; `sv` check filter with a 30-second per-replica cache
+- [x] T087 [US1] `SecurityConfig`: admin route families per FR-001a; services call `LocationGuard`; problem type `urn:bjjeire:forbidden` with reason
+- [x] T088 [US1] `StaffView` mapper used by every admin DTO and CSV export carrying personal details (FR-001b)
+- [x] T089 [US1] Support grants, their audit entries (`staffLoginId`, `supportGrantId` on `AuditLog`), and the owner's grant list
+- [x] T090 [US4] Bootstrap the first owner from `bjjeire.bootstrap.owner-email` in the start-up move
+- [x] T091 [US1] SPA: `lib/staff-auth.ts` replaces `lib/admin-auth.ts`; `features/staff` sign-in, link redeem, passkey registration, staff management and support grants; admin navigation by role
+- [x] T092 [P] [US1] Remove MSAL workforce config from the SPA, `/config.json` (`staffIssuer` in) and gitops values; terraform's workforce app registration is left for its own cleanup (note it in the PR)
 
 ### Phase 4: Verify
 
-- [ ] T093 [US1] `mvn -pl src/bjjeire-api verify`; SPA lint, typecheck, test, integration, build; quickstart slice 5
+- [x] T093 [US1] `mvn -pl src/bjjeire-api verify`; SPA lint, typecheck, test, integration, build; quickstart slice 5
 - [ ] T094 [US1] OpenAPI and Pact gates show only the recorded breaks
 
 **Checkpoint**: release as `feat!:` (workforce tokens no longer accepted).

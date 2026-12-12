@@ -10,11 +10,7 @@ vi.mock('@/config/env', () => ({
   env: { API_URL: 'http://localhost', LOCAL_SIGN_IN: true },
 }))
 
-// Local sign-in must never load or call either MSAL configuration.
-vi.mock('@/lib/msal-config', () => {
-  msalUsed()
-  return {}
-})
+// Local sign-in must never load or call the MSAL configuration.
 vi.mock('@/lib/account-msal-config', () => {
   msalUsed()
   return {}
@@ -27,7 +23,7 @@ const {
   signOutAccount,
   LOCAL_ACCOUNT_SESSION_KEY,
 } = await import('@/lib/account-auth')
-const { LOCAL_SESSION_KEY } = await import('@/lib/admin-auth')
+const { isAdminSignedIn } = await import('@/lib/staff-auth')
 
 const SIGN_IN = testApiUrl(`${API_ROUTES.localSignIn}/account`)
 
@@ -41,7 +37,7 @@ describe('competitor auth with local sign-in (ADR-0014)', () => {
     expect(await getAccountToken()).toBeNull()
   })
 
-  it('given an email, when the competitor signs in, then the API issues a token for that email and it is kept apart from the organiser session', async () => {
+  it('given an email, when the competitor signs in, then the API issues a token for that email and it is kept apart from the staff session', async () => {
     let sentBody: unknown
     server.use(
       http.post(SIGN_IN, async ({ request }) => {
@@ -61,7 +57,7 @@ describe('competitor auth with local sign-in (ADR-0014)', () => {
     expect(sessionStorage.getItem(LOCAL_ACCOUNT_SESSION_KEY)).toContain(
       'competitor-local-token'
     )
-    expect(sessionStorage.getItem(LOCAL_SESSION_KEY)).toBeNull()
+    expect(isAdminSignedIn()).toBe(false)
     expect(msalUsed).not.toHaveBeenCalled()
   })
 

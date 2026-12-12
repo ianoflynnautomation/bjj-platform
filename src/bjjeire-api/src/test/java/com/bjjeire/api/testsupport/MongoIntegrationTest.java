@@ -4,17 +4,27 @@ import com.bjjeire.api.account.Account;
 import com.bjjeire.api.account.DeletedAccount;
 import com.bjjeire.api.audit.AuditLogEntry;
 import com.bjjeire.api.common.ApiCache;
+import com.bjjeire.api.common.StaffRole;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.order.ShopSettings;
 import com.bjjeire.api.organisation.OrganisationDataMove;
+import com.bjjeire.api.organisation.OrganisationIds;
 import com.bjjeire.api.organisation.OrganisationLocation;
 import com.bjjeire.api.organisation.OrganisationSettings;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.product.ProductPhotoStore;
 import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
+import com.bjjeire.api.staff.StaffCeremony;
+import com.bjjeire.api.staff.StaffCredential;
+import com.bjjeire.api.staff.StaffDirectory;
+import com.bjjeire.api.staff.StaffLink;
+import com.bjjeire.api.staff.StaffLogin;
+import com.bjjeire.api.staff.StaffLoginState;
+import com.bjjeire.api.staff.StaffSession;
+import com.bjjeire.api.staff.SupportGrant;
 import com.mongodb.client.MongoClient;
 import java.time.Clock;
 import java.time.Instant;
@@ -35,6 +45,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ContextConfiguration;
@@ -54,20 +65,36 @@ import org.testcontainers.mongodb.MongoDBContainer;
 public abstract class MongoIntegrationTest {
 
     protected static final Instant FIXED_NOW = Instant.parse("2026-05-31T00:00:00Z");
-    protected static final String AUTHENTICATED_USER = "integration-test";
-    protected static final String WRITER_SCOPE = "access_as_writer";
+
+    /** The staff logins every test starts with (spec 007 slice 5). Each non-owner works at the bootstrap location. */
+    protected static final String OWNER_LOGIN_ID = "5af000000000000000000001";
+
+    protected static final String MANAGER_LOGIN_ID = "5af000000000000000000002";
+    protected static final String COACH_LOGIN_ID = "5af000000000000000000003";
+    protected static final String FRONT_DESK_LOGIN_ID = "5af000000000000000000004";
+
+    /** Real staff tokens for those logins, signed with the test key and valid at {@link #FIXED_NOW}. */
+    protected static final String OWNER_TOKEN = StaffTestTokens.sign(OWNER_LOGIN_ID, "OWNER", FIXED_NOW);
+
+    protected static final String MANAGER_TOKEN = StaffTestTokens.sign(MANAGER_LOGIN_ID, "MANAGER", FIXED_NOW);
+    protected static final String COACH_TOKEN = StaffTestTokens.sign(COACH_LOGIN_ID, "COACH", FIXED_NOW);
+    protected static final String FRONT_DESK_TOKEN = StaffTestTokens.sign(FRONT_DESK_LOGIN_ID, "FRONT_DESK", FIXED_NOW);
+
+    /** Who an owner-token write is recorded as: the owner's login id, the token's subject. */
+    protected static final String AUTHENTICATED_USER = OWNER_LOGIN_ID;
+
+    /**
+     * A Microsoft work token, as the admin used before spec 007 slice 5. Its issuer is no longer trusted: every route
+     * that needs a token answers 401 to it.
+     */
+    protected static final String WORKFORCE_TOKEN = StaffTestTokens.sign(
+            "workforce-user", "OWNER", FIXED_NOW, "https://login.microsoftonline.com/test/v2.0", "api://test", null);
 
     /** A bearer value the stub decoder turns into a signed-in competitor (ADR-0012). */
     protected static final String ACCOUNT_TOKEN = "competitor-token";
 
     /** An account tenant token that lacks the account scope. */
     protected static final String ACCOUNT_TOKEN_WITHOUT_SCOPE = "competitor-noscope-token";
-
-    /** A workforce token without the writer scope. */
-    protected static final String READER_TOKEN = "reader-token-without-writer-scope";
-
-    /** A workforce token whose roles claim contains an app role named ACCOUNT. */
-    protected static final String WORKFORCE_TOKEN_WITH_ACCOUNT_APP_ROLE = "reader-token-with-approle";
 
     protected static final String ACCOUNT_SUBJECT = "competitor-integration-test";
 
@@ -78,6 +105,9 @@ public abstract class MongoIntegrationTest {
     protected static final String ACCOUNT_TOKEN_AS = "competitor-token-as-";
 
     protected static final String ACCOUNT_SCOPE = "access_as_account";
+
+    /** A scope a competitor's token names that sounds like a staff right. It must never become one (#9133). */
+    private static final String STAFF_LIKE_SCOPE = "access_as_writer";
     // Must match bjj-platform.account-auth.issuer-uri in src/test/resources/application.yml.
     protected static final String ACCOUNT_ISSUER =
             "https://11111111-1111-1111-1111-111111111111.ciamlogin.com/" + "11111111-1111-1111-1111-111111111111/v2.0";
@@ -105,6 +135,9 @@ public abstract class MongoIntegrationTest {
 
     @Autowired
     private OrganisationDataMove organisationDataMove;
+
+    @Autowired
+    private StaffDirectory staffDirectory;
 
     @LocalServerPort
     private int port;
@@ -136,7 +169,13 @@ public abstract class MongoIntegrationTest {
                 ShopSettings.class,
                 AuditLogEntry.class,
                 OrganisationSettings.class,
-                OrganisationLocation.class)) {
+                OrganisationLocation.class,
+                StaffLogin.class,
+                StaffCredential.class,
+                StaffLink.class,
+                StaffSession.class,
+                StaffCeremony.class,
+                SupportGrant.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {
@@ -148,10 +187,60 @@ public abstract class MongoIntegrationTest {
         // ShedLock's collection. Feature code never reads it. A lock left by one test must not skip the next sweep.
         mongoTemplate.dropCollection("shedLock");
         organisationDataMove.ensureBootstrap();
+        seedStaff();
         identityDirectory.reset();
         paymentGateway.reset();
         shopPaymentGateway.reset();
         mailer.reset();
+    }
+
+    /**
+     * The four staff logins behind the shared tokens. The directory cache is emptied so no earlier test's state leaks.
+     */
+    private void seedStaff() {
+        staffDirectory.clear();
+        insertStaff(OWNER_LOGIN_ID, "owner@example.test", "Olive Owner", StaffRole.OWNER, List.of());
+        insertStaff(
+                MANAGER_LOGIN_ID,
+                "manager@example.test",
+                "Mary Manager",
+                StaffRole.MANAGER,
+                List.of(OrganisationIds.BOOTSTRAP_LOCATION));
+        insertStaff(
+                COACH_LOGIN_ID,
+                "coach@example.test",
+                "Colm Coach",
+                StaffRole.COACH,
+                List.of(OrganisationIds.BOOTSTRAP_LOCATION));
+        insertStaff(
+                FRONT_DESK_LOGIN_ID,
+                "desk@example.test",
+                "Fiona Desk",
+                StaffRole.FRONT_DESK,
+                List.of(OrganisationIds.BOOTSTRAP_LOCATION));
+    }
+
+    /** Inserts an active staff login with a fixed id. */
+    protected StaffLogin insertStaff(
+            String id, String email, String displayName, StaffRole role, List<String> locationIds) {
+        return mongoTemplate.insert(StaffLogin.builder()
+                .id(id)
+                .email(email)
+                .displayName(displayName)
+                .role(role)
+                .locationIds(locationIds)
+                .state(StaffLoginState.ACTIVE)
+                .securityVersion(0L)
+                .ownerGuard(0L)
+                .version(0L)
+                .createdAt(FIXED_NOW)
+                .createdBy(StaffLogin.BOOTSTRAP)
+                .build());
+    }
+
+    /** A staff token for any login id, valid at {@link #FIXED_NOW}. */
+    protected static String staffToken(String loginId, StaffRole role) {
+        return StaffTestTokens.sign(loginId, role.name(), FIXED_NOW);
     }
 
     private static volatile boolean ttlMonitorDisabled;
@@ -219,8 +308,9 @@ public abstract class MongoIntegrationTest {
         return "oid-" + subject;
     }
 
+    /** A JSON body sent as the owner. */
     protected static HttpEntity<String> jsonEntity(String body) {
-        return jsonEntity(body, "integration-test-token");
+        return jsonEntity(body, OWNER_TOKEN);
     }
 
     protected static HttpEntity<String> jsonEntity(String body, String bearerToken) {
@@ -248,11 +338,6 @@ public abstract class MongoIntegrationTest {
             return Clock.fixed(FIXED_NOW, ZoneOffset.UTC);
         }
 
-        // Stub decoder: every token authenticates as the same user and, unless the token value
-        // contains "reader", carries the writer scope so existing write ITs keep passing. A
-        // "reader" token lets negative security tests assert 403 on writes. A "competitor" token is
-        // issued by the account tenant; it carries a scope claim naming the writer scope as well,
-        // which must never become an authority.
         @Bean
         @Primary
         RecordingIdentityDirectory recordingIdentityDirectory() {
@@ -277,51 +362,50 @@ public abstract class MongoIntegrationTest {
             return new RecordingMailer();
         }
 
+        /**
+         * The fallback decoder (SecurityConfig): it sees only tokens no trusted issuer claims. A "competitor" value
+         * becomes a token from the account tenant, which carries a scope claim naming a staff-sounding scope as well,
+         * which must never become an authority (#9133). Anything else is refused, as in production: staff tokens are
+         * real and go to the staff issuer, and a Microsoft work token is not trusted (spec 007 slice 5).
+         */
         @Bean
         JwtDecoder jwtDecoder() {
             return token -> {
-                if (token.contains("competitor")) {
-                    String scope = token.contains("noscope") ? WRITER_SCOPE : WRITER_SCOPE + " " + ACCOUNT_SCOPE;
-                    String subject;
-                    Instant issuedAt = null;
-                    if (token.startsWith(ACCOUNT_TOKEN_AS)) {
-                        subject = token.substring(ACCOUNT_TOKEN_AS.length()).split(EMAIL_MARKER, 2)[0];
-                        int marker = subject.indexOf(ISSUED_AT_MARKER);
-                        if (marker >= 0) {
-                            issuedAt = Instant.ofEpochSecond(
-                                    Long.parseLong(subject.substring(marker + ISSUED_AT_MARKER.length())));
-                            subject = subject.substring(0, marker);
-                        }
-                    } else {
-                        subject = token.contains("noscope") ? ACCOUNT_SUBJECT + "-noscope" : ACCOUNT_SUBJECT;
+                if (!token.contains("competitor")) {
+                    throw new BadJwtException("This token's issuer is not trusted here.");
+                }
+                String scope = token.contains("noscope") ? STAFF_LIKE_SCOPE : STAFF_LIKE_SCOPE + " " + ACCOUNT_SCOPE;
+                String subject;
+                Instant issuedAt = null;
+                if (token.startsWith(ACCOUNT_TOKEN_AS)) {
+                    subject = token.substring(ACCOUNT_TOKEN_AS.length()).split(EMAIL_MARKER, 2)[0];
+                    int marker = subject.indexOf(ISSUED_AT_MARKER);
+                    if (marker >= 0) {
+                        issuedAt = Instant.ofEpochSecond(
+                                Long.parseLong(subject.substring(marker + ISSUED_AT_MARKER.length())));
+                        subject = subject.substring(0, marker);
                     }
-                    Instant tokenIssuedAt = issuedAt;
-                    String tokenEmail = emailClaim(token, subject);
-                    return Jwt.withTokenValue(token)
-                            .header("alg", "none")
-                            .claim("sub", subject)
-                            .claims(claims -> {
-                                if (tokenEmail != null) {
-                                    claims.put("email", tokenEmail);
-                                }
-                                if (tokenIssuedAt != null) {
-                                    claims.put("iat", tokenIssuedAt);
-                                }
-                            })
-                            .claim("oid", accountObjectId(subject))
-                            .claim("iss", ACCOUNT_ISSUER)
-                            .claim("scope", scope)
-                            .build();
+                } else {
+                    subject = token.contains("noscope") ? ACCOUNT_SUBJECT + "-noscope" : ACCOUNT_SUBJECT;
                 }
-                Jwt.Builder builder =
-                        Jwt.withTokenValue(token).header("alg", "none").claim("sub", AUTHENTICATED_USER);
-                if (token.contains("approle")) {
-                    builder.claim("roles", List.of("COMPETITOR"));
-                }
-                if (!token.contains("reader")) {
-                    builder.claim("scope", WRITER_SCOPE);
-                }
-                return builder.build();
+                Instant tokenIssuedAt = issuedAt;
+                String tokenEmail = emailClaim(token, subject);
+                return Jwt.withTokenValue(token)
+                        .header("alg", "none")
+                        .claim("sub", subject)
+                        .claims(claims -> {
+                            if (tokenEmail != null) {
+                                claims.put("email", tokenEmail);
+                            }
+                            if (tokenIssuedAt != null) {
+                                claims.put("iat", tokenIssuedAt);
+                            }
+                        })
+                        .claim("oid", accountObjectId(subject))
+                        .claim("iss", ACCOUNT_ISSUER)
+                        .claim("scope", scope)
+                        .claim("roles", List.of("OWNER", "STAFF_OWNER"))
+                        .build();
             };
         }
     }

@@ -71,6 +71,10 @@ public class CancellationServiceImpl implements CancellationService {
 
     @Override
     public CancellationDto cancelByAdmin(String competitionId, String registrationId, boolean refund) {
+        // Refuses a competition at a location the staff member does not work at (spec 007 #9102).
+        if (competitionService.getForAdmin(competitionId).isEmpty()) {
+            throw ApiProblems.notFound();
+        }
         CompetitionRegistration registration = mongoTemplate.findById(registrationId, CompetitionRegistration.class);
         if (registration == null || !competitionId.equals(registration.getCompetitionId())) {
             throw ApiProblems.notFound();

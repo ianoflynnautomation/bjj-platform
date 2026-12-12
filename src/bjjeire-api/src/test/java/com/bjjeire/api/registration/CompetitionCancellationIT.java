@@ -40,7 +40,7 @@ class CompetitionCancellationIT extends RegistrationIntegrationTest {
         CompetitionRegistration ciaran = confirmedSignUp(CIARAN, competition, division);
         mailer.reset();
 
-        ResponseEntity<String> response = cancelCompetition(competition.getId(), "integration-test-token");
+        ResponseEntity<String> response = cancelCompetition(competition.getId(), OWNER_TOKEN);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(objectMapper.readTree(response.getBody()).at("/status").asString())
@@ -85,10 +85,10 @@ class CompetitionCancellationIT extends RegistrationIntegrationTest {
         confirmedSignUp(NIAMH, competition, division);
         paymentGateway.failRefunds(1);
 
-        ResponseEntity<String> first = cancelCompetition(competition.getId(), "integration-test-token");
+        ResponseEntity<String> first = cancelCompetition(competition.getId(), OWNER_TOKEN);
         List<CompetitionRegistration> afterFirst = mongoTemplate.findAll(CompetitionRegistration.class);
-        ResponseEntity<String> second = cancelCompetition(competition.getId(), "integration-test-token");
-        ResponseEntity<String> third = cancelCompetition(competition.getId(), "integration-test-token");
+        ResponseEntity<String> second = cancelCompetition(competition.getId(), OWNER_TOKEN);
+        ResponseEntity<String> third = cancelCompetition(competition.getId(), OWNER_TOKEN);
 
         assertThat(first.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(afterFirst)
@@ -114,12 +114,12 @@ class CompetitionCancellationIT extends RegistrationIntegrationTest {
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         CompetitionRegistration confirmed = confirmedSignUp(AOIFE, competition, division);
         paymentGateway.reportRefundsPending(true);
-        cancelCompetition(competition.getId(), "integration-test-token");
+        cancelCompetition(competition.getId(), OWNER_TOKEN);
         postSignedWebhook(refundEvent("evt_refund_failed_async", "refund.failed", "failed", reload(confirmed)));
         assertThat(reload(confirmed).getRefund().getStatus()).isEqualTo(RefundStatus.FAILED);
         paymentGateway.reportRefundsPending(false);
 
-        cancelCompetition(competition.getId(), "integration-test-token");
+        cancelCompetition(competition.getId(), OWNER_TOKEN);
 
         // Reusing the first key would only replay Stripe's first answer: the retry must create a new refund.
         assertThat(paymentGateway.refunds())
@@ -141,7 +141,7 @@ class CompetitionCancellationIT extends RegistrationIntegrationTest {
         cancel(AOIFE, confirmed.getId());
         assertThat(reload(confirmed).getRefund().getStatus()).isEqualTo(RefundStatus.FAILED);
 
-        cancelCompetition(competition.getId(), "integration-test-token");
+        cancelCompetition(competition.getId(), OWNER_TOKEN);
 
         assertThat(reload(confirmed).getRefund().getStatus()).isEqualTo(RefundStatus.REFUNDED);
         assertThat(reload(confirmed).getCancelledBy()).isEqualTo(CompetitionRegistration.CANCELLED_BY_COMPETITOR);
@@ -155,14 +155,14 @@ class CompetitionCancellationIT extends RegistrationIntegrationTest {
         saveProfile(AOIFE, "Aoife", Gender.MALE, Belt.WHITE, ADULT_BIRTH_DATE);
         signUp(AOIFE, competition.getId(), division.getId());
         CompetitionRegistration unpaid = onlyRegistration();
-        cancelCompetition(competition.getId(), "integration-test-token");
+        cancelCompetition(competition.getId(), OWNER_TOKEN);
         paymentGateway.reportRefundsPending(true);
         postSignedWebhook(checkoutEvent("evt_late_paid", "checkout.session.completed", unpaid));
         postSignedWebhook(refundEvent("evt_late_refund_failed", "refund.failed", "failed", reload(unpaid)));
         assertThat(reload(unpaid).getRefund().getStatus()).isEqualTo(RefundStatus.FAILED);
         paymentGateway.reportRefundsPending(false);
 
-        cancelCompetition(competition.getId(), "integration-test-token");
+        cancelCompetition(competition.getId(), OWNER_TOKEN);
 
         assertThat(paymentGateway.refunds())
                 .extracting(RefundRequest::idempotencyKey)
@@ -179,7 +179,7 @@ class CompetitionCancellationIT extends RegistrationIntegrationTest {
         signUp(AOIFE, competition.getId(), division.getId());
         CompetitionRegistration unpaid = onlyRegistration();
 
-        cancelCompetition(competition.getId(), "integration-test-token");
+        cancelCompetition(competition.getId(), OWNER_TOKEN);
         assertThat(reload(unpaid).getStatus()).isEqualTo(RegistrationStatus.EXPIRED);
         assertThat(placesTaken(competition.getId())).isZero();
 
@@ -201,7 +201,7 @@ class CompetitionCancellationIT extends RegistrationIntegrationTest {
         assertThat(cancelCompetition(competition.getId(), AOIFE).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(cancelCompetition(competition.getId(), null).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(cancelCompetition(finished.getId(), "integration-test-token").getStatusCode())
+        assertThat(cancelCompetition(finished.getId(), OWNER_TOKEN).getStatusCode())
                 .isEqualTo(HttpStatus.CONFLICT);
         assertThat(mongoTemplate
                         .findById(competition.getId(), Competition.class)

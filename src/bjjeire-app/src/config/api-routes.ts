@@ -15,6 +15,11 @@ export const API_RESOURCE_ROUTES = {
   orders: '/order',
   ordersAdmin: '/order/admin',
   organisationAdmin: '/organisation/admin',
+  staffSession: '/staff/session',
+  staffMe: '/staff/me',
+  staffAdmin: '/staff/admin',
+  staffAdminLogins: '/staff/admin/login',
+  staffAdminSupportGrants: '/staff/admin/support-grant',
 } as const
 
 export const API_ROUTES = {
@@ -31,5 +36,9 @@ export const API_ROUTES = {
   orders: `${API_BASE_PATH}${API_RESOURCE_ROUTES.orders}`,
   ordersAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.ordersAdmin}`,
   organisationAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.organisationAdmin}`,
+  staffSession: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffSession}`,
+  staffMe: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffMe}`,
+  staffAdminLogins: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffAdminLogins}`,
+  staffAdminSupportGrants: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffAdminSupportGrants}`,
   donateBitcoinQr: `${API_BASE_PATH}/donate/bitcoin/qr`,
 } as const

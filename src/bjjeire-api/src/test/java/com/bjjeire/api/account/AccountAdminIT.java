@@ -31,7 +31,7 @@ import tools.jackson.databind.ObjectMapper;
 class AccountAdminIT extends MongoIntegrationTest {
     private static final String ADMIN = ApiRoutes.ACCOUNT + "/admin";
     private static final String ME = ApiRoutes.ACCOUNT + "/me";
-    private static final String ORGANISER = "integration-test-token";
+    private static final String ORGANISER = OWNER_TOKEN;
     private static final String AOIFE = "aoife";
 
     @Autowired
@@ -227,7 +227,7 @@ class AccountAdminIT extends MongoIntegrationTest {
         String brian = accountToken("brian");
         saveAccount(brian);
 
-        for (String token : new String[] {brian, accountToken(AOIFE), ACCOUNT_TOKEN_WITHOUT_SCOPE, READER_TOKEN}) {
+        for (String token : new String[] {brian, accountToken(AOIFE), ACCOUNT_TOKEN_WITHOUT_SCOPE, COACH_TOKEN}) {
             assertThat(get(ADMIN + "?email=" + accountEmail(AOIFE), token).getStatusCode())
                     .as("GET " + token)
                     .isEqualTo(HttpStatus.FORBIDDEN);

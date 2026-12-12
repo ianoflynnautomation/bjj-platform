@@ -101,6 +101,7 @@ public class CompetitionServiceImpl implements CompetitionService {
         } else {
             criteria = new Criteria().norOperator(openForSignUp(clock.instant()));
         }
+        criteria = withinReach(criteria);
         PagedResponse<CompetitionSummaryDto> page =
                 loadPage(paginationRequest, criteria, Sort.by(Sort.Order.desc("date"), Sort.Order.asc("name")));
         return PagedResponses.withNavigationLinks(page, uriService, basePath);
@@ -108,7 +109,13 @@ public class CompetitionServiceImpl implements CompetitionService {
 
     @Override
     public long countOpenForSignUp() {
-        return mongoTemplate.count(Query.query(openForSignUp(clock.instant())), Competition.class);
+        return mongoTemplate.count(Query.query(withinReach(openForSignUp(clock.instant()))), Competition.class);
+    }
+
+    /** Narrows an admin query to the locations the staff member works at (spec 007 #9102). */
+    private Criteria withinReach(Criteria criteria) {
+        Criteria reach = locationGuard.reachableCriteria("locationId");
+        return reach == null ? criteria : new Criteria().andOperator(criteria, reach);
     }
 
     /**
@@ -130,12 +137,17 @@ public class CompetitionServiceImpl implements CompetitionService {
 
     @Override
     public Optional<CompetitionDto> getForAdmin(String id) {
-        return Optional.ofNullable(mongoTemplate.findById(id, Competition.class))
-                .map(competition -> CompetitionMapper.toDto(competition, clock.instant(), zone(competition)));
+        Competition competition = mongoTemplate.findById(id, Competition.class);
+        if (competition == null) {
+            return Optional.empty();
+        }
+        locationGuard.requireReach(competition.getLocationId());
+        return Optional.of(CompetitionMapper.toDto(competition, clock.instant(), zone(competition)));
     }
 
     @Override
     public CompetitionDto create(CreateCompetitionCommand command) {
+        locationGuard.requireReach(command.locationId());
         HostingLocation hosting = locationGuard.requireOpen(command.locationId());
         List<Division> divisions = mergeDivisions(command.divisions(), List.of());
         Competition competition = Competition.builder()
@@ -173,6 +185,8 @@ public class CompetitionServiceImpl implements CompetitionService {
         if (existing == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(existing.getLocationId());
+        locationGuard.requireReach(command.locationId());
         if (!EDITABLE.contains(existing.getStatus())) {
             throw ApiProblems.conflict(
                     ProblemTypes.CONFLICT, "A finished or cancelled competition can no longer be edited.");
@@ -237,6 +251,7 @@ public class CompetitionServiceImpl implements CompetitionService {
         if (existing == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(existing.getLocationId());
         if (!existing.getStatus().canBecome(CompetitionStatus.PUBLISHED)) {
             throw ApiProblems.conflict(ProblemTypes.CONFLICT, "Only a draft competition can be published.");
         }
@@ -267,6 +282,7 @@ public class CompetitionServiceImpl implements CompetitionService {
         if (existing == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(existing.getLocationId());
         if (existing.getStatus() == CompetitionStatus.CANCELLED) {
             return Optional.of(CompetitionMapper.toDto(existing, clock.instant(), zone(existing)));
         }
@@ -292,6 +308,7 @@ public class CompetitionServiceImpl implements CompetitionService {
         if (existing == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(existing.getLocationId());
         if (existing.getStatus() == CompetitionStatus.FINISHED) {
             return Optional.of(CompetitionMapper.toDto(existing, clock.instant(), zone(existing)));
         }

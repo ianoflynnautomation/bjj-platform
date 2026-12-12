@@ -8,44 +8,68 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 
 /**
- * Chooses the decoder for a bearer token from its issuer (ADR-0012).
+ * Chooses the decoder for a bearer token from its issuer (ADR-0012, ADR-0024).
  *
  * <p>The issuer is read before the signature is checked, and is used for nothing but this choice: the chosen decoder
- * validates signature, issuer and audience for its own tenant. A token that cannot be parsed, or that names any issuer
- * other than the account tenant, goes to the workforce decoder, which rejects what it does not recognise.
+ * validates signature, issuer and audience for its own issuer. Staff tokens go to the organisation's own staff issuer,
+ * account tokens to the athlete tenant, and local account tokens to the local decoder where local sign-in is on. A
+ * token that cannot be parsed, or that names any other issuer (a Microsoft work token among them, since spec 007 slice
+ * 5), goes to the fallback decoder, which refuses it.
  */
 public final class RoutingJwtDecoder implements JwtDecoder {
-    private final JwtDecoder workforce;
+    private final JwtDecoder fallback;
     private final JwtDecoder account;
     private final String accountIssuer;
     private final JwtDecoder local;
+    private final String staffIssuer;
+    private final JwtDecoder staff;
 
-    public RoutingJwtDecoder(JwtDecoder workforce, JwtDecoder account, String accountIssuer) {
-        this(workforce, account, accountIssuer, null);
+    public RoutingJwtDecoder(JwtDecoder fallback, JwtDecoder account, String accountIssuer) {
+        this(fallback, account, accountIssuer, null);
     }
 
     /**
-     * Adds the local sign-in issuer (ADR-0014).
+     * Adds the local account issuer (ADR-0014).
      *
-     * @param local decoder for {@link LocalSignInTokens#ISSUER} and {@link LocalSignInTokens#ACCOUNT_ISSUER}, or null
-     *     where local sign-in is off; then that issuer goes to the workforce decoder like any other unknown issuer
+     * @param local decoder for {@link LocalSignInTokens#ACCOUNT_ISSUER}, or null where local sign-in is off; then that
+     *     issuer goes to the fallback decoder like any other unknown issuer
      */
-    public RoutingJwtDecoder(JwtDecoder workforce, JwtDecoder account, String accountIssuer, JwtDecoder local) {
-        this.workforce = workforce;
+    public RoutingJwtDecoder(JwtDecoder fallback, JwtDecoder account, String accountIssuer, JwtDecoder local) {
+        this(fallback, account, accountIssuer, local, "", null);
+    }
+
+    /**
+     * Adds the staff issuer (ADR-0024).
+     *
+     * @param staffIssuer the organisation's own issuer; blank means no staff token is trusted
+     * @param staff the decoder for it
+     */
+    public RoutingJwtDecoder(
+            JwtDecoder fallback,
+            JwtDecoder account,
+            String accountIssuer,
+            JwtDecoder local,
+            String staffIssuer,
+            JwtDecoder staff) {
+        this.fallback = fallback;
         this.account = account;
         this.accountIssuer = accountIssuer == null ? "" : accountIssuer.trim();
         this.local = local;
+        this.staffIssuer = staffIssuer == null ? "" : staffIssuer.trim();
+        this.staff = staff;
     }
 
     @Override
     public Jwt decode(String token) throws JwtException {
         String issuer = unverifiedIssuer(token);
-        if (local != null
-                && (LocalSignInTokens.ISSUER.equals(issuer) || LocalSignInTokens.ACCOUNT_ISSUER.equals(issuer))) {
+        if (staff != null && !staffIssuer.isEmpty() && staffIssuer.equals(issuer)) {
+            return staff.decode(token);
+        }
+        if (local != null && LocalSignInTokens.ACCOUNT_ISSUER.equals(issuer)) {
             return local.decode(token);
         }
         if (accountIssuer.isEmpty() || !accountIssuer.equals(issuer)) {
-            return workforce.decode(token);
+            return fallback.decode(token);
         }
         try {
             return account.decode(token);

@@ -13,7 +13,7 @@ const copy = uiContent.organisation
 export default function AdminLocationsPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <AdminFrame signInMessage={copy.signInMessage}>
+    <AdminFrame signInMessage={copy.signInMessage} area="locations">
       <LocationsPanel />
     </AdminFrame>
   )

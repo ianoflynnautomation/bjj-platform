@@ -1,3 +1,5 @@
+import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
+import { signInAsStaff } from '@/testing/staff-session'
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { uiContent } from '@/config/ui-content'
@@ -16,27 +18,11 @@ import {
 import { createAdminOrder } from '@/testing/factories/order.factory'
 import type { AdminOrderDto } from '@/types/orders'
 
-const { mockMsal } = vi.hoisted(() => ({
-  mockMsal: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(() =>
-      Promise.resolve({ accessToken: 'organiser-token' })
-    ),
-    loginPopup: vi.fn<() => Promise<object>>(),
-  },
-}))
-
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
-}))
-
 const { orders: copy, settings, tabs } = uiContent.merchAdmin
 const ORDERS = '/admin/shop?tab=orders'
 
 function signedIn(): void {
-  mockMsal.getAllAccounts.mockReturnValue([{ username: 'owner@bjjeire.test' }])
+  signInAsStaff()
 }
 
 function rowFor(number: string): HTMLElement {
@@ -50,7 +36,6 @@ function rowFor(number: string): HTMLElement {
 }
 
 beforeEach(() => {
-  mockMsal.getAllAccounts.mockReturnValue([])
   seedAdminProducts([])
 })
 
@@ -67,7 +52,7 @@ describe('AdminShopPage: orders', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: uiContent.competitionAdmin.signIn.heading,
+        name: uiContent.staff.signIn.heading,
       })
     ).toBeInTheDocument()
     expect(list.requests).toHaveLength(0)
@@ -102,7 +87,7 @@ describe('AdminShopPage: orders', () => {
     expect(
       within(row).getByTestId(MerchAdminOrderTestIds.ROW_STATUS)
     ).toHaveTextContent(copy.statuses.CONFIRMED)
-    expect(list.authorization[0]).toBe('Bearer organiser-token')
+    expect(list.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
   })
 
   // #6018
@@ -143,7 +128,7 @@ describe('AdminShopPage: orders', () => {
 
     await waitFor(() => expect(click).toHaveBeenCalled())
     expect(csv.calls).toHaveLength(1)
-    expect(csv.authorization[0]).toBe('Bearer organiser-token')
+    expect(csv.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
     expect(createObjectURL).toHaveBeenCalled()
   })
 
@@ -175,7 +160,7 @@ describe('AdminShopPage: orders', () => {
       await screen.findByText(copy.dispatched('BJE-SEND'))
     ).toBeInTheDocument()
     expect(dispatched.calls).toEqual([{ trackingReference: 'AN123456789IE' }])
-    expect(dispatched.authorization[0]).toBe('Bearer organiser-token')
+    expect(dispatched.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
     expect(
       within(rowFor('BJE-SEND')).getByTestId(MerchAdminOrderTestIds.ROW_STATUS)
     ).toHaveTextContent(copy.statuses.DISPATCHED)
@@ -418,7 +403,7 @@ describe('AdminShopPage: settings', () => {
 
     expect(await screen.findByText(settings.saved)).toBeInTheDocument()
     expect(saved.calls).toEqual([{ deliveryFeeCents: 795, version: 3 }])
-    expect(saved.authorization[0]).toBe('Bearer organiser-token')
+    expect(saved.authorization[0]).toBe(`Bearer ${STAFF_TOKEN}`)
   })
 
   it('given a fee over €50, then it is refused before anything is sent', async () => {

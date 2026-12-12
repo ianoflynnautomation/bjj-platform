@@ -35,11 +35,6 @@ spring:
   modulith:
     events:
       completion-mode: delete
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: https://login.microsoftonline.com/test/v2.0
 
 bjj-platform:
   # Pinned: TenantObservabilityIT asserts this slug. Main application.yml resolves it from the environment.
@@ -81,7 +76,12 @@ bjj-platform:
     public-url: http://localhost:5173
     mail-sender-name: Test Desk
     contact-email: desk@example.test
+  # A test-only key (MongoIntegrationTest signs staff tokens with it through StaffTokens). Never used anywhere else.
+  staff:
+    signing-key: '{"kty":"EC","d":"Q5Kse31rqNLyN7_R9rCRybHB1vqZ3nOHMiyPoBwZQZo","crv":"P-256","kid":"test-staff-key","x":"bMXSV1JysJCLePXeqff7ry3uIhr5k_zgJHz5pOZFpqQ","y":"6BTxwYhpt2k5tUoZ-2bPv-ZQYm09byxQRTPkdzKMgU4"}'
   bootstrap:
+    # StaffManagementIT (#9132) invites this email when it empties the staff logins.
+    owner-email: organiser@example.test
     location:
       name: BJJ Éire
       street: 1 Quay Street

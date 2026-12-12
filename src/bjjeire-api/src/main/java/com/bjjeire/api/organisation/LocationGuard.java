@@ -3,6 +3,8 @@ package com.bjjeire.api.organisation;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import org.springframework.data.mongodb.core.query.Criteria;
 
 /**
@@ -33,6 +35,24 @@ public interface LocationGuard {
 
     /** Every stored location's zone, keyed by id. One read for a page of competitions. */
     Map<String, ZoneId> zones();
+
+    /**
+     * Refuses with 403 {@code reason} {@code location} when the signed-in staff member does not work at
+     * {@code locationId} (spec 007 FR-004, #9102). An owner, an operator under support access, and a caller who is not
+     * staff pass: the security configuration has already decided whether they may call the route at all.
+     */
+    void requireReach(String locationId);
+
+    /**
+     * The locations the signed-in staff member works at, for a list filter; empty when they reach every location. A
+     * record with no location is in no scoped list.
+     */
+    Optional<Set<String>> reachable();
+
+    /** Restricts {@code field} to {@link #reachable()}; null when there is nothing to restrict. */
+    default Criteria reachableCriteria(String field) {
+        return reachable().map(ids -> Criteria.where(field).in(ids)).orElse(null);
+    }
 
     /** The location a competition or product is hosted at, and the zone and currency copied from it. */
     record HostingLocation(String id, ZoneId timeZone, String currency) {}

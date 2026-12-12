@@ -42,7 +42,7 @@ class CompetitionFeatureOffIT extends MongoIntegrationTest {
                 "/api/v1/%63ompetition"
             })
     void shouldAnswerNotFoundBeforeAuthenticationOnEveryCompetitionRead(String path) {
-        for (String token : new String[] {null, ACCOUNT_TOKEN, "integration-test-token"}) {
+        for (String token : new String[] {null, ACCOUNT_TOKEN, OWNER_TOKEN}) {
             assertFeatureAbsent(exchange(HttpMethod.GET, path, token));
         }
     }
@@ -57,7 +57,7 @@ class CompetitionFeatureOffIT extends MongoIntegrationTest {
                 ApiRoutes.STRIPE_WEBHOOK
             })
     void shouldAnswerNotFoundBeforeAuthenticationOnEveryCompetitionWrite(String path) {
-        for (String token : new String[] {null, ACCOUNT_TOKEN, "integration-test-token"}) {
+        for (String token : new String[] {null, ACCOUNT_TOKEN, OWNER_TOKEN}) {
             assertFeatureAbsent(exchange(HttpMethod.POST, path, token));
         }
     }
@@ -77,7 +77,7 @@ class CompetitionFeatureOffIT extends MongoIntegrationTest {
     @Tag("#9004")
     @ValueSource(strings = {"/api/v1/gym", "/api/v1/bjjevent/x", "/api/v1/store"})
     void shouldTreatRetiredDirectoryWritesLikeAnyUnknownWriteInReadOnlyMode(String path) {
-        for (String token : new String[] {null, "integration-test-token"}) {
+        for (String token : new String[] {null, OWNER_TOKEN}) {
             ResponseEntity<String> retired = exchange(HttpMethod.POST, path, token);
             ResponseEntity<String> unknown = exchange(HttpMethod.POST, "/api/v1/no-such-route", token);
 
@@ -121,7 +121,7 @@ class CompetitionFeatureOffIT extends MongoIntegrationTest {
                 "/api/v1/%61ccount/me"
             })
     void shouldAnswerNotFoundBeforeAuthenticationOnEveryAccountRouteWhileBothFeaturesAreOff(String path) {
-        for (String token : new String[] {null, ACCOUNT_TOKEN, "integration-test-token"}) {
+        for (String token : new String[] {null, ACCOUNT_TOKEN, OWNER_TOKEN}) {
             for (HttpMethod method : new HttpMethod[] {HttpMethod.GET, HttpMethod.PUT, HttpMethod.DELETE}) {
                 ResponseEntity<String> response = exchange(method, path, token);
                 assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);

@@ -59,8 +59,7 @@ class AccountPrivacyIT extends MongoIntegrationTest {
             assertThat(exchange(method, profileJson("Visitor"), null).getStatusCode())
                     .as("anonymous %s", method)
                     .isEqualTo(HttpStatus.UNAUTHORIZED);
-            assertThat(exchange(method, profileJson("Organiser"), "integration-test-token")
-                            .getStatusCode())
+            assertThat(exchange(method, profileJson("Organiser"), OWNER_TOKEN).getStatusCode())
                     .as("organiser %s", method)
                     .isEqualTo(HttpStatus.FORBIDDEN);
         }

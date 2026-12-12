@@ -30,7 +30,7 @@ interface MockMsal {
   clearCache: ReturnType<typeof vi.fn<(request?: object) => Promise<void>>>
 }
 
-const { accountMsal, adminMsal } = vi.hoisted(() => {
+const { accountMsal } = vi.hoisted(() => {
   const make = (token: string): MockMsal => ({
     initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
     getAllAccounts: vi.fn<() => object[]>(() => []),
@@ -47,17 +47,12 @@ const { accountMsal, adminMsal } = vi.hoisted(() => {
   })
   return {
     accountMsal: make('competitor-token'),
-    adminMsal: make('organiser-token'),
   }
 })
 
 vi.mock('@/lib/account-msal-config', () => ({
   accountMsalInstance: accountMsal,
   accountLoginRequest: { scopes: ['access_as_account'] },
-}))
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: adminMsal,
-  loginRequest: { scopes: ['access_as_writer'] },
 }))
 
 const { signIn, profile, form, history, account, validation } =
@@ -105,7 +100,6 @@ describe('ProfilePage', () => {
       await screen.findByRole('heading', { name: profile.heading })
     ).toBeInTheDocument()
     expect(accountMsal.loginPopup).toHaveBeenCalledTimes(1)
-    expect(adminMsal.loginPopup).not.toHaveBeenCalled()
     expect(own.authorization).toEqual(['Bearer competitor-token'])
   })
 

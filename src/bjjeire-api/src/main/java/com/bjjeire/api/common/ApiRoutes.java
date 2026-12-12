@@ -25,6 +25,15 @@ public final class ApiRoutes {
     public static final String ORGANISATION = "/api/v1/organisation";
     /** Local development only: issues an organiser token (ADR-0014). Absent everywhere else. */
     public static final String LOCAL_SIGN_IN = "/api/v1/local-sign-in";
+
+    /** Staff sign-in, the signed-in staff member, and the owner's staff tools (spec 007 slice 5, ADR-0024). */
+    public static final String STAFF = "/api/v1/staff";
+
+    public static final String STAFF_SESSION = STAFF + "/session";
+    public static final String STAFF_ME = STAFF + "/me";
+    public static final String STAFF_ADMIN = STAFF + "/admin";
+    public static final String STAFF_ADMIN_LOGINS = STAFF_ADMIN + "/login";
+    public static final String STAFF_ADMIN_SUPPORT_GRANTS = STAFF_ADMIN + "/support-grant";
     /** Local development only: issues an account token for a typed email (ADR-0014). Absent everywhere else. */
     public static final String LOCAL_ACCOUNT_SIGN_IN = LOCAL_SIGN_IN + "/account";
 
@@ -40,7 +49,7 @@ public final class ApiRoutes {
 
     private static final String[] MERCH_FEATURE_PREFIXES = {PRODUCT, ORDER, ACCOUNT_ORDERS};
 
-    private static final String[] ORGANISATION_FEATURE_PREFIXES = {ORGANISATION};
+    private static final String[] ORGANISATION_FEATURE_PREFIXES = {ORGANISATION, STAFF};
 
     private ApiRoutes() {}
 
@@ -87,13 +96,14 @@ public final class ApiRoutes {
     }
 
     /**
-     * Tells whether a request path belongs to the organisation and its locations.
+     * Tells whether a request path belongs to the organisation, its locations or its staff (spec 007 slices 4 and 5).
+     * Staff must be able to sign in while the site is read-only.
      *
      * <p>These paths are exempt from read-only mode, under the same rule as {@link #isCompetitionFeaturePath}: the path
      * is percent-decoded first. They are not behind a feature flag.
      *
      * @param requestUri the raw request URI, as {@code HttpServletRequest.getRequestURI()} returns it
-     * @return true for an organisation route
+     * @return true for an organisation or staff route
      */
     public static boolean isOrganisationFeaturePath(String requestUri) {
         return startsWithAny(requestUri, ORGANISATION_FEATURE_PREFIXES);

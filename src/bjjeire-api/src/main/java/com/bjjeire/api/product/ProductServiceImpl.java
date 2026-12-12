@@ -114,17 +114,24 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public PagedResponse<AdminProductDto> getAllForAdmin(PaginationRequest paginationRequest, String basePath) {
-        PagedResponse<AdminProductDto> page = loadPage(paginationRequest, new Criteria(), ProductMapper::toAdminDto);
+        // A manager sees only their locations' products (spec 007 #9102).
+        Criteria reach = locationGuard.reachableCriteria("locationId");
+        PagedResponse<AdminProductDto> page =
+                loadPage(paginationRequest, reach == null ? new Criteria() : reach, ProductMapper::toAdminDto);
         return PagedResponses.withNavigationLinks(page, uriService, basePath);
     }
 
     @Override
     public Optional<AdminProductDto> getForAdmin(String id) {
-        return Optional.ofNullable(mongoTemplate.findById(id, Product.class)).map(ProductMapper::toAdminDto);
+        return Optional.ofNullable(mongoTemplate.findById(id, Product.class)).map(product -> {
+            locationGuard.requireReach(product.getLocationId());
+            return ProductMapper.toAdminDto(product);
+        });
     }
 
     @Override
     public AdminProductDto create(CreateProductCommand command) {
+        locationGuard.requireReach(command.locationId());
         HostingLocation hosting = locationGuard.requireOpen(command.locationId());
         ProductRules.requireUniqueSizes(
                 command.sizes().stream().map(SizeStockDto::id).toList());
@@ -165,6 +172,8 @@ public class ProductServiceImpl implements ProductService {
         if (existing == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(existing.getLocationId());
+        locationGuard.requireReach(command.locationId());
         HostingLocation hosting = locationGuard.requireUsable(command.locationId(), existing.getLocationId());
         List<String> photos = keptPhotos(existing, command.photos());
         List<ProductSize> sizes = mergeSizes(existing, command.sizes(), true);
@@ -203,6 +212,7 @@ public class ProductServiceImpl implements ProductService {
         if (existing == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(existing.getLocationId());
         if (existing.getStatus() == ProductStatus.PUBLISHED) {
             return Optional.of(ProductMapper.toAdminDto(existing));
         }
@@ -230,6 +240,7 @@ public class ProductServiceImpl implements ProductService {
         if (existing == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(existing.getLocationId());
         if (existing.getStatus() == ProductStatus.HIDDEN) {
             return Optional.of(ProductMapper.toAdminDto(existing));
         }
@@ -256,6 +267,7 @@ public class ProductServiceImpl implements ProductService {
         if (existing == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(existing.getLocationId());
         List<ProductSize> sizes = mergeSizes(existing, command.sizes(), false);
         Product saved = modify(
                 existing, command.version(), Set.of(existing.getStatus()), false, new Update().set("sizes", sizes));
@@ -268,9 +280,11 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Optional<String> addPhoto(String id, byte[] content) {
-        if (!mongoTemplate.exists(Query.query(Criteria.where("_id").is(id)), Product.class)) {
+        Product existing = mongoTemplate.findById(id, Product.class);
+        if (existing == null) {
             return Optional.empty();
         }
+        locationGuard.requireReach(existing.getLocationId());
         if (content.length > ProductRules.MAX_PHOTO_BYTES) {
             throw ApiProblems.payloadTooLarge("A photo can be at most 5 MB. Send a smaller one.");
         }
@@ -313,6 +327,7 @@ public class ProductServiceImpl implements ProductService {
         if (existing == null) {
             return false;
         }
+        locationGuard.requireReach(existing.getLocationId());
         if (existing.getStatus() != ProductStatus.DRAFT) {
             // Only a draft can be deleted, and a draft was never on sale, so no order names it.
             throw ApiProblems.conflict(

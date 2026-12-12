@@ -2,13 +2,11 @@
 export const admin = {
   documentTitle: 'Admin | {orgName}',
   heading: 'Admin',
-  signInMessage: 'Sign in with the organiser account to manage {orgName}.',
+  signInMessage: 'Sign in with your staff passkey to manage {orgName}.',
   headerLink: 'Admin',
   signOut: 'Sign out',
   signingOut: 'Signing out...',
   signOutFailed: 'Sign-out did not finish. You are still signed in. Try again.',
-  signOutIncomplete:
-    'You are signed out of the admin area, but Microsoft did not confirm the sign-out. Close the browser to finish signing out on a shared computer.',
   tabs: {
     label: 'Admin',
     overview: 'Overview',
@@ -17,6 +15,7 @@ export const admin = {
     accounts: 'Accounts',
     locations: 'Locations',
     dashboard: 'Dashboard',
+    staff: 'Staff',
   },
   overview: {
     heading: 'What needs doing',

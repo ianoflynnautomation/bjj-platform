@@ -67,7 +67,7 @@ openapi:
     # ---- The organiser's account tools (US7, research R8) ----
     - method: GET
       path: /api/v1/account/admin
-      auth: admin   # writer scope; the rule sits above the account holder's /account/** rule
+      auth: admin   # staff OWNER (ORGANISATION_MANAGE); the rule sits above the account holder's /account/** rule
       query: email (required; 400 FIELD_REQUIRED field Email when absent)
       response: AdminAccountDto   # id, email, firstName, lastName, competitorDetails|null, createdAt, lastSignInAt, signUps[] (AdminAccountSignUpDto: id, competitionId, competitionName|null, competitionDate, status), orders[] (AdminAccountOrderDto: id, number, createdAt, status, totalCents, currency)
       errors: [404 no account whose email equals the trimmed, lower-cased query]
@@ -91,7 +91,7 @@ scheduled:
   AccountInactivitySweep: daily (bjj-platform.account.inactivity-sweep-cron, default "0 30 3 * * *" UTC); warns, then deletes as INACTIVITY; skips an account with an open sign-up or a CONFIRMED linked order ("#7033", "#7034")
 auth:
   account: token from the account issuer (local issuer under the local profile, ADR-0014) -> ROLE_ACCOUNT and nothing else; the organiser token is refused (403)
-  admin: workforce token with the writer scope, on /api/v1/account/admin/** only; an account token (whatever scope it carries) or a reader token is 403, no token 401 ("#7032")
+  admin: staff OWNER token, on /api/v1/account/admin/** only; an account token (whatever scope it carries) or another staff role is 403, no token 401 ("#7032")
 startup:
   - outside the local profile the API refuses to start while Competitions or Merch is on and bjj-platform.account-auth.issuer-uri is blank or the all-zero placeholder (config.AccountIssuerGuard)
 spa_routes:

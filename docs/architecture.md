@@ -9,7 +9,7 @@ MongoDB persistence, deployed to AKS by Flux from a separate GitOps repo.
 
 ```mermaid
 flowchart LR
-    U["Browser<br>MSAL SPA"] --> CF["Cloudflare<br>DNS · CDN · WAF · Access"]
+    U["Browser<br>SPA"] --> CF["Cloudflare<br>DNS · CDN · WAF · Access"]
     CF --> IN["Istio ingress<br>AKS"]
     IN --> FE["bjjeire-frontend<br>Caddy serving the Vite bundle"]
     IN --> API["bjj-platform-api<br>Spring Boot"]
@@ -17,17 +17,19 @@ flowchart LR
     SEED["bjj-platform-seeder<br>one-shot Job"] --> DB
     API --> BLOB["Azure Blob<br>images"]
 
-    U -.->|"acquire token"| ENTRA["Microsoft Entra ID"]
+    U -.->|"athlete token"| ENTRA["Athlete identity<br>Entra External ID"]
     ENTRA -.->|"JWT"| API
+    U -.->|"staff passkey"| API
     API -.->|"OTLP"| OTEL["OpenTelemetry collector"]
 
     classDef ext fill:#F3F4F6,stroke:#6B7280
     class ENTRA,BLOB,OTEL,CF ext
 ```
 
-The SPA and API are separate images behind the same ingress. The browser
-authenticates against Entra with MSAL and attaches the resulting JWT; the API
-validates it against the `bjjeire-api-<env>` audience. Nothing in this
+The SPA and API are separate images behind the same ingress. Staff sign in
+with a passkey or an emailed link and the API issues their tokens itself
+(ADR-0024); athletes sign in with the athlete identity (MSAL). The API
+validates each against its own issuer. Nothing in this
 repository provisions the cluster or the edge — see
 [repository boundaries](#repository-boundaries).
 
@@ -40,8 +42,8 @@ A visitor reads BJJ Éire competitions and merch. `GET` of
 `/api/v1/featureflag`, `/api/v1/competition`, `/api/v1/product` and
 the donate resource needs no account. `/` redirects to Competitions or Shop,
 whichever comes first among those switched on, or to `/about` when neither is.
-Sign-ups and orders read through the account need an account token; the
-organiser's writes need an Entra bearer token with the writer role.
+Sign-ups and orders read through the account need an account token; staff
+work needs a staff token whose role allows it (FR-001a).
 
 ```mermaid
 sequenceDiagram
@@ -121,7 +123,7 @@ Controllers stay thin and delegate to services.
 ### Cross-cutting filters
 
 `config/` registers a filter chain worth knowing about before debugging a
-request: `SecurityConfig` (Entra JWT validation), `RateLimitFilter`,
+request: `SecurityConfig` (staff and athlete JWT validation), `RateLimitFilter`,
 `ReadOnlyModeFilter`, `SecurityHeadersFilter`, `RequestLoggingFilter`, and
 `ClientIps` for resolving the caller behind Cloudflare.
 
@@ -202,8 +204,9 @@ Details: [ADR-0002](adr/0002-contracts-as-oci-artifacts.md) and
 ## Configuration
 
 `.env` drives local runs; `secrets/mongodb_password.txt` holds the database
-password. The API reads Entra settings from `ENTRA_ISSUER_URI` and
-`ENTRA_AUDIENCE`.
+password. Outside `local` the API needs its staff signing key in
+`BJJPLATFORM_STAFF_SIGNINGKEY` (a private EC P-256 JWK, from Key Vault), and
+`BJJPLATFORM_BOOTSTRAP_OWNEREMAIL` invites the first owner.
 
 The API's own settings live under the `bjj-platform` prefix (spec 009,
 [ADR-0028](adr/0028-infrastructure-carries-the-platform-name.md)). Their

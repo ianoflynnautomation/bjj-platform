@@ -53,6 +53,8 @@ public class AuditRecorder {
                     .affectedCount(affectedCount)
                     .actor(actor)
                     .correlationId(auditInfoProvider.correlationId())
+                    .staffLoginId(auditInfoProvider.staffLoginId())
+                    .supportGrantId(auditInfoProvider.supportGrantId())
                     .timestampUtc(auditInfoProvider.currentInstant())
                     .build());
         } catch (RuntimeException exception) {

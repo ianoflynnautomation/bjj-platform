@@ -8,7 +8,7 @@ import { MemoryRouter } from 'react-router'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { ReactElement, ReactNode } from 'react'
 import type * as EnvModule from '@/config/env'
-import type * as AdminAuthModule from '@/lib/admin-auth'
+import type * as AdminAuthModule from '@/lib/staff-auth'
 import { createTestQueryClient } from '@/testing/render-utils'
 import { FeatureFlagProvider, resolveFlags } from '@/features/feature-flags'
 import { NavigationTestIds } from '@/constants/commonDataTestIds'
@@ -22,7 +22,7 @@ vi.mock('@/config/env', async importOriginal => {
   }
 })
 
-vi.mock('@/lib/admin-auth', async importOriginal => ({
+vi.mock('@/lib/staff-auth', async importOriginal => ({
   ...(await importOriginal<typeof AdminAuthModule>()),
   isAdminSignedIn: (): boolean => true,
 }))

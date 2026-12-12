@@ -11,6 +11,8 @@ import { CompetitionForm } from '@/features/competition-admin/components/competi
 import { problemMessage } from '@/features/competition-admin/utils/problem-message'
 import { emptyCompetitionForm } from '@/features/competition-admin/utils/competition-form'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 
 const copy = uiContent.competitionAdmin
 
@@ -18,6 +20,8 @@ const AdminCompetitions = function AdminCompetitions(): JSX.Element {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [error, setError] = useState<string | null>(null)
+  // A coach views competitions; only owner and manager create them (#9103).
+  const manage = mayUse(useStaff(), 'competitionsManage')
   const create = useMutation({
     mutationFn: createCompetition,
     onSuccess: created => {
@@ -35,29 +39,31 @@ const AdminCompetitions = function AdminCompetitions(): JSX.Element {
         {copy.listTitle}
       </h1>
       <AdminCompetitionList />
-      <section
-        aria-labelledby="create-competition-heading"
-        className="space-y-4"
-      >
-        <h2
-          id="create-competition-heading"
-          className="text-xl font-bold text-fg"
+      {manage && (
+        <section
+          aria-labelledby="create-competition-heading"
+          className="space-y-4"
         >
-          {copy.create.heading}
-        </h2>
-        <CompetitionForm
-          initialValues={emptyCompetitionForm()}
-          initialDivisions={[]}
-          submitLabel={copy.create.submit}
-          savingLabel={copy.create.saving}
-          isSaving={create.isPending}
-          error={error}
-          onSubmit={command => {
-            setError(null)
-            create.mutate(command)
-          }}
-        />
-      </section>
+          <h2
+            id="create-competition-heading"
+            className="text-xl font-bold text-fg"
+          >
+            {copy.create.heading}
+          </h2>
+          <CompetitionForm
+            initialValues={emptyCompetitionForm()}
+            initialDivisions={[]}
+            submitLabel={copy.create.submit}
+            savingLabel={copy.create.saving}
+            isSaving={create.isPending}
+            error={error}
+            onSubmit={command => {
+              setError(null)
+              create.mutate(command)
+            }}
+          />
+        </section>
+      )}
     </div>
   )
 }
@@ -65,7 +71,7 @@ const AdminCompetitions = function AdminCompetitions(): JSX.Element {
 export default function AdminCompetitionsPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <AdminFrame signInMessage={copy.signIn.message}>
+    <AdminFrame signInMessage={copy.signIn.message} area="competitions">
       <AdminCompetitions />
     </AdminFrame>
   )

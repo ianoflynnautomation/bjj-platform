@@ -42,6 +42,8 @@
         <okhttp.version>5.5.1</okhttp.version>
         <stripe-java.version>34.2.0</stripe-java.version>
         <shedlock.version>7.11.0</shedlock.version>
+        <!-- The WebAuthn4J release spring-security-webauthn is built against; the test authenticator must match it. -->
+        <webauthn4j.version>0.31.11.RELEASE</webauthn4j.version>
     </properties>
 
     <dependencies>
@@ -56,6 +58,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+        <!-- Staff passkeys (spec 007 slice 5, ADR-0024, research R9). Pulls webauthn4j-core. -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-webauthn</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -180,6 +187,13 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- A software authenticator for the passkey ceremonies in StaffSignInIT (#9101). -->
+        <dependency>
+            <groupId>com.webauthn4j</groupId>
+            <artifactId>webauthn4j-test</artifactId>
+            <version>${webauthn4j.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

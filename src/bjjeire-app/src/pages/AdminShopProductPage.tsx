@@ -160,7 +160,7 @@ const AdminShopProduct = function AdminShopProduct(): JSX.Element {
 export default function AdminShopProductPage(): JSX.Element {
   useDocumentTitle(copy.productDocumentTitle)
   return (
-    <AdminFrame signInMessage={copy.signInMessage}>
+    <AdminFrame signInMessage={copy.signInMessage} area="shopManage">
       <AdminShopProduct />
     </AdminFrame>
   )

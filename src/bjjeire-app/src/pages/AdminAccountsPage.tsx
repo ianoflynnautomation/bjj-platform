@@ -14,7 +14,7 @@ const copy = uiContent.accountAdmin
 export default function AdminAccountsPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (
-    <AdminFrame signInMessage={copy.signInMessage}>
+    <AdminFrame signInMessage={copy.signInMessage} area="accounts">
       <div className="space-y-6" data-testid={AccountAdminTestIds.ROOT}>
         <div className="space-y-2">
           <h1 className="display-expanded text-3xl font-bold text-fg">

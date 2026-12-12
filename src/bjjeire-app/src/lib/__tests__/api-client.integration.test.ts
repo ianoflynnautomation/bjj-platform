@@ -4,22 +4,16 @@ import { API_BASE_PATH } from '@/config/api-routes'
 import { server } from '@/testing/msw/server'
 import { testApiUrl } from '@/testing/seed-helpers'
 
-const { mockMsalInstance } = vi.hoisted(() => ({
-  mockMsalInstance: {
-    initialize: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    getAllAccounts: vi.fn<() => object[]>(() => []),
-    acquireTokenSilent: vi.fn(),
-  },
+const { mockGetAdminToken } = vi.hoisted(() => ({
+  mockGetAdminToken: vi.fn<() => Promise<string | null>>(),
 }))
 
 vi.mock('@/config/env', () => ({
   env: { API_URL: 'http://localhost' },
 }))
 
-vi.mock('@/lib/msal-config', () => ({
-  msalInstance: mockMsalInstance,
-  loginRequest: { scopes: ['test-scope'] },
-}))
+// The staff session itself is lib/staff-auth's test; here only the token it hands over matters.
+vi.mock('@/lib/staff-auth', () => ({ getAdminToken: mockGetAdminToken }))
 
 const { api } = await import('@/lib/api-client')
 
@@ -111,13 +105,8 @@ describe('api.delete', () => {
 })
 
 describe('request interceptor — auth', () => {
-  it('given a signed-in MSAL account, when a GET is sent, then no Authorization header is attached', async () => {
-    mockMsalInstance.getAllAccounts.mockReturnValue([
-      { username: 'user@test.com' },
-    ])
-    mockMsalInstance.acquireTokenSilent.mockResolvedValue({
-      accessToken: 'test-token',
-    })
+  it('given a signed-in staff member, when a GET is sent, then no Authorization header is attached', async () => {
+    mockGetAdminToken.mockResolvedValue('test-token')
 
     let authHeader: string | null = null
     server.use(
@@ -129,16 +118,11 @@ describe('request interceptor — auth', () => {
 
     await api.get('catalog')
     expect(authHeader).toBeNull()
-    expect(mockMsalInstance.acquireTokenSilent).not.toHaveBeenCalled()
+    expect(mockGetAdminToken).not.toHaveBeenCalled()
   })
 
-  it('given a signed-in MSAL account, when a POST is sent, then the Bearer token is attached', async () => {
-    mockMsalInstance.getAllAccounts.mockReturnValue([
-      { username: 'user@test.com' },
-    ])
-    mockMsalInstance.acquireTokenSilent.mockResolvedValue({
-      accessToken: 'test-token',
-    })
+  it('given a signed-in staff member, when a POST is sent, then the Bearer token is attached', async () => {
+    mockGetAdminToken.mockResolvedValue('test-token')
 
     let authHeader: string | null = null
     server.use(
@@ -160,12 +144,7 @@ describe('request interceptor — auth', () => {
   ])(
     'given a signed-in organiser, when the admin read %s is sent, then the Bearer token is attached',
     async path => {
-      mockMsalInstance.getAllAccounts.mockReturnValue([
-        { username: 'user@test.com' },
-      ])
-      mockMsalInstance.acquireTokenSilent.mockResolvedValue({
-        accessToken: 'test-token',
-      })
+      mockGetAdminToken.mockResolvedValue('test-token')
 
       let authHeader: string | null = null
       server.use(
@@ -189,12 +168,7 @@ describe('request interceptor — auth', () => {
   ])(
     'given a signed-in organiser, when the shop admin read %s is sent, then the Bearer token is attached',
     async (path, route) => {
-      mockMsalInstance.getAllAccounts.mockReturnValue([
-        { username: 'user@test.com' },
-      ])
-      mockMsalInstance.acquireTokenSilent.mockResolvedValue({
-        accessToken: 'test-token',
-      })
+      mockGetAdminToken.mockResolvedValue('test-token')
 
       let authHeader: string | null = null
       server.use(
@@ -211,12 +185,7 @@ describe('request interceptor — auth', () => {
 
   // #9110: location reads list every site, including closed ones, and answer 401 without a token.
   it('given a signed-in organiser, when the locations read is sent, then the Bearer token is attached', async () => {
-    mockMsalInstance.getAllAccounts.mockReturnValue([
-      { username: 'user@test.com' },
-    ])
-    mockMsalInstance.acquireTokenSilent.mockResolvedValue({
-      accessToken: 'test-token',
-    })
+    mockGetAdminToken.mockResolvedValue('test-token')
 
     let authHeader: string | null = null
     server.use(
@@ -238,10 +207,7 @@ describe('request interceptor — auth', () => {
   ])(
     'given a signed-in organiser, when the public catalogue read %s is sent, then no token is attached',
     async path => {
-      mockMsalInstance.getAllAccounts.mockReturnValue([
-        { username: 'user@test.com' },
-      ])
-
+      mockGetAdminToken.mockResolvedValue('test-token')
       let authHeader: string | null = 'unset'
       server.use(
         http.get(`${BASE}/${path}`, ({ request }) => {
@@ -252,7 +218,7 @@ describe('request interceptor — auth', () => {
 
       await api.get(path)
       expect(authHeader).toBeNull()
-      expect(mockMsalInstance.acquireTokenSilent).not.toHaveBeenCalled()
+      expect(mockGetAdminToken).not.toHaveBeenCalled()
     }
   )
 
@@ -264,10 +230,7 @@ describe('request interceptor — auth', () => {
   ])(
     'given a signed-in organiser, when the public read %s is sent, then no token is attached',
     async path => {
-      mockMsalInstance.getAllAccounts.mockReturnValue([
-        { username: 'user@test.com' },
-      ])
-
+      mockGetAdminToken.mockResolvedValue('test-token')
       let authHeader: string | null = 'unset'
       server.use(
         http.get(`${BASE}/${path}`, ({ request }) => {
@@ -278,12 +241,12 @@ describe('request interceptor — auth', () => {
 
       await api.get(path)
       expect(authHeader).toBeNull()
-      expect(mockMsalInstance.acquireTokenSilent).not.toHaveBeenCalled()
+      expect(mockGetAdminToken).not.toHaveBeenCalled()
     }
   )
 
-  it('given no MSAL account, when a request is sent, then no Authorization header is attached', async () => {
-    mockMsalInstance.getAllAccounts.mockReturnValue([])
+  it('given no staff sign-in, when a request is sent, then no Authorization header is attached', async () => {
+    mockGetAdminToken.mockResolvedValue(null)
 
     let authHeader: string | null = null
     server.use(
@@ -301,12 +264,7 @@ describe('request interceptor — auth', () => {
   it.each(['order'])(
     'given a guest checkout write to %s (ADR-0016, #6012, #7011), when it is sent, then no organiser token is asked for or attached',
     async route => {
-      mockMsalInstance.getAllAccounts.mockReturnValue([
-        { username: 'user@test.com' },
-      ])
-      mockMsalInstance.acquireTokenSilent.mockRejectedValue(
-        new Error('Token expired')
-      )
+      mockGetAdminToken.mockRejectedValue(new Error('Token expired'))
 
       let authHeader: string | null = 'unset'
       server.use(
@@ -318,17 +276,12 @@ describe('request interceptor — auth', () => {
 
       await api.post(route, {})
       expect(authHeader).toBeNull()
-      expect(mockMsalInstance.acquireTokenSilent).not.toHaveBeenCalled()
+      expect(mockGetAdminToken).not.toHaveBeenCalled()
     }
   )
 
   it('given an organiser order route, when it is written to, then it still needs the organiser token', async () => {
-    mockMsalInstance.getAllAccounts.mockReturnValue([
-      { username: 'user@test.com' },
-    ])
-    mockMsalInstance.acquireTokenSilent.mockResolvedValue({
-      accessToken: 'test-token',
-    })
+    mockGetAdminToken.mockResolvedValue('test-token')
     let authHeader: string | null = null
     server.use(
       http.post(`${BASE}/order/admin/abc/dispatch`, ({ request }) => {
@@ -342,12 +295,7 @@ describe('request interceptor — auth', () => {
   })
 
   it('given token acquisition fails, when a POST is attempted, then it rejects instead of sending unauthenticated', async () => {
-    mockMsalInstance.getAllAccounts.mockReturnValue([
-      { username: 'user@test.com' },
-    ])
-    mockMsalInstance.acquireTokenSilent.mockRejectedValue(
-      new Error('Token expired')
-    )
+    mockGetAdminToken.mockRejectedValue(new Error('Token expired'))
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
     const requestReachedServer = vi.fn()
@@ -364,13 +312,8 @@ describe('request interceptor — auth', () => {
     expect(requestReachedServer).not.toHaveBeenCalled()
   })
 
-  it('given token acquisition would fail, when a GET is sent, then MSAL is not called and no Authorization header is attached', async () => {
-    mockMsalInstance.getAllAccounts.mockReturnValue([
-      { username: 'user@test.com' },
-    ])
-    mockMsalInstance.acquireTokenSilent.mockRejectedValue(
-      new Error('Token expired')
-    )
+  it('given token acquisition would fail, when a GET is sent, then no staff token is asked for and no Authorization header is attached', async () => {
+    mockGetAdminToken.mockRejectedValue(new Error('Token expired'))
 
     let authHeader: string | null = null
     server.use(
@@ -382,7 +325,7 @@ describe('request interceptor — auth', () => {
 
     await api.get('fallback')
     expect(authHeader).toBeNull()
-    expect(mockMsalInstance.acquireTokenSilent).not.toHaveBeenCalled()
+    expect(mockGetAdminToken).not.toHaveBeenCalled()
   })
 })
 

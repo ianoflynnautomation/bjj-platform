@@ -16,6 +16,8 @@ import { downloadCsv } from '../utils/download-csv'
 import { problemMessage } from '../utils/problem-message'
 import { SignUpRowActions } from './sign-up-row-actions'
 import { TeamMergeForm } from './team-merge-form'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 
 const copy = uiContent.competitionAdmin.signUps
 const { statuses, refunds } = uiContent.registrations.mine
@@ -34,6 +36,8 @@ export const AdminSignUps = function AdminSignUps({
   competition,
 }: AdminSignUpsProps): JSX.Element {
   const list = useAdminRegistrations(competition.id)
+  // A coach and front desk view sign-ups; only owner and manager move, cancel or refund them (#9103).
+  const manage = mayUse(useStaff(), 'competitionsManage')
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const exportCsv = useMutation({
@@ -178,19 +182,21 @@ export const AdminSignUps = function AdminSignUps({
                   )}
                 </td>
                 <td className={cellClass}>
-                  <SignUpRowActions
-                    competitionId={competition.id}
-                    registration={row}
-                    divisions={competition.divisions}
-                    onNotice={message => {
-                      setError(null)
-                      setNotice(message)
-                    }}
-                    onError={message => {
-                      setNotice(null)
-                      setError(message)
-                    }}
-                  />
+                  {manage && (
+                    <SignUpRowActions
+                      competitionId={competition.id}
+                      registration={row}
+                      divisions={competition.divisions}
+                      onNotice={message => {
+                        setError(null)
+                        setNotice(message)
+                      }}
+                      onError={message => {
+                        setNotice(null)
+                        setError(message)
+                      }}
+                    />
+                  )}
                 </td>
               </tr>
             ))}

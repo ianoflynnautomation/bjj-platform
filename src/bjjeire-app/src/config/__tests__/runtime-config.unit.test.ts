@@ -146,9 +146,7 @@ describe('applyRuntimeConfig', () => {
           JSON.stringify({
             ...valid,
             apiUrl: '/api',
-            msalClientId: 'staff-client',
-            msalAuthority: 'https://login.example/tenant',
-            msalApiScope: 'api://staff/access',
+            athleteClientId: 'athlete-client',
             localSignIn: 'false',
           })
         )
@@ -164,8 +162,7 @@ describe('applyRuntimeConfig', () => {
     expect(env.APP_URL).toBe('https://northside.example')
     expect(env.ORGANISATION_NAME).toBe('Northside Grappling')
     expect(env.CONTACT_EMAIL).toBe('hello@northside.example')
-    expect(env.MSAL_CLIENT_ID).toBe('staff-client')
-    expect(env.MSAL_AUTHORITY).toBe('https://login.example/tenant')
+    expect(env.ACCOUNT_CLIENT_ID).toBe('athlete-client')
     expect(env.LOCAL_SIGN_IN).toBe(false)
   })
 })

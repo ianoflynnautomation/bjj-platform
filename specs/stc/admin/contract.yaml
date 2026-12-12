@@ -2,7 +2,7 @@
 # organiser-only summary route and list filters, listed in its own overlay:
 #   GET /api/v1/order/admin/summary, GET /api/v1/order/admin?refundStatus=  -> specs/stc/shop/contract.yaml
 #   GET /api/v1/competition/admin/summary, ?openForSignUp=, /admin/registration?status=  -> specs/stc/competitions/contract.yaml
-# Every one sits under an existing admin pattern in SecurityConfig (writer scope) and its feature's flag gate.
+# Every one sits under an existing admin pattern in SecurityConfig (a staff role per common.StaffPermission since spec 007 slice 5; see specs/stc/platform/contract.yaml staff) and its feature's flag gate.
 feature: admin
 routes: []
 spa_routes:
@@ -20,7 +20,7 @@ spa_routes:
     covers: ["#8004", "#8005"]
 frame:
   component: features/admin/components/admin-frame.tsx   # organiser sign-in gate, tab bar, sign-out round every admin page
-  sign_in: the organiser's (workforce tenant, or local sign-in under the local profile); an account holder's never opens it
+  sign_in: a staff login's (the organisation's staff issuer, or local sign-in under the local profile; spec 007 slice 5); an account holder's never opens it
   header_link: navigation "Admin" link to /admin, only while an organiser is signed in in this browser and the area exists (#8002)
 pointers:
   feature_spec: specs/features/admin.md

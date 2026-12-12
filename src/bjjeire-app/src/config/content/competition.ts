@@ -129,19 +129,14 @@ export const competitionAdmin = {
   editTitlePrefix: 'Edit',
   backToList: 'All competitions',
   signIn: {
-    heading: 'Organiser sign-in',
-    message: 'Sign in with the organiser account to manage competitions.',
-    localMessage:
-      'Local development: sign in as the organiser without a Microsoft account.',
-    button: 'Sign in',
-    checking: 'Checking your sign-in...',
-    failed: 'Sign-in did not complete. Please try again.',
+    message: 'Sign in with your staff passkey to manage competitions.',
   },
   list: {
     ariaLabel: 'All competitions, including drafts',
     empty: 'No competitions yet. Create the first one below.',
     loadFailed: 'Failed to load competitions. Please try again.',
     editLink: 'Edit',
+    openLink: 'Open',
     viewLink: 'View public page',
   },
   create: {

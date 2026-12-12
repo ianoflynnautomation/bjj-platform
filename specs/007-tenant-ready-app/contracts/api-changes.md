@@ -37,6 +37,9 @@ Competition and product commands gain a required `locationId`; their DTOs return
 | `POST /api/v1/staff/me/passkey/options`, `POST /api/v1/staff/me/passkey`, `DELETE /api/v1/staff/me/passkey/{id}` | staff | register or remove a device |
 | `GET`, `POST /api/v1/staff/admin/login`; `PUT`, `DELETE /api/v1/staff/admin/login/{id}`; `POST /api/v1/staff/admin/login/{id}/invite` | owner | `#9101`, `#9104` (409 `urn:bjjeire:last-owner`), `#9105` |
 | `GET`, `POST /api/v1/staff/admin/support-grant`; `POST /api/v1/staff/admin/support-grant/{id}/end` | owner | `#9106`; `endsAt` ≤ `startsAt` + 8 h |
+| `GET /api/v1/staff/me` | staff | added in build: the signed-in login (or support grant), its role, locations and passkeys |
+| `GET /api/v1/staff/admin/support-grant/{id}/action` | owner | added in build: the grant's audit record (`#9106`) |
+| `DELETE /api/v1/staff/admin/login/{id}/passkey/{passkeyId}` | owner | added in build: the spec's lost-device edge case |
 
 **Access token** (JWT, ES256, 15 min): `iss` = the organisation's URL, `aud` = `bjjeire-staff`, `sub` = staff login id, `role`, `loc` (location ids or `*`), `sv`, and `grant` under support access.
 

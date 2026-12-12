@@ -8,6 +8,8 @@ export const AdminTestIds = {
   TAB_DASHBOARD: 'admin-tab-dashboard',
   TAB_ACCOUNTS: 'admin-tab-accounts',
   TAB_LOCATIONS: 'admin-tab-locations',
+  TAB_STAFF: 'admin-tab-staff',
+  NOT_ALLOWED: 'admin-not-allowed',
   SIGN_OUT: 'admin-sign-out',
   HEADER_LINK: 'admin-header-link',
   MENU_LINK: 'admin-menu-link',

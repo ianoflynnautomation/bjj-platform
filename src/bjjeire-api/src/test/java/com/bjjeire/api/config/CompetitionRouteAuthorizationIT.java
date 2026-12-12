@@ -36,9 +36,11 @@ class CompetitionRouteAuthorizationIT extends MongoIntegrationTest {
                 new String[] {ApiRoutes.COMPETITION + "/admin", ApiRoutes.COMPETITION + ID + "/registration"}) {
             assertThat(status(HttpMethod.GET, path, null)).isEqualTo(HttpStatus.UNAUTHORIZED);
             assertThat(status(HttpMethod.GET, path, ACCOUNT_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
-            assertThat(status(HttpMethod.GET, path, READER_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
-            assertAllowed(status(HttpMethod.GET, path, "integration-test-token"));
+            assertAllowed(status(HttpMethod.GET, path, OWNER_TOKEN));
         }
+        // Spec 007 FR-001a: front desk may view sign-ups but not the organiser's competition list.
+        assertThat(status(HttpMethod.GET, ApiRoutes.COMPETITION + "/admin", FRONT_DESK_TOKEN))
+                .isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     @Test
@@ -52,7 +54,7 @@ class CompetitionRouteAuthorizationIT extends MongoIntegrationTest {
             }) {
                 assertThat(status(method, path, null)).isEqualTo(HttpStatus.UNAUTHORIZED);
                 assertThat(status(method, path, ACCOUNT_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
-                assertAllowed(status(method, path, "integration-test-token"));
+                assertAllowed(status(method, path, OWNER_TOKEN));
             }
         }
     }
@@ -75,7 +77,7 @@ class CompetitionRouteAuthorizationIT extends MongoIntegrationTest {
                     .as("anonymous %s %s", call.method(), call.path())
                     .isEqualTo(HttpStatus.UNAUTHORIZED);
             // The admin is not a competitor: the writer scope opens no competitor route.
-            assertThat(status(call.method(), call.path(), "integration-test-token"))
+            assertThat(status(call.method(), call.path(), OWNER_TOKEN))
                     .as("admin %s %s", call.method(), call.path())
                     .isEqualTo(HttpStatus.FORBIDDEN);
             assertThat(status(call.method(), call.path(), ACCOUNT_TOKEN_WITHOUT_SCOPE))
@@ -87,17 +89,15 @@ class CompetitionRouteAuthorizationIT extends MongoIntegrationTest {
     }
 
     /**
-     * ADR-0012: a competitor is a principal from the account tenant. A workforce account that happens to carry an app
-     * role named ACCOUNT is not one.
+     * ADR-0012: a competitor is a principal from the account tenant. A Microsoft work token is not one, and since spec
+     * 007 slice 5 its issuer is not trusted at all.
      */
     @Test
-    void shouldNotTreatAWorkforceRoleNamedCompetitorAsACompetitor() {
+    void shouldNotTreatAWorkTokenAsACompetitor() {
         for (String path : new String[] {
             ApiRoutes.ACCOUNT + "/me", ApiRoutes.REGISTRATION + "/me", ApiRoutes.COMPETITION + ID + "/eligible-division"
         }) {
-            assertThat(status(HttpMethod.GET, path, WORKFORCE_TOKEN_WITH_ACCOUNT_APP_ROLE))
-                    .as(path)
-                    .isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(status(HttpMethod.GET, path, WORKFORCE_TOKEN)).as(path).isEqualTo(HttpStatus.UNAUTHORIZED);
         }
     }
 
@@ -110,17 +110,18 @@ class CompetitionRouteAuthorizationIT extends MongoIntegrationTest {
             assertThat(status(HttpMethod.HEAD, path, ACCOUNT_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
             assertThat(status(HttpMethod.HEAD, path, ACCOUNT_TOKEN_WITHOUT_SCOPE))
                     .isEqualTo(HttpStatus.FORBIDDEN);
-            assertThat(status(HttpMethod.HEAD, path, READER_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
-            assertAllowed(status(HttpMethod.HEAD, path, "integration-test-token"));
+            assertAllowed(status(HttpMethod.HEAD, path, OWNER_TOKEN));
         }
+        assertThat(status(HttpMethod.HEAD, ApiRoutes.COMPETITION + "/admin", FRONT_DESK_TOKEN))
+                .isEqualTo(HttpStatus.FORBIDDEN);
         String eligible = ApiRoutes.COMPETITION + ID + "/eligible-division";
         assertThat(status(HttpMethod.HEAD, eligible, null)).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(status(HttpMethod.HEAD, eligible, "integration-test-token")).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(status(HttpMethod.HEAD, eligible, OWNER_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     /**
-     * "Authenticated" used to mean a workforce account. A self-registered competitor must not inherit the routes that
-     * rule protects.
+     * Everything not named in the security configuration is the owner's (spec 007 FR-001a). A self-registered
+     * competitor and every other staff role are refused.
      */
     @Test
     void shouldNotLetCompetitorTokensSatisfyTheAuthenticatedFallback() {
@@ -129,7 +130,8 @@ class CompetitionRouteAuthorizationIT extends MongoIntegrationTest {
             assertThat(status(HttpMethod.GET, path, ACCOUNT_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
             assertThat(status(HttpMethod.GET, path, ACCOUNT_TOKEN_WITHOUT_SCOPE))
                     .isEqualTo(HttpStatus.FORBIDDEN);
-            assertAllowed(status(HttpMethod.GET, path, READER_TOKEN));
+            assertThat(status(HttpMethod.GET, path, COACH_TOKEN)).isEqualTo(HttpStatus.FORBIDDEN);
+            assertAllowed(status(HttpMethod.GET, path, OWNER_TOKEN));
         }
     }
 

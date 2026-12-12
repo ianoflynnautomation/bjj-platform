@@ -3,6 +3,9 @@ import PageLayout from '@/components/layout/page-layout'
 import { Button } from '@/components/ui/button/button'
 import { uiContent } from '@/config/ui-content'
 import { AdminTestIds } from '@/constants/adminDataTestIds'
+import { NotAllowed } from '@/features/staff/components/not-allowed'
+import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse, type StaffArea } from '@/features/staff/utils/staff-access'
 import { logger } from '@/lib/logger'
 import { useAdminSession } from '../hooks/useAdminSession'
 import { AdminSignInGate } from './admin-sign-in-gate'
@@ -21,7 +24,7 @@ const SignOutButton = function SignOutButton(): JSX.Element {
     try {
       await signOut()
     } catch (error) {
-      logger.warn('Organiser sign-out did not complete', error)
+      logger.warn('Staff sign-out did not complete', error)
       setFailed(true)
     }
     // Signed out: this button is gone. Still signed in: it can be pressed again.
@@ -53,17 +56,33 @@ const SignOutButton = function SignOutButton(): JSX.Element {
 
 interface AdminFrameProps {
   children: ReactNode
-  /** What the organiser signs in to do; the admin area's wording by default. */
+  /** What the staff member signs in to do; the admin area's wording by default. */
   signInMessage?: string
+  /** The part of the admin area this page is; a role that does not cover it sees "not allowed" (#9103). */
+  area?: StaffArea
+}
+
+interface AreaGuardProps {
+  area: StaffArea
+  children: ReactNode
+}
+
+const AreaGuard = function AreaGuard({
+  area,
+  children,
+}: AreaGuardProps): JSX.Element {
+  const staff = useStaff()
+  return mayUse(staff, area) ? <>{children}</> : <NotAllowed />
 }
 
 /**
- * The frame round every admin page (#8001, #8004): one organiser sign-in, the
- * tab bar and sign-out. The page inside keeps its own layout.
+ * The frame round every admin page (#8001, #8004): one staff sign-in, the
+ * tab bar by role and sign-out. The page inside keeps its own layout.
  */
 export const AdminFrame = function AdminFrame({
   children,
   signInMessage = copy.signInMessage,
+  area = 'overview',
 }: AdminFrameProps): JSX.Element {
   return (
     <PageLayout>
@@ -73,7 +92,7 @@ export const AdminFrame = function AdminFrame({
             <AdminTabs />
             <SignOutButton />
           </div>
-          {children}
+          <AreaGuard area={area}>{children}</AreaGuard>
         </div>
       </AdminSignInGate>
     </PageLayout>

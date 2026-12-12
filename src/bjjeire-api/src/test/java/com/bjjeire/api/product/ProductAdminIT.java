@@ -316,7 +316,7 @@ class ProductAdminIT extends ProductIntegrationTest {
                 new Caller(null, HttpStatus.UNAUTHORIZED),
                 new Caller(ACCOUNT_TOKEN, HttpStatus.FORBIDDEN),
                 new Caller(ACCOUNT_TOKEN_WITHOUT_SCOPE, HttpStatus.FORBIDDEN),
-                new Caller(READER_TOKEN, HttpStatus.FORBIDDEN))) {
+                new Caller(COACH_TOKEN, HttpStatus.FORBIDDEN))) {
             for (Call call : List.of(
                     new Call(HttpMethod.GET, ADMIN, null),
                     new Call(HttpMethod.GET, ADMIN + "/" + id, null),

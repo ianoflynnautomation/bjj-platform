@@ -72,6 +72,22 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/AdminLocationsPage')),
   },
   {
+    // Staff logins serve the whole admin area, so they stay while either part is on (spec 007, #9101).
+    flag: ['Competitions', 'Merch'],
+    path: paths.adminStaff.path,
+    Component: lazyWithPreload(() => import('@/pages/AdminStaffPage')),
+  },
+  {
+    flag: ['Competitions', 'Merch'],
+    path: paths.staffSignIn.path,
+    Component: lazyWithPreload(() => import('@/pages/StaffSignInPage')),
+  },
+  {
+    flag: ['Competitions', 'Merch'],
+    path: paths.staffSignInLink.path,
+    Component: lazyWithPreload(() => import('@/pages/StaffSignInLinkPage')),
+  },
+  {
     flag: 'Merch',
     path: paths.adminShop.path,
     Component: lazyWithPreload(() => import('@/pages/AdminShopPage')),

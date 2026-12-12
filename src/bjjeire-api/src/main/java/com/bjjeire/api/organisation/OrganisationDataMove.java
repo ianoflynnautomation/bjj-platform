@@ -28,7 +28,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Creates the organisation and its first location, then stamps that location on every record that has none (spec 007
- * slice 4, research R8). A second run changes nothing. The first owner is invited by the staff slice, not here.
+ * slice 4, research R8). A second run changes nothing. The first owner is invited by {@code staff.StaffBootstrap}.
  */
 @Component
 @Slf4j
