@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.8.0...frontend-v2.9.0) (2026-12-13)
+
+
+### Features
+
+* add gym mgmt insights feature ([#369](https://github.com/ianoflynnautomation/bjj-platform/issues/369)) ([102a480](https://github.com/ianoflynnautomation/bjj-platform/commit/102a48019a7c07448fb3afc7307bf8eba7ff321e))
+
 ## [2.8.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.7.0...frontend-v2.8.0) (2026-12-13)
 
 
