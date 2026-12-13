@@ -12,7 +12,6 @@ export const Card = function Card({
         'bg-surface-solid ring-1 ring-hairline shadow-card',
         'transition-colors duration-200',
         'hover:ring-border-strong',
-        'competition:hover:ring-accent-500/40',
         className
       )}
       {...props}

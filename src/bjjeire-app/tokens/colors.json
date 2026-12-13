@@ -1,0 +1,703 @@
+{
+  "$description": "BJJ Platform colour tokens (ADR-0031): primitive, semantic (light), dark. Source of truth for the theme in src/index.css; run npm run tokens:build after a change.",
+  "primitive": {
+    "$description": "Raw palette. Components never use these directly; semantic tokens and the status scales do.",
+    "white": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "black": {
+      "$type": "color",
+      "$value": "#000000"
+    },
+    "ink": {
+      "50": {
+        "$type": "color",
+        "$value": "#F7F8F8"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#EFF0F2"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#E2E4E8"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#C9CCD2"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#8A8F98"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#62666D"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#464A52"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#2E3036"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#1E1F23"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#141517"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#0C0D0F"
+      },
+      "$description": "Cool grey neutrals, Linear-style.",
+      "$extensions": {
+        "com.bjjeire.css": "ink"
+      }
+    },
+    "indigo": {
+      "50": {
+        "$type": "color",
+        "$value": "#EEF2FF"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#E0E7FF"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#C7D2FE"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#A5B4FC"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#818CF8"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#6366F1"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#4F46E5"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#4338CA"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#3730A3"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#312E81"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#1E1B4B"
+      },
+      "$description": "The one accent family: 600 is the light accent, 400 the dark accent (ADR-0031). Reached only through semantic tokens."
+    },
+    "danger": {
+      "50": {
+        "$type": "color",
+        "$value": "#FEF2F2"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#FEE2E2"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#FECACA"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#FCA5A5"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#F87171"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#EF4444"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#CF2121"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#B91C1C"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#991B1B"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#7F1D1D"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#450A0A"
+      },
+      "$description": "Error and destructive status. 600 is darkened from the usual red so light status text keeps 4.5:1 on the sunken grey.",
+      "$extensions": {
+        "com.bjjeire.css": "danger"
+      }
+    },
+    "warning": {
+      "50": {
+        "$type": "color",
+        "$value": "#FFFBEB"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#FEF3C7"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#FDE68A"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#FCD34D"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#FBBF24"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#F59E0B"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#D97706"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#A54C08"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#92400E"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#78350F"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#451A03"
+      },
+      "$description": "Warning status. 700 is darkened so light warning text keeps 4.5:1 on the sunken grey.",
+      "$extensions": {
+        "com.bjjeire.css": "warning"
+      }
+    },
+    "success": {
+      "50": {
+        "$type": "color",
+        "$value": "#F0FDF4"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#DCFCE7"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#BBF7D0"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#86EFAC"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#4ADE80"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#22C55E"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#16A34A"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#13773A"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#166534"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#14532D"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#052E16"
+      },
+      "$description": "Success status, kept apart from the accent. 700 is darkened so light success text keeps 4.5:1 on the sunken grey.",
+      "$extensions": {
+        "com.bjjeire.css": "success"
+      }
+    },
+    "info": {
+      "50": {
+        "$type": "color",
+        "$value": "#F0F9FF"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#E0F2FE"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#BAE6FD"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#7DD3FC"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#38BDF8"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#0EA5E9"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#0284C7"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#0369A1"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#075985"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#0C4A6E"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#082F49"
+      },
+      "$description": "Informational status, sky rather than indigo so it never reads as the accent.",
+      "$extensions": {
+        "com.bjjeire.css": "info"
+      }
+    },
+    "belt-blue": {
+      "50": {
+        "$type": "color",
+        "$value": "#EFF6FF"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#DBEAFE"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#BFDBFE"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#93C5FD"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#60A5FA"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#3B82F6"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#2563EB"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#1D4ED8"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#1E40AF"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#1E3A8A"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#172554"
+      },
+      "$description": "The blue belt, content colour for belt badges.",
+      "$extensions": {
+        "com.bjjeire.css": "belt-blue"
+      }
+    },
+    "belt-purple": {
+      "50": {
+        "$type": "color",
+        "$value": "#F5F3FF"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#EDE9FE"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#DDD6FE"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#C4B5FD"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#A78BFA"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#8B5CF6"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#7C3AED"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#6D28D9"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#5B21B6"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#4C1D95"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#2E1065"
+      },
+      "$description": "The purple belt, content colour for belt badges.",
+      "$extensions": {
+        "com.bjjeire.css": "belt-purple"
+      }
+    },
+    "belt-brown": {
+      "50": {
+        "$type": "color",
+        "$value": "#FBF7F3"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#F3EADF"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#E6D3BE"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#D2B392"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#B98E66"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#9C6F48"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#7F5737"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#65442B"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#4E3522"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#3A281A"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#22170F"
+      },
+      "$description": "The brown belt, content colour for belt badges.",
+      "$extensions": {
+        "com.bjjeire.css": "belt-brown"
+      }
+    }
+  },
+  "semantic": {
+    "$description": "Purpose tokens for the light theme. Each carries its CSS name: --ui-<name> holds the value and --color-<name> is the Tailwind utility.",
+    "surface": {
+      "page": {
+        "$type": "color",
+        "$value": "{primitive.ink.50}",
+        "$extensions": {
+          "com.bjjeire.css": "canvas"
+        },
+        "$description": "The page canvas, owned by body."
+      },
+      "card": {
+        "$type": "color",
+        "$value": "{primitive.white}",
+        "$extensions": {
+          "com.bjjeire.css": "surface"
+        },
+        "$description": "Cards and panels."
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{primitive.white}",
+        "$extensions": {
+          "com.bjjeire.css": "surface-solid"
+        },
+        "$description": "Opaque bars and menus."
+      },
+      "sunken": {
+        "$type": "color",
+        "$value": "{primitive.ink.100}",
+        "$extensions": {
+          "com.bjjeire.css": "muted"
+        },
+        "$description": "Hover fills, wells and chips."
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "{primitive.ink.950}",
+        "$extensions": {
+          "com.bjjeire.css": "fg"
+        }
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{primitive.ink.600}",
+        "$extensions": {
+          "com.bjjeire.css": "fg-muted"
+        }
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "{primitive.ink.500}",
+        "$extensions": {
+          "com.bjjeire.css": "fg-subtle"
+        },
+        "$description": "Still meets 4.5:1: used for labels, not only hints."
+      },
+      "link": {
+        "$type": "color",
+        "$value": "{primitive.indigo.600}",
+        "$extensions": {
+          "com.bjjeire.css": "accent"
+        },
+        "$description": "The accent as text, links and selected items; also the primary action fill."
+      },
+      "on-action": {
+        "$type": "color",
+        "$value": "{primitive.white}",
+        "$extensions": {
+          "com.bjjeire.css": "on-accent"
+        },
+        "$description": "Text and icons on the accent."
+      }
+    },
+    "action": {
+      "primary": {
+        "$type": "color",
+        "$value": "{semantic.text.link}",
+        "$description": "Primary action fill: the same value as the accent utility."
+      },
+      "primary-hover": {
+        "$type": "color",
+        "$value": "{primitive.indigo.700}",
+        "$extensions": {
+          "com.bjjeire.css": "accent-hover"
+        }
+      },
+      "primary-subtle": {
+        "$type": "color",
+        "$value": "{primitive.indigo.50}",
+        "$extensions": {
+          "com.bjjeire.css": "accent-subtle"
+        },
+        "$description": "Selected tab, chip and navigation item background."
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "#0C0D0F14",
+        "$extensions": {
+          "com.bjjeire.css": "hairline"
+        },
+        "$description": "Decorative divider (sub-3:1 by design)."
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "#7D828B",
+        "$extensions": {
+          "com.bjjeire.css": "border-strong"
+        },
+        "$description": "Control boundaries: 3:1 on every surface (WCAG 1.4.11)."
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{primitive.indigo.600}",
+        "$extensions": {
+          "com.bjjeire.css": "ring-focus"
+        }
+      }
+    },
+    "overlay": {
+      "scrim": {
+        "$type": "color",
+        "$value": "#0C0D0F80",
+        "$extensions": {
+          "com.bjjeire.css": "overlay"
+        }
+      }
+    },
+    "shadow": {
+      "card": {
+        "$type": "shadow",
+        "$value": {
+          "color": "#0C0D0F0F",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        "$extensions": {
+          "com.bjjeire.css": "shadow-card"
+        }
+      }
+    }
+  },
+  "dark": {
+    "$description": "Dark theme overrides of semantic tokens, applied on html.dark. Paths match semantic.* without the prefix.",
+    "surface": {
+      "page": {
+        "$type": "color",
+        "$value": "{primitive.ink.950}"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "{primitive.ink.900}"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{primitive.ink.900}"
+      },
+      "sunken": {
+        "$type": "color",
+        "$value": "{primitive.ink.800}"
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "{primitive.ink.50}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{primitive.ink.300}"
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "{primitive.ink.400}"
+      },
+      "link": {
+        "$type": "color",
+        "$value": "{primitive.indigo.400}"
+      },
+      "on-action": {
+        "$type": "color",
+        "$value": "{primitive.ink.950}"
+      }
+    },
+    "action": {
+      "primary": {
+        "$type": "color",
+        "$value": "{primitive.indigo.400}"
+      },
+      "primary-hover": {
+        "$type": "color",
+        "$value": "{primitive.indigo.300}"
+      },
+      "primary-subtle": {
+        "$type": "color",
+        "$value": "{primitive.indigo.950}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "#FFFFFF14"
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "#6B6F77",
+        "$description": "Control boundaries: 3:1 on every dark surface, sunken included."
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{primitive.indigo.400}"
+      }
+    },
+    "overlay": {
+      "scrim": {
+        "$type": "color",
+        "$value": "#000000A3"
+      }
+    },
+    "shadow": {
+      "card": {
+        "$type": "shadow",
+        "$value": {
+          "color": "#00000073",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        }
+      }
+    }
+  }
+}

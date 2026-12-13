@@ -15,7 +15,9 @@ import {
 const HARP = '0000000000000000000000a1'
 const TEE = '0000000000000000000000b2'
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('basket (research R8, #6005)', () => {
+  // ds-allow-hardcode:end
   beforeEach(() => {
     localStorage.clear()
   })

@@ -36,7 +36,7 @@ const MySignUps = function MySignUps(): JSX.Element {
         <p>{mine.empty}</p>
         <Link
           to={paths.competitions.getHref()}
-          className="mt-3 inline-block font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+          className="mt-3 inline-block font-semibold text-accent underline-offset-2 hover:underline"
         >
           {mine.browseLink}
         </Link>
@@ -52,13 +52,13 @@ export default function MySignUpsPage(): JSX.Element {
   return (
     <PageLayout>
       <div className="space-y-6" data-testid={MySignUpsTestIds.ROOT}>
-        <AccountTabs />
         <header className="space-y-2">
           <h1 className="display-expanded text-3xl font-bold text-fg">
             {mine.heading}
           </h1>
           <p className="text-sm text-fg-subtle">{mine.intro}</p>
         </header>
+        <AccountTabs />
         <AccountSignInGate>
           <MySignUps />
         </AccountSignInGate>

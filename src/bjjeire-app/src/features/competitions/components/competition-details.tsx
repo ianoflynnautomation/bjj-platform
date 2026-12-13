@@ -1,6 +1,6 @@
+import { BackLink } from '@/components/ui/link/back-link'
 import type { JSX, ReactNode } from 'react'
 import { Link } from 'react-router'
-import { TricolorEdge } from '@/components/ui/decoration/tricolor-edge'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { CompetitionPageTestIds } from '@/constants/competitionDataTestIds'
@@ -42,16 +42,14 @@ export const CompetitionDetails = function CompetitionDetails({
 
   return (
     <article data-testid={CompetitionPageTestIds.ROOT}>
-      <Link
+      <BackLink
         to={paths.competitions.getHref()}
-        className="mb-4 inline-block rounded-sm text-sm font-semibold text-primary-700 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus dark:text-primary-300"
-        data-testid={CompetitionPageTestIds.BACK_LINK}
-      >
-        {`← ${details.backLink}`}
-      </Link>
+        label={details.backLink}
+        className="mb-4"
+        dataTestId={CompetitionPageTestIds.BACK_LINK}
+      />
 
       <header className="relative mb-8 overflow-hidden rounded-xl bg-surface-solid px-5 py-6 ring-1 ring-hairline sm:px-7">
-        <TricolorEdge />
         <div className="relative">
           <h1
             className="display-expanded text-3xl font-bold text-fg sm:text-4xl"
@@ -157,7 +155,7 @@ export const CompetitionDetails = function CompetitionDetails({
               </Link>
               <Link
                 to={paths.accountSignUps.getHref()}
-                className="text-sm font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+                className="text-sm font-semibold text-accent underline-offset-2 hover:underline"
                 data-testid={CompetitionSignUpTestIds.MY_SIGN_UPS_LINK}
               >
                 {uiContent.registrations.callToAction.mySignUps}

@@ -17,7 +17,9 @@ import { createCheckoutStatus } from '@/testing/factories/order.factory'
 const { checkoutComplete: copy } = uiContent.merch
 const SESSION = 'cs_test_return_1'
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('CheckoutCompletePage (#7011)', () => {
+  // ds-allow-hardcode:end
   beforeEach(() => {
     localStorage.clear()
     sessionStorage.clear()

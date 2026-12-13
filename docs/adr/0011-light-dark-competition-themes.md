@@ -1,6 +1,6 @@
 # ADR-0011: The SPA has light, dark, and competition themes
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0031](0031-light-and-dark-themes-neutral-palette.md)
 - **Date:** 2026-10-16
 - **Applies to:** `src/bjjeire-app/src/index.css`, `src/bjjeire-app/src/hooks/useTheme.ts`, layouts, CVA variants in `lib/`
 - **Supersedes:** [ADR-0007](0007-dark-theme-only.md)

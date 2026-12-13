@@ -34,7 +34,9 @@ const {
 const SESSION = API_ROUTES.staffSession
 
 // Spec 007 slice 5, ADR-0024: the access token lives in memory; the HttpOnly refresh cookie continues a sign-in.
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('staff session (#9101)', () => {
+  // ds-allow-hardcode:end
   it('given no refresh cookie, when the session is checked, then nobody is signed in and no token is sent', async () => {
     expect(await hasAdminSession()).toBe(false)
     expect(await getAdminToken()).toBeNull()
@@ -144,7 +146,9 @@ describe('staff session (#9101)', () => {
   })
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('local staff sign-in (ADR-0014, #9132)', () => {
+  // ds-allow-hardcode:end
   it('given local development, when an email is typed, then the API signs in that staff login', async () => {
     local.value = true
     let sent: unknown

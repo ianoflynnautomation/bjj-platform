@@ -41,12 +41,12 @@ export function formatIrishDateRange(
     return fullFrom
   }
   if (from.year !== to.year) {
-    return `${fullFrom} – ${fullTo}`
+    return `${fullFrom} to ${fullTo}`
   }
   if (from.month !== to.month) {
-    return `${from.day} ${from.month} – ${fullTo}`
+    return `${from.day} ${from.month} to ${fullTo}`
   }
-  return `${from.day}–${fullTo}`
+  return `${from.day} to ${fullTo}`
 }
 
 export function formatTime(time: string): string {

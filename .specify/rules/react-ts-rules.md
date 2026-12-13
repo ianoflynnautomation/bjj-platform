@@ -29,7 +29,7 @@ and `.claude/rules/testing.md`. ADRs 0006–0008, 0011.
 - User-visible copy comes from `uiContent` (`src/config/ui-content.ts`, section
   files in `src/config/content/`).
 - Test IDs → `src/constants/*DataTestIds.ts`, passed as `dataTestId`.
-- Light, dark and competition themes, applied by `useTheme` (ADR-0011). `PageLayout` stays transparent, with no background of its own.
+- Light and dark themes, applied by `useTheme` (ADR-0031). `PageLayout` stays transparent, with no background of its own.
 - Tailwind 4 + `cn()`. CVA objects live in `src/lib/`, never next to the
   component (react-refresh).
 

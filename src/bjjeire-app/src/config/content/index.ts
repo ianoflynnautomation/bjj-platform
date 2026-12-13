@@ -5,7 +5,6 @@ import { shop } from './shop'
 import { directoryClosed } from './directory-closed'
 import { merch, merchAdmin } from './merch'
 import { brand, navigation, footer } from './layout'
-import { supportModal } from './support'
 import { configurationError, unavailable } from './configuration'
 import { competition, competitionAdmin } from './competition'
 import { account } from './account'
@@ -26,7 +25,6 @@ const rawContent = {
   brand,
   navigation,
   footer,
-  supportModal,
   configurationError,
   unavailable,
   competition,

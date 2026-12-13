@@ -44,7 +44,7 @@ export const DivisionTable = function DivisionTable({
       {divisions.length === 0 ? (
         <p className="text-sm text-fg-subtle">{copy.empty}</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg ring-1 ring-hairline">
+        <div className="relative overflow-x-auto rounded-lg ring-1 ring-hairline">
           <table
             className="w-full text-left text-sm"
             data-testid={CompetitionAdminTestIds.DIVISION_TABLE}

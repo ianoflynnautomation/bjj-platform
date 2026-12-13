@@ -24,8 +24,12 @@ describe('loadFeatureFlags', () => {
     server.use(http.get(API, () => HttpResponse.json(null, { status: 500 })))
     const flags = await loadFeatureFlags()
     expect(flags).toEqual(DEFAULT_FLAGS)
+    // ds-allow-hardcode:start: an issue number, not a colour
     expect(flags.Competitions).toBe(false) // #5038
+    // ds-allow-hardcode:end
+    // ds-allow-hardcode:start: an issue number, not a colour
     expect(flags.Merch).toBe(false) // #6026
+    // ds-allow-hardcode:end
   })
 
   it('given a test override global, when flags are loaded, then overrides win over the API and defaults', async () => {
@@ -49,7 +53,9 @@ describe('loadFeatureFlags', () => {
     expect((flags as Record<string, unknown>).Gyms).toBeUndefined()
   })
 
+  // ds-allow-hardcode:start: an issue number, not a colour
   it('#9162: given the API names the competitions switch Competitions, when flags are loaded, then competitions follow it', async () => {
+    // ds-allow-hardcode:end
     server.use(
       http.get(API, () =>
         HttpResponse.json({ Competitions: true, Merch: true })
@@ -60,7 +66,9 @@ describe('loadFeatureFlags', () => {
     expect(flags.Merch).toBe(true)
   })
 
+  // ds-allow-hardcode:start: an issue number, not a colour
   it('#9162: given a stale backend that still sends BjjEireCompetitions, when flags are loaded, then competitions stay off', async () => {
+    // ds-allow-hardcode:end
     server.use(
       http.get(API, () =>
         HttpResponse.json({ BjjEireCompetitions: true, Merch: true })

@@ -26,7 +26,7 @@ Paths are relative to `src/bjjeire-api/src/test/java/com/bjjeire/api/` (API) or 
 | `#3008` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (search empty state with featured kept; one featured request whatever the listing page) | `ListPageShell` `featured` slot |
 | `#3008` | T6 | `bjjeire-tests` | running images |
 | `#3009` | T2 IT | `competition/CompetitionMongoRepositoryIT.java` (`shouldNotServeADraftBySlug`, `shouldStillServeAFinishedCancelledOrPassedCompetitionBySlug`) | `getPublishedBySlug` |
-| `#3009` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (card navigates), `pages/__tests__/competition-page.integration.test.tsx` (not found and back link; three themes kept) | `config/paths.ts`, `pages/CompetitionPage.tsx` |
+| `#3009` | T4 SPA | `pages/__tests__/competitions-page-featured.integration.test.tsx` (card navigates), `pages/__tests__/competition-page.integration.test.tsx` (not found and back link; light and dark themes kept) | `config/paths.ts`, `pages/CompetitionPage.tsx` |
 | `#3009` | T6 | `bjjeire-tests` | running images |
 | `#3010` | T2 IT | `registration/RegistrationIT.java` (`shouldSendStripeTheCompetitionsFeeNeverAClientValue`) | `RegistrationServiceImpl` (return URLs), `PaymentGateway.CheckoutRequest` |
 | `#3010` | T4 SPA | `pages/__tests__/sign-up-page.integration.test.tsx`, `sign-up-complete-page.integration.test.tsx`, `my-sign-ups-page.integration.test.tsx` | `config/paths.ts`, `config/features.ts` |

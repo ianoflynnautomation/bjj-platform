@@ -74,7 +74,7 @@ export const AdminAccountDelete = function AdminAccountDelete({
           aria-labelledby="account-admin-delete-warning"
           tabIndex={-1}
           ref={dialog}
-          className="space-y-3 rounded-lg p-4 ring-1 ring-danger-500 focus-visible:outline-2 focus-visible:outline-primary-500"
+          className="space-y-3 rounded-lg p-4 ring-1 ring-danger-500 focus-visible:outline-2 focus-visible:outline-ring-focus"
         >
           <p id="account-admin-delete-warning" className="text-sm text-fg">
             {copy.warning}

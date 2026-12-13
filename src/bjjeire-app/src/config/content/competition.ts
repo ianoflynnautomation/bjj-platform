@@ -53,7 +53,7 @@ export const competition = {
     viewButton: 'View competition',
   },
   details: {
-    backLink: 'All competitions',
+    backLink: 'Back to competitions',
     dateLabel: 'Date',
     venueLabel: 'Venue',
     feeLabel: 'Entry fee',
@@ -127,7 +127,7 @@ export const competitionAdmin = {
   documentTitle: 'Manage Competitions | {orgName}',
   listTitle: 'Manage competitions',
   editTitlePrefix: 'Edit',
-  backToList: 'All competitions',
+  backToList: 'Back to competitions',
   signIn: {
     message: 'Sign in with your staff passkey to manage competitions.',
   },

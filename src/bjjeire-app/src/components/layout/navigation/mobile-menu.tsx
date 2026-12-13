@@ -14,10 +14,9 @@ import { useFeatureFlagClient } from '@/features/feature-flags'
 import { useBasket } from '@/features/merch/hooks/useBasket'
 import { basketUnits } from '@/features/merch/utils/basket'
 
-const activeClass =
-  'border-primary-600 bg-primary-50 text-primary-800 dark:border-primary-400 dark:bg-primary-900/40 dark:text-primary-300'
+const activeClass = 'border-accent bg-accent-subtle text-accent'
 const inactiveClass =
-  'border-transparent text-fg-subtle hover:border-primary-500/40 hover:bg-muted hover:text-fg'
+  'border-transparent text-fg-subtle hover:border-accent/40 hover:bg-muted hover:text-fg'
 
 interface MobileMenuProps {
   onLinkClick: () => void
@@ -100,7 +99,7 @@ export const MobileMenu = function MobileMenu({
           type="button"
           onClick={themeSwitch.onSwitch}
           className={cn(
-            'flex w-full items-center gap-3 rounded-md border-l-4 px-3 py-2 text-left text-base font-medium min-[360px]:hidden',
+            'flex w-full items-center gap-3 rounded-md border-l-4 px-3 py-2 text-left text-base font-medium phone:hidden',
             inactiveClass
           )}
           data-testid={NavigationTestIds.MOBILE_THEME_TOGGLE}

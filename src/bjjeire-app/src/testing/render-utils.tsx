@@ -32,8 +32,8 @@ export function createTestQueryClient(productionCache = false): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        retry: false, // don't retry failed requests — tests fail fast and clearly
-        staleTime: 0, // always treat cached data as stale — no data bleeds between tests
+        retry: false, // don't retry failed requests, so tests fail fast and clearly
+        staleTime: 0, // always treat cached data as stale, so no data bleeds between tests
         gcTime: 0, // garbage-collect cached data immediately after use
       },
     },

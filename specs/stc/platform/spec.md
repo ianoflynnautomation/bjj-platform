@@ -10,7 +10,7 @@ status: living
 
 # STC: Platform
 
-**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4; `#9101`–`#9107` and `#9131`–`#9133` for spec 007 slice 5; spec 009 `#9180`–`#9188`. Provisional until the issues exist. The range continues for spec 005's later sub-records)
+**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4; `#9101`–`#9107` and `#9131`–`#9133` for spec 007 slice 5; spec 009 `#9180`–`#9188`; User Story 14 (themes) `#9190`–`#9197`. Provisional until the issues exist. The range continues for spec 005's later sub-records)
 
 ## User intent
 
@@ -102,7 +102,7 @@ Then they land on `/shop` without the directory's search or paging, the old entr
 ### `#9010` — The closure page works everywhere (P1)
 
 Given the closure page,
-When a visitor opens it in the light, dark or competition theme, or on a phone,
+When a visitor opens it in the light or dark theme, or on a phone,
 Then it's readable, and it links to Competitions and Shop only while each is on. It does not link to About (`#9163`).
 
 **Owns**: T4 closure page test (themes, links). Phone width: QA and T6.
@@ -483,3 +483,87 @@ When the owner confirms the switch,
 Then new sales go to the new accounts, payments already taken stay with (and are refunded from) the account that received them, and an unconfirmed switch is 400 and a stale version 409.
 
 **Owns**: T2 `organisation/PaymentSettingsIT.shouldSwitchModeOnlyWhenTheOwnerConfirms` and `registration/ConnectedSignUpIT.shouldKeepTakenPaymentsWithTheirAccountAfterTheModeSwitches`; T4 the confirmation on the payments page.
+
+## User Story 14: light and dark themes on a neutral palette
+
+[ADR-0031](../../../docs/adr/0031-light-and-dark-themes-neutral-palette.md), superseding ADR-0011. Built on `feat/linear-theme-refresh`. One release: competition mode removed (`#9190`, `#9191`, `#9196`), palette, typeface and decoration changed (`#9192`–`#9195`), and the design gates pass (`#9197`). The 2026-12-12 design review added `#9198` and `#9199`.
+
+### `#9190` — The theme control switches between light and dark only (P1)
+
+Given a visitor on any page,
+When they use the theme control,
+Then the page goes light to dark and back, and no competition mode is offered or applied anywhere.
+
+**Owns**: T3 `useTheme` unit test (the switch, and that the competition class is never set). T6 smoke: `theme.ui` in `bjjeire-tests`.
+
+### `#9191` — The saved choice, the device default and the old competition choice (P1)
+
+Given no saved choice, a saved light or dark choice, a saved competition choice, or an unknown saved value,
+When the site opens,
+Then it follows the device setting, the saved theme, dark (and saves dark), or the device setting, respectively.
+
+**Owns**: T3 `useTheme` unit test (every saved value). T6 smoke: reload keeps light.
+
+### `#9192` — Neutral palette with one indigo accent (P1)
+
+Given either theme,
+When any page renders,
+Then neutrals and the indigo accent come from the semantic theme tokens; status colours are distinct from the accent; no old-palette primitive (pine, oatmeal, brass, copper) or weave background remains, and there is no Support (Bitcoin donation) button.
+
+**Owns**: T3 token-sheet unit test (no old-palette primitive or weave, accent and status tokens defined in both themes and different from each other) and the navigation unit test (no Support button). Design gates for hardcoded values run as a check, not as this issue's owner.
+
+### `#9193` — Self-hosted Inter, monospace kept (P2)
+
+Given any page,
+When it renders,
+Then the heading and body font tokens name Inter, the mono token keeps the monospace face, and every font file comes from the site's own origin.
+
+**Owns**: T3 token-sheet unit test (font tokens). T6: no font request leaves the site's origin.
+
+### `#9194` — WCAG 2.1 AA contrast and no axe violations in both themes (P1)
+
+Given the light and the dark theme,
+When the text, control and focus colour pairs are measured and the key pages are audited,
+Then text pairs reach 4.5:1, large text and control pairs 3:1, focus is visible, and axe reports no violations.
+
+**Owns**: T3 token contrast unit test (every semantic text, control and focus pair in both themes). T6 axe sweep in light and dark (`accessibility.md`).
+
+### `#9195` — Every page reads correctly in both themes and at phone width (P2)
+
+Given either theme,
+When a visitor opens public, account and admin pages, down to 320px,
+Then no surface keeps the other theme's colours, and opening a page never changes the theme.
+
+**Owns**: T6 (theme kept across navigation; one public, one account and one admin page in each theme). Visual review: QA and the design critic; there are no screenshot baselines (testing strategy).
+
+### `#9196` — The theme control says what it switches to (P2)
+
+Given the theme control,
+When a keyboard or screen-reader user reaches it,
+Then its accessible name is "Switch to dark mode" or "Switch to light mode", it works from the keyboard, and on the narrowest phones it is in the menu.
+
+**Owns**: T3 navigation theme control unit test (name follows the theme). T6 smoke: the header section reads the name.
+
+### `#9197` — The ux-ui-agent-skills design gates pass on the SPA (P1)
+
+Given the finished change,
+When `lint_hardcodes` and `check_no_emoji` run on `src/bjjeire-app/src`, `validate_theme_refs` runs with `index.css` as the theme, and `validate_tokens` and `validate_contrast` run on `src/bjjeire-app/tokens/`,
+Then each exits 0, run through the plugin's `scripts/gate.mjs` so each pass leaves a receipt for the files as they were measured.
+
+**Owns**: the five gates (no test tier; the testing strategy has no design-lint layer). The build quotes each gate's output and receipt. `#9192` and `#9194` keep their own tests; the gates do not replace them.
+
+### `#9198` — No organisation's identity in the default images (P2)
+
+Given an organisation with no images of its own,
+When a visitor opens Competitions or Shop, or a link to the site is shared,
+Then competition cards show the organisation's logo when set and otherwise a neutral placeholder, product cards without a photo show a neutral placeholder, both decorative; the default favicon and share image are neutral files the site serves.
+
+**Owns**: T4 `competitions-page-featured.integration.test.tsx` and `competitions-page.integration.test.tsx` (card header with and without a logo); T3 `card-media` unit test (placeholder decorative, logo shown); T3 `public-assets` unit test (every asset `index.html` and the manifest name exists; no organisation's file is built in).
+
+### `#9199` — The design review's fixes (P3)
+
+Given the design review of 2026-12-12,
+When a visitor uses the site,
+Then the page's main action leads, Competitions and Shop show four cards a row on a laptop and wider, list headers have one title and description, back links are one component, a division group names a shared age once, the footer is left aligned, account titles precede the tabs, and the basket is in the phone header.
+
+**Owns**: T3 `list-page-header`, `back-link` and `division-groups` unit tests, the navigation unit test (basket in the bar); T5 `navigation-basket.browser.test.tsx` (the bar still fits at 320px). Visual review: the design critic and QA; there are no screenshot baselines.

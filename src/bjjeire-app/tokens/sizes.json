@@ -1,0 +1,29 @@
+{
+  "$description": "Sizes that are not Tailwind's spacing scale: the focus outline and the narrow-phone breakpoints.",
+  "focus": {
+    "width": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$extensions": { "com.bjjeire.css": "focus-width" }
+    },
+    "offset": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$extensions": { "com.bjjeire.css": "focus-offset" }
+    }
+  },
+  "breakpoint": {
+    "phone": {
+      "$type": "dimension",
+      "$value": "22.5rem",
+      "$description": "360px: below it the header has no room for the theme control and the menu carries it.",
+      "$extensions": { "com.bjjeire.css": "breakpoint-phone" }
+    },
+    "phablet": {
+      "$type": "dimension",
+      "$value": "26.875rem",
+      "$description": "430px: from here the Support button has room for its label.",
+      "$extensions": { "com.bjjeire.css": "breakpoint-phablet" }
+    }
+  }
+}

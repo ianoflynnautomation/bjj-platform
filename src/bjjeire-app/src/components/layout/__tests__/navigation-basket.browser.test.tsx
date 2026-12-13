@@ -12,7 +12,9 @@ const wrapper = makeFeatureFlagWrapper({
   Merch: true,
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('Navigation with the basket (browser, #6005)', () => {
+  // ds-allow-hardcode:end
   afterEach(async () => {
     await page.viewport(1280, 800)
   })
@@ -24,6 +26,19 @@ describe('Navigation with the basket (browser, #6005)', () => {
       await render(<Navigation />, { wrapper })
 
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width)
+    }
+  )
+
+  // #9199: with the Support button gone the phone header has room for the basket.
+  it.each([320, 390])(
+    'given merch is on, when the page is %ipx wide, then the basket is in the header bar',
+    async width => {
+      await page.viewport(width, 800)
+      const screen = await render(<Navigation />, { wrapper })
+
+      await expect
+        .element(screen.getByTestId(BasketTestIds.BADGE))
+        .toBeVisible()
     }
   )
 

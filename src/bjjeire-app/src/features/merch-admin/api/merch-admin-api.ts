@@ -151,7 +151,7 @@ export const uploadProductPhoto = (
 }
 
 /**
- * Sales and refunds in a period of Irish days, and the stock left now (#6022–#6024). `from` and `to` are sent for
+ * Sales and refunds in a period of Irish days, and the stock left now (#6022 to #6024). `from` and `to` are sent for
  * `CUSTOM` only.
  */
 export const getDashboard = (

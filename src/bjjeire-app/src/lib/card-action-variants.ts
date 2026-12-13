@@ -6,10 +6,21 @@ export const cardActionVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-primary-700 text-ink-50 hover:bg-primary-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:bg-primary-500 dark:hover:bg-primary-600',
+          'bg-accent text-on-accent hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
         unavailable: 'cursor-not-allowed bg-muted text-fg-subtle opacity-70',
       },
     },
     defaultVariants: { variant: 'primary' },
   }
 )
+
+/**
+ * A card's link (#9199): a quiet outline button whose hit area stretches over
+ * the whole card, so the card opens anywhere. The card must be `relative`.
+ */
+export const cardLinkClass =
+  'mt-auto after:absolute after:inset-0 after:rounded-xl'
+
+/** The Competitions and Shop card grid (#9199): one a row on a phone, four on a laptop and wider. */
+export const cardGridClass =
+  'grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'

@@ -34,12 +34,12 @@ export const SizePicker = function SizePicker({
             key={size.id}
             data-testid={sizeTestId}
             className={cn(
-              'flex min-w-14 cursor-pointer flex-col items-center rounded-lg px-3 py-2 text-sm font-semibold ring-1 ring-hairline',
-              'has-checked:bg-primary-600 has-checked:text-white has-checked:ring-primary-600',
+              'flex min-h-14 min-w-14 cursor-pointer flex-col items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold ring-1 ring-border-strong',
+              'has-checked:bg-accent has-checked:text-on-accent has-checked:ring-accent',
               'has-focus-visible:ring-2 has-focus-visible:ring-ring-focus',
               size.soldOut
                 ? 'cursor-not-allowed text-fg-muted'
-                : 'text-fg hover:ring-primary-500'
+                : 'text-fg hover:ring-accent'
             )}
           >
             <input

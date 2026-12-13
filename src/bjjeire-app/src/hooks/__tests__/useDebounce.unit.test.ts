@@ -68,7 +68,9 @@ describe('useDebounce', () => {
     expect(result.current).toBe('third')
   })
 
+  // ds-allow-hardcode:start: a delay under test, not a style
   it('given no delay argument, when the value changes, then the default 300ms delay applies', () => {
+    // ds-allow-hardcode:end
     const { result, rerender } = renderHook(({ value }) => useDebounce(value), {
       initialProps: { value: 'first' },
     })

@@ -4,7 +4,7 @@ import { http } from 'msw'
 import { describe, it, expect } from 'vitest'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
-import { COMPETITION_IMAGE } from '@/features/competitions/utils/card-image'
+import { applyBranding } from '@/config/branding'
 import {
   CompetitionCardTestIds,
   CompetitionsFeaturedTestIds,
@@ -82,8 +82,8 @@ describe('CompetitionsPage', () => {
     expect(first.getByTestId(CompetitionCardTestIds.STATE)).toBeInTheDocument()
   })
 
-  // #3006
-  it('given an upcoming BJJ Éire competition, when a visitor opens Competitions, then its featured card shows the BJJ Éire logo as a decorative header image', async () => {
+  // #3006 as amended by #9198: no organisation's logo is built in.
+  it('given an organisation with no logo, when a visitor opens Competitions, then each card is headed by a neutral decorative placeholder', async () => {
     seedCompetitions(upcoming())
     renderCompetitionsPage()
 
@@ -92,12 +92,33 @@ describe('CompetitionsPage', () => {
       CompetitionsFeaturedTestIds.FEATURED_CARD
     )
     for (const card of cards) {
+      expect(
+        within(card).getByTestId(CompetitionCardTestIds.PLACEHOLDER)
+      ).toHaveAttribute('aria-hidden', 'true')
+      expect(
+        within(card).queryByTestId(CompetitionCardTestIds.IMAGE)
+      ).not.toBeInTheDocument()
+    }
+  })
+
+  it('given an organisation with a logo, when a visitor opens Competitions, then each card is headed by that logo as a decorative image', async () => {
+    applyBranding({
+      organisationName: 'Test Org',
+      logoUrl: 'https://cdn.example.test/logo.png',
+      faviconUrl: '',
+      contactEmail: '',
+    })
+    seedCompetitions(upcoming())
+    renderCompetitionsPage()
+
+    const section = await findFeatured()
+    for (const card of within(section).getAllByTestId(
+      CompetitionsFeaturedTestIds.FEATURED_CARD
+    )) {
       const image = within(card).getByTestId(CompetitionCardTestIds.IMAGE)
-      expect(image).toHaveAttribute('src', COMPETITION_IMAGE)
-      // The same logo on every card: the heading names the competition, so
-      // the image is hidden from assistive technology.
+      expect(image).toHaveAttribute('src', 'https://cdn.example.test/logo.png')
+      // The heading names the competition, so the logo is hidden from assistive technology.
       expect(image).toHaveAttribute('alt', '')
-      expect(image).toHaveAttribute('loading', 'lazy')
     }
   })
 

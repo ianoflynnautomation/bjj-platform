@@ -40,5 +40,4 @@ export const API_ROUTES = {
   staffMe: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffMe}`,
   staffAdminLogins: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffAdminLogins}`,
   staffAdminSupportGrants: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffAdminSupportGrants}`,
-  donateBitcoinQr: `${API_BASE_PATH}/donate/bitcoin/qr`,
 } as const

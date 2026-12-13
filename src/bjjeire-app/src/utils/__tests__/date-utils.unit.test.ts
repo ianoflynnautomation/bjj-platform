@@ -14,19 +14,19 @@ describe('formatIrishDateRange', () => {
       'days in one month',
       '2026-11-28T00:00:00Z',
       '2026-11-29T00:00:00Z',
-      '28–29 November 2026',
+      '28 to 29 November 2026',
     ],
     [
       'two months',
       '2026-06-30T00:00:00Z',
       '2026-07-01T00:00:00Z',
-      '30 June – 1 July 2026',
+      '30 June to 1 July 2026',
     ],
     [
       'two years',
       '2026-12-31T00:00:00Z',
       '2027-01-01T00:00:00Z',
-      '31 December 2026 – 1 January 2027',
+      '31 December 2026 to 1 January 2027',
     ],
     ['an invalid end date', '2026-11-15T00:00:00Z', 'x', '15 November 2026'],
   ])(

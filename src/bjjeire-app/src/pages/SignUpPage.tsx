@@ -1,5 +1,6 @@
 import type { JSX } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { BackLink } from '@/components/ui/link/back-link'
+import { useParams, useSearchParams } from 'react-router'
 import PageLayout from '@/components/layout/page-layout'
 import ErrorState from '@/components/ui/state/error-state'
 import LoadingState from '@/components/ui/state/loading-state'
@@ -111,13 +112,11 @@ export default function SignUpPage(): JSX.Element {
   if (competition) {
     content = (
       <div className="space-y-6">
-        <Link
+        <BackLink
           to={paths.competition.getHref(competition.slug)}
-          className="inline-block text-sm font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
-          data-testid={SignUpPageTestIds.BACK_LINK}
-        >
-          {`← ${signUp.backLink}`}
-        </Link>
+          label={signUp.backLink}
+          dataTestId={SignUpPageTestIds.BACK_LINK}
+        />
         <h1
           className="display-expanded text-3xl font-bold text-fg"
           data-testid={SignUpPageTestIds.HEADING}

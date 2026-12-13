@@ -1,6 +1,5 @@
 // The site's fonts, as main.tsx loads them: the logo's width, and so the bar's fit, depends on them.
-import '@fontsource-variable/hanken-grotesk'
-import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/inter'
 import { render } from 'vitest-browser-react'
 import { page } from 'vitest/browser'
 import { afterEach, describe, expect, it, vi } from 'vitest'

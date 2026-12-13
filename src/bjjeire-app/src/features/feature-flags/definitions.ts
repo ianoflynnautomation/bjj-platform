@@ -12,7 +12,7 @@ export interface FeatureFlagDefinition {
   readonly key: string
   /**
    * Default while the network resolution is pending or fails. Fail-closed
-   * (`false`) is the safer default — a feature appears off rather than
+   * (`false`) is the safer default: a feature appears off rather than
    * leaks half-broken UI on an API outage.
    */
   readonly defaultValue: boolean

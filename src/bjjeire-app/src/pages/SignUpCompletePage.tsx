@@ -16,8 +16,7 @@ import { buttonVariants } from '@/lib/button-variants'
 
 const { complete } = uiContent.registrations
 
-const linkClass =
-  'font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300'
+const linkClass = 'font-semibold text-accent underline-offset-2 hover:underline'
 
 interface OutcomeProps {
   slug: string

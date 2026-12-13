@@ -106,7 +106,7 @@ export const AccountSignInGate = function AccountSignInGate({
   return (
     <section
       aria-labelledby="competitor-sign-in-heading"
-      className="mx-auto my-10 max-w-lg rounded-xl bg-surface-solid p-6 text-center shadow-card ring-1 ring-hairline"
+      className="my-10 max-w-md rounded-xl bg-surface-solid p-6 shadow-card ring-1 ring-hairline"
       data-testid={AccountSignInTestIds.ROOT}
     >
       <h1 id="competitor-sign-in-heading" className="text-lg font-bold text-fg">

@@ -1,5 +1,6 @@
 import type { CSSProperties, JSX } from 'react'
 import { uiContent } from '@/config/ui-content'
+import { cardGridClass } from '@/lib/card-action-variants'
 import { MerchFeaturedTestIds } from '@/constants/merchDataTestIds'
 import { useMerchProducts } from '../hooks/useMerchProducts'
 import { ProductCard } from './product-card'
@@ -31,7 +32,7 @@ export const FeaturedMerch = function FeaturedMerch(): JSX.Element | null {
       </h2>
       <p className="mb-4 text-sm text-fg-subtle">{section.intro}</p>
       <ul
-        className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        className={cardGridClass}
         aria-label={section.ariaLabel}
         data-testid={MerchFeaturedTestIds.LIST}
       >

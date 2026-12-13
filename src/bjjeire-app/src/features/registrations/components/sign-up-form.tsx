@@ -19,7 +19,7 @@ interface SignUpFormProps {
 const panelClass =
   'space-y-3 rounded-xl bg-surface-solid p-5 ring-1 ring-hairline sm:px-7'
 const checkClass =
-  'mt-0.5 h-4 w-4 shrink-0 rounded border-border-strong text-primary-700 focus-visible:ring-2 focus-visible:ring-ring-focus'
+  'mt-0.5 h-4 w-4 shrink-0 rounded border-border-strong text-accent focus-visible:ring-2 focus-visible:ring-ring-focus'
 
 /**
  * Division choice, the fee, and the two consents a competitor gives before
@@ -71,7 +71,7 @@ export const SignUpForm = function SignUpForm({
               >
                 <label
                   htmlFor={id}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg p-3 ring-1 ring-hairline hover:bg-muted has-checked:ring-2 has-checked:ring-primary-600"
+                  className="flex cursor-pointer items-center gap-3 rounded-lg p-3 ring-1 ring-hairline hover:bg-muted has-checked:ring-2 has-checked:ring-accent"
                 >
                   <input
                     id={id}
@@ -80,7 +80,7 @@ export const SignUpForm = function SignUpForm({
                     value={division.id}
                     checked={divisionId === division.id}
                     onChange={() => setDivisionId(division.id ?? '')}
-                    className="h-4 w-4 text-primary-700 focus-visible:ring-2 focus-visible:ring-ring-focus"
+                    className="h-4 w-4 text-accent focus-visible:ring-2 focus-visible:ring-ring-focus"
                   />
                   <span className="text-sm text-fg">
                     {divisionLabel(division)}

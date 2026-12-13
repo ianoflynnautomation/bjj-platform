@@ -15,6 +15,7 @@ export const MerchFeaturedTestIds = {
 
 export const MerchCardTestIds = {
   IMAGE: 'merch-card-image',
+  PLACEHOLDER: 'merch-card-placeholder',
   NAME: 'merch-card-name',
   KIND: 'merch-card-kind',
   PRICE: 'merch-card-price',

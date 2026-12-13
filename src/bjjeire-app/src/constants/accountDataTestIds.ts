@@ -57,7 +57,7 @@ export const CompetitorDetailsStepTestIds = {
   ROOT: 'competitor-details-step',
 }
 
-/** The organiser's account tools at /admin/accounts (#7030–#7032). */
+/** The organiser's account tools at /admin/accounts (#7030 to #7032). */
 export const AccountAdminTestIds = {
   ROOT: 'account-admin-page',
   SEARCH: 'account-admin-search',

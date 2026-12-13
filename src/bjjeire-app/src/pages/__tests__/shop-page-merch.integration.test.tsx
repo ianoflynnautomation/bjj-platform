@@ -156,7 +156,8 @@ describe('ShopPage: BJJ Éire merch section', () => {
   })
 
   // #6001: a product saved without a photo yet still has a card.
-  it('given a product with no photo, when its card renders, then it shows no broken image', async () => {
+  // #9198: and a neutral decorative placeholder holds the image's place.
+  it('given a product with no photo, when its card renders, then it shows a neutral placeholder and no broken image', async () => {
     seedProducts([createProductSummary({ name: 'Logo Tee', photo: null })])
     renderShopPage(ON)
 
@@ -164,6 +165,9 @@ describe('ShopPage: BJJ Éire merch section', () => {
     expect(
       within(section).queryByTestId(MerchCardTestIds.IMAGE)
     ).not.toBeInTheDocument()
+    expect(
+      within(section).getByTestId(MerchCardTestIds.PLACEHOLDER)
+    ).toHaveAttribute('aria-hidden', 'true')
     expect(within(section).getByText('Logo Tee')).toBeInTheDocument()
   })
 

@@ -20,7 +20,7 @@ const LoadingState = function LoadingState({
       data-testid={rootTestId}
     >
       <LoadingSpinner
-        color="text-primary-600 dark:text-primary-400"
+        color="text-accent"
         text={message}
         size="lg"
         data-testid={LoadingStateTestIds.ROOT}

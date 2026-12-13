@@ -29,7 +29,7 @@ const UPLOAD_PROBLEMS: Record<string, string | undefined> = {
 }
 
 const iconButton =
-  'rounded-md bg-surface-solid p-1.5 text-fg shadow-card ring-1 ring-hairline hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus disabled:opacity-40'
+  'rounded-md bg-surface-solid p-1.5 text-fg shadow-card ring-1 ring-hairline hover:text-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus disabled:opacity-40'
 
 interface PhotoManagerProps {
   product: AdminProductDto
@@ -178,7 +178,7 @@ export const PhotoManager = function PhotoManager({
           accept={ACCEPTED_TYPES.join(',')}
           disabled={busy || full}
           onChange={handleFile}
-          className="mt-1 block w-full text-sm text-fg file:mr-3 file:rounded-md file:border-0 file:bg-primary-600 file:px-3 file:py-2 file:font-semibold file:text-white disabled:opacity-60"
+          className="mt-1 block w-full text-sm text-fg file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-3 file:py-2 file:font-semibold file:text-on-accent disabled:opacity-60"
           data-testid={MerchAdminTestIds.PHOTO_INPUT}
         />
         {full && <p className="mt-1 text-xs text-fg-subtle">{copy.full}</p>}

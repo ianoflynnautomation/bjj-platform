@@ -1,3 +1,4 @@
+import { BackLink } from '@/components/ui/link/back-link'
 import { useState, type JSX } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
@@ -121,25 +122,23 @@ const CompetitionEditor = function CompetitionEditor({
 
   return (
     <div className="space-y-8">
-      <Link
+      <BackLink
         to={paths.adminCompetitions.getHref()}
-        className="inline-block rounded-sm text-sm font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
-      >
-        {`← ${copy.backToList}`}
-      </Link>
+        label={copy.backToList}
+      />
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="display-expanded text-3xl font-bold text-fg">
           {`${copy.editTitlePrefix} ${competition.name}`}
         </h1>
         <Badge
           text={statuses[competition.status]}
-          colorScheme={competition.status === 'DRAFT' ? 'amber' : 'emerald'}
+          colorScheme={competition.status === 'DRAFT' ? 'amber' : 'success'}
           data-testid={CompetitionAdminTestIds.STATUS}
         />
         {competition.status !== 'DRAFT' && (
           <Link
             to={paths.competition.getHref(competition.slug)}
-            className="text-sm font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+            className="text-sm font-semibold text-accent underline-offset-2 hover:underline"
           >
             {copy.list.viewLink}
           </Link>

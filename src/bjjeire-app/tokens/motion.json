@@ -1,0 +1,31 @@
+{
+  "$description": "Motion tokens. Emitted on :root as custom properties.",
+  "motion": {
+    "duration": {
+      "modal": {
+        "$type": "duration",
+        "$value": "200ms",
+        "$extensions": { "com.bjjeire.css": "duration-modal" }
+      },
+      "rise": {
+        "$type": "duration",
+        "$value": "400ms",
+        "$extensions": { "com.bjjeire.css": "duration-rise" }
+      },
+      "stagger": {
+        "$type": "duration",
+        "$value": "45ms",
+        "$description": "Delay between items of a staggered list.",
+        "$extensions": { "com.bjjeire.css": "duration-stagger" }
+      }
+    },
+    "distance": {
+      "rise": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$description": "How far a list item rises as it appears.",
+        "$extensions": { "com.bjjeire.css": "distance-rise" }
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import type { JSX } from 'react'
 import { Link } from 'react-router'
+import { StarIcon } from '@heroicons/react/20/solid'
 import { branding } from '@/config/branding'
 import { env } from '@/config/env'
 import { FooterTestIds } from '@/constants/commonDataTestIds'
@@ -22,15 +23,15 @@ const Footer = function Footer({
 
   return (
     <footer
-      className="min-h-70 border-t border-hairline bg-muted"
+      className="border-t border-hairline bg-muted"
       data-testid={rootTestId}
     >
-      <div className="mx-auto min-w-[320px] max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto min-w-80 max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           {/* Quick links */}
           <div>
             <h3
-              className="mb-4 text-lg font-bold text-fg"
+              className="mb-4 text-sm font-semibold text-fg"
               data-testid={FooterTestIds.QUICK_LINKS_HEADING}
             >
               {uiContent.footer.quickLinksTitle}
@@ -40,7 +41,7 @@ const Footer = function Footer({
                 <li key={item.id}>
                   <Link
                     to={item.to}
-                    className="font-medium text-primary-700 underline-offset-2 transition-colors hover:text-primary-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus dark:text-primary-300 dark:hover:text-primary-200"
+                    className="text-sm text-fg-muted underline-offset-2 transition-colors hover:text-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus"
                     data-testid={FooterTestIds.QUICK_LINK}
                   >
                     {item.label}
@@ -53,7 +54,7 @@ const Footer = function Footer({
           {/* GitHub CTA */}
           {env.GITHUB_URL && (
             <div>
-              <h3 className="mb-4 text-lg font-bold text-fg">
+              <h3 className="mb-4 text-sm font-semibold text-fg">
                 {uiContent.footer.githubTitle}
               </h3>
               <a
@@ -68,11 +69,11 @@ const Footer = function Footer({
                 {uiContent.footer.githubLinkLabel}
                 {stars !== undefined && (
                   <span
-                    className="ml-1 min-w-16 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-fg-muted"
+                    className="ml-1 inline-flex min-w-16 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-fg-muted"
                     data-testid={FooterTestIds.GITHUB_STARS}
                   >
-                    ★ {stars.toLocaleString()}{' '}
-                    {uiContent.footer.githubStarsLabel}
+                    <StarIcon className="h-3 w-3" aria-hidden="true" />
+                    {stars.toLocaleString()} {uiContent.footer.githubStarsLabel}
                   </span>
                 )}
               </a>
@@ -81,10 +82,10 @@ const Footer = function Footer({
         </div>
 
         {contactEmail && (
-          <p className="mt-8 text-center">
+          <p className="mt-8 text-sm">
             <a
               href={`mailto:${contactEmail}`}
-              className="font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+              className="font-medium text-accent underline-offset-2 hover:underline"
               data-testid={FooterTestIds.CONTACT}
             >
               {uiContent.footer.contactLabel} {contactEmail}
@@ -92,7 +93,7 @@ const Footer = function Footer({
           </p>
         )}
 
-        <div className="mt-8 border-t border-hairline pt-8 text-center">
+        <div className="mt-8 border-t border-hairline pt-6">
           <p
             className="text-sm text-fg-muted"
             data-testid={FooterTestIds.COPYRIGHT}

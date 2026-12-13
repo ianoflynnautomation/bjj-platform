@@ -20,7 +20,7 @@ const cellClass = 'px-3 py-3 align-top text-sm text-fg'
 const headClass =
   'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-fg-subtle'
 const linkClass =
-  'rounded-sm font-semibold text-primary-700 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus dark:text-primary-300'
+  'rounded-sm font-semibold text-accent underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus'
 
 /**
  * Sign-ups awaiting payment in every competition: exactly what the overview's
@@ -98,7 +98,7 @@ export const SignUpsAwaitingPayment =
                       <span className="block text-fg-subtle">{row.email}</span>
                     )}
                     {row.paymentUnconfirmed && (
-                      <span className="block text-amber-700 dark:text-amber-300">
+                      <span className="block text-warning-700 dark:text-warning-300">
                         {copy.paymentUnconfirmed}
                       </span>
                     )}

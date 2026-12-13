@@ -140,7 +140,7 @@ export const CompetitionForm = function CompetitionForm({
       className="space-y-8"
       data-testid={CompetitionAdminTestIds.FORM}
     >
-      <fieldset disabled={readOnly || isSaving} className="space-y-8">
+      <fieldset disabled={readOnly || isSaving} className="min-w-0 space-y-8">
         <section
           aria-labelledby="competition-details-heading"
           className="space-y-4"
@@ -231,7 +231,7 @@ export const CompetitionForm = function CompetitionForm({
       {notice && (
         <p
           role="status"
-          className="rounded-lg bg-primary-50 p-3 text-sm text-primary-800 ring-1 ring-primary-700/20 dark:bg-primary-950/50 dark:text-primary-200"
+          className="rounded-lg bg-accent-subtle p-3 text-sm text-accent ring-1 ring-accent/20"
           data-testid={CompetitionAdminTestIds.FORM_NOTICE}
         >
           {notice}

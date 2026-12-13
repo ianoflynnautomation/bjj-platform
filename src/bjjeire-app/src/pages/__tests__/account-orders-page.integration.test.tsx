@@ -65,7 +65,9 @@ afterEach(() => {
   assign.mockReset()
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('Account orders (#7008, #7009, #7010)', () => {
+  // ds-allow-hardcode:end
   // #7008
   it('given an account with orders, when the holder opens Orders, then each order shows its number, date, items, total and status in the order the API gives, and an unpaid one can be paid', async () => {
     const list = seedOwnOrders([
@@ -234,7 +236,9 @@ describe('Account orders (#7008, #7009, #7010)', () => {
   })
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('Account orders and the verified email (#7013)', () => {
+  // ds-allow-hardcode:end
   // #7013
   it('given an account whose email the sign-in did not verify, when the holder opens Orders, then they are told guest orders are not shown and how to see them', async () => {
     seedOwnProfile(createBasicAccount({ email: null, emailVerified: false }))
@@ -264,7 +268,9 @@ describe('Account orders and the verified email (#7013)', () => {
   })
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('Order mail links (#7018)', () => {
+  // ds-allow-hardcode:end
   // #7018: the mail's "View your order" link, opened signed out.
   it('given a signed-out shopper, when they open an order link, then sign-in comes first and the order shows after it on the same address', async () => {
     accountMsal.getAllAccounts.mockReturnValue([])

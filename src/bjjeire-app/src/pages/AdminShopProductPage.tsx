@@ -1,7 +1,8 @@
+import { BackLink } from '@/components/ui/link/back-link'
 import { useState, type JSX } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import ErrorState from '@/components/ui/state/error-state'
 import LoadingState from '@/components/ui/state/loading-state'
 import { paths } from '@/config/paths'
@@ -25,9 +26,6 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { AdminProductDto } from '@/types/products'
 
 const copy = uiContent.merchAdmin
-
-const linkClass =
-  'rounded-sm text-sm font-semibold text-primary-700 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus dark:text-primary-300'
 
 /** The sizes and their stock as stored. */
 function stockSignature(product: AdminProductDto): string {
@@ -70,9 +68,7 @@ const ProductEditor = function ProductEditor({
   return (
     <div className="space-y-10">
       <div className="space-y-3">
-        <Link to={paths.adminShop.getHref()} className={linkClass}>
-          {copy.backLink}
-        </Link>
+        <BackLink to={paths.adminShop.getHref()} label={copy.backLink} />
         <h1 className="display-expanded text-3xl font-bold text-fg">
           {product.name}
         </h1>

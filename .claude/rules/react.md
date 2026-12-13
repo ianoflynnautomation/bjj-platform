@@ -55,8 +55,9 @@ export const MyComponent = function MyComponent({
 
 ## Styling
 - Tailwind CSS 4 only. No inline styles, no CSS modules
-- Tokens and the light, dark, and competition values live in `src/index.css`. Use those semantic utilities and the `dark:` / `competition:` variants. Do not add raw hex or a second palette
-- `useTheme` owns the theme ([ADR-0011](../../docs/adr/0011-light-dark-competition-themes.md)). Do not remove a theme or toggle one inside a component. `PageLayout` stays transparent
+- Tokens are defined in DTCG JSON under `tokens/` and generated into the light and dark values in `src/index.css`; do not hand-edit the generated block. Use those semantic utilities and the `dark:` variant. Do not add raw hex or a second palette
+- `useTheme` owns the theme ([ADR-0031](../../docs/adr/0031-light-and-dark-themes-neutral-palette.md)): light and dark only. Do not add a theme or toggle one inside a component. `PageLayout` stays transparent
+- The `ux-ui-agent-skills` gates (`lint_hardcodes`, `check_no_emoji`, `validate_theme_refs`, `validate_tokens`, `validate_contrast`) pass on the SPA, run through the plugin's `scripts/gate.mjs`
 - CVA variant objects live in `src/lib/` (`button-variants.ts`), never in the component file. `react-refresh/only-export-components` fails otherwise
 
 ## Strings and test IDs

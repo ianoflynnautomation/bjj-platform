@@ -65,7 +65,7 @@ export const PaymentModeSwitch = function PaymentModeSwitch({
       <label className="flex items-start gap-2 text-sm text-fg">
         <input
           type="checkbox"
-          className="mt-0.5 h-4 w-4 accent-primary-600"
+          className="mt-0.5 h-4 w-4 accent-accent"
           checked={confirmed}
           onChange={event => setConfirmed(event.target.checked)}
         />

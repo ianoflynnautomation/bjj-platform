@@ -62,7 +62,7 @@ export const AddToBasket = function AddToBasket({
           {message}{' '}
           <Link
             to={paths.basket.getHref()}
-            className="font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+            className="font-semibold text-accent underline-offset-2 hover:underline"
           >
             {copy.viewBasket}
           </Link>

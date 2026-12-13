@@ -90,6 +90,8 @@ const Profile = function Profile(): JSX.Element {
           </p>
         )}
       </header>
+      {/* #9199: the title first, then where else to go. */}
+      <AccountTabs />
       <ProfileForm
         // A fresh form after each save, so it shows what the API stored (trimmed).
         key={existing ? `saved-${savedCount}-${fields}` : 'new'}
@@ -117,7 +119,6 @@ export default function ProfilePage(): JSX.Element {
   return (
     <PageLayout>
       <div className="space-y-6">
-        <AccountTabs />
         <AccountSignInGate>
           <Profile />
         </AccountSignInGate>

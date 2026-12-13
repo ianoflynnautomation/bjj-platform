@@ -14,7 +14,7 @@ import { useRedeemedLink } from '../hooks/useRedeemedLink'
 const copy = uiContent.staff.link
 
 const linkClass =
-  'inline-block font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300'
+  'inline-block font-semibold text-accent underline-offset-2 hover:underline'
 
 interface StaffLinkRedeemProps {
   /** The one-time token from the emailed link. */

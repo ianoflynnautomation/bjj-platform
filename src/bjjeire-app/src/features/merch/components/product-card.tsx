@@ -1,7 +1,9 @@
 import type { JSX } from 'react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge/badge'
+import { ShoppingBagIcon } from '@heroicons/react/24/outline'
 import { Card, CardContent } from '@/components/ui/card/card'
+import { CardMedia } from '@/components/ui/card/card-media'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import {
@@ -9,6 +11,7 @@ import {
   MerchFeaturedTestIds,
 } from '@/constants/merchDataTestIds'
 import { buttonVariants } from '@/lib/button-variants'
+import { cardLinkClass } from '@/lib/card-action-variants'
 import { cn } from '@/lib/cn'
 import type { ProductSummaryDto } from '@/types/products'
 import { formatPrice, productPhotoUrl } from '../utils/merch-format'
@@ -28,23 +31,17 @@ export const ProductCard = function ProductCard({
 
   return (
     <Card
-      className="relative isolate focus-within:ring-2 focus-within:ring-primary-500/60"
+      className="relative isolate focus-within:ring-2 focus-within:ring-accent/60"
       data-testid={dataTestId}
       aria-labelledby={headingId}
     >
-      <header className="h-40 w-full overflow-hidden bg-ink-50 sm:h-48">
-        {product.photo && (
-          // object-contain: a photo or a logo is never cropped (the lesson of #3006).
-          <img
-            src={productPhotoUrl(product.photo)}
-            alt={product.name}
-            className="h-full w-full object-contain"
-            loading="lazy"
-            decoding="async"
-            data-testid={MerchCardTestIds.IMAGE}
-          />
-        )}
-      </header>
+      <CardMedia
+        src={product.photo ? productPhotoUrl(product.photo) : null}
+        alt={product.name}
+        icon={ShoppingBagIcon}
+        imageTestId={MerchCardTestIds.IMAGE}
+        placeholderTestId={MerchCardTestIds.PLACEHOLDER}
+      />
 
       <CardContent>
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -83,7 +80,7 @@ export const ProductCard = function ProductCard({
         <Link
           to={paths.product.getHref(product.slug)}
           aria-label={`${card.viewButton}: ${product.name}`}
-          className={cn(buttonVariants({ variant: 'solid' }), 'mt-auto')}
+          className={cn(buttonVariants({ variant: 'outline' }), cardLinkClass)}
           data-testid={MerchCardTestIds.LINK}
         >
           {card.viewButton}

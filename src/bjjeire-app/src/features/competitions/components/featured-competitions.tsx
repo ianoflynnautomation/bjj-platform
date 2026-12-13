@@ -1,5 +1,6 @@
 import type { CSSProperties, JSX } from 'react'
 import { uiContent } from '@/config/ui-content'
+import { cardGridClass } from '@/lib/card-action-variants'
 import { CompetitionsFeaturedTestIds } from '@/constants/competitionDataTestIds'
 import type { CompetitionSummaryDto } from '@/types/competitions'
 import { CompetitionCard } from './competition-card'
@@ -31,7 +32,7 @@ export const FeaturedCompetitions = function FeaturedCompetitions({
       </h2>
       <p className="mb-4 text-sm text-fg-subtle">{featured.intro}</p>
       <ul
-        className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        className={cardGridClass}
         aria-label={featured.ariaLabel}
         data-testid={CompetitionsFeaturedTestIds.FEATURED_LIST}
       >

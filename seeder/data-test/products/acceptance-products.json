@@ -9,7 +9,7 @@
     "priceCents": 4500,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "photos": ["29ae7a9e083cd3369d710e4938810b5bca4954d51d1afc7280da9b6a10b9632c"],
+    "photos": ["d552a12d3429e6288fc1046024169d4ecff170c4b1f1a3300ae419622de2e002"],
     "sizes": [
       { "id": "S", "stock": 10, "held": 0 },
       { "id": "M", "stock": 10, "held": 0 },
@@ -28,7 +28,7 @@
     "priceCents": 3500,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "photos": ["8f8e5cd813c34359e3bcb69fa4612cbb8916f82843c0c59fbc85db3e9a05521b"],
+    "photos": ["c3d11529ccfd0e3682dc1efc3e8d3b536ce3a76dcf7c589cadea5807a133fde8"],
     "sizes": [
       { "id": "M", "stock": 4, "held": 0 }
     ],
@@ -44,7 +44,7 @@
     "priceCents": 2500,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "photos": ["aabcaeacb8e1181da9ca44091dffd67b95efa8053788f797ccd7d4953ccdcbce"],
+    "photos": ["e95a44aa5517cfcc20660fcbf984671606b7f21c83bb9fb3effb647812a564f5"],
     "sizes": [
       { "id": "S", "stock": 20, "held": 0 },
       { "id": "M", "stock": 20, "held": 0 },
@@ -62,7 +62,7 @@
     "priceCents": 3000,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "photos": ["aabcaeacb8e1181da9ca44091dffd67b95efa8053788f797ccd7d4953ccdcbce"],
+    "photos": ["e95a44aa5517cfcc20660fcbf984671606b7f21c83bb9fb3effb647812a564f5"],
     "sizes": [
       { "id": "S", "stock": 0, "held": 0 },
       { "id": "M", "stock": 0, "held": 0 },
@@ -81,9 +81,9 @@
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
     "photos": [
-      "beb802e162c39469527f14ab4d39615c7528a8fda3e0c0b6e3b1a27dd8b042d7",
-      "ff9085204dcbc3d3372b7a27c70b7593bd057dfd8c6e370bb9132c74696a5b90",
-      "8f8e5cd813c34359e3bcb69fa4612cbb8916f82843c0c59fbc85db3e9a05521b"
+      "1dbd627f3dfaff64d3c66678a2c42d63d8a52c3789eaf2516a65c7acece030cc",
+      "88b4eb8405d8ba58c6d30c884a4993f429c246207cf71affcd07fa0136b0e5eb",
+      "c3d11529ccfd0e3682dc1efc3e8d3b536ce3a76dcf7c589cadea5807a133fde8"
     ],
     "sizes": [
       { "id": "XS", "stock": 1, "held": 0 },
@@ -105,7 +105,7 @@
     "priceCents": 3500,
     "currency": "EUR",
     "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
-    "photos": ["29ae7a9e083cd3369d710e4938810b5bca4954d51d1afc7280da9b6a10b9632c"],
+    "photos": ["d552a12d3429e6288fc1046024169d4ecff170c4b1f1a3300ae419622de2e002"],
     "sizes": [
       { "id": "M", "stock": 3, "held": 0 }
     ],

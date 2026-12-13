@@ -6,11 +6,8 @@ import {
   Bars3Icon,
   SunIcon,
   MoonIcon,
-  FireIcon,
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline'
-import SupportModal from '@/components/support/support-modal'
-import { BitcoinIcon } from '@/components/ui/icons/bitcoin-icon'
 import { GitHubIcon } from '@/components/ui/icons/github-icon'
 import { branding } from '@/config/branding'
 import { paths } from '@/config/paths'
@@ -24,7 +21,6 @@ import {
 } from '@/features/feature-flags'
 import { BasketBadge } from '@/features/merch/components/basket-badge'
 import { uiContent } from '@/config/ui-content'
-import { Button } from '@/components/ui/button/button'
 import { env } from '@/config/env'
 import { cn } from '@/lib/cn'
 import { useTheme } from '@/hooks/useTheme'
@@ -34,15 +30,9 @@ import { DesktopNavLinks } from './desktop-nav-links'
 import { MobileMenu } from './mobile-menu'
 
 const Navigation = function Navigation(): JSX.Element {
-  const {
-    isSupportModalOpen,
-    isMobileMenuOpen,
-    openSupportModal,
-    closeSupportModal,
-    toggleMobileMenu,
-    closeMobileMenu,
-  } = useNavigationState()
-  const { theme, cycleTheme } = useTheme()
+  const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu } =
+    useNavigationState()
+  const { theme, toggleTheme } = useTheme()
   // #7001: one account entry point while competitions or merch is on, none while both are off.
   const flags = useFeatureFlagClient()
   const { organisationName, logoUrl } = branding()
@@ -54,7 +44,7 @@ const Navigation = function Navigation(): JSX.Element {
   const showBasket = flags.isEnabled('Merch')
 
   useEffect(() => {
-    if (!isMobileMenuOpen || isSupportModalOpen) {
+    if (!isMobileMenuOpen) {
       return
     }
 
@@ -70,18 +60,12 @@ const Navigation = function Navigation(): JSX.Element {
     return (): void => {
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [isMobileMenuOpen, isSupportModalOpen, closeMobileMenu])
+  }, [isMobileMenuOpen, closeMobileMenu])
 
-  const themeCycle = {
+  // #9196: the control is named for the theme it switches to.
+  const themeSwitch = {
     light: { Icon: SunIcon, nextLabel: uiContent.navigation.switchToDark },
-    dark: {
-      Icon: MoonIcon,
-      nextLabel: uiContent.navigation.switchToCompetition,
-    },
-    competition: {
-      Icon: FireIcon,
-      nextLabel: uiContent.navigation.switchToLight,
-    },
+    dark: { Icon: MoonIcon, nextLabel: uiContent.navigation.switchToLight },
   }[theme]
 
   return (
@@ -96,7 +80,7 @@ const Navigation = function Navigation(): JSX.Element {
               <div className="flex shrink-0 items-center">
                 <Link
                   to={paths.home.getHref()}
-                  className="display-expanded text-xl font-bold sm:text-2xl text-fg transition-colors hover:text-primary-700 dark:hover:text-primary-300"
+                  className="display-expanded text-xl font-bold sm:text-2xl text-fg transition-colors hover:text-accent"
                   data-testid={NavigationTestIds.LOGO_LINK}
                 >
                   {logoUrl ? (
@@ -114,11 +98,10 @@ const Navigation = function Navigation(): JSX.Element {
             </div>
             <div className="flex items-center gap-2">
               {showBasket && (
-                <BasketBadge
-                  className={cn(navIconButtonClass, 'max-lg:hidden')}
-                />
+                // #9199: in the bar at every width; the menu also lists it.
+                <BasketBadge className={navIconButtonClass} />
               )}
-              {/* Below lg the menu carries it, like the basket; icon only until xl, where the bar has room for the word. */}
+              {/* Below lg the menu carries it; icon only until xl, where the bar has room for the word. */}
               {showAdmin && (
                 <Link
                   to={paths.admin.getHref()}
@@ -149,11 +132,11 @@ const Navigation = function Navigation(): JSX.Element {
               )}
               {/* Below 360px the bar has no room for it; the menu carries it. */}
               <NavIconButton
-                onClick={cycleTheme}
-                aria-label={themeCycle.nextLabel}
-                className="max-[360px]:hidden"
+                onClick={toggleTheme}
+                aria-label={themeSwitch.nextLabel}
+                className="max-phone:hidden"
               >
-                <themeCycle.Icon className="h-5 w-5" aria-hidden="true" />
+                <themeSwitch.Icon className="h-5 w-5" aria-hidden="true" />
               </NavIconButton>
               {env.GITHUB_URL && (
                 <a
@@ -167,21 +150,6 @@ const Navigation = function Navigation(): JSX.Element {
                   <GitHubIcon className="h-5 w-5" />
                 </a>
               )}
-              <Button
-                onClick={openSupportModal}
-                variant="accent"
-                size="lg"
-                className="gap-2.5 sm:ml-2"
-                data-testid={NavigationTestIds.SUPPORT_BUTTON}
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white p-0.5">
-                  <BitcoinIcon className="h-full w-full" aria-hidden="true" />
-                </span>
-                {/* Icon only until the bar has room for the word beside the account and theme controls. */}
-                <span className="sr-only min-[430px]:not-sr-only">
-                  {uiContent.navigation.supportButtonLabel}
-                </span>
-              </Button>
               <div className="flex items-center lg:hidden">
                 <button
                   onClick={toggleMobileMenu}
@@ -206,14 +174,13 @@ const Navigation = function Navigation(): JSX.Element {
             onLinkClick={closeMobileMenu}
             showAdmin={showAdmin}
             themeSwitch={{
-              label: themeCycle.nextLabel,
-              Icon: themeCycle.Icon,
-              onSwitch: cycleTheme,
+              label: themeSwitch.nextLabel,
+              Icon: themeSwitch.Icon,
+              onSwitch: toggleTheme,
             }}
           />
         )}
       </nav>
-      <SupportModal isOpen={isSupportModalOpen} onClose={closeSupportModal} />
     </>
   )
 }

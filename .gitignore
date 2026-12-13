@@ -112,3 +112,6 @@ CLAUDE.local.md
 !/tools/images/
 /tools/images/*
 !/tools/images/processed/
+
+# ux-ui-agent-skills gate receipts: per session, machine paths; quote them in the PR instead (ADR-0031)
+.ds-receipts/

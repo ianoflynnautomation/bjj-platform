@@ -29,7 +29,7 @@ export const BasketBadge = function BasketBadge({
       <ShoppingBagIcon className="h-5 w-5" aria-hidden="true" />
       {units > 0 && (
         <span
-          className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-600 px-1 text-xs font-bold text-white"
+          className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-on-accent"
           aria-hidden="true"
           data-testid={BasketTestIds.BADGE_COUNT}
         >

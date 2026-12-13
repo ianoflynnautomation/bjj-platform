@@ -52,7 +52,7 @@ export function readTestOverrides(): Layer | undefined {
  * Resolve flags once at app boot. Fetches from the backend, falls back to
  * defaults on any error, and applies test overrides last. Called from
  * `main.tsx` BEFORE `createRoot().render()` so the route gate in `App.tsx`
- * never sees an under-determined flag map — kills the redirect race.
+ * never sees an under-determined flag map, which kills the redirect race.
  */
 export async function loadFeatureFlags(): Promise<FeatureFlagsMap> {
   const layers: Layer[] = []
@@ -62,7 +62,7 @@ export async function loadFeatureFlags(): Promise<FeatureFlagsMap> {
     layers.push(sanitize(remote))
   } catch (error) {
     logger.warn(
-      'Feature flag resolution failed — falling back to defaults',
+      'Feature flag resolution failed; falling back to defaults',
       error
     )
   }
