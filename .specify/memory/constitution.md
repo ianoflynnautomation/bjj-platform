@@ -34,6 +34,14 @@ Connect routing, the public competition catalogue and the athlete index. It
 never holds member, competitor or order data, and no tenant image contains its
 routes.
 
+From spec 010, the tenant API adds a flat package for each Gym and Insights
+feature as its slice ships: `feature`, `member`, `membership`, `timetable`,
+`attendance`, `access`, `belt`, `dashboard`, `billing`, `booking`, `memberapp`,
+`pos`, `metrics`, `report`, `attendanceanalytics`, `forecast` and
+`memberhealth`. Gym money is read and written only through `billing`, and only
+its processor adapter imports a processor SDK (ADR-0033). Figures come only from
+the `metrics` catalogue (ADR-0034).
+
 ### III. Contracts are artifacts, not comments
 
 The served OpenAPI document and the SPA Pact file are published to GHCR and
@@ -110,6 +118,19 @@ Stripe Connect events reach a tenant only as an event id forwarded by the
 control plane on `/internal/v1/*`; the tenant fetches the event from Stripe
 before acting, so the forward alone confirms nothing (ADR-0025). Internal routes
 are reachable only from the platform namespace.
+
+From spec 010 (ADR-0032), each rule applying as its slice ships:
+
+- **Kiosk device token.** A front-desk tablet paired by an owner or manager to
+  one location gets a revocable device token limited to `CHECK_IN_KIOSK`. It
+  is a fourth kind of caller, with no staff authority.
+- **Public join and trial.** `POST /api/v1/join` and `POST /api/v1/trial` take
+  no token, or an athlete token. They are rate-limited, and confirm no payment.
+- **Per-location flags.** A Gym or Insights feature is on at a location only
+  when it is entitled, the owner's setting covers that location, and every
+  feature it needs is on there. Only `FeatureFlagService` answers this. Off
+  everywhere, its routes answer 404 ahead of authentication. On somewhere, a
+  record at a location where it is off answers 404.
 
 ## Additional Constraints
 
@@ -247,4 +268,41 @@ the next number after the ADR-0029 and ADR-0030 kept for principle VI.
 Migration: in-flight specs that name "light, dark and competition" read
 "light and dark"; a saved competition choice opens as dark.
 
-**Version**: 1.5.1 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-12-12
+### Amendment 1.7.0 (2026-12-13)
+
+Gym management and insights (spec 010, ADR-0032, proposed). Version 1.6.0
+stays reserved for principle VI ("AI acts as the user"), which the umbrella's
+AI foundation adds with ADR-0029 and ADR-0030. 1.7.0 records it is not yet
+merged.
+
+Principle V gains these:
+
+- **A fourth kind of caller: the kiosk device token.** An owner or manager
+  pairs a front-desk tablet to one location. The tablet gets a revocable
+  device token limited to `CHECK_IN_KIOSK`: checking in and today's sessions.
+  It never reads member lists. It is not a staff login.
+- **Two public writes: join and trial** (`POST /api/v1/join`,
+  `POST /api/v1/trial`). Both are rate-limited. A join confirms no payment, and
+  only a processor event re-read by id confirms one (ADR-0013, ADR-0025,
+  ADR-0033).
+- **Per-location fail-closed flags.** A spec 010 feature is on at a location
+  only when the plan includes it, the owner switched it on there, and every
+  feature it needs is on there. A feature off everywhere answers 404 for every
+  route in its family, ahead of authentication. Where it is on somewhere, a
+  record at a location where it is off answers 404 (ADR-0032).
+
+Principle II gains the spec 010 feature packages: `feature`, `member`,
+`membership`, `timetable`, `attendance`, `access`, `belt`, `dashboard`,
+`billing`, `booking`, `memberapp`, `pos`, `metrics`, `report`,
+`attendanceanalytics`, `forecast` and `memberhealth`. Each package arrives
+with its slice.
+
+Each rule applies as its slice ships, and today's rules hold until then.
+
+Migration: flags are now per organisation and per location. A feature flag's
+check is the `FeatureFlagService`, never the environment. `Competitions` and
+`Merch` keep their deployment source until the control plane writes
+entitlements. A spec that adds a write says which kind it is: staff, athlete,
+kiosk device, public join or trial, guest order, or processor event.
+
+**Version**: 1.7.0 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-12-13

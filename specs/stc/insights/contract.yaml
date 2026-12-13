@@ -1,0 +1,10 @@
+# Served surface of the insights overlay. Slice S0 records the decisions only.
+# Each later slice adds the routes it actually serves. Do not describe a route
+# here before it exists (ADR-0002, specs/stc/README.md).
+feature: insights
+status: planned
+routes: []
+spa_routes: []
+pagination: {}
+filters: {}
+invariants: []
