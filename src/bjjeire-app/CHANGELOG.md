@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.7.0...frontend-v2.8.0) (2026-12-13)
+
+
+### Features
+
+* update app theme and modernize ([#366](https://github.com/ianoflynnautomation/bjj-platform/issues/366)) ([bb7ffc3](https://github.com/ianoflynnautomation/bjj-platform/commit/bb7ffc32637f51c58bfc9132c3e7118d19962dfc))
+
 ## [2.7.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.6.0...frontend-v2.7.0) (2026-12-12)
 
 
