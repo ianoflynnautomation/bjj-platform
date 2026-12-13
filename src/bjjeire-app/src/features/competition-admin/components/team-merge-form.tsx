@@ -119,7 +119,7 @@ export const TeamMergeForm = function TeamMergeForm({
             >
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-primary-600"
+                className="h-4 w-4 accent-accent"
                 checked={selected.includes(key)}
                 onChange={event =>
                   setSelected(current =>

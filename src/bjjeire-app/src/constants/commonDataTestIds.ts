@@ -7,7 +7,6 @@ export const NavigationTestIds = {
   MOBILE_PANEL: 'navigation-mobile-panel',
   MOBILE_LINK: 'navigation-mobile-link',
   MOBILE_THEME_TOGGLE: 'navigation-mobile-theme-toggle',
-  SUPPORT_BUTTON: 'navigation-support-button',
   GITHUB_LINK: 'navigation-github-link',
 }
 
@@ -60,16 +59,6 @@ export const UnavailablePageTestIds = {
 export const ConfigurationErrorTestIds = {
   PAGE: 'configuration-error-page',
   HEADING: 'configuration-error-heading',
-}
-
-export const SupportModalTestIds = {
-  ROOT: 'support-modal',
-  OVERLAY: 'support-modal-overlay',
-  CONTENT: 'support-modal-content',
-  TITLE: 'support-modal-title',
-  CLOSE_BUTTON: 'support-modal-close-button',
-  QR_CODE: 'support-modal-qr-code',
-  WARNING: 'support-modal-warning',
 }
 
 export const ListSearchInputTestIds = {

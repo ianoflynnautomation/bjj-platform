@@ -20,7 +20,7 @@ export const NotAllowed = function NotAllowed(): JSX.Element {
       <p className="text-sm text-fg-subtle">{copy.message}</p>
       <Link
         to={paths.admin.getHref()}
-        className="inline-block font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+        className="inline-block font-semibold text-accent underline-offset-2 hover:underline"
       >
         {copy.back}
       </Link>

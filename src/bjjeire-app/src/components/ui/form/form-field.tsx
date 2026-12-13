@@ -44,7 +44,7 @@ export const FormField = function FormField({
     className: cn(
       readOnly && 'bg-muted',
       controlClass,
-      error ? 'border-danger-500' : 'border-hairline'
+      error ? 'border-danger-500' : 'border-border-strong'
     ),
   }
 

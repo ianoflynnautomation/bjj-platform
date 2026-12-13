@@ -43,7 +43,7 @@ export const SelectField = function SelectField({
         data-testid={dataTestId}
         className={cn(
           controlClass,
-          error ? 'border-danger-500' : 'border-hairline'
+          error ? 'border-danger-500' : 'border-border-strong'
         )}
       >
         <option value="">{placeholder}</option>

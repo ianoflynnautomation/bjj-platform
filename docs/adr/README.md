@@ -20,7 +20,7 @@ and flipping the old one's status — not editing it.
 | [0008](0008-ui-strings-and-test-ids-are-centralised.md) | User-visible strings and test IDs live in central modules | Accepted |
 | [0009](0009-audit-report-on-every-pipeline.md) | Every pipeline produces an audit-ready test report | Accepted |
 | [0010](0010-spec-driven-development-and-agentic-workflows.md) | Specs are the living contract; agents run through gh-aw | Accepted |
-| [0011](0011-light-dark-competition-themes.md) | The SPA has light, dark, and competition themes | Accepted |
+| [0011](0011-light-dark-competition-themes.md) | The SPA has light, dark, and competition themes | Superseded by [0031](0031-light-and-dark-themes-neutral-palette.md) |
 | [0012](0012-competitor-identity-second-issuer.md) | Competitor identity is a second token issuer | Accepted |
 | [0013](0013-stripe-hosted-checkout-and-webhooks.md) | Entry fees use Stripe hosted checkout, confirmed by signed webhook | Accepted |
 | [0014](0014-local-organiser-sign-in.md) | Local development signs the organiser in without Entra (amended: and competitors) | Scope superseded by [0024](0024-per-tenant-staff-issuer.md) as sub-record 007 ships |
@@ -38,6 +38,7 @@ and flipping the old one's status — not editing it.
 | [0026](0026-runtime-spa-config-and-tenant-branding.md) | Runtime SPA config and tenant branding | Accepted |
 | [0027](0027-pact-broker-for-contract-verification.md) | Contract verification goes through a Pact Broker container; GHCR still stores the pact | Accepted |
 | [0028](0028-infrastructure-carries-the-platform-name.md) | Infrastructure carries the platform name `bjj-platform`; organisation names such as BJJ Éire are tenant data | Accepted |
+| [0031](0031-light-and-dark-themes-neutral-palette.md) | The SPA has light and dark themes on a neutral palette | Accepted |
 
 ## Adding one
 

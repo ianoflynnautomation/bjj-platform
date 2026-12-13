@@ -9,9 +9,8 @@ import { cn } from '@/lib/cn'
 const { tabs } = uiContent.account
 
 const tabClass =
-  'rounded-md px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500'
-const activeClass =
-  'bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300'
+  'rounded-md px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus'
+const activeClass = 'bg-accent-subtle text-accent'
 const inactiveClass = 'text-fg-muted hover:bg-surface-solid hover:text-fg'
 
 /**

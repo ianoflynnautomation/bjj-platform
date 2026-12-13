@@ -55,7 +55,9 @@ beforeEach(() => {
   seedCompetitionSummary(createCompetitionAdminSummary())
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('staff sign-in page (#9101)', () => {
+  // ds-allow-hardcode:end
   it('given a staff member with a passkey, when they sign in on /staff/sign-in, then they land in the admin area', async () => {
     mockGetPasskey.mockResolvedValue({ id: 'credential-1' })
     seedPasskeySignIn()
@@ -93,7 +95,9 @@ describe('staff sign-in page (#9101)', () => {
   })
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('staff link page (#9101, #9106)', () => {
+  // ds-allow-hardcode:end
   it('given an invitation link, when it opens, then the invitee is signed in and can add a passkey on this device', async () => {
     const { tokens } = seedRedeem({ displayName: 'Aoife', passkeys: [] })
     const answers: unknown[] = []

@@ -4,6 +4,7 @@ import { uiContent } from '@/config/ui-content'
 import { paths } from '@/config/paths'
 import {
   AccountProfileTestIds,
+  AccountSignInTestIds,
   AccountTabsTestIds,
 } from '@/constants/accountDataTestIds'
 import {
@@ -46,7 +47,9 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('The account (#7002)', () => {
+  // ds-allow-hardcode:end
   it.each([
     {
       flags: { Competitions: true },
@@ -117,7 +120,31 @@ describe('The account (#7002)', () => {
   })
 })
 
+// #9199: the page says where you are before offering where to go.
+describe('Account page order', () => {
+  it('given a signed-in holder, when they open their account, then the title comes before the tabs', async () => {
+    renderProfilePage({ Merch: true })
+
+    const nav = await screen.findByTestId(AccountTabsTestIds.ROOT)
+    const title = await screen.findByRole('heading', { level: 1 })
+    expect(
+      title.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
+  it('given a signed-out visitor, when they open their account, then the sign-in prompt is short and left aligned', async () => {
+    accountMsal.getAllAccounts.mockReturnValue([])
+    renderProfilePage({ Merch: true })
+
+    const prompt = await screen.findByTestId(AccountSignInTestIds.ROOT)
+    expect(prompt.className).not.toMatch(/\btext-center\b/)
+    expect(uiContent.account.signIn.message.length).toBeLessThanOrEqual(120)
+  })
+})
+
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('Sign-in by email code (#7016)', () => {
+  // ds-allow-hardcode:end
   // #7016, FR-009
   it('given a signed-out visitor, when they open their account, then the sign-in explains the email code and never asks for a password', async () => {
     accountMsal.getAllAccounts.mockReturnValue([])

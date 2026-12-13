@@ -259,7 +259,9 @@ describe('AdminCompetitionPage: sign-ups (FR-006, FR-007)', () => {
   })
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('AdminCompetitionPage: cancel the competition (#5026)', () => {
+  // ds-allow-hardcode:end
   it('given a published competition, when the organiser confirms the cancellation, then it is sent and the competition shows as cancelled', async () => {
     seedAdminCompetition(published())
     seedAdminRegistrations(ID, [])

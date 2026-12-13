@@ -45,7 +45,7 @@ function CheckboxGroup<T extends string>({
           >
             <input
               type="checkbox"
-              className="h-4 w-4 accent-primary-600"
+              className="h-4 w-4 accent-accent"
               checked={selected.includes(option)}
               onChange={event =>
                 onChange(
@@ -130,7 +130,7 @@ export const DivisionGenerator = function DivisionGenerator({
           value={selection.weightClasses}
           aria-describedby="division-weight-classes-hint"
           onChange={event => update({ weightClasses: event.target.value })}
-          className="mt-1 block w-full rounded-lg border border-hairline bg-surface-solid px-3 py-2 text-base text-fg focus:outline-none focus:ring-2 focus:ring-ring-focus sm:text-sm"
+          className="mt-1 block w-full rounded-lg border border-border-strong bg-surface-solid px-3 py-2 text-base text-fg focus:outline-none focus:ring-2 focus:ring-ring-focus sm:text-sm"
         />
         <p
           id="division-weight-classes-hint"

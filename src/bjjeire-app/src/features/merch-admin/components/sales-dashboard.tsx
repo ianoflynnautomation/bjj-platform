@@ -26,8 +26,10 @@ const numberClass =
 const headClass =
   'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-fg-subtle'
 const numberHeadClass = `${headClass} text-right`
+// A table with no link or button that scrolls sideways on a phone: its frame takes focus so the
+// keyboard can scroll it (axe scrollable-region-focusable, #9194).
 const tableFrame =
-  'overflow-x-auto rounded-xl bg-surface-solid ring-1 ring-hairline'
+  'overflow-x-auto rounded-xl bg-surface-solid ring-1 ring-hairline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus'
 
 /** Today in Ireland as YYYY-MM-DD: the API's periods are Irish days. */
 function irishToday(): string {
@@ -131,7 +133,12 @@ const CurrencyFigures = function CurrencyFigures({
             {copy.noSales}
           </p>
         ) : (
-          <div className={tableFrame}>
+          <div
+            className={tableFrame}
+            role="region"
+            aria-label={copy.bestSellersLabel}
+            tabIndex={0}
+          >
             <table
               className="w-full"
               aria-label={copy.bestSellersLabel}
@@ -200,7 +207,7 @@ interface FiguresProps {
   dashboard: DashboardDto
 }
 
-/** The totals, best sellers and stock of one period, as the API worked them out (#6022–#6024). */
+/** The totals, best sellers and stock of one period, as the API worked them out (#6022 to #6024). */
 const Figures = function Figures({ dashboard }: FiguresProps): JSX.Element {
   const groups = moneyGroups(dashboard)
   return (
@@ -233,7 +240,12 @@ const Figures = function Figures({ dashboard }: FiguresProps): JSX.Element {
         {dashboard.stock.length === 0 ? (
           <p className="text-sm text-fg-subtle">{copy.noProducts}</p>
         ) : (
-          <div className={tableFrame}>
+          <div
+            className={tableFrame}
+            role="region"
+            aria-label={copy.stockLabel}
+            tabIndex={0}
+          >
             <table
               className="w-full"
               aria-label={copy.stockLabel}

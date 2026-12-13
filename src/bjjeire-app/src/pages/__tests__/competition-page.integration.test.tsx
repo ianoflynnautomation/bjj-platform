@@ -100,7 +100,8 @@ describe('CompetitionPage Integration (API + Query + UI)', () => {
     ).toBeInTheDocument()
     const rows = giMale.getAllByTestId(CompetitionPageTestIds.DIVISION_ROW)
     expect(rows).toHaveLength(2)
-    expect(rows[0]).toHaveTextContent('Adult')
+    // #9199: the group's one age is named beside its heading, not on each row.
+    expect(groups[0]).toHaveTextContent('Adult')
     expect(rows[0]).toHaveTextContent('White')
     expect(rows[0]).toHaveTextContent('-76 kg')
     expect(rows[1]).toHaveTextContent('Blue')
@@ -210,8 +211,8 @@ describe('CompetitionPage Integration (API + Query + UI)', () => {
     ).toHaveAttribute('href', paths.competitions.getHref())
   })
 
-  // Spec edge case "Theme" (ADR-0011): the page never changes the visitor's theme.
-  it.each(['light', 'dark', 'competition'] as const)(
+  // Spec edge case "Theme" (ADR-0031): the page never changes the visitor's theme.
+  it.each(['light', 'dark'] as const)(
     'given the %s theme is chosen, when a visitor opens a BJJ Éire competition page, then it renders and the chosen theme is kept',
     async theme => {
       localStorage.setItem('bjjeire-theme', theme)

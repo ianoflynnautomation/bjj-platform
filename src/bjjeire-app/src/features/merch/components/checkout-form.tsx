@@ -125,7 +125,7 @@ export const CheckoutForm = function CheckoutForm({
                 country: event.target.value as DeliveryCountry,
               }))
             }
-            className="mt-1 block w-full rounded-lg border border-hairline bg-surface-solid px-3 py-2 text-base text-fg shadow-card focus:outline-none focus:ring-2 focus:ring-ring-focus sm:text-sm md:w-1/2"
+            className="mt-1 block w-full rounded-lg border border-border-strong bg-surface-solid px-3 py-2 text-base text-fg shadow-card focus:outline-none focus:ring-2 focus:ring-ring-focus sm:text-sm md:w-1/2"
           >
             <option value="IE">{copy.countries.IE}</option>
             <option value="GB">{copy.countries.GB}</option>
@@ -191,7 +191,7 @@ export const CheckoutForm = function CheckoutForm({
               }))
             }
             aria-invalid={errors.acceptTerms ? true : undefined}
-            className="mt-0.5 h-4 w-4 accent-primary-600"
+            className="mt-0.5 h-4 w-4 accent-accent"
           />
           <span>{copy.terms}</span>
         </label>

@@ -96,7 +96,7 @@ export const MyRegistrationsTable = function MyRegistrationsTable({
                       to={paths.competition.getHref(
                         registration.competitionSlug
                       )}
-                      className="font-semibold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+                      className="font-semibold text-accent underline-offset-2 hover:underline"
                     >
                       {registration.competitionName}
                     </Link>

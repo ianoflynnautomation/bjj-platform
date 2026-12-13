@@ -130,7 +130,7 @@ describe('fetchJson', () => {
 
     expect(caught).toBe(networkError)
     expect(consoleSpy).toHaveBeenCalledWith(
-      '[bjjeire] Network error — request could not be sent:',
+      '[bjjeire] Network error: request could not be sent:',
       expect.objectContaining({
         url: 'https://example.com/api',
         cause: networkError,

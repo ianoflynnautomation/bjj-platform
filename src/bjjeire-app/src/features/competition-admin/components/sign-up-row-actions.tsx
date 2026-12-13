@@ -138,7 +138,7 @@ export const SignUpRowActions = function SignUpRowActions({
           <label className="flex items-center gap-2 text-sm text-fg">
             <input
               type="checkbox"
-              className="h-4 w-4 accent-primary-600"
+              className="h-4 w-4 accent-accent"
               checked={refund}
               onChange={event => setRefund(event.target.checked)}
               data-testid={CompetitionAdminSignUpsTestIds.CANCEL_REFUND}

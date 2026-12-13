@@ -64,7 +64,7 @@ Same empty / network / server-error pattern as gyms.
 
 > Amended by spec 006: with the directory retired, the BJJ Éire competitions are the whole page, with no search or listing; when none is upcoming the page shows its empty state (`#9006`). `#3007` and `#3008` read accordingly; `#3006` and `#3009` are unchanged.
 
-1. Given one or more published BJJ Éire competitions whose day has not passed, when a visitor opens Competitions, then a featured "BJJ Éire competitions" section above the directory listing shows each one, earliest day first, with the day, venue, entry fee in euro, number of divisions and registration state; each card is headed by the BJJ Éire logo (`#3006`)
+1. Given one or more published BJJ Éire competitions whose day has not passed, when a visitor opens Competitions, then a featured "BJJ Éire competitions" section above the directory listing shows each one, earliest day first, with the day, venue, entry fee in euro, number of divisions and registration state; each card is headed by the organisation's logo when one is set, otherwise by a neutral placeholder (amended 2026-12-12 by platform `#9198`: no organisation's logo is built in) (`#3006`)
 2. Given no BJJ Éire competition is upcoming (none published, or every one finished, cancelled, a draft, or its day has passed), when a visitor opens Competitions, then there is no featured section and no placeholder, and the listing behaves as before (`#3007`)
 3. Given the featured section is shown, when a visitor searches or moves between listing pages, then only the directory listing is filtered or paged, the featured section stays, and the listing's empty state refers only to the listing (`#3008`)
 4. Given a featured card, when the visitor opens it, then they reach `/competitions/{slug}`; a draft or unknown slug shows "Competition not found" with a link back to Competitions (`#3009`)
@@ -74,7 +74,7 @@ How it behaves:
 - **Upcoming** means published and with a day on or after today in Ireland (`Europe/Dublin`). Amended by spec 007: `GET /api/v1/competition` returns only those, earliest day then name (it was `/api/v1/bjjeire-competition`); the API caches the page under the Irish date, so a competition leaves the section at the start of the next Irish day even before the organiser marks it finished. A cancelled one leaves on the next read.
 - **Placement.** The section sits between the page header and the search box. Amended by spec 006 and spec 007: there is no directory listing and no search (`#9006`); the section fetches one page of 100 only while `Competitions` is on (it was `BjjEireCompetitions`). While it loads, if it fails, or when it is empty, nothing is rendered.
 - **Search and paging** belong to the listing alone.
-- **Themes.** The section and the BJJ Éire competition pages use the theme tokens and read correctly in light, dark and competition themes; opening them never changes the visitor's theme (ADR-0011).
+- **Themes.** The section and the BJJ Éire competition pages use the theme tokens and read correctly in the light and dark themes; opening them never changes the visitor's theme (ADR-0031).
 
 ## User Story 5 — Under the new names, with one switch for BJJ Éire competitions (P1)
 

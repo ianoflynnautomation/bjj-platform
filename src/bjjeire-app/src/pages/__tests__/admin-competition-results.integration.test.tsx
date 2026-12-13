@@ -85,7 +85,9 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('AdminCompetitionPage: results (FR-031, #5028, #5033)', () => {
+  // ds-allow-hardcode:end
   // #5028
   it('given confirmed competitors, when the organiser records gold, silver and bronze, then the podium is sent by sign-up id and saved', async () => {
     seedAdminCompetition(published())
@@ -282,7 +284,9 @@ describe('AdminCompetitionPage: results (FR-031, #5028, #5033)', () => {
   })
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('AdminCompetitionPage: finish (#5041)', () => {
+  // ds-allow-hardcode:end
   it('given a published competition, when the organiser confirms finishing, then it is finished and the winners are announced', async () => {
     seedAdminCompetition(published())
     seedAdminResults(ID, [])

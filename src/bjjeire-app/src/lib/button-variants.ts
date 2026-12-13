@@ -6,15 +6,13 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         gradient:
-          'border border-primary-800/20 bg-primary-700 text-ink-50 hover:bg-primary-800 dark:bg-primary-500 dark:hover:bg-primary-600 dark:border-primary-400/20',
-        accent:
-          'border border-bitcoin/20 bg-bitcoin text-ink-900 hover:bg-bitcoin-hover',
+          'border border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover',
         solid:
-          'border border-primary-800/20 bg-primary-700 text-ink-50 hover:bg-primary-800 dark:bg-primary-500 dark:hover:bg-primary-600 dark:border-primary-400/20',
+          'border border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover',
         outline:
-          'border border-hairline bg-transparent text-fg-muted hover:border-border-strong hover:bg-muted hover:text-fg',
+          'border border-border-strong bg-transparent text-fg hover:bg-muted',
         ghost:
-          'border border-transparent bg-transparent text-primary-700 hover:bg-muted hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200',
+          'border border-transparent bg-transparent text-accent hover:bg-muted hover:text-accent-hover',
       },
       size: {
         sm: 'px-3 py-1.5 text-sm',

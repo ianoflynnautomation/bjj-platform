@@ -121,7 +121,7 @@ export const StockGrid = function StockGrid({
                     }
                     aria-label={form.stockFor(size.id)}
                     disabled={save.isPending}
-                    className="w-24 rounded-lg border border-hairline bg-surface-solid px-3 py-1.5 text-fg focus:outline-none focus:ring-2 focus:ring-ring-focus"
+                    className="w-24 rounded-lg border border-border-strong bg-surface-solid px-3 py-1.5 text-fg focus:outline-none focus:ring-2 focus:ring-ring-focus"
                   />
                 </td>
                 <td className="py-2 pr-4">{size.held}</td>

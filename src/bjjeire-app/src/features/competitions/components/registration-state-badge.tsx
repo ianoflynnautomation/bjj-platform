@@ -7,7 +7,7 @@ const { registration, statuses } = uiContent.competition
 
 const STATE_COLOURS = {
   NOT_OPEN: 'blue',
-  OPEN: 'emerald',
+  OPEN: 'success',
   CLOSED: 'slate',
   FULL: 'amber',
 } as const

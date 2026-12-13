@@ -123,9 +123,10 @@ are reachable only from the platform namespace.
 
 ### Frontend
 
-- Three themes: light, dark and competition, applied by `useTheme` (ADR-0011,
-  which supersedes ADR-0007). Colours come from the semantic tokens in
-  `src/bjjeire-app/src/index.css`. `PageLayout` stays transparent.
+- Two themes: light and dark, applied by `useTheme` (ADR-0031, which
+  supersedes ADR-0011). Colours come from the semantic tokens in
+  `src/bjjeire-app/src/index.css`, generated from the DTCG tokens in
+  `src/bjjeire-app/tokens/`. `PageLayout` stays transparent.
 - All user-visible strings live in `src/bjjeire-app/src/config/ui-content.ts`.
 - Data test IDs live in `src/bjjeire-app/src/constants/*DataTestIds.ts`.
 - `VITE_APP_*` values are baked at image build time (ADR-0006) until sub-record
@@ -237,4 +238,13 @@ hold until then. Migration for in-flight specs: 004 finishes as single-tenant;
 its account becomes the athlete account in 007. Principle VI ("AI acts as the
 user") follows as amendment 1.6.0, with ADR-0029 and ADR-0030, before sub-record 012.
 
-**Version**: 1.5.0 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-12-04
+### Amendment 1.5.1 (2026-12-12)
+
+Patch: the competition theme is retired (platform User Story 14, ADR-0031,
+superseding ADR-0011); no principle changes. The frontend section names two
+themes, light and dark, with tokens generated from DTCG JSON. ADR-0031 takes
+the next number after the ADR-0029 and ADR-0030 kept for principle VI.
+Migration: in-flight specs that name "light, dark and competition" read
+"light and dark"; a saved competition choice opens as dark.
+
+**Version**: 1.5.1 | **Ratified**: 2026-09-18 | **Last Amended**: 2026-12-12

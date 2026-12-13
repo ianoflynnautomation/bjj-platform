@@ -68,7 +68,7 @@ const Count = function Count({
     >
       <Link
         to={href}
-        className="rounded-sm font-semibold text-primary-700 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus dark:text-primary-300"
+        className="rounded-sm font-semibold text-accent underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus"
       >
         {label}
       </Link>

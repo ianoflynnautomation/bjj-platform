@@ -82,8 +82,8 @@ describe('DirectoryClosedPage', () => {
     ).toBe('noindex')
   })
 
-  // #9010, ADR-0011: readable in every theme, and the page never changes the visitor's theme.
-  it.each(['light', 'dark', 'competition'] as const)(
+  // #9010, ADR-0031: readable in both themes, and the page never changes the visitor's theme.
+  it.each(['light', 'dark'] as const)(
     'given the %s theme is chosen, when a visitor opens the closure page, then it renders and the theme is kept',
     async theme => {
       localStorage.setItem('bjjeire-theme', theme)

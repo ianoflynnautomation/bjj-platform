@@ -236,7 +236,7 @@ export const DivisionResults = function DivisionResults({
                 </h3>
                 <Badge
                   text={entry?.result ? copy.recorded : copy.notRecorded}
-                  colorScheme={entry?.result ? 'emerald' : 'neutral'}
+                  colorScheme={entry?.result ? 'success' : 'neutral'}
                   data-testid={TestIds.DIVISION_STATUS}
                 />
               </div>

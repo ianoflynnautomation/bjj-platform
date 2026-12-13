@@ -100,7 +100,7 @@ export const MedalHistory = function MedalHistory(): JSX.Element {
                     <td className="py-2">
                       <Link
                         to={paths.competition.getHref(entry.slug)}
-                        className="font-semibold text-primary-700 hover:underline dark:text-primary-300"
+                        className="font-semibold text-accent hover:underline"
                       >
                         {entry.name}
                       </Link>

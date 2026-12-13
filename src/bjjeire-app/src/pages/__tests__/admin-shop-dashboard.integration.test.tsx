@@ -369,4 +369,27 @@ describe('AdminShopPage: dashboard', () => {
     await waitFor(() => expect(total(copy.orders)).toBe('7'))
     expect(dashboard.calls).toHaveLength(1)
   })
+
+  // #9194: axe's scrollable-region-focusable. On a phone these tables scroll sideways and hold
+  // no link or button, so their scroll box must take keyboard focus and carry a name.
+  it('given sales and stock, when the organiser views the dashboard, then each table scrolls in a named region the keyboard can reach', async () => {
+    signedIn()
+    seedDashboard(() =>
+      createDashboard({
+        byProduct: [createDashboardProduct({ name: 'Harp Rashguard' })],
+        stock: [createDashboardStock({ name: 'Harp Rashguard', sizeId: 'M' })],
+      })
+    )
+    renderAdminDashboardPage()
+
+    for (const name of [copy.bestSellersLabel, copy.stockLabel]) {
+      // The section around it is a region of the same name; the scroll box is the one that takes focus.
+      const table = await screen.findByRole('table', { name })
+      const scrollBox = (await screen.findAllByRole('region', { name })).find(
+        region => region.getAttribute('tabindex') === '0'
+      )
+      expect(scrollBox).toBeDefined()
+      expect(scrollBox).toContainElement(table)
+    }
+  })
 })

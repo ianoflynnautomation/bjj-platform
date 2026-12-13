@@ -165,7 +165,7 @@ Conventions the linters do not catch:
 - **All user-visible strings** live in `config/ui-content.ts`.
 - Data test IDs come from `constants/*DataTestIds.ts` — never inline literals.
 - CVA variants live in `lib/`.
-- **Three themes:** light (bright), dark, and competition, applied by `useTheme` ([ADR-0011](adr/0011-light-dark-competition-themes.md)). `PageLayout` stays transparent.
+- **Two themes:** light and dark on a neutral palette with an indigo accent, applied by `useTheme` ([ADR-0031](adr/0031-light-and-dark-themes-neutral-palette.md), superseding ADR-0011). Tokens come from DTCG JSON in `src/bjjeire-app/tokens/`. `PageLayout` stays transparent.
 - Paginated lists use `usePaginatedQuery`.
 - `useSearchParams` tests need `MemoryRouter` from `react-router`.
 

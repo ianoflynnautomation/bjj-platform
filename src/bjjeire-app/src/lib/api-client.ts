@@ -40,7 +40,7 @@ function isAdminRead(url: string | undefined): boolean {
 }
 
 /**
- * The organiser's account tools (#7030–#7032). They sit under `/account` but
+ * The organiser's account tools (#7030 to #7032). They sit under `/account` but
  * take the organiser token, never the account holder's.
  */
 function isAccountAdminRoute(route: string): boolean {
@@ -140,7 +140,7 @@ class ApiService {
         token = await getAdminToken()
       } catch (error) {
         logger.error(
-          'Silent token acquisition failed — blocking unauthenticated write:',
+          'Silent token acquisition failed; blocking unauthenticated write:',
           { url: config.url }
         )
         throw error

@@ -20,7 +20,7 @@ export async function fetchJson<T>(
   try {
     res = await fetch(url, options)
   } catch (cause) {
-    logger.error('Network error — request could not be sent:', { url, cause })
+    logger.error('Network error: request could not be sent:', { url, cause })
     throw cause
   }
 
@@ -33,7 +33,7 @@ export async function fetchJson<T>(
       }
     } catch (err) {
       logger.warn(
-        'fetch-client: response body is not JSON — using default message',
+        'fetch-client: response body is not JSON; using default message',
         err
       )
     }

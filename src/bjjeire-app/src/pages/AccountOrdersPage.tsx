@@ -63,7 +63,7 @@ const OwnOrders = function OwnOrders(): JSX.Element {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <Link
                 to={paths.accountOrder.getHref(order.id)}
-                className="font-bold text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"
+                className="font-bold text-accent underline-offset-2 hover:underline"
                 aria-label={orders.view(order.number)}
                 data-testid={AccountOrdersTestIds.ROW_LINK}
               >
@@ -146,10 +146,10 @@ export default function AccountOrdersPage(): JSX.Element {
   return (
     <PageLayout>
       <div className="space-y-6" data-testid={AccountOrdersTestIds.ROOT}>
-        <AccountTabs />
         <h1 className="display-expanded text-3xl font-bold text-fg">
           {orders.heading}
         </h1>
+        <AccountTabs />
         <AccountSignInGate>
           <UnverifiedEmailNotice />
           <OwnOrders />

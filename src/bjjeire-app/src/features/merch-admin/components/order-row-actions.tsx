@@ -89,7 +89,7 @@ export const OrderRowActions = function OrderRowActions({
             onChange={event => setTracking(event.target.value)}
             disabled={busy}
             aria-describedby={`tracking-${order.id}-hint`}
-            className="w-48 rounded-lg border border-hairline bg-surface-solid px-2 py-1 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-ring-focus"
+            className="w-48 rounded-lg border border-border-strong bg-surface-solid px-2 py-1 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-ring-focus"
           />
           <span
             id={`tracking-${order.id}-hint`}

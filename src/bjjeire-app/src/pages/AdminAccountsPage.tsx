@@ -9,7 +9,7 @@ const copy = uiContent.accountAdmin
 
 /**
  * The organiser's account tools, the admin area's Accounts tab while either
- * competitions or merch is on (accounts User Story 7, #7030–#7032).
+ * competitions or merch is on (accounts User Story 7, #7030 to #7032).
  */
 export default function AdminAccountsPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)

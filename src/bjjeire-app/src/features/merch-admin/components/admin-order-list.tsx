@@ -29,7 +29,7 @@ const { orders: copy } = uiContent.merchAdmin
 
 const STATUS_COLOURS = {
   AWAITING_PAYMENT: 'amber',
-  CONFIRMED: 'emerald',
+  CONFIRMED: 'success',
   DISPATCHED: 'slate',
   EXPIRED: 'slate',
   REFUNDED: 'red',
@@ -70,7 +70,7 @@ const cellClass = 'px-3 py-3 align-top text-sm text-fg'
 const headClass =
   'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-fg-subtle'
 
-/** Every order with the organiser's tools: filter, export, dispatch and refund (#6018–#6021). */
+/** Every order with the organiser's tools: filter, export, dispatch and refund (#6018 to #6021). */
 export const AdminOrderList = function AdminOrderList(): JSX.Element {
   const queryClient = useQueryClient()
   const [notice, setNotice] = useState<string | null>(null)

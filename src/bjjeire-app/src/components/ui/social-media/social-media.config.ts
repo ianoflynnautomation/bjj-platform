@@ -1,5 +1,6 @@
 import { SiInstagram, SiFacebook, SiX, SiYoutube } from 'react-icons/si'
 
+// ds-allow-hardcode:start: each platform's own brand colour, shown only on hover over its logo.
 export const platformConfig = {
   instagram: {
     IconComponent: SiInstagram,
@@ -22,6 +23,7 @@ export const platformConfig = {
     label: 'YouTube',
   },
 } as const
+// ds-allow-hardcode:end
 
 export type KnownPlatform = keyof typeof platformConfig
 

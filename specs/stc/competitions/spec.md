@@ -91,7 +91,7 @@ See [traceability.md](traceability.md).
 
 Given one or more published BJJ Éire competitions whose day has not passed in Ireland,
 When a visitor opens Competitions,
-Then a featured "BJJ Éire competitions" section above the directory search shows each one, earliest day first, with day, venue, fee, division count and registration state. Each card is headed by the BJJ Éire logo, a decorative image hidden from assistive technology.
+Then a featured "BJJ Éire competitions" section above the directory search shows each one, earliest day first, with day, venue, fee, division count and registration state. Each card is headed by the organisation's logo when one is set, otherwise by a neutral placeholder; either is decorative and hidden from assistive technology (amended by platform `#9198`).
 
 **Owns**: T1 `CompetitionRulesTest` (`shouldCountAPublishedCompetitionAsUpcomingUntilTheEndOfItsDayInIreland`), `CompetitionServiceTest` (`shouldStopServingYesterdaysCachedUpcomingListAtMidnightInIreland`); T2 `CompetitionMongoRepositoryIT` (`shouldListOnlyUpcomingPublishedCompetitionsEarliestDayThenName`); T0 Pact `competition.pact.test.ts` (upcoming list); T4 `competitions-page-featured.integration.test.tsx` (card fields; logo header); T6 `bjjeire-tests`.
 
@@ -109,7 +109,7 @@ Then there is no featured section and no placeholder, and the listing behaves as
 
 ### `#3009` — A featured card opens `/competitions/{slug}` (P1)
 
-**Owns**: T2 `CompetitionMongoRepositoryIT` (`shouldNotServeADraftBySlug`, `shouldStillServeAFinishedCancelledOrPassedCompetitionBySlug`); T4 `competitions-page-featured.integration.test.tsx` (card navigates), `competition-page.integration.test.tsx` ("Competition not found", back link, three themes); T6.
+**Owns**: T2 `CompetitionMongoRepositoryIT` (`shouldNotServeADraftBySlug`, `shouldStillServeAFinishedCancelledOrPassedCompetitionBySlug`); T4 `competitions-page-featured.integration.test.tsx` (card navigates), `competition-page.integration.test.tsx` ("Competition not found", back link, light and dark themes); T6.
 
 ### `#3010` — Sign-up and payment at the new addresses (P1)
 

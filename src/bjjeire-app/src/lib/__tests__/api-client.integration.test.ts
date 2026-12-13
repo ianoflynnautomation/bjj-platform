@@ -104,7 +104,7 @@ describe('api.delete', () => {
   })
 })
 
-describe('request interceptor — auth', () => {
+describe('request interceptor: auth', () => {
   it('given a signed-in staff member, when a GET is sent, then no Authorization header is attached', async () => {
     mockGetAdminToken.mockResolvedValue('test-token')
 
@@ -329,7 +329,7 @@ describe('request interceptor — auth', () => {
   })
 })
 
-describe('response interceptor — error logging', () => {
+describe('response interceptor: error logging', () => {
   it('given a non-2xx response, when the request fails, then the API error details are logged', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     server.use(

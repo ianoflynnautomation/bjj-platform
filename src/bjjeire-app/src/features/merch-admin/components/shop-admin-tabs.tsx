@@ -81,7 +81,7 @@ export const ShopAdminTabs = function ShopAdminTabs({
               className={cn(
                 '-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap sm:px-4 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus',
                 selected
-                  ? 'border-primary-600 text-fg'
+                  ? 'border-accent text-fg'
                   : 'border-transparent text-fg-subtle hover:text-fg'
               )}
             >

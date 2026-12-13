@@ -3,16 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- ds-allow-hardcode:start: a meta tag cannot read a CSS variable; these are the light and dark canvas tokens (tokens/colors.json). -->
     <meta
       name="theme-color"
       media="(prefers-color-scheme: light)"
-      content="#efede4"
+      content="#f7f8f8"
     />
     <meta
       name="theme-color"
       media="(prefers-color-scheme: dark)"
-      content="#0e0e0e"
+      content="#0c0d0f"
     />
+    <!-- ds-allow-hardcode:end -->
 
     <title>Site</title>
     <meta
@@ -44,7 +46,7 @@
     <meta name="twitter:image" content="/og-image.png" />
     <meta name="twitter:image:alt" content="Site" />
 
-    <link rel="icon" type="image/svg+xml" href="/bjjeire.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
       rel="manifest"
       href="/site.webmanifest"
@@ -53,16 +55,18 @@
     <link rel="canonical" href="" />
     <script>
       ;(function () {
-        var s = localStorage.getItem('bjjeire-theme')
-
-        var comp = s === 'competition'
+        // Mirrors useTheme (ADR-0031): the retired competition choice opens as dark.
+        var s = null
+        try {
+          s = localStorage.getItem('bjjeire-theme')
+        } catch (e) {}
         var dark =
-          comp ||
           s === 'dark' ||
-          (!s && globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
+          s === 'competition' ||
+          (s !== 'light' &&
+            globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
         var root = document.documentElement
         if (dark) root.classList.add('dark')
-        if (comp) root.classList.add('competition')
         root.style.colorScheme = dark ? 'dark' : 'light'
       })()
     </script>

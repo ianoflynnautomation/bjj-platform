@@ -1,5 +1,5 @@
+import { BackLink } from '@/components/ui/link/back-link'
 import { useState, type JSX } from 'react'
-import { Link } from 'react-router'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { ProductPageTestIds } from '@/constants/merchDataTestIds'
@@ -23,12 +23,7 @@ export const ProductDetails = function ProductDetails({
 
   return (
     <article className="space-y-8" data-testid={ProductPageTestIds.ROOT}>
-      <Link
-        to={paths.shop.getHref()}
-        className="rounded-sm text-sm font-semibold text-primary-700 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus dark:text-primary-300"
-      >
-        {copy.backLink}
-      </Link>
+      <BackLink to={paths.shop.getHref()} label={copy.backLink} />
 
       <div className="grid gap-8 md:grid-cols-2">
         <ul

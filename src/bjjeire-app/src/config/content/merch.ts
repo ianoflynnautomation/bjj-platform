@@ -252,7 +252,7 @@ export const merchAdmin = {
   productDocumentTitle: 'Manage product | {orgName}',
   listTitle: 'Shop products',
   signInMessage: 'Sign in with your staff passkey to manage the shop.',
-  backLink: 'All products',
+  backLink: 'Back to products',
   statuses: {
     DRAFT: 'Draft',
     PUBLISHED: 'Published',

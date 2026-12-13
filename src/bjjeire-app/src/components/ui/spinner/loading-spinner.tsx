@@ -13,13 +13,13 @@ interface LoadingSpinnerProps {
 
 const sizeClasses: Record<NonNullable<LoadingSpinnerProps['size']>, string> = {
   sm: 'w-5 h-5 border-2',
-  md: 'w-8 h-8 border-[3px]',
+  md: 'w-8 h-8 border-3',
   lg: 'w-12 h-12 border-4',
 }
 
 const LoadingSpinner = function LoadingSpinner({
   size = 'md',
-  color = 'text-primary-600',
+  color = 'text-accent',
   text,
   className,
   'data-testid': dataTestIdFromProp,

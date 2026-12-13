@@ -1,0 +1,28 @@
+{
+  "$description": "Type families (ADR-0031). Inter for headings and body, self-hosted; the monospace face stays.",
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": ["Inter Variable", "system-ui", "Segoe UI", "sans-serif"],
+        "$extensions": { "com.bjjeire.css": "font-sans" }
+      },
+      "display": {
+        "$type": "fontFamily",
+        "$value": "{font.family.sans}",
+        "$description": "Headings and the logo: Inter, tighter tracking set by .display-expanded.",
+        "$extensions": { "com.bjjeire.css": "font-display" }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": [
+          "JetBrains Mono Variable",
+          "ui-monospace",
+          "SF Mono",
+          "monospace"
+        ],
+        "$extensions": { "com.bjjeire.css": "font-mono" }
+      }
+    }
+  }
+}

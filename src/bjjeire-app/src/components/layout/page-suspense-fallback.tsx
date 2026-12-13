@@ -7,7 +7,7 @@ export function PageSuspenseFallback(): JSX.Element {
     <div className="flex min-h-screen items-center justify-center p-8">
       <LoadingSpinner
         size="lg"
-        color="text-primary-500 dark:text-primary-300"
+        color="text-accent"
         text={uiContent.shared.loadingPage}
       />
     </div>

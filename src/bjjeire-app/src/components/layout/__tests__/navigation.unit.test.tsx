@@ -205,9 +205,44 @@ describe('Navigation', () => {
     })
   })
 
+  // #9196
   describe('Theme switch', () => {
+    it('given light, when the visitor presses the header theme control, then it is named for the theme it switches to, and back', async () => {
+      const { user } = renderWithProviders(<Navigation />, { featureFlags })
+
+      await user.click(
+        screen.getByRole('button', {
+          name: uiContent.navigation.switchToDark,
+        })
+      )
+      const toLight = screen.getByRole('button', {
+        name: uiContent.navigation.switchToLight,
+      })
+      await user.click(toLight)
+
+      expect(toLight).toHaveAccessibleName(uiContent.navigation.switchToDark)
+      expect(
+        screen.queryByRole('button', { name: /competition/i })
+      ).not.toBeInTheDocument()
+    })
+
+    it('given focus on the header theme control, when the visitor presses Enter, then it switches the theme', async () => {
+      const { user } = renderWithProviders(<Navigation />, { featureFlags })
+      screen
+        .getByRole('button', { name: uiContent.navigation.switchToDark })
+        .focus()
+
+      await user.keyboard('{Enter}')
+
+      expect(
+        screen.getByRole('button', {
+          name: uiContent.navigation.switchToLight,
+        })
+      ).toHaveFocus()
+    })
+
     // On the narrowest phones the bar has no room for the theme toggle, so the menu carries it too.
-    it('given the menu is open, when the theme switch in it is pressed, then the theme moves on and both switches offer the next one', async () => {
+    it('given the menu is open, when the theme switch in it is pressed, then both switches offer the way back', async () => {
       const { user } = renderWithProviders(<Navigation />, { featureFlags })
       await user.click(screen.getByTestId(NavigationTestIds.MOBILE_TOGGLE))
 
@@ -217,15 +252,28 @@ describe('Navigation', () => {
 
       expect(
         screen.getByTestId(NavigationTestIds.MOBILE_THEME_TOGGLE)
-      ).toHaveAccessibleName(uiContent.navigation.switchToCompetition)
+      ).toHaveAccessibleName(uiContent.navigation.switchToLight)
       expect(
         screen.getAllByRole('button', {
-          name: uiContent.navigation.switchToCompetition,
+          name: uiContent.navigation.switchToLight,
         })
       ).toHaveLength(2)
       expect(
         screen.getByTestId(NavigationTestIds.MOBILE_PANEL)
       ).toBeInTheDocument()
+    })
+  })
+
+  // #9192
+  // #9192 as amended 2026-12-12: the Bitcoin Support button belonged to the old design.
+  describe('Support', () => {
+    it('given the header, when it renders, then there is no Support button and no donation dialog', () => {
+      renderWithProviders(<Navigation />, { featureFlags })
+
+      expect(
+        screen.queryByRole('button', { name: /support/i })
+      ).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
   })
 

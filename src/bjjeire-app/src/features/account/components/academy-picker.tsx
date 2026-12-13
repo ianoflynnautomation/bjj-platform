@@ -44,7 +44,7 @@ export const AcademyPicker = function AcademyPicker({
             <input
               type="radio"
               name="academy-mode"
-              className="h-4 w-4 accent-primary-600"
+              className="h-4 w-4 accent-accent"
               checked={mode === option.mode}
               onChange={() => onModeChange(option.mode)}
             />

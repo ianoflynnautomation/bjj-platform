@@ -191,7 +191,9 @@ describe('AdminStaffPage: staff logins (spec 007 slice 5)', () => {
   })
 })
 
+// ds-allow-hardcode:start: an issue number, not a colour
 describe('AdminStaffPage: support access (#9106)', () => {
+  // ds-allow-hardcode:end
   it('given an owner, when they give support access for 2 hours, then the operator, reason and hours are sent', async () => {
     signInAsStaff('OWNER')
     seedStaffLogins([OWNER_LOGIN])

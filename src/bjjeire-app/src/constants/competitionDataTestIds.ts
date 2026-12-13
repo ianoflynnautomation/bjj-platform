@@ -12,6 +12,7 @@ export const CompetitionsFeaturedTestIds = {
 
 export const CompetitionCardTestIds = {
   IMAGE: 'bjjeire-competition-card-image',
+  PLACEHOLDER: 'bjjeire-competition-card-placeholder',
   NAME: 'bjjeire-competition-card-name',
   DATE: 'bjjeire-competition-card-date',
   VENUE: 'bjjeire-competition-card-venue',

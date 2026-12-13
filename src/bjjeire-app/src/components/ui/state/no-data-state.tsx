@@ -29,7 +29,7 @@ const NoDataState = function NoDataState({
       data-testid={rootTestId}
     >
       <InformationCircleIcon
-        className="mx-auto h-12 w-12 text-primary-500 dark:text-primary-400"
+        className="mx-auto h-12 w-12 text-accent"
         aria-hidden="true"
         data-testid={NoDataStateTestIds.ICON}
       />
@@ -56,7 +56,7 @@ const NoDataState = function NoDataState({
             {uiContent.shared.emptyActionJoiner}{' '}
             <button
               onClick={onActionClick}
-              className="rounded-sm font-semibold text-primary-700 underline-offset-2 transition-colors hover:text-primary-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus dark:text-primary-300 dark:hover:text-primary-200"
+              className="rounded-sm font-semibold text-accent underline-offset-2 transition-colors hover:text-accent-hover hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus"
               data-testid={NoDataStateTestIds.BUTTON}
             >
               {actionText}

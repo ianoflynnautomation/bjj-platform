@@ -19,11 +19,11 @@ const { statuses } = uiContent.competition
 const { openFilter } = uiContent.admin
 
 const linkClass =
-  'rounded-sm text-sm font-semibold text-primary-700 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus dark:text-primary-300'
+  'rounded-sm text-sm font-semibold text-accent underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring-focus'
 
 const STATUS_COLOURS = {
   DRAFT: 'amber',
-  PUBLISHED: 'emerald',
+  PUBLISHED: 'success',
   CANCELLED: 'red',
   FINISHED: 'slate',
 } as const

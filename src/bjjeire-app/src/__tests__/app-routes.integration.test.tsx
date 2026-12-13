@@ -5,7 +5,6 @@ import { http, HttpResponse } from 'msw'
 import { AppRoutes } from '@/App'
 import { API_ROUTES } from '@/config/api-routes'
 import { paths } from '@/config/paths'
-import { AccountTabsTestIds } from '@/constants/accountDataTestIds'
 import { CompetitionPageTestIds } from '@/constants/competitionDataTestIds'
 import { MerchFeaturedTestIds } from '@/constants/merchDataTestIds'
 import {
@@ -91,15 +90,13 @@ describe('AppRoutes: the account', () => {
     async route => {
       renderAppRoutes(route, { ...ALL_OFF, Merch: true })
 
-      expect(
-        await screen.findByTestId(AccountTabsTestIds.ROOT, {}, LAZY_PAGE)
-      ).toBeInTheDocument()
-      expect(
-        screen.queryByRole('heading', {
-          level: 1,
-          name: uiContent.unavailable.title,
-        })
-      ).not.toBeInTheDocument()
+      // Signed out, each page shows its own heading or the sign-in's (#9199: tabs follow the title).
+      const heading = await screen.findByRole(
+        'heading',
+        { level: 1 },
+        LAZY_PAGE
+      )
+      expect(heading).not.toHaveTextContent(uiContent.unavailable.title)
     }
   )
 

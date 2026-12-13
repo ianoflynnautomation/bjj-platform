@@ -133,8 +133,8 @@ describe('ProductPage', () => {
     ).toBeInTheDocument()
   })
 
-  // ADR-0011: the page never changes the visitor's theme.
-  it.each(['light', 'dark', 'competition'] as const)(
+  // ADR-0031: the page never changes the visitor's theme.
+  it.each(['light', 'dark'] as const)(
     'given the %s theme is chosen, when a visitor opens a product page, then it renders and the chosen theme is kept',
     async theme => {
       localStorage.setItem('bjjeire-theme', theme)
