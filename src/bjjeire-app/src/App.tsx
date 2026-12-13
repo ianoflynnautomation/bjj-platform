@@ -5,6 +5,7 @@ import Footer from '@/components/layout/footer'
 import { PageSuspenseFallback } from '@/components/layout/page-suspense-fallback'
 import { legacyRedirects, paths } from '@/config/paths'
 import {
+  AdminFeaturesPage,
   DirectoryClosedPage,
   UnavailablePage,
   features,
@@ -53,6 +54,7 @@ export function AppRoutes(): ReactElement {
         element={<DirectoryClosedPage />}
       />
       <Route path={paths.unavailable.path} element={<UnavailablePage />} />
+      <Route path={paths.adminFeatures.path} element={<AdminFeaturesPage />} />
       <Route path="*" element={<Navigate to={defaultPath} replace />} />
     </Routes>
   )

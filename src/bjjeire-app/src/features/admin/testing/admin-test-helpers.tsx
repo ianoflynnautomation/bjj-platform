@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import { http, HttpResponse } from 'msw'
 import { AppRoutes } from '@/App'
 import { API_ROUTES } from '@/config/api-routes'
-import type { FeatureFlagsMap } from '@/features/feature-flags'
+import { DEFAULT_FLAGS, type FeatureFlagsMap } from '@/features/feature-flags'
 import { server } from '@/testing/msw/server'
 import { renderWithProviders } from '@/testing/render-utils'
 import { RouterProbe } from '@/testing/router-probe'
@@ -23,8 +23,7 @@ export const SIGN_UPS_ADMIN_API = testApiUrl(
 )
 
 export const ALL_OFF: FeatureFlagsMap = {
-  Competitions: false,
-  Merch: false,
+  ...DEFAULT_FLAGS,
 }
 
 export const BOTH_ON: FeatureFlagsMap = {

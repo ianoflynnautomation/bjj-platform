@@ -2,10 +2,54 @@ package com.bjjeire.api.common;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class ApiRoutes {
     public static final String DONATE = "/api/v1/donate";
     public static final String FEATURE_FLAG = "/api/v1/featureflag";
+    /** The owner's feature switches (spec 010). Not {@code /featureflag}. */
+    public static final String FEATURE_ADMIN = "/api/v1/feature/admin";
+
+    public static final String MEMBER = "/api/v1/member";
+    public static final String MEMBERSHIP_PLAN = "/api/v1/membership-plan";
+    public static final String MEMBERSHIP = "/api/v1/membership";
+    public static final String TIMETABLE = "/api/v1/timetable";
+    public static final String ME_MEMBERSHIP = "/api/v1/me/membership";
+    public static final String ME_FAMILY = "/api/v1/me/family";
+    public static final String ATTENDANCE = "/api/v1/attendance";
+    public static final String ACCESS = "/api/v1/access";
+    public static final String BELT = "/api/v1/belt";
+    public static final String ME_PROGRESS = "/api/v1/me/progress";
+    public static final String JOIN = "/api/v1/join";
+    public static final String BILLING = "/api/v1/billing";
+    public static final String ME_BILLING = "/api/v1/me/billing";
+    public static final String BOOKING = "/api/v1/booking";
+    public static final String ME_BOOKING = "/api/v1/me/booking";
+    public static final String TRIAL = "/api/v1/trial";
+    public static final String ME_PUSH = "/api/v1/me/push-subscription";
+    public static final String POS = "/api/v1/pos";
+    public static final String DASHBOARD = "/api/v1/dashboard";
+    public static final String REPORT = "/api/v1/report";
+    public static final String ATTENDANCE_ANALYTICS = "/api/v1/attendance-analytics";
+    public static final String FORECAST = "/api/v1/forecast";
+    public static final String MEMBER_INSIGHTS = "/api/v1/member-insights";
+    public static final String ME_INSIGHTS_OPT_OUT = "/api/v1/me/insights-opt-out";
+
+    public static final List<String> GYM_PREFIXES =
+            List.of(MEMBER, MEMBERSHIP_PLAN, MEMBERSHIP, TIMETABLE, ME_MEMBERSHIP, ME_FAMILY);
+    public static final List<String> ATTENDANCE_PREFIXES = List.of(ATTENDANCE);
+    public static final List<String> ACCESS_PREFIXES = List.of(ACCESS);
+    public static final List<String> BELT_PREFIXES = List.of(BELT, ME_PROGRESS);
+    public static final List<String> BILLING_PREFIXES = List.of(JOIN, BILLING, ME_BILLING);
+    public static final List<String> BOOKING_PREFIXES = List.of(BOOKING, ME_BOOKING, TRIAL);
+    public static final List<String> MEMBER_APP_PREFIXES = List.of(ME_PUSH);
+    public static final List<String> POS_PREFIXES = List.of(POS);
+    public static final List<String> DASHBOARD_PREFIXES = List.of(DASHBOARD);
+    public static final List<String> REPORT_PREFIXES = List.of(REPORT);
+    public static final List<String> ATTENDANCE_ANALYTICS_PREFIXES = List.of(ATTENDANCE_ANALYTICS);
+    public static final List<String> FORECAST_PREFIXES = List.of(FORECAST);
+    public static final List<String> MEMBER_INSIGHTS_PREFIXES = List.of(MEMBER_INSIGHTS, ME_INSIGHTS_OPT_OUT);
 
     /** In-house competitions: set-up, public pages, results. */
     public static final String COMPETITION = "/api/v1/competition";
@@ -62,7 +106,28 @@ public final class ApiRoutes {
 
     private static final String[] ORGANISATION_FEATURE_PREFIXES = {ORGANISATION, STAFF};
 
+    private static final String[] SWITCHABLE_FEATURE_PREFIXES = switchablePrefixes();
+
     private ApiRoutes() {}
+
+    private static String[] switchablePrefixes() {
+        List<String> prefixes = new ArrayList<>();
+        prefixes.add(FEATURE_ADMIN);
+        prefixes.addAll(GYM_PREFIXES);
+        prefixes.addAll(ATTENDANCE_PREFIXES);
+        prefixes.addAll(ACCESS_PREFIXES);
+        prefixes.addAll(BELT_PREFIXES);
+        prefixes.addAll(BILLING_PREFIXES);
+        prefixes.addAll(BOOKING_PREFIXES);
+        prefixes.addAll(MEMBER_APP_PREFIXES);
+        prefixes.addAll(POS_PREFIXES);
+        prefixes.addAll(DASHBOARD_PREFIXES);
+        prefixes.addAll(REPORT_PREFIXES);
+        prefixes.addAll(ATTENDANCE_ANALYTICS_PREFIXES);
+        prefixes.addAll(FORECAST_PREFIXES);
+        prefixes.addAll(MEMBER_INSIGHTS_PREFIXES);
+        return prefixes.toArray(String[]::new);
+    }
 
     /**
      * Tells whether a request path belongs to the competitions feature.
@@ -130,6 +195,31 @@ public final class ApiRoutes {
      */
     public static boolean isPaymentEventPath(String requestUri) {
         return startsWithAny(requestUri, PAYMENT_EVENT_PREFIXES);
+    }
+
+    /**
+     * Tells whether a request path belongs to a Gym or Insights feature, or to the owner's feature switches.
+     *
+     * <p>These paths are exempt from read-only mode so an owner can switch a feature on, and so a later slice's routes
+     * are governed by their own flag. {@code /api/v1/feature} does not match {@code /api/v1/featureflag}. A prefix
+     * matches the path or the path plus a segment, so {@code /member} does not match {@code /member-insights}.
+     *
+     * @param requestUri the raw request URI
+     * @return true for a switchable feature route
+     */
+    public static boolean isSwitchableFeaturePath(String requestUri) {
+        return startsWithAny(requestUri, SWITCHABLE_FEATURE_PREFIXES);
+    }
+
+    /**
+     * Tells whether a raw URI matches one of {@code prefixes}, percent-decoded, as a whole segment.
+     *
+     * @param requestUri the raw request URI
+     * @param prefixes path prefixes
+     * @return true when one prefix matches
+     */
+    public static boolean matchesAny(String requestUri, List<String> prefixes) {
+        return startsWithAny(requestUri, prefixes.toArray(String[]::new));
     }
 
     private static boolean startsWithAny(String requestUri, String[] prefixes) {

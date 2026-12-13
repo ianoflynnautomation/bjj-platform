@@ -60,6 +60,10 @@ bjj-platform:
     # On so the merch routes exist for every IT (ADR-0016). The off state is covered by MerchFeatureOffIT,
     # which shares CompetitionFeatureOffIT's context, and MerchFeatureGateFilterTest.
     Merch: true
+  # Every Gym and Insights feature is in the plan so a test can switch it on. The switches themselves start off.
+  entitlements: >-
+    Gym,Attendance,BeltTracking,Billing,Booking,PointOfSale,FacilityAccess,MemberApp,
+    Dashboard,Reporting,AttendanceAnalytics,RevenueForecasting,MemberInsights
   # Sign-up (slice 3). RegistrationIntegrationTest.WEBHOOK_SECRET must match. Stripe and mail are recording
   # fakes in MongoIntegrationTest; the hold sweep is called directly, never on a timer.
   stripe:

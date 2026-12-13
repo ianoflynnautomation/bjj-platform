@@ -16,6 +16,7 @@ services:
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-false}
       FEATURE_COMPETITIONS: ${FEATURE_COMPETITIONS:-true}
       FEATURE_MERCH: ${FEATURE_MERCH:-true}
+      BJJPLATFORM_ENTITLEMENTS: ${BJJPLATFORM_ENTITLEMENTS:-Gym,Attendance,BeltTracking,Billing,Booking,PointOfSale,FacilityAccess,MemberApp,Dashboard,Reporting,AttendanceAnalytics,RevenueForecasting,MemberInsights}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_REPLACE_ME}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_REPLACE_ME}
       STRIPE_SHOP_WEBHOOK_SECRET: ${STRIPE_SHOP_WEBHOOK_SECRET:-whsec_REPLACE_ME}

@@ -31,9 +31,20 @@ describe('feature flag catalogue', () => {
     expect(featureSubRoutes.map(route => route.flag)).toContain('Competitions')
     expect(featureSubRoutes.map(route => route.flag)).toContain('Merch')
 
-    expect(features.flatMap(feature => feature.flag).sort()).toEqual(
-      [...FEATURE_FLAG_NAMES].sort()
-    )
+    const landings = features.map(feature => feature.flag)
+    expect([...new Set(landings)].sort()).toEqual(['Competitions', 'Merch'])
+  })
+
+  it('given the gym and insights flags, when the public route table is read, then they fail closed and have no landing page', () => {
+    const landings = new Set<string>(features.map(feature => feature.flag))
+    for (const name of FEATURE_FLAG_NAMES) {
+      expect(FEATURE_FLAGS[name].defaultValue).toBe(false)
+      if (name === 'Competitions' || name === 'Merch') {
+        expect(landings.has(name)).toBe(true)
+      } else {
+        expect(landings.has(name)).toBe(false)
+      }
+    }
   })
 
   it('given the catalogue, when each flag is inspected, then it fail-closes and records its own wire name', () => {

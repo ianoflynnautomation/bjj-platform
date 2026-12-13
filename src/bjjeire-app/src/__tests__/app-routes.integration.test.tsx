@@ -14,7 +14,7 @@ import {
 import { testApiUrl } from '@/testing/seed-helpers'
 import type { ProductSummaryDto } from '@/types/products'
 import { uiContent } from '@/config/ui-content'
-import { type FeatureFlagsMap } from '@/features/feature-flags'
+import { DEFAULT_FLAGS, type FeatureFlagsMap } from '@/features/feature-flags'
 import { server } from '@/testing/msw/server'
 import { RETIRED_NAME } from '@/testing/retired-name'
 import { renderWithProviders } from '@/testing/render-utils'
@@ -36,11 +36,14 @@ function renderAppRoutes(
 }
 
 const ALL_OFF: FeatureFlagsMap = {
-  Competitions: false,
-  Merch: false,
+  ...DEFAULT_FLAGS,
 }
 
-const BOTH_ON: FeatureFlagsMap = { Competitions: true, Merch: true }
+const BOTH_ON: FeatureFlagsMap = {
+  ...DEFAULT_FLAGS,
+  Competitions: true,
+  Merch: true,
+}
 
 // The first render of a lazy page waits for its chunk, which can pass the 1 s default on a busy run.
 const LAZY_PAGE = { timeout: 5000 }

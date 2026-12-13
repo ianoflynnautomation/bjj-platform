@@ -3,6 +3,8 @@ export const API_BASE_PATH = `/api/${API_VERSION}`
 
 export const API_RESOURCE_ROUTES = {
   featureFlags: '/featureflag',
+  featureFlagsLocations: '/featureflag/locations',
+  featureAdmin: '/feature/admin',
   competitions: '/competition',
   competitionsAdmin: '/competition/admin',
   academySuggestions: '/competition/academies',
@@ -24,6 +26,8 @@ export const API_RESOURCE_ROUTES = {
 
 export const API_ROUTES = {
   featureFlags: `${API_BASE_PATH}${API_RESOURCE_ROUTES.featureFlags}`,
+  featureFlagsLocations: `${API_BASE_PATH}${API_RESOURCE_ROUTES.featureFlagsLocations}`,
+  featureAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.featureAdmin}`,
   competitions: `${API_BASE_PATH}${API_RESOURCE_ROUTES.competitions}`,
   competitionsAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.competitionsAdmin}`,
   academySuggestions: `${API_BASE_PATH}${API_RESOURCE_ROUTES.academySuggestions}`,

@@ -22,6 +22,8 @@ const AREAS = {
   payments: ['OWNER'],
   accounts: ['OWNER'],
   staff: ['OWNER'],
+  // Which Gym and Insights features are on (spec 010, #9205). Owners only.
+  features: ['OWNER'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type StaffArea = keyof typeof AREAS

@@ -20,13 +20,18 @@ class FeatureFlagIT extends MongoIntegrationTest {
 
     @Test
     @Tag("#9011")
-    void shouldListOnlyTheCompetitionsAndMerchSwitches() {
+    void shouldServeCompetitionsAndMerchAndLeaveOrganisationSwitchesOff() {
         JsonNode flags = readFlags();
 
-        assertThat(flags.propertyNames()).containsExactlyInAnyOrder("Competitions", "Merch");
-        // The shared test context switches both on (src/test/resources/application.yml).
+        assertThat(flags.propertyNames())
+                .contains("Competitions", "Merch", "Gym", "Dashboard")
+                .doesNotContain("Gyms", "GymsMap", "Members", "Timetable");
+        // The shared test context switches competitions and merch on. Organisation switches stay off until an owner
+        // saves one (src/test/resources/application.yml).
         assertThat(flags.at("/Competitions").asBoolean()).isTrue();
         assertThat(flags.at("/Merch").asBoolean()).isTrue();
+        assertThat(flags.at("/Gym").asBoolean()).isFalse();
+        assertThat(flags.at("/Dashboard").asBoolean()).isFalse();
     }
 
     @Test

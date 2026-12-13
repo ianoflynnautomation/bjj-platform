@@ -17,6 +17,7 @@ export const admin = {
     dashboard: 'Dashboard',
     staff: 'Staff',
     payments: 'Payments',
+    features: 'Features',
   },
   overview: {
     heading: 'What needs doing',

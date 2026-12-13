@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.util.Set;
 import java.util.function.Predicate;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -53,21 +54,68 @@ abstract class FeatureGateFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        if (!featurePath.test(request.getRequestURI())
-                || flags.stream().anyMatch(flag -> featureFlags.isEnabled(flag, FeatureFlagContext.anonymous()))) {
+        if (!featurePath.test(request.getRequestURI())) {
             filterChain.doFilter(request, response);
             return;
         }
+        FeatureAccess decision = decide();
+        if (decision == FeatureAccess.OPEN || decision == FeatureAccess.READ_ONLY && safe(request)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+        if (decision == FeatureAccess.READ_ONLY) {
+            writeProblem(
+                    request,
+                    response,
+                    HttpStatus.CONFLICT,
+                    "Conflict",
+                    ProblemTypes.FEATURE_READ_ONLY,
+                    readOnlyDetail());
+            return;
+        }
+        writeProblem(request, response, HttpStatus.NOT_FOUND, "Not Found", ProblemTypes.NOT_FOUND, detail);
+    }
 
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, detail);
-        problem.setTitle("Not Found");
-        problem.setType(ProblemTypes.NOT_FOUND);
+    private FeatureAccess decide() {
+        boolean readOnly = false;
+        for (FeatureFlag flag : flags) {
+            FeatureAccess access = featureFlags.access(flag);
+            if (access == FeatureAccess.OPEN) {
+                return FeatureAccess.OPEN;
+            }
+            if (access == FeatureAccess.READ_ONLY) {
+                readOnly = true;
+            }
+        }
+        return readOnly ? FeatureAccess.READ_ONLY : FeatureAccess.ABSENT;
+    }
+
+    private static boolean safe(HttpServletRequest request) {
+        String method = request.getMethod();
+        return HttpMethod.GET.matches(method) || HttpMethod.HEAD.matches(method) || HttpMethod.OPTIONS.matches(method);
+    }
+
+    private String readOnlyDetail() {
+        String name = flags.iterator().next().wireName();
+        return name + " is read-only until this organisation's plan includes it again.";
+    }
+
+    private void writeProblem(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            HttpStatus status,
+            String title,
+            URI type,
+            String problemDetail)
+            throws IOException {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, problemDetail);
+        problem.setTitle(title);
+        problem.setType(type);
         problem.setInstance(URI.create(request.getRequestURI()));
         // Same rule as ApiExceptionHandler and SecurityProblemHandlers: every problem names its trace.
         SpanContext spanContext = Span.current().getSpanContext();
         problem.setProperty("traceId", spanContext.isValid() ? spanContext.getTraceId() : request.getRequestId());
-
-        response.setStatus(HttpStatus.NOT_FOUND.value());
+        response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         objectMapper.writeValue(response.getOutputStream(), problem);
     }

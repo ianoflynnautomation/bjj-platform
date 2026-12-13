@@ -10,7 +10,8 @@ import { logger } from '@/lib/logger'
  * `/competition/admin…`, `/competition/{id}/registration`,
  * the shop's `/product/admin…` and `/order/admin…` (ADR-0016), the
  * account tools' `/account/admin…` (#7030), `/organisation/admin…`, and the
- * staff routes `/staff/me…` and `/staff/admin…` (spec 007 slice 5).
+ * staff routes `/staff/me…` and `/staff/admin…` (spec 007 slice 5), and the
+ * owner's feature switches `/feature/admin…` (spec 010).
  */
 function isAdminRead(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`
@@ -23,6 +24,7 @@ function isAdminRead(url: string | undefined): boolean {
     organisationAdmin,
     staffMe,
     staffAdmin,
+    featureAdmin,
   } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
@@ -33,6 +35,7 @@ function isAdminRead(url: string | undefined): boolean {
       organisationAdmin,
       staffMe,
       staffAdmin,
+      featureAdmin,
     ].some(admin => route === admin || route.startsWith(`${admin}/`)) ||
     (route.startsWith(`${competitions}/`) &&
       /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))

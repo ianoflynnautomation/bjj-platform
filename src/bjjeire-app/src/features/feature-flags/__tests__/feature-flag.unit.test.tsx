@@ -41,6 +41,7 @@ describe('useFeatureFlag', () => {
 
   it('given a mix of enabled and disabled flags, when each flag is read, then each returns its own value', () => {
     const flags = {
+      ...DEFAULT_FLAGS,
       Competitions: true,
       Merch: false,
     }

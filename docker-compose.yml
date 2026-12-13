@@ -65,6 +65,7 @@ services:
       - MAIL_FROM=${MAIL_FROM:-no-reply@bjjeire.com}
       - FEATURE_COMPETITIONS=${FEATURE_COMPETITIONS:-true}
       - FEATURE_MERCH=${FEATURE_MERCH:-true}
+      - BJJPLATFORM_ENTITLEMENTS=${BJJPLATFORM_ENTITLEMENTS:-Gym,Attendance,BeltTracking,Billing,Booking,PointOfSale,FacilityAccess,MemberApp,Dashboard,Reporting,AttendanceAnalytics,RevenueForecasting,MemberInsights}
       - OTEL_SERVICE_NAME=${OTEL_SERVICE_NAME:-bjj-platform-api}
       - OTEL_RESOURCE_ATTRIBUTES=service.name=${OTEL_SERVICE_NAME:-bjj-platform-api},deployment.environment=${SPRING_PROFILES_ACTIVE:-production}
     volumes:

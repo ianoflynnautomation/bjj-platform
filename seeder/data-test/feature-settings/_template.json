@@ -1,0 +1,13 @@
+[
+  {
+    "id": "000000000000000000000000",
+    "feature": "Gym",
+    "scope": "off",
+    "locationIds": [],
+    "agent": false,
+    "readOnlyUntil": null,
+    "updatedBy": "seeder",
+    "updatedAt": "2026-05-31T00:00:00Z",
+    "version": 0
+  }
+]

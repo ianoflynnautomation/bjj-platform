@@ -88,6 +88,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       end: false,
       shown: either && mayUse(staff, 'staff'),
     },
+    {
+      // Feature switches are the owner's, with competitions and merch on or off (#9200, #9205).
+      to: paths.adminFeatures.getHref(),
+      label: tabs.features,
+      testId: AdminTestIds.TAB_FEATURES,
+      end: false,
+      shown: mayUse(staff, 'features'),
+    },
   ].filter(item => item.shown)
 
   return (

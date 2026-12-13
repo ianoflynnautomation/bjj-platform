@@ -14,6 +14,7 @@ import { accountAdmin } from './account-admin'
 import { organisation } from './organisation'
 import { staff } from './staff'
 import { payments } from './payments'
+import { featuresAdmin } from './features'
 
 const rawContent = {
   shared,
@@ -36,6 +37,7 @@ const rawContent = {
   organisation,
   staff,
   payments,
+  featuresAdmin,
 } as const
 
 function fillOrganisationCopy<T>(value: T): T {

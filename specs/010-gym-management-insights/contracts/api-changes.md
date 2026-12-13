@@ -14,7 +14,9 @@ Every write operation carries an `x-ai-tool` marking (`kind: write`, `confirm: t
 | `PUT /api/v1/feature/admin/{feature}` | owner | `{ scope, locationIds, agent, version }`. 409 `urn:bjjeire:feature-not-entitled` (`#9202`), 409 `urn:bjjeire:feature-needs` with the missing features (`#9203`), 409 `urn:bjjeire:feature-off-impact` with the impact unless `confirmImpact: true` (`#9204`) |
 | `POST /api/v1/feature/admin/preset` | owner | `{ preset: essentials|complete, dryRun }`. A dry run returns the change list (FR-005) |
 
-Non-owners get 403 on `/api/v1/feature/admin/**` (`#9205`).
+Non-owners get 403 on `/api/v1/feature/admin/**` (`#9205`). A support session is refused the same way.
+
+Shipped detail for S1. Members and Timetable are rows that follow Gym (`follows: Gym`) and are not stored and not `featureflag` keys. Switching them is 400 `Feature` `FOLLOWS_GYM`. Insights features refuse `chosenLocations` (400 `Scope`). `locationIds` is only for `chosenLocations`; each id must be an open location (400 `LocationIds`). A missing version is 400 `Version`. A stale version is 409 `urn:bjjeire:conflict`. The preset body may include `confirmImpact`. The change list is `{ dryRun, changes: [{ feature, scope, locationIds }], impacts }`. There is no named sellable plan: `#9202` says "{Feature} is not included in this organisation's plan." A downgrade sets `readOnlyUntil` and writes answer 409 `urn:bjjeire:feature-read-only` until that instant. `GET /api/v1/featureflag` and the locations read carry `x-ai-tool` `kind: read`. The admin writes carry `kind: write`, `confirm: true`.
 
 ## Members, plans and timetable (S2) — flag `Gym`
 
