@@ -1,0 +1,212 @@
+---
+feature: insights
+ssot: specs/features/insights.md (created in slice S5; until then the design record specs/010-gym-management-insights/spec.md)
+database: planned, the metric rollups and the member health labels, each contract in its slice (data-model.md)
+api_package: planned, com.bjjeire.api.metrics, dashboard, report, attendanceanalytics, forecast, memberhealth (plan.md § Source Code)
+spa: planned, src/bjjeire-app/src/features/insights
+acceptance: bjjeire-tests/specs/features/insights.md (planned)
+status: planned
+---
+
+# STC: Insights
+
+**Requirements**: `bjjeire/requirements` · platform epic, spec 010 Insights module (`#9280`–`#9324`; provisional: the epic and issues do not exist yet)
+
+## User intent
+
+Owners, managers and coaches see where the gym stands: one screen for today,
+reports they can export and schedule, attendance patterns, revenue to the
+financial year end, and who is thriving or drifting. Each Insights feature is
+switched for the whole organisation (ADR-0032, proposed). Every figure comes
+from fixed rules over the organisation's own records, and AI never produces one
+(ADR-0034, proposed). Roles and locations limit what each person sees.
+
+Design record: [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
+The living spec, `specs/features/insights.md`, starts with slice S5. The
+agents (`#9330`–`#9333`) are in the [gym overlay](../gym/spec.md#agents-slice-s13-every-gym-and-insights-feature).
+
+**Owns** names the tier planned in `tasks.md`. "T6" means a journey is also
+planned in `bjjeire-tests`. "AI safety" is the umbrella's PR-gating AI test set
+(ADR-0030, still to be written).
+
+## Acceptance criteria
+
+### Dashboard (slice S5, flag `Dashboard`)
+
+### `#9280` — Where the gym stands today (P1)
+
+Given an owner,
+When they open the dashboard,
+Then they see today's classes with bookings or check-ins, active members, new members and trials this week, and members drifting. Revenue and failed payments appear when Billing is on.
+
+**Owns**: T2 IT (each figure from the metric catalogue). T6 journey.
+
+### `#9281` — Every figure leads to its list (P1)
+
+Given a figure on the dashboard,
+When the owner selects it,
+Then they see the members, classes or payments behind it, and the counts match.
+
+**Owns**: T2 IT (figure equals drill-down count, from one query definition). T6 journey.
+
+### `#9282` — Only your locations; no money for coaches (P1)
+
+Given a manager scoped to some locations, or a coach,
+When they open the dashboard,
+Then they see only their locations, and coaches and front desk see no money figures (spec 007 roles).
+
+**Owns**: T2 IT (location scope; no money fields for coach or front desk). T6 journey.
+
+### `#9283` — Features that are off are left out (P1)
+
+Given a feature is off,
+When the dashboard loads,
+Then its figures are left out without error.
+
+**Owns**: T2 IT. T6 journey.
+
+### Reporting (slice S10, flag `Reporting`)
+
+### `#9290` — Revenue, retention and attendance reports (P2)
+
+Given Reporting is on,
+When an owner opens reports,
+Then they can view revenue (by plan, location, item and payment method), retention (joins, cancellations, churn rate, how long members stay, retention by join month) and attendance, for a chosen period and locations.
+
+**Owns**: T2 IT (each figure equals its drill-down count, FR-081). T6 journey.
+
+### `#9291` — Export and scheduled emails (P2)
+
+Given any report,
+When the owner exports it or schedules it,
+Then they get a spreadsheet file, or an email with it on the chosen day, holding only what that person may see.
+
+**Owns**: T2 IT (CSV in the caller's scope; each recipient's scope applied at send time). T6 journey for the export.
+
+### `#9292` — Plain-language questions (P2, slice S13)
+
+Given the Reporting agent is on,
+When an owner asks a question in plain language,
+Then they get the answer with a table or chart, the period and locations it covers, and how it was worked out. Every figure comes from the platform's records, never estimated by the AI.
+
+**Owns**: T1 (query-plan validation; the answer's figure equals the report's). AI quality tests are advisory, as ADR-0005 is for flakes. T6 journey.
+
+### `#9293` — Questions outside a person's role (P2)
+
+Given a question the person may not see the answer to (a coach asks about revenue),
+When they ask,
+Then they're told it's outside their role, and given nothing.
+
+**Owns**: T2 IT (coach and front desk get no money metrics; managers only their locations). The agent half is an AI safety test in S13. T6 journey.
+
+### Attendance analytics (slice S10, flag `AttendanceAnalytics`)
+
+### `#9300` — Peak hours (P2)
+
+Given Attendance analytics is on and attendance history,
+When an owner opens it,
+Then they see attendance by hour and weekday for each location, and how it changes over time.
+
+**Owns**: T2 IT. T6 journey.
+
+### `#9301` — Which classes fill (P2)
+
+Given classes with a capacity or a usual size,
+When the owner views class trends,
+Then they see each class's average fill, its trend, and which classes fill and which run under a chosen level.
+
+**Owns**: T2 IT. T6 journey.
+
+### `#9302` — Timetable suggestions (P2, slice S13)
+
+Given the Attendance agent is on,
+When the owner asks for timetable suggestions,
+Then they get proposed changes with the figures behind each one, and nothing changes on the timetable until they confirm.
+
+**Owns**: T2 IT (suggestions are proposals carrying their figures). AI quality advisory. No T6.
+
+### Revenue forecasting (slice S11, flag `RevenueForecasting`, needs `Billing`)
+
+### `#9310` — Revenue to the financial year end (P3)
+
+Given Revenue forecasting and Billing are on,
+When an owner opens the forecast,
+Then they see expected revenue per month to the organisation's financial year end (31 December unless the owner set another), a low and high range, and what it is based on.
+
+**Owns**: T2 IT (runs to `financialYearEnd`; in its last month shows the next year, marked). The projection maths is T1 with a fixed bootstrap seed. T6 journey.
+
+### `#9311` — A short history is flagged (P3)
+
+Given less than three months of billing history,
+When the owner opens the forecast,
+Then they're told the forecast is uncertain and why, and see a forecast from scheduled renewals only.
+
+**Owns**: T2 IT. T6 journey.
+
+### `#9312` — What-ifs (P3)
+
+Given the forecast,
+When the owner tries a change (price change, more joiners, lower cancellations, a new location),
+Then they see the effect beside the base forecast, and nothing changes in billing.
+
+**Owns**: T2 IT (invoices and schedules untouched). No T6.
+
+### `#9313` — Why the forecast moved (P3, slice S13)
+
+Given the forecasting agent is on,
+When the owner asks why the forecast moved,
+Then they get an explanation built from the same figures.
+
+**Owns**: T2 IT (the explanation uses only forecast inputs). AI quality advisory. No T6.
+
+### Member insights (slice S12, flag `MemberInsights`)
+
+### `#9320` — Thriving, steady, drifting (P2)
+
+Given Member insights is on,
+When a coach or owner opens it,
+Then they see members labelled thriving, steady or drifting, each with the reasons (attendance against their own usual, missed bookings, failed payments, freezes, time since last promotion).
+
+**Owns**: T1 (label rules with their reasons). T6 journey.
+
+### `#9321` — A drafted message, sent only by a person (P2)
+
+Given a drifting member,
+When the coach opens them,
+Then they see a drafted personal message that is sent only if a person sends it (umbrella FR-074).
+
+**Owns**: T2 IT (a template draft in S12; AI drafting arrives in S13; nothing sent without a staff action). T6 journey.
+
+### `#9322` — Under-18s are never labelled (P2)
+
+Given a member under 18,
+When health is worked out,
+Then they are left out of labels and drafted messages (umbrella FR-078).
+
+**Owns**: T1 (excluded before scoring). No T6.
+
+### `#9323` — How well the labels work (P2)
+
+Given members who were labelled drifting,
+When an owner looks back after 90 days,
+Then they see how many cancelled, so they can judge how well the labels work.
+
+**Owns**: T2 IT. No T6.
+
+### `#9324` — Members are told, and can opt out (P2)
+
+Given an adult member,
+When they join,
+Then the organisation's privacy notice tells them that staff see a health label worked out from their attendance, bookings and payments.
+When they opt out in their settings,
+Then they are left out of labels and drafted messages from the next calculation, and staff see only that they opted out.
+
+**Owns**: T2 IT (notice in the join flow; opt-out excludes from the next run; opting back in restores). T6 journey.
+
+## Executable contract
+
+See [contract.yaml](contract.yaml). It describes nothing yet. Routes arrive with the slice that serves them.
+
+## Traceability
+
+See [traceability.md](traceability.md). Every issue above has a row. Test and implementation paths stay empty until that slice. Agents `#9330`–`#9333` are traced in the gym overlay.

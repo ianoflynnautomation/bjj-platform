@@ -23,7 +23,11 @@ per location.
   `application_fee_amount` for competition sign-ups and merch, and
   `application_fee_percent` for membership subscriptions through Stripe Billing
   on the connected account. Payouts, refunds and disputes belong to the
-  connected account.
+  connected account. **Amended for gym memberships by
+  [ADR-0033](0033-gym-billing-ledger-and-processor-port.md) (2026-12-13):** a
+  membership is not a Stripe Billing subscription. The tenant owns the schedule
+  and the ledger, and every gym charge carries `application_fee_amount`.
+  Competitions, merch and the platform's own subscription are unchanged.
 - **Events.** Connect webhooks arrive at one control-plane endpoint. The control
   plane checks the signature, looks up `event.account` → organisation and
   region, and forwards **the event id only**, once, with retries, to the

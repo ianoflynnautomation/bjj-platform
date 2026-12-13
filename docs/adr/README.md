@@ -39,6 +39,9 @@ and flipping the old one's status — not editing it.
 | [0027](0027-pact-broker-for-contract-verification.md) | Contract verification goes through a Pact Broker container; GHCR still stores the pact | Accepted |
 | [0028](0028-infrastructure-carries-the-platform-name.md) | Infrastructure carries the platform name `bjj-platform`; organisation names such as BJJ Éire are tenant data | Accepted |
 | [0031](0031-light-and-dark-themes-neutral-palette.md) | The SPA has light and dark themes on a neutral palette | Accepted |
+| [0032](0032-per-organisation-feature-switches.md) | Switch each feature per organisation and per location: plan entitlement plus an owner setting | Proposed |
+| [0033](0033-gym-billing-ledger-and-processor-port.md) | Gym billing keeps its own schedule and ledger, with payment processors behind a port and Stripe first | Proposed |
+| [0034](0034-insights-fixed-rules-over-rollups.md) | Insights are fixed rules over per-tenant rollups, and AI never produces a figure | Proposed |
 
 ## Adding one
 

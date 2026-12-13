@@ -154,7 +154,7 @@ They are kept small, and they hold no member data.
 
 - **Decision**:
   - **Accounts**: a platform Stripe account, plus Stripe Connect **Standard** connected accounts. The owner connects them by OAuth onboarding: one for the organisation (central mode) or one per location (per-location mode), as spec Q3/C allows.
-  - **Charges**: **direct charges** on the connected account with `application_fee_amount` (competition sign-ups and merch) or `application_fee_percent` (membership subscriptions through Stripe Billing on the connected account). Payouts, refunds and disputes belong to the connected account (FR-021).
+  - **Charges**: **direct charges** on the connected account with `application_fee_amount` (competition sign-ups and merch) or `application_fee_percent` (membership subscriptions through Stripe Billing on the connected account). Payouts, refunds and disputes belong to the connected account (FR-021). **Amended for gym memberships by ADR-0033 (2026-12-13):** memberships are not Stripe Billing subscriptions. The tenant owns the schedule and the ledger, and every gym charge carries `application_fee_amount`. Competitions, merch and the platform's own subscription are unchanged.
   - **Webhooks**: Connect webhooks arrive at one control-plane endpoint, `POST /platform/v1/stripe/connect-webhook`. The control plane checks the signature, looks up `event.account` → (organisation, region), and enqueues a forward. Each event is forwarded once, with retries.
   - **Forwarding**: the control plane calls the tenant's internal route `POST /internal/v1/stripe-events` with the event id only, authenticated by mTLS inside the mesh plus a platform service token. The tenant then **fetches the event from Stripe** (`GET /v1/events/{id}` with `Stripe-Account`) and processes it idempotently.
   - **The platform's own subscription billing**: Stripe Billing on the platform account, handled entirely in the control plane.
@@ -238,7 +238,7 @@ They are kept small, and they hold no member data.
 
 - **Decision**: the states are `setting_up → active ↔ past_due → suspended → closing → closed`.
   - `past_due` begins at the first failed platform invoice. The grace period is 14 days, a default the operator can change per organisation.
-  - `suspended` sets the tenant's read-only mode on for public writes, shows a notice, pauses member subscriptions through the Stripe Billing `pause_collection` setting on the connected account, and still lets the owner sign in and pay.
+  - `suspended` sets the tenant's read-only mode on for public writes, shows a notice, pauses member subscriptions, and still lets the owner sign in and pay. **Amended for gym memberships by ADR-0033 (2026-12-13):** pausing a membership is the tenant's own schedule, not Stripe Billing `pause_collection`. The platform's own subscription is unchanged.
   - `closing` stops all recurring billing, emails members, and starts a 30-day data export window.
   - `closed` deletes the namespace, drops the database, removes the backups from retention after 30 more days, and removes the catalogue listings.
   - Suspension during a competition window needs explicit operator confirmation (edge case).

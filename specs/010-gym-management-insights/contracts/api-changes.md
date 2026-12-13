@@ -1,0 +1,127 @@
+# Contract: API changes in 010
+
+All changes are additive (ADR-0002): new routes, new flag keys, new schemas. No existing route or field changes shape. Each route family lists the flag that gates it (404 while off everywhere, research R2), the permission that guards it, and the slice that adds it. Location-scoped staff only reach records of their locations, and a feature that is off at a location answers 404 for that location's records.
+
+Every write operation carries an `x-ai-tool` marking (`kind: write`, `confirm: true`) so agents and the MCP endpoint get it (FR-092). Reads carry `kind: read`.
+
+## Feature flags and the features page (S1)
+
+| Route | Auth | Notes |
+|---|---|---|
+| `GET /api/v1/featureflag` | public | Unchanged shape. New keys: `Gym`, `Attendance`, `BeltTracking`, `Billing`, `Booking`, `PointOfSale`, `FacilityAccess`, `MemberApp`, `Dashboard`, `Reporting`, `AttendanceAnalytics`, `RevenueForecasting`, `MemberInsights`. Value = on at any location |
+| `GET /api/v1/featureflag/locations` | public | `{ "<locationId>": { "<flag>": bool } }` for open locations (`#9206`) |
+| `GET /api/v1/feature/admin` | owner | Every feature: description key, entitled, scope, locationIds, agent, needs, readOnlyUntil (`#9200`) |
+| `PUT /api/v1/feature/admin/{feature}` | owner | `{ scope, locationIds, agent, version }`. 409 `urn:bjjeire:feature-not-entitled` (`#9202`), 409 `urn:bjjeire:feature-needs` with the missing features (`#9203`), 409 `urn:bjjeire:feature-off-impact` with the impact unless `confirmImpact: true` (`#9204`) |
+| `POST /api/v1/feature/admin/preset` | owner | `{ preset: essentials|complete, dryRun }`. A dry run returns the change list (FR-005) |
+
+Non-owners get 403 on `/api/v1/feature/admin/**` (`#9205`).
+
+## Members, plans and timetable (S2) — flag `Gym`
+
+| Route family | Permission | Notes |
+|---|---|---|
+| `/api/v1/member/admin` (list, get, create, update, erase), `/payer` | `MEMBER_VIEW` (owner, manager, coach, front desk; contact details per spec 007 FR-001b), `MEMBER_MANAGE` (owner, manager, front desk) | |
+| `/api/v1/member/admin/{id}/payment` (manual) | `PAYMENT_RECORD` (owner, manager, front desk) | Billing off only at that location (`#9210`) |
+| `/api/v1/membership-plan/admin` | `PLAN_MANAGE` (owner, manager) | |
+| `/api/v1/membership-plan` | public | Plans on the public join page |
+| `/api/v1/membership/admin` (freeze, change, cancel) | `MEMBER_MANAGE` | |
+| `/api/v1/timetable/admin` (classes, sessions, cancel session) | `TIMETABLE_MANAGE` (owner, manager) | Cancelling a session notifies booked members (FR-045) |
+| `/api/v1/timetable` | public | Week view per location |
+| `/api/v1/me/membership`, `/api/v1/me/family` | athlete (`ROLE_ACCOUNT`) | The member's own records and those they pay for |
+
+## Attendance and access (S3) — flags `Attendance`, `FacilityAccess`
+
+| Route | Auth | Notes |
+|---|---|---|
+| `POST /api/v1/attendance/kiosk/pair` | owner, manager | Returns a device token once |
+| `POST /api/v1/attendance/kiosk/check-in` | kiosk device token (`CHECK_IN_KIOSK`) | `{ code, sessionId?, opId, at }`; idempotent by `opId` (`#9220`, `#9223`) |
+| `POST /api/v1/attendance/kiosk/sync` | kiosk device token | Batch of queued check-ins |
+| `GET /api/v1/attendance/kiosk/today` | kiosk device token | Today's sessions and valid codes with access windows |
+| `POST /api/v1/attendance/admin/roll-call` | `ATTENDANCE_RECORD` (owner, manager, coach) | |
+| `POST /api/v1/attendance/admin/{id}/override` | `ATTENDANCE_RECORD` | Reason required (`#9221`) |
+| `POST /api/v1/me/check-in` | athlete | Rotating app code verified server-side |
+| `GET /api/v1/access/admin/log` | owner, manager | `#9262` |
+
+## Belt tracking (S4) — flag `BeltTracking`
+
+| Route family | Permission | Notes |
+|---|---|---|
+| `/api/v1/belt/admin/system`, `/requirement`, `/curriculum` | `BELT_SETUP` (owner) | |
+| `GET /api/v1/belt/admin/readiness` | `BELT_PROMOTE` (owner, manager, coach) | `#9231` |
+| `POST /api/v1/belt/admin/promotion`, `/sign-off` | `BELT_PROMOTE` | 409 `urn:bjjeire:promotion-exists` on a duplicate (spec edge case) |
+| `GET /api/v1/me/progress` | athlete | `#9233` |
+
+## Billing (S6) — flag `Billing`
+
+| Route | Auth | Notes |
+|---|---|---|
+| `POST /api/v1/join` | public or athlete | Plan, waiver, payer, children; returns the processor client secret for the payment method (`#9211`, `#9212`) |
+| `/api/v1/billing/admin/invoice`, `/payment`, `/refund` | `MONEY_FIGURES` to read, `REFUND` to refund | `#9215` |
+| `/api/v1/billing/admin/discount` | `PLAN_MANAGE` | `#9213` |
+| `/api/v1/billing/admin/settings` | owner | Tax, retries, past-due policy, methods, financial year end |
+| `/api/v1/me/billing` | athlete (payer) | Invoices, receipts, update payment method |
+| `POST /internal/v1/stripe-events` | platform service | Existing route (ADR-0025); new event kinds interpreted by the Stripe adapter |
+
+## Booking (S7) — flag `Booking`
+
+| Route | Auth | Notes |
+|---|---|---|
+| `POST /api/v1/me/booking`, `DELETE /api/v1/me/booking/{id}` | athlete (member or payer) | 409 `urn:bjjeire:session-full` → waitlist offered (`#9240`) |
+| `/api/v1/booking/admin` (lists, move, cancel) | `BOOKING_MANAGE` (owner, manager, front desk) | |
+| `/api/v1/booking/admin/rules`, `/private-slot` | owner, manager; coaches manage their own slots | |
+| `POST /api/v1/trial` | public | Rate-limited; trial limit per email (`#9244`) |
+
+## Members' app (S8) — flag `MemberApp`
+
+| Route | Auth | Notes |
+|---|---|---|
+| `POST /api/v1/me/push-subscription`, `DELETE …/{id}`, `PUT …/{id}/kinds` | athlete | `#9272` |
+| `GET /manifest.webmanifest` | public | Served by the web image from `/config.json` (see spa-and-config.md) |
+
+## Point of sale (S9) — flag `PointOfSale`
+
+| Route | Auth | Notes |
+|---|---|---|
+| `/api/v1/pos/admin/sale` | `POS_SELL` (owner, manager, front desk) | `#9250` |
+| `/api/v1/pos/admin/reader` | owner, manager | Pair a Terminal reader to a location |
+| `/api/v1/pos/admin/till-day` | `TILL_CLOSE` (owner, manager) | `#9253` |
+| `/api/v1/pos/admin/item` | owner, manager | Non-merch items |
+
+## Insights (S5, S10–S12)
+
+| Route | Flag | Permission | Notes |
+|---|---|---|---|
+| `GET /api/v1/dashboard/admin` | `Dashboard` | `DASHBOARD_VIEW` (all staff; money fields only with `MONEY_FIGURES`) | `#9280`–`#9283` |
+| `GET /api/v1/report/admin/{metric}`, `/export`, `/schedule` | `Reporting` | `REPORT_VIEW` (owner, manager); money metrics need `MONEY_FIGURES` | `#9290`, `#9291` |
+| `GET /api/v1/report/admin/drilldown` | `Reporting` or `Dashboard` | as above | Same query definition as the figure (FR-081) |
+| `GET /api/v1/attendance-analytics/admin/*` | `AttendanceAnalytics` | `REPORT_VIEW` | `#9300`, `#9301` |
+| `GET`, `POST /api/v1/forecast/admin` (what-if) | `RevenueForecasting` | owner, manager with `MONEY_FIGURES` | `#9310`–`#9312` |
+| `GET /api/v1/member-insights/admin` | `MemberInsights` | `INSIGHTS_VIEW` (owner, manager, coach) | `#9320`, `#9324` |
+| `PUT /api/v1/me/insights-opt-out` | `MemberInsights` | athlete | FR-086a |
+
+## Agents (S13)
+
+No new routes. The umbrella AI foundation serves the assistant and `/mcp`. This record adds `x-ai-tool` markings and, for reporting, a read tool `report.plan` that takes a query plan over the metric catalogue (research R5).
+
+## New staff permissions
+
+Added to `StaffPermission` (the one table of role rules, spec 007 FR-001a):
+
+| Permission | Owner | Manager | Coach | Front desk |
+|---|---|---|---|---|
+| `MEMBER_VIEW` | ✓ | ✓ | ✓ | ✓ |
+| `MEMBER_MANAGE` | ✓ | ✓ | | ✓ |
+| `PAYMENT_RECORD` | ✓ | ✓ | | ✓ |
+| `PLAN_MANAGE` | ✓ | ✓ | | |
+| `TIMETABLE_MANAGE` | ✓ | ✓ | | |
+| `ATTENDANCE_RECORD` | ✓ | ✓ | ✓ | ✓ |
+| `BELT_SETUP` | ✓ | | | |
+| `BELT_PROMOTE` | ✓ | ✓ | ✓ | |
+| `BOOKING_MANAGE` | ✓ | ✓ | | ✓ |
+| `POS_SELL` | ✓ | ✓ | | ✓ |
+| `TILL_CLOSE` | ✓ | ✓ | | |
+| `DASHBOARD_VIEW` | ✓ | ✓ | ✓ | ✓ |
+| `REPORT_VIEW` | ✓ | ✓ | | |
+| `INSIGHTS_VIEW` | ✓ | ✓ | ✓ | |
+
+`MONEY_FIGURES` and `REFUND` keep their spec 007 roles. Feature switching uses `ORGANISATION_MANAGE` (owner).

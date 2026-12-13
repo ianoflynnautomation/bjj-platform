@@ -1,0 +1,71 @@
+# Traceability: gym
+
+Requirement issues are defined in [spec.md](spec.md). Narrative SSOT until slice S2:
+[specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
+Living spec `specs/features/gym.md` starts with S2. No test or implementation exists
+yet. A row's test path stays "—" until that slice writes the failing test.
+
+| Issue | Layer | Test path | Implementation path |
+| --- | --- | --- | --- |
+| `#9210` | T2 (owner) | — (slice S2) | — (slice S2) |
+| `#9210` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9211` | T2 (owner) | — (slice S6) | — (slice S6) |
+| `#9211` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9212` | T2 (owner) | — (slice S6) | — (slice S6) |
+| `#9212` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9213` | T2 (owner) | — (slice S6) | — (slice S6) |
+| `#9213` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9214` | T2 (owner) | — (slice S6) | — (slice S6) |
+| `#9215` | T2 (owner) | — (slice S6) | — (slice S6) |
+| `#9220` | T2 (owner) | — (slice S3) | — (slice S3) |
+| `#9220` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9221` | T2 (owner) | — (slice S3) | — (slice S3) |
+| `#9221` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9222` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9223` | T4 (owner) | — (slice S3) | — (slice S3) |
+| `#9230` | T2 (owner) | — (slice S4) | — (slice S4) |
+| `#9230` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9231` | T1 (owner) | — (slice S4) | — (slice S4) |
+| `#9231` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9232` | T2 (owner) | — (slice S4) | — (slice S4) |
+| `#9232` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9233` | T4 (owner) | — (slice S4) | — (slice S4) |
+| `#9233` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9234` | T2 (owner) | — (slice S4) | — (slice S4) |
+| `#9235` | T2 (owner) | — (slice S4) | — (slice S4) |
+| `#9235` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9240` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9240` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9241` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9241` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9242` | T1 (owner) | — (slice S7) | — (slice S7) |
+| `#9242` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9243` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9243` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9244` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9244` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9250` | T2 (owner) | — (slice S9) | — (slice S9) |
+| `#9250` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9251` | T2 (owner) | — (slice S9) | — (slice S9) |
+| `#9252` | T2 (owner) | — (slice S9) | — (slice S9) |
+| `#9252` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9253` | T2 (owner) | — (slice S9) | — (slice S9) |
+| `#9260` | T1 (owner) | — (slice S3) | — (slice S3) |
+| `#9260` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9261` | T1 (owner) | — (slice S3) | — (slice S3) |
+| `#9261` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9262` | T2 (owner) | — (slice S3) | — (slice S3) |
+| `#9270` | T4 (owner) | — (slice S8) | — (slice S8) |
+| `#9270` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9271` | T2 (owner) | — (slice S8) | — (slice S8) |
+| `#9272` | T2 (owner) | — (slice S8) | — (slice S8) |
+| `#9273` | T4 (owner) | — (slice S8) | — (slice S8) |
+| `#9273` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9330` | AI safety (owner) | — (slice S13) | — (slice S13) |
+| `#9330` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9331` | AI safety (owner) | — (slice S13) | — (slice S13) |
+| `#9331` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9332` | T2 (owner) | — (slice S13) | — (slice S13) |
+| `#9332` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
+| `#9333` | T2 (owner) | — (slice S13) | — (slice S13) |
+| `#9333` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
