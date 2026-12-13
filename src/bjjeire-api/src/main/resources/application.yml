@@ -165,3 +165,5 @@ bjj-platform:
     Competitions: ${FEATURE_COMPETITIONS:false}
     # BJJ Éire merch (ADR-0016): products, basket, guest checkout, shop admin. Fails closed.
     Merch: ${FEATURE_MERCH:false}
+  # Gym and Insights features the plan includes (ADR-0032). Empty fails closed. Not a deployment switch.
+  entitlements: ${BJJPLATFORM_ENTITLEMENTS:}

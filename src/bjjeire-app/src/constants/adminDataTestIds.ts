@@ -9,6 +9,7 @@ export const AdminTestIds = {
   TAB_ACCOUNTS: 'admin-tab-accounts',
   TAB_LOCATIONS: 'admin-tab-locations',
   TAB_STAFF: 'admin-tab-staff',
+  TAB_FEATURES: 'admin-tab-features',
   TAB_PAYMENTS: 'admin-tab-payments',
   NOT_ALLOWED: 'admin-not-allowed',
   SIGN_OUT: 'admin-sign-out',

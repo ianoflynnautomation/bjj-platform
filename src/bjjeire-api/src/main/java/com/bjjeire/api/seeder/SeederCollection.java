@@ -2,6 +2,7 @@ package com.bjjeire.api.seeder;
 
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.organisation.OrganisationLocation;
 import com.bjjeire.api.organisation.OrganisationSettings;
@@ -29,6 +30,14 @@ public record SeederCollection(
         boolean testDatasetOnly,
         boolean prunable) {
     public static final List<SeederCollection> ALL = List.of(
+            new SeederCollection(
+                    FeatureSetting.ENTITY_NAME,
+                    "feature-settings",
+                    FeatureSetting.class,
+                    entity -> ((FeatureSetting) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
             new SeederCollection(
                     OrganisationSettings.ENTITY_NAME,
                     "organisation",

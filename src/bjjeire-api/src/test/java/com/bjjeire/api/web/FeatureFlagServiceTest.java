@@ -69,7 +69,24 @@ class FeatureFlagServiceTest {
         configured.put("Gyms", true);
         configured.put("GymsMap", true);
 
-        assertThat(service(configured).frontendFlags().keySet()).containsExactly("Competitions", "Merch");
+        assertThat(service(configured).frontendFlags().keySet())
+                .containsExactlyInAnyOrder(
+                        "Competitions",
+                        "Merch",
+                        "Gym",
+                        "Attendance",
+                        "BeltTracking",
+                        "Billing",
+                        "Booking",
+                        "PointOfSale",
+                        "FacilityAccess",
+                        "MemberApp",
+                        "Dashboard",
+                        "Reporting",
+                        "AttendanceAnalytics",
+                        "RevenueForecasting",
+                        "MemberInsights")
+                .doesNotContain("Gyms", "GymsMap");
         assertThat(service(configured).frontendFlags())
                 .containsEntry("Competitions", true)
                 // #6026: unconfigured, merch fails closed.

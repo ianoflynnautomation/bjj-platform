@@ -9,7 +9,7 @@ import { renderWithProviders } from '@/testing/render-utils'
 
 const { directoryClosed } = uiContent
 
-function renderClosurePage(flags: FeatureFlagsMap): void {
+function renderClosurePage(flags: Partial<FeatureFlagsMap>): void {
   renderWithProviders(<DirectoryClosedPage />, {
     initialRoutes: [paths.directoryClosed.path],
     featureFlags: flags,

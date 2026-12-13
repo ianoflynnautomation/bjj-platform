@@ -75,37 +75,37 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T009 [US1] Add `#9200`–`#9206` to `specs/features/platform.md` (features page section), `specs/stc/platform/spec.md` and `traceability.md`
-- [ ] T010 [P] [US1] `specs/database-contracts/feature-settings.md`: `feature` unique wire name; `scope` enum "`off`, `allLocations`, `chosenLocations`. Insights features allow only `off` and `allLocations`"; `locationIds` "present only for `chosenLocations`. Each must be an open location"; `agent` default `false`; `readOnlyUntil`
-- [ ] T011 [P] [US1] `seeder/data-test/feature-settings/`: a test organisation with Complete applied and one with Essentials
+- [x] T009 [US1] Add `#9200`–`#9206` to `specs/features/platform.md` (features page section), `specs/stc/platform/spec.md` and `traceability.md`
+- [x] T010 [P] [US1] `specs/database-contracts/feature-settings.md`: `feature` unique wire name; `scope` enum "`off`, `allLocations`, `chosenLocations`. Insights features allow only `off` and `allLocations`"; `locationIds` "present only for `chosenLocations`. Each must be an open location"; `agent` default `false`; `readOnlyUntil`
+- [x] T011 [P] [US1] `seeder/data-test/feature-settings/`: a test organisation with Complete applied and one with Essentials
 
 ### Phase 2: Tests first
 
-- [ ] T012 [P] [US1] T1: flag resolution — entitled ∧ owner scope covers location ∧ every needed feature on there; the dependency table (Booking→Gym timetable, PointOfSale→Billing, RevenueForecasting→Billing, AttendanceAnalytics→Attendance, MemberInsights→Attendance, FacilityAccess→Attendance) (FR-004)
-- [ ] T013 [P] [US1] `#9201` T1: Essentials preset = Gym, Attendance, BeltTracking, Dashboard (Members and plans, Timetable implied); Complete = every entitled feature; dry run returns the change list without writing
-- [ ] T014 [P] [US1] `#9200`, `#9202`, `#9203`, `#9205` JUnit IT on `/api/v1/feature/admin`: list shape; 409 `urn:bjjeire:feature-not-entitled`; 409 `urn:bjjeire:feature-needs` naming the missing features; manager, coach and front desk get 403
-- [ ] T015 [P] [US1] `#9204` JUnit IT: switching off a feature with a contributed `FeatureOffImpact` answers 409 `feature-off-impact` with the impact, succeeds with `confirmImpact: true`, and deletes nothing
-- [ ] T016 [P] [US1] `#9206` JUnit IT: `/api/v1/featureflag/locations` per location; a request touching a record at a location where the feature is off answers 404 through `FeatureGuard`
-- [ ] T017 [P] [US1] FR-003 JUnit IT: each new feature's route family answers 404 ahead of authentication while off everywhere (generated over the new gate filters)
-- [ ] T018 [P] [US1] FR-008 JUnit IT: two `FeatureFlagService` instances on one database; a change on one is seen by the other within the 30-second cache window, and at once on the writer
-- [ ] T019 [P] [US1] FR-006 JUnit IT: each switch change writes an audit entry with who and when
-- [ ] T020 [P] [US1] Downgrade JUnit IT: entitlement withdrawn with data present sets `readOnlyUntil` = now + 30 days; writes refused with a problem type; after the date the feature is off
-- [ ] T021 [P] [US1] Vitest integration: `/admin/features` lists features with entitlement, scope and needs; applying Essentials shows the change list before confirming; non-owners don't see the menu entry
-- [ ] T022 [P] [US1] Vitest unit: the per-location flag hook; flags refetch on focus and every 60 seconds
-- [ ] T023 [US1] `#9200`–`#9206` scenarios listed for `bjjeire-tests` (`platform.md`)
+- [x] T012 [P] [US1] T1: flag resolution — entitled ∧ owner scope covers location ∧ every needed feature on there; the dependency table (Booking→Gym timetable, PointOfSale→Billing, RevenueForecasting→Billing, AttendanceAnalytics→Attendance, MemberInsights→Attendance, FacilityAccess→Attendance) (FR-004)
+- [x] T013 [P] [US1] `#9201` T1: Essentials preset = Gym, Attendance, BeltTracking, Dashboard (Members and plans, Timetable implied); Complete = every entitled feature; dry run returns the change list without writing
+- [x] T014 [P] [US1] `#9200`, `#9202`, `#9203`, `#9205` JUnit IT on `/api/v1/feature/admin`: list shape; 409 `urn:bjjeire:feature-not-entitled`; 409 `urn:bjjeire:feature-needs` naming the missing features; manager, coach and front desk get 403
+- [x] T015 [P] [US1] `#9204` JUnit IT: switching off a feature with a contributed `FeatureOffImpact` answers 409 `feature-off-impact` with the impact, succeeds with `confirmImpact: true`, and deletes nothing
+- [x] T016 [P] [US1] `#9206` JUnit IT: `/api/v1/featureflag/locations` per location; a request touching a record at a location where the feature is off answers 404 through `FeatureGuard`
+- [x] T017 [P] [US1] FR-003 JUnit IT: each new feature's route family answers 404 ahead of authentication while off everywhere (generated over the new gate filters)
+- [x] T018 [P] [US1] FR-008 JUnit IT: two `FeatureFlagService` instances on one database; a change on one is seen by the other within the 30-second cache window, and at once on the writer
+- [x] T019 [P] [US1] FR-006 JUnit IT: each switch change writes an audit entry with who and when
+- [x] T020 [P] [US1] Downgrade JUnit IT: entitlement withdrawn with data present sets `readOnlyUntil` = now + 30 days; writes refused with a problem type; after the date the feature is off
+- [x] T021 [P] [US1] Vitest integration: `/admin/features` lists features with entitlement, scope and needs; applying Essentials shows the change list before confirming; non-owners don't see the menu entry
+- [x] T022 [P] [US1] Vitest unit: the per-location flag hook; flags refetch on focus and every 60 seconds
+- [x] T023 [US1] `#9200`–`#9206` scenarios listed for `bjjeire-tests` (`platform.md`)
 
 ### Phase 3: Implementation
 
-- [ ] T024 [US1] `web/`: add the 13 flags to `FeatureFlag` with wire names; `FeatureFlagContext` gains optional `locationId`; `FeatureFlagServiceImpl` reads the entitlement (`bjjplatform.entitlements`, from `BJJPLATFORM_ENTITLEMENTS`) and `featureSettings`, cached 30 s and evicted on `FeatureSettingChanged`; `frontendFlags()` keeps the flat shape
-- [ ] T025 [US1] `web/`: one gate filter per new feature family (404 while off everywhere), registered in `SecurityConfig` ahead of authentication; `FeatureGuard` (shape of `LocationGuard`) for the per-location check
-- [ ] T026 [US1] `feature/` package: `featureSettings` repository, service (owner-only, dependency and entitlement checks, presets with dry run, `FeatureOffImpact` collector interface for later features, read-only after downgrade), `FeatureAdminController`, audit and `FeatureSettingChanged` event
-- [ ] T027 [US1] `web/FeatureFlagController`: `GET /api/v1/featureflag/locations`
-- [ ] T028 [US1] SPA `features/feature-flags/`: new keys, per-location hook, refetch rules; `features/features-admin/`: `/admin/features` page; copy in `config/content/`, test ids in `constants/`
-- [ ] T029 [P] [US1] Sibling repos: `BJJPLATFORM_ENTITLEMENTS` in `bjjeire-deploy` chart env and `bjjeire-gitops` tenant values (BJJ Éire: every feature, all switched off); local `.env.example`
+- [x] T024 [US1] `web/`: add the 13 flags to `FeatureFlag` with wire names; `FeatureFlagContext` gains optional `locationId`; `FeatureFlagServiceImpl` reads the entitlement (`bjjplatform.entitlements`, from `BJJPLATFORM_ENTITLEMENTS`) and `featureSettings`, cached 30 s and evicted on `FeatureSettingChanged`; `frontendFlags()` keeps the flat shape
+- [x] T025 [US1] `web/`: one gate filter per new feature family (404 while off everywhere), registered in `SecurityConfig` ahead of authentication; `FeatureGuard` (shape of `LocationGuard`) for the per-location check
+- [x] T026 [US1] `feature/` package: `featureSettings` repository, service (owner-only, dependency and entitlement checks, presets with dry run, `FeatureOffImpact` collector interface for later features, read-only after downgrade), `FeatureAdminController`, audit and `FeatureSettingChanged` event
+- [x] T027 [US1] `web/FeatureFlagController`: `GET /api/v1/featureflag/locations`
+- [x] T028 [US1] SPA `features/feature-flags/`: new keys, per-location hook, refetch rules; `features/features-admin/`: `/admin/features` page; copy in `config/content/`, test ids in `constants/`
+- [x] T029 [P] [US1] Sibling repos: `BJJPLATFORM_ENTITLEMENTS` in `bjjeire-deploy` chart env and `bjjeire-gitops` tenant values (BJJ Éire: every feature, all switched off); local `.env.example`
 
 ### Phase 4: Verify
 
-- [ ] T030 [US1] `mvn -pl src/bjjeire-api verify`; `npm run lint && npm run typecheck && npm test && npm run test:integration`; OpenAPI gate shows additions only
+- [x] T030 [US1] `mvn -pl src/bjjeire-api verify`; `npm run lint && npm run typecheck && npm test && npm run test:integration`; OpenAPI gate shows additions only
 - [ ] T031 [US1] Quickstart S1
 
 ---

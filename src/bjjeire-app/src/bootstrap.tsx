@@ -49,7 +49,7 @@ function renderFlags(container: HTMLElement, flags: FeatureFlagsMap): void {
   createRoot(container).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <FeatureFlagProvider flags={flags}>
+        <FeatureFlagProvider flags={flags} live>
           <App />
         </FeatureFlagProvider>
       </QueryClientProvider>

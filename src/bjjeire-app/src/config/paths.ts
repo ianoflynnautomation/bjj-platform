@@ -64,6 +64,12 @@ export const paths = {
     label: 'Payments',
     getHref: () => '/admin/payments',
   },
+  /** The owner's Gym and Insights switches (spec 010, #9200). Open with competitions and merch off. */
+  adminFeatures: {
+    path: '/admin/features',
+    label: 'Features',
+    getHref: () => '/admin/features',
+  },
   /** The owner's staff logins and support access (spec 007, #9101, #9106). */
   adminStaff: {
     path: '/admin/staff',

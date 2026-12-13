@@ -173,3 +173,8 @@ export const UnavailablePage = lazyWithPreload(
 export const DirectoryClosedPage = lazyWithPreload(
   () => import('@/pages/DirectoryClosedPage')
 )
+
+/** Feature switches. Not behind Competitions or Merch: a gym can open them with both off (#9200). */
+export const AdminFeaturesPage = lazyWithPreload(
+  () => import('@/pages/AdminFeaturesPage')
+)

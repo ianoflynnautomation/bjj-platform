@@ -151,6 +151,7 @@ describe('AdminPage: one admin area', () => {
       copy.tabs.dashboard,
       copy.tabs.payments,
       copy.tabs.staff,
+      copy.tabs.features,
     ])
     expect(
       within(tabs).getByRole('link', { name: copy.tabs.overview })
@@ -720,6 +721,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.dashboard,
         copy.tabs.payments,
         copy.tabs.staff,
+        copy.tabs.features,
       ],
     },
     {
@@ -731,6 +733,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.locations,
         copy.tabs.payments,
         copy.tabs.staff,
+        copy.tabs.features,
       ],
     },
     {
@@ -743,6 +746,7 @@ describe('AdminPage: tabs follow their feature flags', () => {
         copy.tabs.dashboard,
         copy.tabs.payments,
         copy.tabs.staff,
+        copy.tabs.features,
       ],
     },
   ])(

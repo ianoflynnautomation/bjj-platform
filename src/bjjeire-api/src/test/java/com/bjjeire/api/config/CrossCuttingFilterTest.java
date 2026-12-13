@@ -54,7 +54,14 @@ class CrossCuttingFilterTest {
             "/api/v1/competition/abc/publish",
             "/api/v1/account/me",
             "/api/v1/registration",
-            "/api/v1/organisation/admin/location"
+            "/api/v1/organisation/admin/location",
+            "/api/v1/feature/admin",
+            "/api/v1/member",
+            "/api/v1/attendance",
+            "/api/v1/booking",
+            "/api/v1/dashboard",
+            "/api/v1/member-insights",
+            "/api/v1/attendance-analytics"
         }) {
             mockMvc.perform(post(path)).andExpect(status().isOk());
         }
@@ -64,7 +71,7 @@ class CrossCuttingFilterTest {
             mockMvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
         }
         // #9004, T055: the retired directory routes are gone, so read-only mode blocks their writes like any other.
-        for (String path : new String[] {"/api/v1/gym", "/api/v1/store", "/api/v1/bjjevent"}) {
+        for (String path : new String[] {"/api/v1/gym", "/api/v1/store", "/api/v1/bjjevent", "/api/v1/members"}) {
             mockMvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
         }
     }
@@ -243,7 +250,14 @@ class CrossCuttingFilterTest {
             "/api/v1/store",
             "/api/v1/bjjevent",
             "/api/v1/orders",
-            "/api/v1/products"
+            "/api/v1/products",
+            "/api/v1/feature/admin",
+            "/api/v1/member",
+            "/api/v1/attendance",
+            "/api/v1/booking",
+            "/api/v1/dashboard",
+            "/api/v1/member-insights",
+            "/api/v1/attendance-analytics"
         })
         ResponseEntity<String> post() {
             return ResponseEntity.ok("ok");

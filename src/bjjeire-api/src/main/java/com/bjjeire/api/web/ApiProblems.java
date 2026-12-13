@@ -2,6 +2,7 @@ package com.bjjeire.api.web;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -55,6 +56,20 @@ public final class ApiProblems {
      */
     public static ResponseStatusException conflict(URI type, String detail) {
         return problem(HttpStatus.CONFLICT, type, "Conflict", detail);
+    }
+
+    /**
+     * A 409 that also names the facts a client needs, such as the features a switch still needs.
+     *
+     * @param type a {@link ProblemTypes} URI
+     * @param detail what the caller should do about it
+     * @param properties extension values, for example {@code missing} or {@code impact}
+     * @return the exception to throw
+     */
+    public static ResponseStatusException conflict(URI type, String detail, Map<String, Object> properties) {
+        ResponseStatusException exception = conflict(type, detail);
+        properties.forEach((key, value) -> exception.getBody().setProperty(key, value));
+        return exception;
     }
 
     /**

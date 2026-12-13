@@ -1,16 +1,16 @@
 ---
 feature: platform
 ssot: specs/features/platform.md
-database: OrganisationSettings and Location (specs/database-contracts/organisation-settings.md, location.md); StaffLogin, StaffCredential, StaffLink, StaffSession, StaffCeremony, SupportGrant (staff-login.md, staff-credential.md, staff-link.md, staff-session.md, staff-ceremony.md, support-grant.md); academy keys on BjjEireCompetitionRegistration; specs/database-contracts/bjjeire-competition-registration.md, account.md
-api_package: com.bjjeire.api.staff, com.bjjeire.api.common (StaffRole, StaffPermission, StaffAccess), com.bjjeire.api.organisation, com.bjjeire.api.web (FeatureFlag), com.bjjeire.api.competition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
-spa: src/bjjeire-app/src/lib/staff-auth.ts, lib/webauthn.ts, features/staff, pages/StaffSignInPage.tsx, StaffSignInLinkPage.tsx, AdminStaffPage.tsx, features/admin (role-aware tabs and frame), pages/DirectoryClosedPage.tsx, config/paths.ts (legacyRedirects), config/features.ts, components/layout/navigation, features/account/components/academy-picker.tsx, features/competitions (academy-name-field, useAcademySuggestions)
+database: OrganisationSettings and Location (specs/database-contracts/organisation-settings.md, location.md); featureSettings (feature-settings.md); StaffLogin, StaffCredential, StaffLink, StaffSession, StaffCeremony, SupportGrant (staff-login.md, staff-credential.md, staff-link.md, staff-session.md, staff-ceremony.md, support-grant.md); academy keys on BjjEireCompetitionRegistration; specs/database-contracts/bjjeire-competition-registration.md, account.md
+api_package: com.bjjeire.api.staff, com.bjjeire.api.common (StaffRole, StaffPermission, StaffAccess), com.bjjeire.api.organisation, com.bjjeire.api.web (FeatureFlag), com.bjjeire.api.feature, com.bjjeire.api.competition (AcademyNames, academy suggestions), com.bjjeire.api.account and com.bjjeire.api.registration (academy input), com.bjjeire.api.config (SecurityConfig, ReadOnlyModeFilter, MongoIndexInitializer)
+spa: src/bjjeire-app/src/lib/staff-auth.ts, lib/webauthn.ts, features/staff, pages/StaffSignInPage.tsx, StaffSignInLinkPage.tsx, AdminStaffPage.tsx, AdminFeaturesPage.tsx, features/admin (role-aware tabs and frame), features/features-admin, features/feature-flags, pages/DirectoryClosedPage.tsx, config/paths.ts (legacyRedirects), config/features.ts, components/layout/navigation, features/account/components/academy-picker.tsx, features/competitions (academy-name-field, useAcademySuggestions)
 acceptance: bjjeire-tests/specs/features/platform.md
 status: living
 ---
 
 # STC: Platform
 
-**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4; `#9101`–`#9107` and `#9131`–`#9133` for spec 007 slice 5; spec 009 `#9180`–`#9188`; User Story 14 (themes) `#9190`–`#9197`. Provisional until the issues exist. The range continues for spec 005's later sub-records)
+**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4; `#9101`–`#9107` and `#9131`–`#9133` for spec 007 slice 5; spec 009 `#9180`–`#9188`; User Story 14 (themes) `#9190`–`#9199`; spec 010 slice S1 `#9200`–`#9206`. Provisional until the issues exist. The range continues for spec 005's later sub-records)
 
 ## User intent
 
@@ -567,3 +567,59 @@ When a visitor uses the site,
 Then the page's main action leads, Competitions and Shop show four cards a row on a laptop and wider, list headers have one title and description, back links are one component, a division group names a shared age once, the footer is left aligned, account titles precede the tabs, and the basket is in the phone header.
 
 **Owns**: T3 `list-page-header`, `back-link` and `division-groups` unit tests, the navigation unit test (basket in the bar); T5 `navigation-basket.browser.test.tsx` (the bar still fits at 320px). Visual review: the design critic and QA; there are no screenshot baselines.
+
+### `#9200` — The owner sees every Gym and Insights feature (P1)
+
+Given an owner,
+When they open `/admin/features`,
+Then every Gym and Insights feature is listed with a one-line description, whether the plan includes it, whether it is on, and which features it needs. The page opens while Competitions and Merch are off.
+
+**Owns**: T6 (`bjjeire-tests/specs/features/platform.md`, planned). The page is proved by T4 `pages/__tests__/admin-features-page.integration.test.tsx`. The list document is proved by T2 `feature/FeatureAdminIT.shouldListEveryFeatureWithItsPlanScopeAndNeeds`.
+
+### `#9201` — Essentials keeps the simple gym (P1)
+
+Given an owner applies Essentials,
+When they confirm the change list,
+Then Gym, Attendance, Belt tracking and the Dashboard are on, and every other stored Gym or Insights feature that was on is turned off. A dry run returns that list and writes nothing.
+
+**Owns**: T6 (planned). Preset membership is proved by T1 `feature/FeaturePresetsTest` (`#9201`). The dry run is T2 `FeatureAdminIT.shouldPreviewEssentialsWithoutWriting`. The change list before confirm is T4 `admin-features-page.integration.test.tsx`. Staff menus for those features arrive with later slices.
+
+### `#9202` — A feature the plan does not include stays off (P1)
+
+Given a feature the plan does not include,
+When the owner tries to switch it on,
+Then the answer is 409 `urn:bjjeire:feature-not-entitled` with "{Feature} is not included in this organisation's plan.", and nothing changes. This slice does not name a sellable plan.
+
+**Owns**: T6 (planned). The refusal is proved by T2 `FeatureAdminIT.shouldRefuseAFeatureThePlanDoesNotInclude`.
+
+### `#9203` — A feature names what it needs (P1)
+
+Given Booking is switched on while the timetable is off,
+When the owner saves,
+Then the answer is 409 `urn:bjjeire:feature-needs` and the missing list names Timetable. The page offers to switch Gym on as well, as its own write, and then retries Booking.
+
+**Owns**: T6 (planned). The problem is proved by T2 `FeatureAdminIT.shouldNameTheFeatureANewOneNeeds`. The offer is T4 `admin-features-page.integration.test.tsx`.
+
+### `#9204` — Switching off names the impact and deletes nothing (P1)
+
+Given a contributor reports live work for a feature,
+When the owner switches it off,
+Then the answer is 409 `urn:bjjeire:feature-off-impact` with that impact. Confirming with `confirmImpact: true` turns the feature off and deletes nothing.
+
+**Owns**: T6 (planned). The refusal and the confirmed write are proved by T2 `feature/FeatureOffImpactIT`. A future booking is the acceptance journey and arrives with booking (slice S7). The page shows the impact strings the API returns.
+
+### `#9205` — Only the owner switches features (P1)
+
+Given a manager, coach or front-desk login,
+When they open `/api/v1/feature/admin` or `/admin/features`,
+Then the call is 403 `urn:bjjeire:forbidden` and the features tab is not in their menu.
+
+**Owns**: T6 (planned). The refusal is proved by T2 `FeatureAdminIT.shouldRefuseAnyoneWhoIsNotTheOwner`. The menu is T4 `admin-features-page.integration.test.tsx`.
+
+### `#9206` — A feature can be on at one location (P1)
+
+Given Booking is on only at one open location,
+When a caller reads `GET /api/v1/featureflag/locations`,
+Then Booking is true only at that location. A guard on a record at a location where the feature is off answers 404.
+
+**Owns**: T6 (planned). The locations document and the guard are proved by T2 `feature/FeatureLocationIT`. The pure "is this on at this location" helper is T3 `features/feature-flags/__tests__/feature-at-location.unit.test.ts`. Booking pages arrive in slice S7, so the acceptance journey that books a class waits.

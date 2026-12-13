@@ -4,6 +4,7 @@ import com.bjjeire.api.account.Account;
 import com.bjjeire.api.account.DeletedAccount;
 import com.bjjeire.api.competition.AcademyNames;
 import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.organisation.OrganisationLocation;
@@ -71,6 +72,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
     }
 
     private void ensureIndexes() {
+        ensureFeatureSettingIndexes();
         ensureLocationIndexes();
         ensureStaffIndexes();
         ensureCompetitionIndexes();
@@ -78,6 +80,15 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureOrderIndexes();
         ensureAccountIndexes();
         ensureRegistrationIndexes();
+    }
+
+    private void ensureFeatureSettingIndexes() {
+        ensure(
+                FeatureSetting.ENTITY_NAME,
+                new Index()
+                        .on("feature", Sort.Direction.ASC)
+                        .named("ux_feature_settings_feature")
+                        .unique());
     }
 
     private void ensureRegistrationIndexes() {

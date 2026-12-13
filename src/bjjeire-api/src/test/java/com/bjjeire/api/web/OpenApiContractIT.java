@@ -107,8 +107,10 @@ class OpenApiContractIT extends MongoIntegrationTest {
         String document = openApiDocument().getBody();
 
         assertThat(document.toLowerCase(java.util.Locale.ROOT)).doesNotContain("password");
+        // A segment, so /feature/admin/preset is a feature preset and not a password-reset route.
         assertThat(objectMapper.readTree(document).at("/paths").propertyNames())
-                .noneMatch(path -> path.contains("reset") || path.contains("forgot"));
+                .noneMatch(path -> java.util.Arrays.stream(path.split("/"))
+                        .anyMatch(segment -> segment.equals("reset") || segment.equals("forgot")));
     }
 
     @Test
@@ -150,6 +152,48 @@ class OpenApiContractIT extends MongoIntegrationTest {
             Files.createDirectories(output.getParent());
         }
         Files.writeString(output, response.getBody());
+    }
+
+    /** Spec 010 S1: the feature routes are additions, and each operation keeps a single x-ai-tool marking. */
+    @Test
+    void shouldPublishFeatureSwitchesAsAdditionsWithAiToolMarkings() throws Exception {
+        JsonNode document = objectMapper.readTree(openApiDocument().getBody());
+
+        assertThat(document.at("/paths").propertyNames())
+                .contains(
+                        ApiRoutes.COMPETITION,
+                        ApiRoutes.FEATURE_FLAG,
+                        ApiRoutes.FEATURE_FLAG + "/locations",
+                        ApiRoutes.FEATURE_ADMIN,
+                        ApiRoutes.FEATURE_ADMIN + "/{feature}",
+                        ApiRoutes.FEATURE_ADMIN + "/preset");
+        assertThat(document.at("/components/schemas").propertyNames())
+                .contains(
+                        "FeatureSettingView",
+                        "UpdateFeatureCommand",
+                        "ApplyPresetCommand",
+                        "PresetResult",
+                        "FeatureChange",
+                        "FeatureImpact");
+
+        assertReadTool(document, ApiRoutes.FEATURE_FLAG, "get");
+        assertReadTool(document, ApiRoutes.FEATURE_FLAG + "/locations", "get");
+        assertReadTool(document, ApiRoutes.FEATURE_ADMIN, "get");
+        assertWriteTool(document, ApiRoutes.FEATURE_ADMIN + "/{feature}", "put");
+        assertWriteTool(document, ApiRoutes.FEATURE_ADMIN + "/preset", "post");
+    }
+
+    private static void assertReadTool(JsonNode document, String route, String method) {
+        JsonNode operation = document.at(operationPointer(route, method));
+        assertThat(operation.has("xx-ai-tool")).isFalse();
+        assertThat(operation.at("/x-ai-tool/kind").asString()).isEqualTo("read");
+    }
+
+    private static void assertWriteTool(JsonNode document, String route, String method) {
+        JsonNode operation = document.at(operationPointer(route, method));
+        assertThat(operation.has("xx-ai-tool")).isFalse();
+        assertThat(operation.at("/x-ai-tool/kind").asString()).isEqualTo("write");
+        assertThat(operation.at("/x-ai-tool/confirm").asString()).isEqualTo("true");
     }
 
     private ResponseEntity<String> openApiDocument() {

@@ -13,6 +13,9 @@ import com.bjjeire.api.web.FeatureFlag;
 import com.bjjeire.api.web.FeatureFlagContext;
 import com.bjjeire.api.web.FeatureFlagService;
 import com.bjjeire.api.web.MerchFeatureGateFilter;
+import com.bjjeire.api.web.OrganisationFeatureGate;
+import com.bjjeire.api.web.OrganisationFeatureGateFilter;
+import com.bjjeire.api.web.OrganisationFeatureGates;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Collection;
@@ -103,6 +106,7 @@ public class SecurityConfig {
                                     IssuerAwareAuthoritiesConverter.ACCOUNT_AUTHORITY.equals(authority.getAuthority()));
             return new AuthorizationDecision(competitor);
         };
+        addOrganisationFeatureGates(http, featureFlags, objectMapper);
         return http.cors(cors -> {})
                 // Ahead of authentication: a switched-off feature answers 404, not 401 (ADR-0013).
                 .addFilterBefore(
@@ -185,7 +189,19 @@ public class SecurityConfig {
                 .requestMatchers(ApiRoutes.STAFF_ADMIN_LOGINS, ApiRoutes.STAFF_ADMIN_LOGINS + "/**")
                 .access(notUnderSupport(may(StaffPermission.ORGANISATION_MANAGE)))
                 .requestMatchers(ApiRoutes.STAFF_ADMIN, ApiRoutes.STAFF_ADMIN + "/**")
-                .access(may(StaffPermission.ORGANISATION_MANAGE));
+                .access(may(StaffPermission.ORGANISATION_MANAGE))
+                .requestMatchers(ApiRoutes.FEATURE_ADMIN, ApiRoutes.FEATURE_ADMIN + "/**")
+                .access(notUnderSupport(may(StaffPermission.ORGANISATION_MANAGE)));
+    }
+
+    /** Gym and Insights routes answer 404 while the feature is off everywhere, ahead of authentication (spec 010). */
+    private static void addOrganisationFeatureGates(
+            HttpSecurity http, FeatureFlagService featureFlags, ObjectMapper objectMapper) throws Exception {
+        for (OrganisationFeatureGate gate : OrganisationFeatureGates.ALL) {
+            http.addFilterBefore(
+                    new OrganisationFeatureGateFilter(featureFlags, objectMapper, gate),
+                    BearerTokenAuthenticationFilter.class);
+        }
     }
 
     /** {@code allowed}, but never for an operator acting under a support grant (FR-006). */

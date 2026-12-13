@@ -16,8 +16,31 @@ routes:
     covers: ["#9013"]
   - path: /api/v1/featureflag
     methods: [GET]
-    answer: '{ "Competitions": bool, "Merch": bool }'
-    covers: ["#9011"]
+    answer: '{ "Competitions": bool, "Merch": bool, "Gym": bool, "Attendance": bool, "BeltTracking": bool, "Billing": bool, "Booking": bool, "PointOfSale": bool, "FacilityAccess": bool, "MemberApp": bool, "Dashboard": bool, "Reporting": bool, "AttendanceAnalytics": bool, "RevenueForecasting": bool, "MemberInsights": bool }'
+    covers: ["#9011", "#9162", "#9206"]
+    notes: An organisation flag is true when it is entitled and on at any open location. Members and Timetable are not keys. They follow Gym. Each operation carries x-ai-tool kind read.
+  - path: /api/v1/featureflag/locations
+    methods: [GET]
+    auth: public
+    answer: '{ "<locationId>": { "<flag>": bool } }' for open locations. The thirteen organisation flags only, not Competitions or Merch, and not Members or Timetable
+    covers: ["#9206"]
+  - path: /api/v1/feature/admin
+    methods: [GET]
+    auth: staff OWNER (ORGANISATION_MANAGE). A support session is refused. Manager, coach and front desk are 403 urn:bjjeire:forbidden with reason role (#9205)
+    answer: 200 FeatureSettingView[]. Each row is feature, descriptionKey, entitled, scope, locationIds, agent, needs, follows (Gym for Members and Timetable, otherwise omitted), readOnlyUntil (omitted when null), version. Members and Timetable mirror Gym. A missing stored document is scope off and version 0
+    covers: ["#9200"]
+  - path: /api/v1/feature/admin/{feature}
+    methods: [PUT]
+    auth: staff OWNER
+    request: "{ scope, locationIds?, agent?, version, confirmImpact? }"
+    answer: 200 FeatureSettingView. scope is off, allLocations or chosenLocations. Insights features refuse chosenLocations (400 Scope). Members and Timetable are 400 Feature FOLLOWS_GYM. locationIds is required for chosenLocations and each id must be an open location (400 LocationIds). A feature the plan does not include is 409 urn:bjjeire:feature-not-entitled and nothing is written (#9202). A missing dependency is 409 urn:bjjeire:feature-needs with missing (#9203); the write does not turn the dependency on. A contributed impact is 409 urn:bjjeire:feature-off-impact with impact unless confirmImpact is true (#9204), and the confirmed write deletes nothing. A missing version is 400 Version. A stale version is 409 urn:bjjeire:conflict. During a downgrade window a write is 409 urn:bjjeire:feature-read-only. x-ai-tool kind write, confirm true
+    covers: ["#9202", "#9203", "#9204", "#9205"]
+  - path: /api/v1/feature/admin/preset
+    methods: [POST]
+    auth: staff OWNER
+    request: "{ preset: essentials|complete, dryRun, confirmImpact? }"
+    answer: 200 { dryRun, changes: [{ feature, scope, locationIds }], impacts }. Essentials sets Gym, Attendance, BeltTracking and Dashboard to allLocations and turns every other stored feature that is on to off. Complete sets every entitled stored feature to allLocations and leaves an unentitled feature as it is. Agents stay as they are. dryRun true writes nothing (#9201). An unknown preset is 400. Essentials is 409 urn:bjjeire:feature-not-entitled when one of its four features is not in the plan. x-ai-tool kind write, confirm true
+    covers: ["#9201"]
 input_rules:
   - PUT /api/v1/account/me competitorDetails.academy is { name } or null; gymId -> 400 ACADEMY_GYM_RETIRED (#9013)
   - POST /api/v1/competition/{id}/team-merge targetGymId -> 400 ACADEMY_GYM_RETIRED (#9014)
@@ -37,6 +60,9 @@ spa_routes:
   - path: /unavailable
     page: UnavailablePage   # only says the site is unavailable; not in the site map
     covers: ["#9163"]
+  - path: /admin/features
+    page: AdminFeaturesPage   # owner only; opens while Competitions and Merch are off; other staff see no tab
+    covers: ["#9200", "#9201", "#9205"]
   - path: /config.json
     answer: public JSON, Cache-Control no-store, no secret. Keys organisationName, logoUrl, faviconUrl, contactEmail, appUrl, apiUrl (origin in front of /api/v1; empty on the page's own host), and the public athlete, staffIssuer, social, beacon and localSignIn settings. Rendered at container start from APP_* variables. A missing required value or an invalid URL or email stops the container. An absent logo or favicon does not.
     covers: ["#9140", "#9141", "#9142"]

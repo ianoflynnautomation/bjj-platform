@@ -107,5 +107,14 @@ public final class ProblemTypes {
     /** A sale at a location with no connected payment account, in per-location mode (spec 007 FR-015, #9123). */
     public static final URI PAYMENT_ACCOUNT_MISSING = URI.create("urn:bjjeire:payment-account-missing");
 
+    /** Switching on a feature the organisation's plan does not include (spec 010, #9202). */
+    public static final URI FEATURE_NOT_ENTITLED = URI.create("urn:bjjeire:feature-not-entitled");
+    /** Switching on a feature while one it needs is off (spec 010, #9203). */
+    public static final URI FEATURE_NEEDS = URI.create("urn:bjjeire:feature-needs");
+    /** Switching off a feature that still has live obligations (spec 010, #9204). */
+    public static final URI FEATURE_OFF_IMPACT = URI.create("urn:bjjeire:feature-off-impact");
+    /** A write to a feature whose entitlement has been withdrawn and whose data is still readable. */
+    public static final URI FEATURE_READ_ONLY = URI.create("urn:bjjeire:feature-read-only");
+
     private ProblemTypes() {}
 }

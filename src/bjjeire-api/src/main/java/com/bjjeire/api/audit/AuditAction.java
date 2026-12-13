@@ -17,5 +17,7 @@ public enum AuditAction {
     /** An account holder downloaded their data; the actor is SELF and the entity the account id (FR-026). */
     AccountDataExported,
     /** One request an operator made under a support grant: entity type is the method and path (FR-006, #9106). */
-    SupportRequest
+    SupportRequest,
+    /** An owner changed a feature switch. The entity id is the feature's wire name (spec 010 FR-006). */
+    FeatureSwitched
 }

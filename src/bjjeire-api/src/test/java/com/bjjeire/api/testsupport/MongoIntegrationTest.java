@@ -6,6 +6,8 @@ import com.bjjeire.api.audit.AuditLogEntry;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.StaffRole;
 import com.bjjeire.api.competition.Competition;
+import com.bjjeire.api.feature.FeatureOffImpactRegistry;
+import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.order.ShopSettings;
@@ -25,6 +27,8 @@ import com.bjjeire.api.staff.StaffLogin;
 import com.bjjeire.api.staff.StaffLoginState;
 import com.bjjeire.api.staff.StaffSession;
 import com.bjjeire.api.staff.SupportGrant;
+import com.bjjeire.api.web.FeatureFlagService;
+import com.bjjeire.api.web.OrganisationEntitlements;
 import com.mongodb.client.MongoClient;
 import java.time.Clock;
 import java.time.Instant;
@@ -142,6 +146,15 @@ public abstract class MongoIntegrationTest {
     @Autowired
     private StaffDirectory staffDirectory;
 
+    @Autowired
+    protected FeatureFlagService featureFlags;
+
+    @Autowired
+    protected OrganisationEntitlements entitlements;
+
+    @Autowired
+    protected FeatureOffImpactRegistry featureOffImpacts;
+
     @LocalServerPort
     private int port;
 
@@ -178,7 +191,8 @@ public abstract class MongoIntegrationTest {
                 StaffLink.class,
                 StaffSession.class,
                 StaffCeremony.class,
-                SupportGrant.class)) {
+                SupportGrant.class,
+                FeatureSetting.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {
@@ -189,6 +203,9 @@ public abstract class MongoIntegrationTest {
         }
         // ShedLock's collection. Feature code never reads it. A lock left by one test must not skip the next sweep.
         mongoTemplate.dropCollection("shedLock");
+        featureFlags.evict();
+        entitlements.reset();
+        featureOffImpacts.clearExtras();
         organisationDataMove.ensureBootstrap();
         seedStaff();
         identityDirectory.reset();

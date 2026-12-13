@@ -37,6 +37,86 @@ export const FEATURE_FLAGS = {
       'BJJ Éire merch: featured section on /shop, product pages, basket, guest checkout and the shop admin (ADR-0016).',
     addedAt: '2026-11-18',
   },
+  Gym: {
+    key: 'Gym',
+    defaultValue: false,
+    description:
+      'Members, plans and the timetable. On only where the owner switches the Gym module on (ADR-0032).',
+    addedAt: '2026-12-13',
+  },
+  Attendance: {
+    key: 'Attendance',
+    defaultValue: false,
+    description: 'Check-in, the roll and each member’s attendance.',
+    addedAt: '2026-12-13',
+  },
+  BeltTracking: {
+    key: 'BeltTracking',
+    defaultValue: false,
+    description: 'Ranks, stripes and what is left for the next one.',
+    addedAt: '2026-12-13',
+  },
+  Billing: {
+    key: 'Billing',
+    defaultValue: false,
+    description: 'Invoices, card and bank payments, receipts and refunds.',
+    addedAt: '2026-12-13',
+  },
+  Booking: {
+    key: 'Booking',
+    defaultValue: false,
+    description: 'Class places, waitlists, private lessons and trials.',
+    addedAt: '2026-12-13',
+  },
+  PointOfSale: {
+    key: 'PointOfSale',
+    defaultValue: false,
+    description: 'Sales at the front desk, by card or recorded as cash.',
+    addedAt: '2026-12-13',
+  },
+  FacilityAccess: {
+    key: 'FacilityAccess',
+    defaultValue: false,
+    description: 'Who may come in, from their membership.',
+    addedAt: '2026-12-13',
+  },
+  MemberApp: {
+    key: 'MemberApp',
+    defaultValue: false,
+    description: 'Check-in, bookings and progress on the member’s phone.',
+    addedAt: '2026-12-13',
+  },
+  Dashboard: {
+    key: 'Dashboard',
+    defaultValue: false,
+    description: 'One screen for where your gym stands today.',
+    addedAt: '2026-12-13',
+  },
+  Reporting: {
+    key: 'Reporting',
+    defaultValue: false,
+    description:
+      'Revenue, retention and attendance, the answers you actually ask for.',
+    addedAt: '2026-12-13',
+  },
+  AttendanceAnalytics: {
+    key: 'AttendanceAnalytics',
+    defaultValue: false,
+    description: 'Peak hours, class trends, and which sessions fill.',
+    addedAt: '2026-12-13',
+  },
+  RevenueForecasting: {
+    key: 'RevenueForecasting',
+    defaultValue: false,
+    description: 'Where income lands by year-end, from real billing.',
+    addedAt: '2026-12-13',
+  },
+  MemberInsights: {
+    key: 'MemberInsights',
+    defaultValue: false,
+    description: 'Who is thriving and who is drifting before they cancel.',
+    addedAt: '2026-12-13',
+  },
 } as const satisfies Record<string, FeatureFlagDefinition>
 
 export type FeatureFlagName = keyof typeof FEATURE_FLAGS
