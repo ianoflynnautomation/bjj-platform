@@ -43,7 +43,7 @@
         <stripe-java.version>34.2.0</stripe-java.version>
         <shedlock.version>7.12.0</shedlock.version>
         <!-- The WebAuthn4J release spring-security-webauthn is built against; the test authenticator must match it. -->
-        <webauthn4j.version>0.31.11.RELEASE</webauthn4j.version>
+        <webauthn4j.version>0.32.1.RELEASE</webauthn4j.version>
     </properties>
 
     <dependencies>
