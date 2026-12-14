@@ -1,0 +1,10 @@
+[
+  {
+    "id": "000000000000000000000000",
+    "name": "Example Payer",
+    "email": "payer@example.test",
+    "memberIds": [],
+    "processorCustomerRefs": {},
+    "version": 0
+  }
+]

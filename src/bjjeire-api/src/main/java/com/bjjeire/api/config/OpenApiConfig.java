@@ -1,10 +1,12 @@
 package com.bjjeire.api.config;
 
+import com.bjjeire.api.common.AiTool;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import java.util.Map;
 import org.springdoc.core.customizers.OperationCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,6 +37,15 @@ public class OpenApiConfig {
         return (operation, handlerMethod) -> {
             if (operation.getSecurity() == null && requiresBearerAuth(handlerMethod)) {
                 operation.addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH));
+            }
+            AiTool tool = handlerMethod.getMethodAnnotation(AiTool.class);
+            if (tool != null) {
+                operation.addExtension(
+                        "x-ai-tool",
+                        Map.of(
+                                "kind", tool.kind(),
+                                "confirm", Boolean.toString(tool.confirm()),
+                                "summary", tool.summary()));
             }
 
             return operation;

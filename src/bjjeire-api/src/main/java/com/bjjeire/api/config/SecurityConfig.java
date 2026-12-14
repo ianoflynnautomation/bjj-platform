@@ -145,6 +145,7 @@ public class SecurityConfig {
                     accountAndCompetitionRules(authorize, accountHolder);
                     merchRules(authorize, guestOrAccountHolder(accountHolder));
                     organisationRules(authorize);
+                    gymRules(authorize, accountHolder);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
                 })
@@ -152,6 +153,37 @@ public class SecurityConfig {
                         .accessDeniedHandler(problemHandlers)
                         .jwt(jwt -> jwt.decoder(routingDecoder).jwtAuthenticationConverter(jwtAuthenticationConverter)))
                 .build();
+    }
+
+    /** Members, plans and the timetable (spec 010 slice S2). Admin rules come before the public reads. */
+    private static void gymRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
+            AuthorizationManager<RequestAuthorizationContext> accountHolder) {
+        authorize
+                .requestMatchers(HttpMethod.POST, ApiRoutes.MEMBER + "/admin/*/payment")
+                .access(may(StaffPermission.PAYMENT_RECORD))
+                .requestMatchers(HttpMethod.GET, ApiRoutes.MEMBER + "/admin", ApiRoutes.MEMBER + "/admin/**")
+                .access(may(StaffPermission.MEMBER_VIEW))
+                .requestMatchers(HttpMethod.HEAD, ApiRoutes.MEMBER + "/admin", ApiRoutes.MEMBER + "/admin/**")
+                .access(may(StaffPermission.MEMBER_VIEW))
+                .requestMatchers(ApiRoutes.MEMBER + "/admin", ApiRoutes.MEMBER + "/admin/**")
+                .access(may(StaffPermission.MEMBER_MANAGE))
+                .requestMatchers(ApiRoutes.MEMBERSHIP_PLAN + "/admin", ApiRoutes.MEMBERSHIP_PLAN + "/admin/**")
+                .access(may(StaffPermission.PLAN_MANAGE))
+                .requestMatchers(HttpMethod.GET, ApiRoutes.MEMBERSHIP_PLAN, ApiRoutes.MEMBERSHIP_PLAN + "/**")
+                .permitAll()
+                .requestMatchers(HttpMethod.HEAD, ApiRoutes.MEMBERSHIP_PLAN, ApiRoutes.MEMBERSHIP_PLAN + "/**")
+                .permitAll()
+                .requestMatchers(ApiRoutes.MEMBERSHIP + "/admin", ApiRoutes.MEMBERSHIP + "/admin/**")
+                .access(may(StaffPermission.MEMBER_MANAGE))
+                .requestMatchers(ApiRoutes.TIMETABLE + "/admin", ApiRoutes.TIMETABLE + "/admin/**")
+                .access(may(StaffPermission.TIMETABLE_MANAGE))
+                .requestMatchers(HttpMethod.GET, ApiRoutes.TIMETABLE, ApiRoutes.TIMETABLE + "/**")
+                .permitAll()
+                .requestMatchers(HttpMethod.HEAD, ApiRoutes.TIMETABLE, ApiRoutes.TIMETABLE + "/**")
+                .permitAll()
+                .requestMatchers(ApiRoutes.ME_MEMBERSHIP, ApiRoutes.ME_FAMILY)
+                .access(accountHolder);
     }
 
     /** Grants a route family to the roles one permission lists (spec 007 FR-001a). */

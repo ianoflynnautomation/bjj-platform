@@ -19,5 +19,9 @@ public enum AuditAction {
     /** One request an operator made under a support grant: entity type is the method and path (FR-006, #9106). */
     SupportRequest,
     /** An owner changed a feature switch. The entity id is the feature's wire name (spec 010 FR-006). */
-    FeatureSwitched
+    FeatureSwitched,
+    /** A member's personal details were blanked and the id kept (spec 010 slice S2). */
+    MemberErased,
+    /** Staff recorded a hand payment (spec 010 slice S2, #9210). */
+    PaymentRecorded
 }

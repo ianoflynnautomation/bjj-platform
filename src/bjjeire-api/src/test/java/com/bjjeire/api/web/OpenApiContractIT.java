@@ -183,6 +183,41 @@ class OpenApiContractIT extends MongoIntegrationTest {
         assertWriteTool(document, ApiRoutes.FEATURE_ADMIN + "/preset", "post");
     }
 
+    /** Spec 010 S2: member, plan and timetable operations each carry one x-ai-tool marking. */
+    @Test
+    void shouldPublishGymOperationsAsAiTools() throws Exception {
+        JsonNode document = objectMapper.readTree(openApiDocument().getBody());
+
+        assertThat(document.at("/paths").propertyNames())
+                .contains(
+                        ApiRoutes.MEMBER + "/admin",
+                        ApiRoutes.MEMBERSHIP_PLAN,
+                        ApiRoutes.MEMBERSHIP_PLAN + "/admin",
+                        ApiRoutes.MEMBERSHIP + "/admin",
+                        ApiRoutes.TIMETABLE,
+                        ApiRoutes.TIMETABLE + "/admin/class",
+                        ApiRoutes.ME_MEMBERSHIP,
+                        ApiRoutes.ME_FAMILY);
+        assertThat(document.at("/components/schemas").propertyNames())
+                .contains(
+                        "MemberDto",
+                        "MembershipPlanDto",
+                        "MembershipDto",
+                        "ManualPaymentDto",
+                        "TimetableClassDto",
+                        "ClassSessionDto");
+
+        assertWriteTool(document, ApiRoutes.MEMBER + "/admin", "post");
+        assertReadTool(document, ApiRoutes.MEMBER + "/admin", "get");
+        assertWriteTool(document, ApiRoutes.MEMBER + "/admin/{id}/payment", "post");
+        assertReadTool(document, ApiRoutes.MEMBERSHIP_PLAN, "get");
+        assertWriteTool(document, ApiRoutes.MEMBERSHIP_PLAN + "/admin", "post");
+        assertReadTool(document, ApiRoutes.TIMETABLE, "get");
+        assertWriteTool(document, ApiRoutes.TIMETABLE + "/admin/class", "post");
+        assertReadTool(document, ApiRoutes.ME_MEMBERSHIP, "get");
+        assertReadTool(document, ApiRoutes.ME_FAMILY, "get");
+    }
+
     private static void assertReadTool(JsonNode document, String route, String method) {
         JsonNode operation = document.at(operationPointer(route, method));
         assertThat(operation.has("xx-ai-tool")).isFalse();

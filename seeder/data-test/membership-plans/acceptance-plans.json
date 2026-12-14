@@ -1,0 +1,35 @@
+[
+  {
+    "id": "c10000000000000000000011",
+    "name": "Monthly",
+    "kind": "recurring",
+    "locationIds": ["bbbbbbbbbbbbbbbbbbbbbbbb"],
+    "prices": [
+      { "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb", "amount": 7900, "currency": "EUR" }
+    ],
+    "period": "month",
+    "trialDays": 0,
+    "accessWindows": [],
+    "anyOpenHours": false,
+    "cancellation": { "noticeDays": 0 },
+    "freeze": { "allowed": true, "maxWeeks": 8 },
+    "active": true,
+    "version": 0
+  },
+  {
+    "id": "c10000000000000000000012",
+    "name": "Drop-in",
+    "kind": "dropIn",
+    "locationIds": ["cccccccccccccccccccccccc"],
+    "prices": [
+      { "locationId": "cccccccccccccccccccccccc", "amount": 2500, "currency": "USD" }
+    ],
+    "trialDays": 0,
+    "accessWindows": [],
+    "anyOpenHours": false,
+    "cancellation": { "noticeDays": 0 },
+    "freeze": { "allowed": false, "maxWeeks": 0 },
+    "active": true,
+    "version": 0
+  }
+]

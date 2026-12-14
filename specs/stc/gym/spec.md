@@ -1,11 +1,11 @@
 ---
 feature: gym
-ssot: specs/features/gym.md (created in slice S2; until then the design record specs/010-gym-management-insights/spec.md)
-database: planned, one contract per collection in its slice (member, payer, membership-plan, membership, class, class-session, attendance, access-event, belt-system, promotion, invoice, payment, booking, sale, till-day, push-subscription; data-model.md)
-api_package: planned, com.bjjeire.api.member, membership, timetable, attendance, access, belt, billing, booking, memberapp, pos (plan.md § Source Code)
-spa: planned, src/bjjeire-app/src/features/gym, features/kiosk, features/member-app, features/pos
-acceptance: bjjeire-tests/specs/features/gym.md (planned)
-status: planned
+ssot: specs/features/gym.md (members, plans and timetable). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
+database: member, payer, membership-plan, membership, class, class-session, payment (specs/database-contracts/). Later collections stay in data-model.md
+api_package: com.bjjeire.api.member, membership, timetable. Later packages stay in plan.md
+spa: src/bjjeire-app/src/features/gym (members, plans, timetable). Kiosk, member app and till stay planned
+acceptance: bjjeire-tests/specs/features/gym.md (#9210 planned)
+status: S2 built; later slices planned
 ---
 
 # STC: Gym
@@ -21,8 +21,8 @@ location or for chosen ones (ADR-0032, proposed). Agents in each feature work
 as the person and change nothing until that person confirms.
 
 Design record: [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
-The living spec, `specs/features/gym.md`, starts with slice S2. Each section
-below moves there when its slice ships. The features page (`#9200`–`#9206`) is
+The living spec, [specs/features/gym.md](../../features/gym.md), holds slice S2.
+Each later section moves there when its slice ships. The features page (`#9200`–`#9206`) is
 in the platform overlay from slice S1. Insights is in [../insights/](../insights/spec.md).
 
 **Owns** names the tier planned in `tasks.md`. "T6" means a journey is also
@@ -39,7 +39,7 @@ Given Billing is off,
 When staff add a member on a plan,
 Then the member is active, payments are recorded by hand (paid, unpaid, method), and no card is asked for.
 
-**Owns**: T2 IT (member, plan, manual payment, unpaid list, no processor call). T6 journey.
+**Owns**: T2 IT `MemberManualPaymentIT` (member, plan, manual payment, unpaid list, no processor call). T6 journey. The staff pages are exercised by `src/bjjeire-app/src/pages/__tests__/admin-gym-pages.integration.test.tsx` and do not own this issue.
 
 ### Billing (slice S6, flag `Billing`, ADR-0033 proposed)
 

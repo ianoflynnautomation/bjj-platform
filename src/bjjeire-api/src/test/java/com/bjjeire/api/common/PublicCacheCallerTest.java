@@ -19,8 +19,13 @@ import org.junit.jupiter.api.Test;
 @Tag("#9151")
 class PublicCacheCallerTest {
     /** Research R5: the upcoming list, a published page, results and the leaderboard, suggestions, the catalogue. */
-    private static final Set<String> ALLOWED =
-            Set.of("CompetitionServiceImpl", "ResultServiceImpl", "AcademySuggestionServiceImpl", "ProductServiceImpl");
+    private static final Set<String> ALLOWED = Set.of(
+            "CompetitionServiceImpl",
+            "ResultServiceImpl",
+            "AcademySuggestionServiceImpl",
+            "ProductServiceImpl",
+            "MembershipPlanServiceImpl",
+            "TimetableServiceImpl");
 
     @Test
     void shouldLetOnlyPublicListingsLoadThroughTheCache() throws Exception {

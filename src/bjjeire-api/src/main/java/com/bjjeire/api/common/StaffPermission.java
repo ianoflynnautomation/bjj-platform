@@ -32,7 +32,17 @@ public enum StaffPermission {
     /** List locations: a manager sees their own. */
     LOCATION_VIEW(StaffRole.OWNER, StaffRole.MANAGER),
     /** Staff, locations, accounts, organisation and shop settings, and payment accounts. */
-    ORGANISATION_MANAGE(StaffRole.OWNER);
+    ORGANISATION_MANAGE(StaffRole.OWNER),
+    /** Read members. Personal details follow FR-001b. */
+    MEMBER_VIEW(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH, StaffRole.FRONT_DESK),
+    /** Add and edit members, memberships and payers, and erase a member. */
+    MEMBER_MANAGE(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.FRONT_DESK),
+    /** Record a hand payment while Billing is off. */
+    PAYMENT_RECORD(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.FRONT_DESK),
+    /** Add and edit plans. */
+    PLAN_MANAGE(StaffRole.OWNER, StaffRole.MANAGER),
+    /** Add and edit classes and sessions. */
+    TIMETABLE_MANAGE(StaffRole.OWNER, StaffRole.MANAGER);
 
     private final Set<StaffRole> roles;
 

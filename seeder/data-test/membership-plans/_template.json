@@ -1,0 +1,19 @@
+[
+  {
+    "id": "000000000000000000000000",
+    "name": "Example Plan",
+    "kind": "recurring",
+    "locationIds": ["bbbbbbbbbbbbbbbbbbbbbbbb"],
+    "prices": [
+      { "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb", "amount": 7900, "currency": "EUR" }
+    ],
+    "period": "month",
+    "trialDays": 0,
+    "accessWindows": [],
+    "anyOpenHours": false,
+    "cancellation": { "noticeDays": 0 },
+    "freeze": { "allowed": true, "maxWeeks": 8 },
+    "active": true,
+    "version": 0
+  }
+]

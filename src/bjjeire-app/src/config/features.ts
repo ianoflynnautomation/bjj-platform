@@ -178,3 +178,20 @@ export const DirectoryClosedPage = lazyWithPreload(
 export const AdminFeaturesPage = lazyWithPreload(
   () => import('@/pages/AdminFeaturesPage')
 )
+
+/** Members, plans and the timetable. Mounted with competitions and merch off; the pages stay blank while Gym is off. */
+export const AdminMembersPage = lazyWithPreload(
+  () => import('@/pages/AdminMembersPage')
+)
+
+export const AdminMemberPage = lazyWithPreload(
+  () => import('@/pages/AdminMemberPage')
+)
+
+export const AdminPlansPage = lazyWithPreload(
+  () => import('@/pages/AdminPlansPage')
+)
+
+export const AdminTimetablePage = lazyWithPreload(
+  () => import('@/pages/AdminTimetablePage')
+)

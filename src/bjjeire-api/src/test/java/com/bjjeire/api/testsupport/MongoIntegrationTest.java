@@ -8,6 +8,11 @@ import com.bjjeire.api.common.StaffRole;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureOffImpactRegistry;
 import com.bjjeire.api.feature.FeatureSetting;
+import com.bjjeire.api.member.Member;
+import com.bjjeire.api.member.Payer;
+import com.bjjeire.api.membership.GymPayment;
+import com.bjjeire.api.membership.Membership;
+import com.bjjeire.api.membership.MembershipPlan;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.order.ShopSettings;
@@ -27,6 +32,8 @@ import com.bjjeire.api.staff.StaffLogin;
 import com.bjjeire.api.staff.StaffLoginState;
 import com.bjjeire.api.staff.StaffSession;
 import com.bjjeire.api.staff.SupportGrant;
+import com.bjjeire.api.timetable.ClassSession;
+import com.bjjeire.api.timetable.TimetableClass;
 import com.bjjeire.api.web.FeatureFlagService;
 import com.bjjeire.api.web.OrganisationEntitlements;
 import com.mongodb.client.MongoClient;
@@ -192,13 +199,20 @@ public abstract class MongoIntegrationTest {
                 StaffSession.class,
                 StaffCeremony.class,
                 SupportGrant.class,
-                FeatureSetting.class)) {
+                FeatureSetting.class,
+                Member.class,
+                Payer.class,
+                MembershipPlan.class,
+                Membership.class,
+                GymPayment.class,
+                TimetableClass.class,
+                ClassSession.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {
             mongoTemplate.getCollection(ProductPhotoStore.BUCKET + suffix).deleteMany(new org.bson.Document());
         }
-        for (String tag : List.of(ApiCache.COMPETITIONS_TAG, ApiCache.MERCH_TAG)) {
+        for (String tag : List.of(ApiCache.COMPETITIONS_TAG, ApiCache.MERCH_TAG, ApiCache.GYM_TAG)) {
             apiCache.removeByTag(tag);
         }
         // ShedLock's collection. Feature code never reads it. A lock left by one test must not skip the next sweep.

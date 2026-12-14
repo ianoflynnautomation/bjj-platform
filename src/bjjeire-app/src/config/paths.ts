@@ -70,6 +70,30 @@ export const paths = {
     label: 'Features',
     getHref: () => '/admin/features',
   },
+  /** Members, while Gym is on (spec 010 slice S2). */
+  adminMembers: {
+    path: '/admin/members',
+    label: 'Members',
+    getHref: () => '/admin/members',
+  },
+  /** One member, including a hand-recorded payment where Billing is off. */
+  adminMember: {
+    path: '/admin/members/:id',
+    label: 'Member',
+    getHref: (id: string) => `/admin/members/${encodeURIComponent(id)}`,
+  },
+  /** Membership plans. The owner's and a manager's. */
+  adminPlans: {
+    path: '/admin/plans',
+    label: 'Plans',
+    getHref: () => '/admin/plans',
+  },
+  /** Classes and sessions. The owner's and a manager's. */
+  adminTimetable: {
+    path: '/admin/timetable',
+    label: 'Timetable',
+    getHref: () => '/admin/timetable',
+  },
   /** The owner's staff logins and support access (spec 007, #9101, #9106). */
   adminStaff: {
     path: '/admin/staff',

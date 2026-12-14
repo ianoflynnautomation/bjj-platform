@@ -32,7 +32,12 @@ class StaffPermissionTest {
                 Arguments.of(StaffPermission.REFUND, new boolean[] {Y, Y, N, N}),
                 Arguments.of(StaffPermission.MONEY_FIGURES, new boolean[] {Y, Y, N, N}),
                 Arguments.of(StaffPermission.LOCATION_VIEW, new boolean[] {Y, Y, N, N}),
-                Arguments.of(StaffPermission.ORGANISATION_MANAGE, new boolean[] {Y, N, N, N}));
+                Arguments.of(StaffPermission.ORGANISATION_MANAGE, new boolean[] {Y, N, N, N}),
+                Arguments.of(StaffPermission.MEMBER_VIEW, new boolean[] {Y, Y, Y, Y}),
+                Arguments.of(StaffPermission.MEMBER_MANAGE, new boolean[] {Y, Y, N, Y}),
+                Arguments.of(StaffPermission.PAYMENT_RECORD, new boolean[] {Y, Y, N, Y}),
+                Arguments.of(StaffPermission.PLAN_MANAGE, new boolean[] {Y, Y, N, N}),
+                Arguments.of(StaffPermission.TIMETABLE_MANAGE, new boolean[] {Y, Y, N, N}));
     }
 
     private static final StaffRole[] COLUMNS = {
