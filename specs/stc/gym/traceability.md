@@ -1,13 +1,12 @@
 # Traceability: gym
 
-Requirement issues are defined in [spec.md](spec.md). Narrative SSOT until slice S2:
-[specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
-Living spec `specs/features/gym.md` starts with S2. No test or implementation exists
-yet. A row's test path stays "—" until that slice writes the failing test.
+Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for slice S2: [specs/features/gym.md](../../features/gym.md).
+Later slices stay in [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
+A row's test path stays "—" until that slice writes the failing test.
 
 | Issue | Layer | Test path | Implementation path |
 | --- | --- | --- | --- |
-| `#9210` | T2 (owner) | — (slice S2) | — (slice S2) |
+| `#9210` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/membership/MemberManualPaymentIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/member/`, `src/bjjeire-api/src/main/java/com/bjjeire/api/membership/` |
 | `#9210` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9211` | T2 (owner) | — (slice S6) | — (slice S6) |
 | `#9211` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |

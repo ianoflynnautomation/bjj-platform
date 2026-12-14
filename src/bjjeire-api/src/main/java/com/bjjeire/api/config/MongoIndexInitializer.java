@@ -5,6 +5,9 @@ import com.bjjeire.api.account.DeletedAccount;
 import com.bjjeire.api.competition.AcademyNames;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureSetting;
+import com.bjjeire.api.member.Member;
+import com.bjjeire.api.membership.GymPayment;
+import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.organisation.OrganisationLocation;
@@ -17,6 +20,7 @@ import com.bjjeire.api.staff.StaffLink;
 import com.bjjeire.api.staff.StaffLogin;
 import com.bjjeire.api.staff.StaffSession;
 import com.bjjeire.api.staff.SupportGrant;
+import com.bjjeire.api.timetable.ClassSession;
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
@@ -34,6 +38,7 @@ import org.springframework.data.mongodb.core.query.Collation;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.data.mongodb.core.schema.JsonSchemaObject;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -80,6 +85,55 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureOrderIndexes();
         ensureAccountIndexes();
         ensureRegistrationIndexes();
+        ensureGymIndexes();
+    }
+
+    private void ensureGymIndexes() {
+        ensure(
+                Member.ENTITY_NAME,
+                new Index()
+                        .on("email", Sort.Direction.ASC)
+                        .named("ux_members_email")
+                        .unique()
+                        .partial(PartialIndexFilter.of(Criteria.where("email").type(JsonSchemaObject.Type.STRING))));
+        ensure(
+                Member.ENTITY_NAME,
+                new Index()
+                        .on("identityKey", Sort.Direction.ASC)
+                        .named("ux_members_identity")
+                        .unique()
+                        .partial(PartialIndexFilter.of(
+                                Criteria.where("identityKey").type(JsonSchemaObject.Type.STRING))));
+        ensure(
+                Member.ENTITY_NAME,
+                new Index()
+                        .on("athleteId", Sort.Direction.ASC)
+                        .named("ux_members_athlete")
+                        .unique()
+                        .partial(PartialIndexFilter.of(
+                                Criteria.where("athleteId").type(JsonSchemaObject.Type.STRING))));
+        ensure(
+                Membership.ENTITY_NAME,
+                new Index().on("memberId", Sort.Direction.ASC).named("ix_memberships_member"));
+        ensure(
+                ClassSession.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("startsAt", Sort.Direction.ASC)
+                        .named("ix_class_sessions_location_starts"));
+        ensure(
+                ClassSession.ENTITY_NAME,
+                new Index()
+                        .on("classId", Sort.Direction.ASC)
+                        .on("startsAt", Sort.Direction.ASC)
+                        .named("ux_class_sessions_class_starts")
+                        .unique());
+        ensure(
+                GymPayment.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .on("status", Sort.Direction.ASC)
+                        .named("ix_payments_member_status"));
     }
 
     private void ensureFeatureSettingIndexes() {

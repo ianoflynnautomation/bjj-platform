@@ -118,28 +118,28 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T032 [US2] Create `specs/features/gym.md` (Members, plans and timetable section) with `#9210`; `specs/stc/gym/spec.md` and `traceability.md` rows
-- [ ] T033 [P] [US2] Database contracts `member.md`, `payer.md`, `membership-plan.md`, `membership.md`, `class.md`, `class-session.md` from data-model.md, quoting: member `state` "`active`, `inactive`, `deleted`"; plan `kind` "`recurring`, `fixedTerm`, `classPack`, `dropIn`, `free`"; membership states and transitions; session `booked` "counter, conditional update"; unique member email "when present"
-- [ ] T034 [P] [US2] `seeder/data-test/` members (adults, two children with a payer), plans, classes for two locations
+- [x] T032 [US2] Create `specs/features/gym.md` (Members, plans and timetable section) with `#9210`; `specs/stc/gym/spec.md` and `traceability.md` rows
+- [x] T033 [P] [US2] Database contracts `member.md`, `payer.md`, `membership-plan.md`, `membership.md`, `class.md`, `class-session.md` from data-model.md, quoting: member `state` "`active`, `inactive`, `deleted`"; plan `kind` "`recurring`, `fixedTerm`, `classPack`, `dropIn`, `free`"; membership states and transitions; session `booked` "counter, conditional update"; unique member email "when present"
+- [x] T034 [P] [US2] `seeder/data-test/` members (adults, two children with a payer), plans, classes for two locations
 
 ### Phase 2: Tests first
 
-- [ ] T035 [P] [US2] T1: membership state machine (`trial`→`active`⇄`frozen`; `active`→`pastDue`→`active`|`cancelled`; `cancelling`→`cancelled`; fixed term and class pack → `ended`); illegal transitions refused
-- [ ] T036 [P] [US2] `#9210` JUnit IT: with Billing off at the location, staff add a member on a plan, record a cash payment, and the unpaid list updates; no processor call
-- [ ] T037 [P] [US2] JUnit IT: role and location matrix for `/api/v1/member/admin`, `/membership-plan/admin`, `/membership/admin`, `/timetable/admin` against the new `StaffPermission` rows (contracts/api-changes.md table); coaches and front desk see no contact details beyond spec 007 FR-001b
-- [ ] T038 [P] [US2] JUnit IT: the session sweep generates 8 weeks of sessions once with two API processes (ShedLock); a one-off change edits the session, not the class
-- [ ] T039 [P] [US2] JUnit IT: member uniqueness (email when present, else name + date of birth); erasure blanks personal fields and keeps the id
-- [ ] T040 [P] [US2] Vitest integration: `/admin/members`, `/admin/plans`, `/admin/timetable`; manual payment form appears only where Billing is off
-- [ ] T041 [US2] `#9210` scenario listed for `bjjeire-tests` (`gym.md`)
+- [x] T035 [P] [US2] T1: membership state machine (`trial`→`active`⇄`frozen`; `active`→`pastDue`→`active`|`cancelled`; `cancelling`→`cancelled`; fixed term and class pack → `ended`); illegal transitions refused
+- [x] T036 [P] [US2] `#9210` JUnit IT: with Billing off at the location, staff add a member on a plan, record a cash payment, and the unpaid list updates; no processor call
+- [x] T037 [P] [US2] JUnit IT: role and location matrix for `/api/v1/member/admin`, `/membership-plan/admin`, `/membership/admin`, `/timetable/admin` against the new `StaffPermission` rows (contracts/api-changes.md table); coaches and front desk see no contact details beyond spec 007 FR-001b
+- [x] T038 [P] [US2] JUnit IT: the session sweep generates 8 weeks of sessions once with two API processes (ShedLock); a one-off change edits the session, not the class
+- [x] T039 [P] [US2] JUnit IT: member uniqueness (email when present, else name + date of birth); erasure blanks personal fields and keeps the id
+- [x] T040 [P] [US2] Vitest integration: `/admin/members`, `/admin/plans`, `/admin/timetable`; manual payment form appears only where Billing is off
+- [x] T041 [US2] `#9210` scenario listed for `bjjeire-tests` (`gym.md`)
 
 ### Phase 3: Implementation
 
-- [ ] T042 [US2] `common/StaffPermission`: add `MEMBER_VIEW`, `MEMBER_MANAGE`, `PAYMENT_RECORD`, `PLAN_MANAGE`, `TIMETABLE_MANAGE` with the roles in contracts/api-changes.md; map routes in `SecurityConfig`
-- [ ] T043 [US2] `member/` package: members, payers, families (`guardianIds`), waiver record, erasure listener; `x-ai-tool` markings on every operation
-- [ ] T044 [US2] `membership/` package: plans (per-location price, access windows stored for S3), memberships, freeze/change/cancel, manual payments written as ledger-compatible records (`processor = none`; S6 moves them into `billing`)
-- [ ] T045 [US2] `timetable/` package: classes, sessions, the once-only session sweep, public week view, session cancel publishing an event (booking reacts in S7)
-- [ ] T046 [US2] Indexes: sessions `(locationId, startsAt)`; members `email` unique sparse
-- [ ] T047 [US2] SPA `features/gym/`: members, plans, timetable pages; copy `config/content/gym.ts`; test ids `constants/gymDataTestIds.ts`
+- [x] T042 [US2] `common/StaffPermission`: add `MEMBER_VIEW`, `MEMBER_MANAGE`, `PAYMENT_RECORD`, `PLAN_MANAGE`, `TIMETABLE_MANAGE` with the roles in contracts/api-changes.md; map routes in `SecurityConfig`
+- [x] T043 [US2] `member/` package: members, payers, families (`guardianIds`), waiver record, erasure listener; `x-ai-tool` markings on every operation
+- [x] T044 [US2] `membership/` package: plans (per-location price, access windows stored for S3), memberships, freeze/change/cancel, manual payments written as ledger-compatible records (`processor = none`; S6 moves them into `billing`)
+- [x] T045 [US2] `timetable/` package: classes, sessions, the once-only session sweep, public week view, session cancel publishing an event (booking reacts in S7)
+- [x] T046 [US2] Indexes: sessions `(locationId, startsAt)`; members `email` unique sparse
+- [x] T047 [US2] SPA `features/gym/`: members, plans, timetable pages; copy `config/content/gym.ts`; test ids `constants/gymDataTestIds.ts`
 
 ### Phase 4: Verify
 

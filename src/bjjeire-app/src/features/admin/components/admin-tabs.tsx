@@ -25,6 +25,7 @@ const inactiveClass = 'text-fg-muted hover:bg-surface-solid hover:text-fg'
 export const AdminTabs = function AdminTabs(): JSX.Element {
   const competitions = useFeatureFlag('Competitions')
   const shop = useFeatureFlag('Merch')
+  const gym = useFeatureFlag('Gym')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -34,6 +35,27 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_OVERVIEW,
       end: true,
       shown: true,
+    },
+    {
+      to: paths.adminMembers.getHref(),
+      label: tabs.members,
+      testId: AdminTestIds.TAB_MEMBERS,
+      end: false,
+      shown: gym && mayUse(staff, 'members'),
+    },
+    {
+      to: paths.adminPlans.getHref(),
+      label: tabs.plans,
+      testId: AdminTestIds.TAB_PLANS,
+      end: false,
+      shown: gym && mayUse(staff, 'plans'),
+    },
+    {
+      to: paths.adminTimetable.getHref(),
+      label: tabs.timetable,
+      testId: AdminTestIds.TAB_TIMETABLE,
+      end: false,
+      shown: gym && mayUse(staff, 'timetable'),
     },
     {
       to: paths.adminCompetitions.getHref(),

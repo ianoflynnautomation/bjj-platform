@@ -3,12 +3,16 @@ package com.bjjeire.api.seeder;
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureSetting;
+import com.bjjeire.api.member.Member;
+import com.bjjeire.api.member.Payer;
+import com.bjjeire.api.membership.MembershipPlan;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.organisation.OrganisationLocation;
 import com.bjjeire.api.organisation.OrganisationSettings;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.staff.StaffLogin;
+import com.bjjeire.api.timetable.TimetableClass;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -107,5 +111,37 @@ public record SeederCollection(
                     entity -> ((CompetitionRegistration) entity).getId(),
                     entity -> {},
                     true,
-                    false));
+                    false),
+            new SeederCollection(
+                    Member.ENTITY_NAME,
+                    "members",
+                    Member.class,
+                    entity -> ((Member) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    Payer.ENTITY_NAME,
+                    "payers",
+                    Payer.class,
+                    entity -> ((Payer) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    MembershipPlan.ENTITY_NAME,
+                    "membership-plans",
+                    MembershipPlan.class,
+                    entity -> ((MembershipPlan) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    TimetableClass.ENTITY_NAME,
+                    "classes",
+                    TimetableClass.class,
+                    entity -> ((TimetableClass) entity).getId(),
+                    entity -> {},
+                    true,
+                    true));
 }

@@ -18,6 +18,9 @@ export const admin = {
     staff: 'Staff',
     payments: 'Payments',
     features: 'Features',
+    members: 'Members',
+    plans: 'Plans',
+    timetable: 'Timetable',
   },
   overview: {
     heading: 'What needs doing',

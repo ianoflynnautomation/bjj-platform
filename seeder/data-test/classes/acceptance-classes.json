@@ -1,0 +1,28 @@
+[
+  {
+    "id": "c10000000000000000000021",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+    "name": "Sunday Gi",
+    "discipline": "gi",
+    "coachIds": [],
+    "weekday": 7,
+    "startsAt": "19:00",
+    "durationMinutes": 90,
+    "booking": "optional",
+    "active": true,
+    "version": 0
+  },
+  {
+    "id": "c10000000000000000000022",
+    "locationId": "cccccccccccccccccccccccc",
+    "name": "Monday Kids",
+    "discipline": "kids",
+    "coachIds": [],
+    "weekday": 1,
+    "startsAt": "18:00",
+    "durationMinutes": 60,
+    "booking": "optional",
+    "active": true,
+    "version": 0
+  }
+]

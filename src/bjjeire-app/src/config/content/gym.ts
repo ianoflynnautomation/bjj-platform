@@ -1,0 +1,63 @@
+// Members, plans and the timetable (spec 010 slice S2).
+export const gym = {
+  members: {
+    documentTitle: 'Members | {orgName}',
+    signInMessage: 'Sign in with your staff passkey to manage members.',
+    heading: 'Members',
+    intro:
+      'People who train here. Unpaid shows who still has a hand-recorded payment to make.',
+    empty: 'No members yet.',
+    loadFailed: 'Members could not be loaded.',
+    unpaid: 'Unpaid',
+    all: 'All members',
+    listLabel: 'Members',
+  },
+  member: {
+    documentTitle: 'Member | {orgName}',
+    signInMessage: 'Sign in with your staff passkey to manage this member.',
+    back: 'All members',
+    loadFailed: 'This member could not be loaded.',
+    stateLabel: 'State',
+    payment: {
+      heading: 'Record a payment',
+      intro:
+        'Billing is off here, so record the money by hand. No card is taken.',
+      amount: 'Amount',
+      amountHint: 'Minor units, such as cents.',
+      date: 'Date paid',
+      method: 'Method',
+      methodPlaceholder: 'Choose a method',
+      methods: {
+        cash: 'Cash',
+        bankTransfer: 'Bank transfer',
+        other: 'Other',
+      },
+      submit: 'Record payment',
+      recording: 'Recording payment...',
+      recorded: 'Payment recorded.',
+      invalid: 'Enter an amount, a date and a method.',
+      failed: 'The payment could not be recorded.',
+    },
+  },
+  plans: {
+    documentTitle: 'Plans | {orgName}',
+    signInMessage: 'Sign in with your staff passkey to manage plans.',
+    heading: 'Plans',
+    intro: 'Membership plans and the price at each location.',
+    empty: 'No plans yet.',
+    loadFailed: 'Plans could not be loaded.',
+    listLabel: 'Plans',
+  },
+  timetable: {
+    documentTitle: 'Timetable | {orgName}',
+    signInMessage: 'Sign in with your staff passkey to manage the timetable.',
+    heading: 'Timetable',
+    intro: 'Classes and the sessions in the coming weeks.',
+    empty: 'No classes yet.',
+    loadFailed: 'The timetable could not be loaded.',
+    classesLabel: 'Classes',
+    sessionsHeading: 'Sessions',
+    sessionsEmpty: 'No sessions in the coming weeks.',
+    sessionsLabel: 'Sessions',
+  },
+} as const

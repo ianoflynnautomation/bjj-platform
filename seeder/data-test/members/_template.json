@@ -1,0 +1,15 @@
+[
+  {
+    "id": "000000000000000000000000",
+    "name": "Example Member",
+    "email": "member@example.test",
+    "phone": "+353860000000",
+    "dateOfBirth": "1990-01-01",
+    "homeLocationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+    "guardianIds": [],
+    "insightsOptOut": false,
+    "state": "active",
+    "createdAt": "2026-01-15T12:00:00Z",
+    "version": 0
+  }
+]

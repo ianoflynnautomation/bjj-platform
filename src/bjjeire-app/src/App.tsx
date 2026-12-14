@@ -6,6 +6,10 @@ import { PageSuspenseFallback } from '@/components/layout/page-suspense-fallback
 import { legacyRedirects, paths } from '@/config/paths'
 import {
   AdminFeaturesPage,
+  AdminMemberPage,
+  AdminMembersPage,
+  AdminPlansPage,
+  AdminTimetablePage,
   DirectoryClosedPage,
   UnavailablePage,
   features,
@@ -55,6 +59,13 @@ export function AppRoutes(): ReactElement {
       />
       <Route path={paths.unavailable.path} element={<UnavailablePage />} />
       <Route path={paths.adminFeatures.path} element={<AdminFeaturesPage />} />
+      <Route path={paths.adminMembers.path} element={<AdminMembersPage />} />
+      <Route path={paths.adminMember.path} element={<AdminMemberPage />} />
+      <Route path={paths.adminPlans.path} element={<AdminPlansPage />} />
+      <Route
+        path={paths.adminTimetable.path}
+        element={<AdminTimetablePage />}
+      />
       <Route path="*" element={<Navigate to={defaultPath} replace />} />
     </Routes>
   )

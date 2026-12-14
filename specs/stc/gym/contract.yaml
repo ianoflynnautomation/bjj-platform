@@ -1,10 +1,144 @@
-# Served surface of the gym overlay. Slice S0 records the decisions only.
-# Each later slice adds the routes it actually serves. Do not describe a route
-# here before it exists (ADR-0002, specs/stc/README.md).
+# Served surface of the gym overlay. Slice S2 serves members, plans and the timetable.
+# Later slices add their routes when they exist (ADR-0002).
 feature: gym
-status: planned
-routes: []
-spa_routes: []
-pagination: {}
-filters: {}
-invariants: []
+status: S2
+routes:
+  - method: POST
+    path: /api/v1/member/admin
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+  - method: GET
+    path: /api/v1/member/admin
+    auth: staff MEMBER_VIEW
+    flag: Gym
+    query: [unpaid, page, pageSize]
+  - method: GET
+    path: /api/v1/member/admin/{id}
+    auth: staff MEMBER_VIEW
+    flag: Gym
+  - method: PUT
+    path: /api/v1/member/admin/{id}
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+  - method: POST
+    path: /api/v1/member/admin/{id}/erase
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+  - method: POST
+    path: /api/v1/member/admin/{id}/payment
+    auth: staff PAYMENT_RECORD
+    flag: Gym
+  - method: POST
+    path: /api/v1/member/admin/payer
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+  - method: GET
+    path: /api/v1/member/admin/payer
+    auth: staff MEMBER_VIEW
+    flag: Gym
+  - method: GET
+    path: /api/v1/membership-plan
+    auth: public
+    flag: Gym
+    query: [locationId, page, pageSize]
+  - method: POST
+    path: /api/v1/membership-plan/admin
+    auth: staff PLAN_MANAGE
+    flag: Gym
+  - method: GET
+    path: /api/v1/membership-plan/admin
+    auth: staff PLAN_MANAGE
+    flag: Gym
+  - method: GET
+    path: /api/v1/membership-plan/admin/{id}
+    auth: staff PLAN_MANAGE
+    flag: Gym
+  - method: PUT
+    path: /api/v1/membership-plan/admin/{id}
+    auth: staff PLAN_MANAGE
+    flag: Gym
+  - method: POST
+    path: /api/v1/membership/admin
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+  - method: GET
+    path: /api/v1/membership/admin
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+    query: [memberId, page, pageSize]
+  - method: POST
+    path: /api/v1/membership/admin/{id}/freeze
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+  - method: POST
+    path: /api/v1/membership/admin/{id}/thaw
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+  - method: POST
+    path: /api/v1/membership/admin/{id}/change
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+  - method: POST
+    path: /api/v1/membership/admin/{id}/cancel
+    auth: staff MEMBER_MANAGE
+    flag: Gym
+  - method: GET
+    path: /api/v1/timetable
+    auth: public
+    flag: Gym
+    query: [locationId, from]
+  - method: POST
+    path: /api/v1/timetable/admin/class
+    auth: staff TIMETABLE_MANAGE
+    flag: Gym
+  - method: GET
+    path: /api/v1/timetable/admin/class
+    auth: staff TIMETABLE_MANAGE
+    flag: Gym
+  - method: PUT
+    path: /api/v1/timetable/admin/class/{id}
+    auth: staff TIMETABLE_MANAGE
+    flag: Gym
+  - method: GET
+    path: /api/v1/timetable/admin/session
+    auth: staff TIMETABLE_MANAGE
+    flag: Gym
+    query: [locationId, from]
+  - method: PUT
+    path: /api/v1/timetable/admin/session/{id}
+    auth: staff TIMETABLE_MANAGE
+    flag: Gym
+  - method: POST
+    path: /api/v1/timetable/admin/session/{id}/cancel
+    auth: staff TIMETABLE_MANAGE
+    flag: Gym
+  - method: GET
+    path: /api/v1/me/membership
+    auth: account
+    flag: Gym
+  - method: GET
+    path: /api/v1/me/family
+    auth: account
+    flag: Gym
+spa_routes:
+  - path: /admin/members
+    flag: Gym
+  - path: /admin/members/:id
+    flag: Gym
+  - path: /admin/plans
+    flag: Gym
+  - path: /admin/timetable
+    flag: Gym
+pagination:
+  page: 1-based
+  pageSize: 1-100, otherwise 20
+filters:
+  memberUnpaid: unpaid=true
+invariants:
+  - A hand payment is refused while Billing is on at the join location.
+  - Member email is unique when present.
+  - Adding a member with a plan that does not open stores nothing.
+  - A trial moves to active on a read once endsOn has arrived. Cancelling a trial that has not ended goes straight to cancelled.
+  - A payer response omits email unless the role may see contact details. The list includes only payers linked to a member the caller can reach.
+  - GET /api/v1/timetable/admin/session requires locationId and returns a list.
+  - Session booked is a counter updated only while it still matches and the session is not full.

@@ -22,6 +22,8 @@ public class ApiCache {
     public static final String COMPETITIONS_TAG = "competitions";
     /** BJJ Éire merch: the public catalogue. Every product write and stock change clears it (SC-006). */
     public static final String MERCH_TAG = "merch";
+    /** Public plans and the public week of classes. */
+    public static final String GYM_TAG = "gym";
 
     private static final Duration EXPIRATION = Duration.ofMinutes(5);
     /**
@@ -42,7 +44,8 @@ public class ApiCache {
     public ApiCache(MeterRegistry meterRegistry) {
         regions = Map.of(
                 COMPETITIONS_TAG, region(COMPETITIONS_TAG, meterRegistry),
-                MERCH_TAG, region(MERCH_TAG, MERCH_EXPIRATION, meterRegistry));
+                MERCH_TAG, region(MERCH_TAG, MERCH_EXPIRATION, meterRegistry),
+                GYM_TAG, region(GYM_TAG, meterRegistry));
     }
 
     @SuppressWarnings("unchecked")

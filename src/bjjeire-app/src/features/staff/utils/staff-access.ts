@@ -24,6 +24,13 @@ const AREAS = {
   staff: ['OWNER'],
   // Which Gym and Insights features are on (spec 010, #9205). Owners only.
   features: ['OWNER'],
+  // Members, while Gym is on. Every staff role can see them (spec 010 slice S2).
+  members: ['OWNER', 'MANAGER', 'COACH', 'FRONT_DESK'],
+  // Plans and the timetable are the owner's and a manager's.
+  plans: ['OWNER', 'MANAGER'],
+  timetable: ['OWNER', 'MANAGER'],
+  // A hand payment, where Billing is off. A coach does not record one.
+  paymentRecord: ['OWNER', 'MANAGER', 'FRONT_DESK'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type StaffArea = keyof typeof AREAS

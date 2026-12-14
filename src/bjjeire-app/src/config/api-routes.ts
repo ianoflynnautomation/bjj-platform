@@ -22,6 +22,12 @@ export const API_RESOURCE_ROUTES = {
   staffAdmin: '/staff/admin',
   staffAdminLogins: '/staff/admin/login',
   staffAdminSupportGrants: '/staff/admin/support-grant',
+  memberAdmin: '/member/admin',
+  membershipPlanAdmin: '/membership-plan/admin',
+  membershipAdmin: '/membership/admin',
+  timetableAdmin: '/timetable/admin',
+  meMembership: '/me/membership',
+  meFamily: '/me/family',
 } as const
 
 export const API_ROUTES = {
@@ -44,4 +50,10 @@ export const API_ROUTES = {
   staffMe: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffMe}`,
   staffAdminLogins: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffAdminLogins}`,
   staffAdminSupportGrants: `${API_BASE_PATH}${API_RESOURCE_ROUTES.staffAdminSupportGrants}`,
+  memberAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.memberAdmin}`,
+  membershipPlanAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.membershipPlanAdmin}`,
+  membershipAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.membershipAdmin}`,
+  timetableAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.timetableAdmin}`,
+  meMembership: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meMembership}`,
+  meFamily: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meFamily}`,
 } as const

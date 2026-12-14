@@ -116,5 +116,12 @@ public final class ProblemTypes {
     /** A write to a feature whose entitlement has been withdrawn and whose data is still readable. */
     public static final URI FEATURE_READ_ONLY = URI.create("urn:bjjeire:feature-read-only");
 
+    /** A member with this email, or this name and date of birth, is already stored. */
+    public static final URI MEMBER_EXISTS = URI.create("urn:bjjeire:member-exists");
+    /** A membership move the state machine refuses. */
+    public static final URI MEMBERSHIP_TRANSITION = URI.create("urn:bjjeire:membership-transition");
+    /** A hand payment while Billing is on at the join location. */
+    public static final URI BILLING_ON = URI.create("urn:bjjeire:billing-on");
+
     private ProblemTypes() {}
 }

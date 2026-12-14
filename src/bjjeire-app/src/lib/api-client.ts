@@ -10,8 +10,10 @@ import { logger } from '@/lib/logger'
  * `/competition/admin…`, `/competition/{id}/registration`,
  * the shop's `/product/admin…` and `/order/admin…` (ADR-0016), the
  * account tools' `/account/admin…` (#7030), `/organisation/admin…`, and the
- * staff routes `/staff/me…` and `/staff/admin…` (spec 007 slice 5), and the
- * owner's feature switches `/feature/admin…` (spec 010).
+ * staff routes `/staff/me…` and `/staff/admin…` (spec 007 slice 5), the
+ * owner's feature switches `/feature/admin…` (spec 010), and the gym admin
+ * reads `/member/admin…`, `/membership-plan/admin…`, `/membership/admin…`
+ * and `/timetable/admin…` (spec 010 slice S2).
  */
 function isAdminRead(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`
@@ -25,6 +27,10 @@ function isAdminRead(url: string | undefined): boolean {
     staffMe,
     staffAdmin,
     featureAdmin,
+    memberAdmin,
+    membershipPlanAdmin,
+    membershipAdmin,
+    timetableAdmin,
   } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
@@ -36,6 +42,10 @@ function isAdminRead(url: string | undefined): boolean {
       staffMe,
       staffAdmin,
       featureAdmin,
+      memberAdmin,
+      membershipPlanAdmin,
+      membershipAdmin,
+      timetableAdmin,
     ].some(admin => route === admin || route.startsWith(`${admin}/`)) ||
     (route.startsWith(`${competitions}/`) &&
       /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))
@@ -59,12 +69,13 @@ function isAccountAdminRoute(route: string): boolean {
  */
 function isAccountRoute(url: string | undefined): boolean {
   const path = `/${(url ?? '').replace(/^\/+/u, '')}`.split('?')[0]
-  const { account, registration, competitions } = API_RESOURCE_ROUTES
+  const { account, registration, competitions, meMembership, meFamily } =
+    API_RESOURCE_ROUTES
   if (isAccountAdminRoute(path)) {
     return false
   }
   return (
-    [account, registration].some(
+    [account, registration, meMembership, meFamily].some(
       prefix => path === prefix || path.startsWith(`${prefix}/`)
     ) ||
     (path.startsWith(`${competitions}/`) && path.endsWith('/eligible-division'))
