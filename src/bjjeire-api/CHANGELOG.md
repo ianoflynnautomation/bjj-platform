@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.9.0...api-v2.10.0) (2026-12-14)
+
+
+### Features
+
+* add gym members plans and timetables ([#371](https://github.com/ianoflynnautomation/bjj-platform/issues/371)) ([aaa238f](https://github.com/ianoflynnautomation/bjj-platform/commit/aaa238febeb519f73b420ae94fa99329f92ad113))
+
 ## [2.9.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.8.0...api-v2.9.0) (2026-12-13)
 
 
