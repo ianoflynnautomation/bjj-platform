@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.10.0...api-v2.11.0) (2026-12-15)
+
+
+### Features
+
+* add gym mgmt insights slice 3 ([#376](https://github.com/ianoflynnautomation/bjj-platform/issues/376)) ([98c86f5](https://github.com/ianoflynnautomation/bjj-platform/commit/98c86f5226b5169892d86cf5743b0ab03b5f2b6a))
+
 ## [2.10.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.9.0...api-v2.10.0) (2026-12-14)
 
 
