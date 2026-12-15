@@ -1,7 +1,7 @@
-# Served surface of the gym overlay. Slice S2 serves members, plans and the timetable.
+# Served surface of the gym overlay. Slices S2 and S3 serve members, plans, the timetable, check-in and access.
 # Later slices add their routes when they exist (ADR-0002).
 feature: gym
-status: S2
+status: S3
 routes:
   - method: POST
     path: /api/v1/member/admin
@@ -120,6 +120,56 @@ routes:
     path: /api/v1/me/family
     auth: account
     flag: Gym
+  - method: POST
+    path: /api/v1/attendance/kiosk/pair
+    auth: staff OWNER or MANAGER
+    flag: Attendance
+  - method: GET
+    path: /api/v1/attendance/kiosk/today
+    auth: kiosk CHECK_IN_KIOSK
+    flag: Attendance
+  - method: POST
+    path: /api/v1/attendance/kiosk/check-in
+    auth: kiosk CHECK_IN_KIOSK
+    flag: Attendance
+  - method: POST
+    path: /api/v1/attendance/kiosk/sync
+    auth: kiosk CHECK_IN_KIOSK
+    flag: Attendance
+  - method: GET
+    path: /api/v1/attendance/admin
+    auth: staff ATTENDANCE_RECORD
+    flag: Attendance
+    query: [page, pageSize]
+  - method: POST
+    path: /api/v1/attendance/admin/roll-call
+    auth: staff ATTENDANCE_RECORD
+    flag: Attendance
+  - method: POST
+    path: /api/v1/attendance/admin/{id}/override
+    auth: staff ATTENDANCE_RECORD
+    flag: Attendance
+  - method: POST
+    path: /api/v1/attendance/admin/point/{id}/revoke
+    auth: staff OWNER or MANAGER
+    flag: Attendance
+  - method: POST
+    path: /api/v1/me/check-in
+    auth: account
+    flag: Attendance
+  - method: GET
+    path: /api/v1/access/admin/log
+    auth: staff OWNER or MANAGER
+    flag: FacilityAccess
+    query: [page, pageSize]
+  - method: GET
+    path: /api/v1/access/admin/settings
+    auth: staff OWNER or MANAGER
+    flag: FacilityAccess
+  - method: PUT
+    path: /api/v1/access/admin/settings
+    auth: staff OWNER
+    flag: FacilityAccess
 spa_routes:
   - path: /admin/members
     flag: Gym
@@ -129,6 +179,12 @@ spa_routes:
     flag: Gym
   - path: /admin/timetable
     flag: Gym
+  - path: /admin/attendance
+    flag: Attendance
+  - path: /admin/access-log
+    flag: FacilityAccess
+  - path: /kiosk
+    flag: Attendance
 pagination:
   page: 1-based
   pageSize: 1-100, otherwise 20
@@ -142,3 +198,8 @@ invariants:
   - A payer response omits email unless the role may see contact details. The list includes only payers linked to a member the caller can reach.
   - GET /api/v1/timetable/admin/session requires locationId and returns a list.
   - Session booked is a counter updated only while it still matches and the session is not full.
+  - One attendance per member and session. The same opId again writes nothing.
+  - A check-in answers 200 with outcome allowed, refused or overridden. A missing override reason is 400. A check-in time more than a day ago, or more than 30 seconds ahead, is 400 field At.
+  - The kiosk token can call only /api/v1/attendance/kiosk except pair. A revoked token is 401. Pair is 201 and returns the token once.
+  - Access events are written only while FacilityAccess is on at the location. Switching it off does not delete them.
+  - A non-class entry writes attendance only when countEntriesAsAttendance is true. The default is false.

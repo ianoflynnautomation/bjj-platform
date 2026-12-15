@@ -1,0 +1,11 @@
+[
+  {
+    "id": "000000000000000000000000",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+    "kind": "kiosk",
+    "name": "Example tablet",
+    "deviceTokenHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "tokenId": "example-token-id",
+    "pairedBy": "5eed00000000000000000001"
+  }
+]

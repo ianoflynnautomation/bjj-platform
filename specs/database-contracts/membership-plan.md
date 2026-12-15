@@ -1,6 +1,6 @@
 # Database contract: membershipPlans
 
-A plan a member can join (spec 010 slice S2, `#9210`). The price is stored per location. Access windows are stored for check-in and are not evaluated in this slice.
+A plan a member can join (spec 010 slice S2, `#9210`). The price is stored per location. Access windows are evaluated at check-in, in the location's time zone (spec 010 slice S3, `#9260`, `#9261`).
 
 **Collection**: `membershipPlans`
 **Java**: `com.bjjeire.api.membership.MembershipPlan`
@@ -22,8 +22,8 @@ A plan a member can join (spec 010 slice S2, `#9210`). The price is stored per l
 | `classCount` | `classCount` | int \| absent | Class pack size |
 | `signUpFee` | `signUpFee` | int \| absent | Minor units |
 | `trialDays` | `trialDays` | int | 0 when there is no trial |
-| `accessWindows` | `accessWindows` | object[] | `{locationId, weekday, from, to}` stored for a later slice |
-| `anyOpenHours` | `anyOpenHours` | boolean | |
+| `accessWindows` | `accessWindows` | object[] | `{locationId, weekday, from, to}`. Weekday is ISO: 1 Monday through 7 Sunday. `from` is included and `to` is excluded. No overnight window |
+| `anyOpenHours` | `anyOpenHours` | boolean | True means any hour at the plan's locations. Empty windows with this false also mean no hour restriction |
 | `cancellation` | `cancellation` | object | `{noticeDays}` |
 | `freeze` | `freeze` | object | `{allowed, maxWeeks}` |
 | `active` | `active` | boolean | An inactive plan is not offered |

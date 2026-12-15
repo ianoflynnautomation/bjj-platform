@@ -17,6 +17,9 @@ public final class ApiRoutes {
     public static final String TIMETABLE = "/api/v1/timetable";
     public static final String ME_MEMBERSHIP = "/api/v1/me/membership";
     public static final String ME_FAMILY = "/api/v1/me/family";
+    /** An athlete checking in. Governed by Attendance, not by the membership routes. */
+    public static final String ME_CHECK_IN = "/api/v1/me/check-in";
+
     public static final String ATTENDANCE = "/api/v1/attendance";
     public static final String ACCESS = "/api/v1/access";
     public static final String BELT = "/api/v1/belt";
@@ -38,7 +41,7 @@ public final class ApiRoutes {
 
     public static final List<String> GYM_PREFIXES =
             List.of(MEMBER, MEMBERSHIP_PLAN, MEMBERSHIP, TIMETABLE, ME_MEMBERSHIP, ME_FAMILY);
-    public static final List<String> ATTENDANCE_PREFIXES = List.of(ATTENDANCE);
+    public static final List<String> ATTENDANCE_PREFIXES = List.of(ATTENDANCE, ME_CHECK_IN);
     public static final List<String> ACCESS_PREFIXES = List.of(ACCESS);
     public static final List<String> BELT_PREFIXES = List.of(BELT, ME_PROGRESS);
     public static final List<String> BILLING_PREFIXES = List.of(JOIN, BILLING, ME_BILLING);

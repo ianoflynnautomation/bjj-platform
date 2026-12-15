@@ -42,7 +42,9 @@ public enum StaffPermission {
     /** Add and edit plans. */
     PLAN_MANAGE(StaffRole.OWNER, StaffRole.MANAGER),
     /** Add and edit classes and sessions. */
-    TIMETABLE_MANAGE(StaffRole.OWNER, StaffRole.MANAGER);
+    TIMETABLE_MANAGE(StaffRole.OWNER, StaffRole.MANAGER),
+    /** Check a member in, take the roll, and override a refusal. */
+    ATTENDANCE_RECORD(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH, StaffRole.FRONT_DESK);
 
     private final Set<StaffRole> roles;
 

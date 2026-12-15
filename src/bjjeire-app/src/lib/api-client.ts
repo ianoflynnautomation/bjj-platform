@@ -13,11 +13,11 @@ import { logger } from '@/lib/logger'
  * staff routes `/staff/me…` and `/staff/admin…` (spec 007 slice 5), the
  * owner's feature switches `/feature/admin…` (spec 010), and the gym admin
  * reads `/member/admin…`, `/membership-plan/admin…`, `/membership/admin…`
- * and `/timetable/admin…` (spec 010 slice S2).
+ * and `/timetable/admin…` (spec 010 slice S2), plus `/attendance/admin…`
+ * and `/access/admin…` (spec 010 slice S3).
  */
 function isAdminRead(url: string | undefined): boolean {
-  const path = `/${(url ?? '').replace(/^\/+/u, '')}`
-  const route = path.split('?')[0]
+  const route = routeOf(url)
   const {
     competitions,
     competitionsAdmin,
@@ -31,6 +31,8 @@ function isAdminRead(url: string | undefined): boolean {
     membershipPlanAdmin,
     membershipAdmin,
     timetableAdmin,
+    attendanceAdmin,
+    accessAdmin,
   } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
@@ -46,6 +48,8 @@ function isAdminRead(url: string | undefined): boolean {
       membershipPlanAdmin,
       membershipAdmin,
       timetableAdmin,
+      attendanceAdmin,
+      accessAdmin,
     ].some(admin => route === admin || route.startsWith(`${admin}/`)) ||
     (route.startsWith(`${competitions}/`) &&
       /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))
@@ -67,8 +71,21 @@ function isAccountAdminRoute(route: string): boolean {
  * never sent on them. The account token is sent nowhere else, except on a
  * checkout made while signed in.
  */
+function routeOf(url: string | undefined): string {
+  return `/${(url ?? '').replace(/^\/+/u, '')}`.split('?')[0]
+}
+
+/** The paired tablet. Pairing itself uses the staff token. */
+function isKioskDeviceRoute(url: string | undefined): boolean {
+  const path = routeOf(url)
+  const kiosk = API_RESOURCE_ROUTES.attendanceKiosk
+  return (
+    path !== `${kiosk}/pair` && (path === kiosk || path.startsWith(`${kiosk}/`))
+  )
+}
+
 function isAccountRoute(url: string | undefined): boolean {
-  const path = `/${(url ?? '').replace(/^\/+/u, '')}`.split('?')[0]
+  const path = routeOf(url)
   const { account, registration, competitions, meMembership, meFamily } =
     API_RESOURCE_ROUTES
   if (isAccountAdminRoute(path)) {
@@ -88,8 +105,7 @@ function isAccountRoute(url: string | undefined): boolean {
  * It never loads the organiser sign-in.
  */
 function isCheckoutWrite(url: string | undefined): boolean {
-  const path = `/${(url ?? '').replace(/^\/+/u, '')}`.split('?')[0]
-  return path === API_RESOURCE_ROUTES.orders
+  return routeOf(url) === API_RESOURCE_ROUTES.orders
 }
 
 /**
@@ -129,6 +145,18 @@ class ApiService {
       config.baseURL = `${env.API_URL}${API_BASE_PATH}`
       const method = (config.method ?? 'get').toLowerCase()
 
+      if (isKioskDeviceRoute(config.url)) {
+        const { getKioskToken } = await import('@/lib/kiosk-device')
+        const token = await getKioskToken()
+        if (token === null) {
+          logger.error('No paired tablet; blocking the check-in request:', {
+            url: config.url,
+          })
+          throw new Error('No paired tablet')
+        }
+        config.headers.set('Authorization', `Bearer ${token}`)
+        return config
+      }
       if (isAccountRoute(config.url)) {
         const { getAccountToken } = await import('@/lib/account-auth')
         const token = await getAccountToken()

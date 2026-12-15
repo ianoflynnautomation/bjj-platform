@@ -1,0 +1,11 @@
+[
+  {
+    "id": "c10000000000000000000031",
+    "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+    "kind": "kiosk",
+    "name": "Front desk",
+    "deviceTokenHash": "b9bcad51fb180be06fb3db5cc222ffb404da2e66b95f3da242eb8159ff5d2a75",
+    "tokenId": "seed-kiosk-token-id",
+    "pairedBy": "5eed00000000000000000001"
+  }
+]

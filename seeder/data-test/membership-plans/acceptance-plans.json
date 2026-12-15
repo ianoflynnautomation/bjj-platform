@@ -31,5 +31,29 @@
     "freeze": { "allowed": false, "maxWeeks": 0 },
     "active": true,
     "version": 0
+  },
+  {
+    "id": "c10000000000000000000013",
+    "name": "Open mat",
+    "kind": "recurring",
+    "locationIds": ["bbbbbbbbbbbbbbbbbbbbbbbb"],
+    "prices": [
+      { "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb", "amount": 4900, "currency": "EUR" }
+    ],
+    "period": "month",
+    "trialDays": 0,
+    "accessWindows": [
+      {
+        "locationId": "bbbbbbbbbbbbbbbbbbbbbbbb",
+        "weekday": 7,
+        "from": "10:00",
+        "to": "12:00"
+      }
+    ],
+    "anyOpenHours": false,
+    "cancellation": { "noticeDays": 0 },
+    "freeze": { "allowed": true, "maxWeeks": 4 },
+    "active": true,
+    "version": 0
   }
 ]

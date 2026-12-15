@@ -46,16 +46,19 @@ A child is any member under 18 on today's date. Erasure blanks personal fields, 
 ## Attendance and access (S3)
 
 ### `attendance`
-`memberId` · `sessionId` (optional for an entry outside a class) · `locationId` · `at` · `method` (`kiosk`, `code`, `app`, `rollCall`, `frontDesk`) · `opId` (unique) · `override` {by, reason}. Unique on (`memberId`, `sessionId`) when `sessionId` is present.
+`memberId` · `sessionId` (optional for an entry outside a class) · `locationId` · `at` · `sessionDate` (the local date of `at`) · `method` (`kiosk`, `code`, `app`, `rollCall`, `frontDesk`) · `opId` (unique) · `override` {by, reason}. Unique on (`memberId`, `sessionId`) when `sessionId` is present.
 
 ### `checkInPoints`
-`locationId` · `kind` (`kiosk`) · `name` · `deviceTokenHash` · `pairedBy` · `revokedAt`.
+`locationId` · `kind` (`kiosk`) · `name` · `deviceTokenHash` · `tokenId` (unique; the token's id) · `pairedBy` · `revokedAt`. The raw token is not stored.
 
 ### `accessEvents`
-`memberId` (optional, for an unknown code) · `checkInPointId` · `locationId` · `at` · `outcome` (`allowed`, `refused`, `overridden`) · `reason` (`notCovered`, `outsideHours`, `pastDue`, `frozen`, `cancelled`, `unknownCode`) · `opId`.
+`memberId` (optional, for an unknown code) · `checkInPointId` · `locationId` · `sessionId` (optional) · `at` · `outcome` (`allowed`, `refused`, `overridden`) · `reason` (`notCovered`, `outsideHours`, `pastDue`, `frozen`, `cancelled`, `unknownCode`) · `opId` (unique).
 
 ### `memberCodes`
-`memberId` · `staticCodeHash` · `revokedAt`. The rotating app code is computed, not stored (research R6).
+`memberId` · `staticCodeHash` · `generation` · `revokedAt`. The rotating app code is computed, not stored (research R6).
+
+### `accessSettings`
+One document, id `access`. `countEntriesAsAttendance` (default false) · `pastDueRefuses` (default true) · `pastDueRefuseAfterDays` (default 7) · `version`. Absent means those defaults.
 
 ## Belt tracking (S4)
 

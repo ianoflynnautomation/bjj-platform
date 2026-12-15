@@ -1,7 +1,11 @@
 package com.bjjeire.api.config;
 
+import com.bjjeire.api.access.AccessEvent;
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.account.DeletedAccount;
+import com.bjjeire.api.attendance.Attendance;
+import com.bjjeire.api.attendance.CheckInPoint;
+import com.bjjeire.api.attendance.MemberCode;
 import com.bjjeire.api.competition.AcademyNames;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureSetting;
@@ -86,6 +90,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureAccountIndexes();
         ensureRegistrationIndexes();
         ensureGymIndexes();
+        ensureAttendanceIndexes();
     }
 
     private void ensureGymIndexes() {
@@ -134,6 +139,66 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .on("memberId", Sort.Direction.ASC)
                         .on("status", Sort.Direction.ASC)
                         .named("ix_payments_member_status"));
+    }
+
+    private void ensureAttendanceIndexes() {
+        ensure(
+                Attendance.ENTITY_NAME,
+                new Index()
+                        .on("opId", Sort.Direction.ASC)
+                        .named("ux_attendance_op")
+                        .unique());
+        ensure(
+                Attendance.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .on("sessionId", Sort.Direction.ASC)
+                        .named("ux_attendance_member_session")
+                        .unique()
+                        .partial(PartialIndexFilter.of(
+                                Criteria.where("sessionId").type(JsonSchemaObject.Type.STRING))));
+        ensure(
+                Attendance.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("sessionDate", Sort.Direction.ASC)
+                        .named("ix_attendance_location_date"));
+        ensure(
+                Attendance.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .on("sessionDate", Sort.Direction.ASC)
+                        .named("ix_attendance_member_date"));
+        ensure(
+                AccessEvent.ENTITY_NAME,
+                new Index()
+                        .on("opId", Sort.Direction.ASC)
+                        .named("ux_access_events_op")
+                        .unique());
+        ensure(
+                AccessEvent.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("at", Sort.Direction.DESC)
+                        .named("ix_access_events_location_at"));
+        ensure(
+                CheckInPoint.ENTITY_NAME,
+                new Index()
+                        .on("tokenId", Sort.Direction.ASC)
+                        .named("ux_check_in_points_token")
+                        .unique());
+        ensure(
+                MemberCode.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .named("ux_member_codes_member")
+                        .unique());
+        ensure(
+                MemberCode.ENTITY_NAME,
+                new Index()
+                        .on("staticCodeHash", Sort.Direction.ASC)
+                        .named("ux_member_codes_hash")
+                        .unique());
     }
 
     private void ensureFeatureSettingIndexes() {

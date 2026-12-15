@@ -21,6 +21,8 @@ export const admin = {
     members: 'Members',
     plans: 'Plans',
     timetable: 'Timetable',
+    attendance: 'Attendance',
+    accessLog: 'Access log',
   },
   overview: {
     heading: 'What needs doing',
