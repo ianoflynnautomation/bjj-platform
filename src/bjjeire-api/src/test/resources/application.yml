@@ -88,6 +88,12 @@ bjj-platform:
   # A test-only key (MongoIntegrationTest signs staff tokens with it through StaffTokens). Never used anywhere else.
   staff:
     signing-key: '{"kty":"EC","d":"Q5Kse31rqNLyN7_R9rCRybHB1vqZ3nOHMiyPoBwZQZo","crv":"P-256","kid":"test-staff-key","x":"bMXSV1JysJCLePXeqff7ry3uIhr5k_zgJHz5pOZFpqQ","y":"6BTxwYhpt2k5tUoZ-2bPv-ZQYm09byxQRTPkdzKMgU4"}'
+  # A test-only kiosk key, distinct from the staff key. Never used anywhere else.
+  kiosk:
+    signing-key: '{"kty":"EC","crv":"P-256","kid":"test-kiosk-key","d":"SSv4w6uvUQ3hCHr3IZZCTAOdsodqBKBrwCPm41mcHDo","x":"vv8fbuzsBslV1OlBAwylhmTehfvtsuZWup6TqL_k2JE","y":"mZZ2fcG_ywTwyOTshymZ_On7-FNTMln-kn63hjV6XuE"}'
+  # 32 bytes: test-attendance-code-key-32bytes
+  attendance:
+    code-key: dGVzdC1hdHRlbmRhbmNlLWNvZGUta2V5LTMyYnl0ZXM=
   bootstrap:
     # StaffManagementIT (#9132) invites this email when it empties the staff logins.
     owner-email: organiser@example.test

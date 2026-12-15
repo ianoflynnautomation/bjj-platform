@@ -26,6 +26,8 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
   const competitions = useFeatureFlag('Competitions')
   const shop = useFeatureFlag('Merch')
   const gym = useFeatureFlag('Gym')
+  const attendance = useFeatureFlag('Attendance')
+  const facilityAccess = useFeatureFlag('FacilityAccess')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -56,6 +58,20 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_TIMETABLE,
       end: false,
       shown: gym && mayUse(staff, 'timetable'),
+    },
+    {
+      to: paths.adminAttendance.getHref(),
+      label: tabs.attendance,
+      testId: AdminTestIds.TAB_ATTENDANCE,
+      end: false,
+      shown: attendance && mayUse(staff, 'attendance'),
+    },
+    {
+      to: paths.adminAccessLog.getHref(),
+      label: tabs.accessLog,
+      testId: AdminTestIds.TAB_ACCESS_LOG,
+      end: false,
+      shown: facilityAccess && mayUse(staff, 'accessLog'),
     },
     {
       to: paths.adminCompetitions.getHref(),

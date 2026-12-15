@@ -1,5 +1,7 @@
 package com.bjjeire.api.config;
 
+import com.bjjeire.api.attendance.KioskTokenAuthentication;
+import com.bjjeire.api.attendance.KioskTokens;
 import com.bjjeire.api.audit.AuditRecorder;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.common.StaffPermission;
@@ -16,6 +18,8 @@ import com.bjjeire.api.web.MerchFeatureGateFilter;
 import com.bjjeire.api.web.OrganisationFeatureGate;
 import com.bjjeire.api.web.OrganisationFeatureGateFilter;
 import com.bjjeire.api.web.OrganisationFeatureGates;
+import com.nimbusds.jwt.JWTParser;
+import java.text.ParseException;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Collection;
@@ -74,6 +78,7 @@ public class SecurityConfig {
             ObjectProvider<JwtDecoder> fallbackJwtDecoder,
             StaffTokens staffTokens,
             StaffTokenAuthentication staffAuthentication,
+            KioskTokenAuthentication kioskAuthentication,
             AuditRecorder auditRecorder,
             FeatureFlagService featureFlags,
             ObjectMapper objectMapper,
@@ -92,7 +97,7 @@ public class SecurityConfig {
                 properties,
                 fallbackJwtDecoder.getIfAvailable(() -> SecurityConfig::refuse),
                 staffTokens.issuer(),
-                staffAuthentication.decoder(),
+                organisationDecoder(staffAuthentication, kioskAuthentication),
                 featureFlags,
                 clock,
                 revokedAccounts);
@@ -146,6 +151,7 @@ public class SecurityConfig {
                     merchRules(authorize, guestOrAccountHolder(accountHolder));
                     organisationRules(authorize);
                     gymRules(authorize, accountHolder);
+                    attendanceRules(authorize, accountHolder);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
                 })
@@ -184,6 +190,59 @@ public class SecurityConfig {
                 .permitAll()
                 .requestMatchers(ApiRoutes.ME_MEMBERSHIP, ApiRoutes.ME_FAMILY)
                 .access(accountHolder);
+    }
+
+    /** Check-in, the tablet, and the access log (spec 010 slice S3). Specific routes come before the wider ones. */
+    private static void attendanceRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
+            AuthorizationManager<RequestAuthorizationContext> accountHolder) {
+        String kiosk = ApiRoutes.ATTENDANCE + "/kiosk";
+        String admin = ApiRoutes.ATTENDANCE + "/admin";
+        String accessAdmin = ApiRoutes.ACCESS + "/admin";
+        authorize
+                .requestMatchers(HttpMethod.POST, kiosk + "/pair")
+                .access(ownerOrManager())
+                .requestMatchers(kiosk, kiosk + "/**")
+                .hasAuthority(KioskTokenAuthentication.AUTHORITY)
+                .requestMatchers(HttpMethod.POST, admin + "/roll-call")
+                .access(may(StaffPermission.ATTENDANCE_RECORD))
+                .requestMatchers(HttpMethod.POST, admin + "/*/override")
+                .access(may(StaffPermission.ATTENDANCE_RECORD))
+                .requestMatchers(HttpMethod.POST, admin + "/point/*/revoke")
+                .access(ownerOrManager())
+                .requestMatchers(HttpMethod.GET, admin, admin + "/**")
+                .access(may(StaffPermission.ATTENDANCE_RECORD))
+                .requestMatchers(HttpMethod.POST, ApiRoutes.ME_CHECK_IN)
+                .access(accountHolder)
+                .requestMatchers(HttpMethod.PUT, accessAdmin + "/settings")
+                .hasAuthority(StaffRole.OWNER.authority())
+                .requestMatchers(HttpMethod.GET, accessAdmin + "/log", accessAdmin + "/settings")
+                .access(ownerOrManager());
+    }
+
+    /** An owner or a manager. A coach and the front desk are refused. */
+    private static AuthorizationManager<RequestAuthorizationContext> ownerOrManager() {
+        return AuthorityAuthorizationManager.hasAnyAuthority(
+                StaffRole.OWNER.authority(), StaffRole.MANAGER.authority());
+    }
+
+    /**
+     * Staff and kiosk tokens share an issuer. The audience, read before the signature is checked, picks the decoder.
+     * The chosen decoder still validates the signature, the issuer and its own audience.
+     */
+    private static JwtDecoder organisationDecoder(StaffTokenAuthentication staff, KioskTokenAuthentication kiosk) {
+        return token -> kioskAudience(token)
+                ? kiosk.decoder().decode(token)
+                : staff.decoder().decode(token);
+    }
+
+    private static boolean kioskAudience(String token) {
+        try {
+            List<String> audience = JWTParser.parse(token).getJWTClaimsSet().getAudience();
+            return audience != null && audience.contains(KioskTokens.AUDIENCE);
+        } catch (ParseException | RuntimeException unparseable) {
+            return false;
+        }
     }
 
     /** Grants a route family to the roles one permission lists (spec 007 FR-001a). */
@@ -422,15 +481,23 @@ public class SecurityConfig {
      */
     @Bean
     Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter(
-            BjjEireProperties properties, StaffTokens staffTokens, StaffTokenAuthentication staffAuthentication) {
+            BjjEireProperties properties,
+            StaffTokens staffTokens,
+            StaffTokenAuthentication staffAuthentication,
+            KioskTokenAuthentication kioskAuthentication) {
         BjjEireProperties.AccountAuth accountAuth = properties.accountAuth();
         JwtAuthenticationConverter athlete = new JwtAuthenticationConverter();
         athlete.setJwtGrantedAuthoritiesConverter(
                 new IssuerAwareAuthoritiesConverter(accountIssuers(properties), accountAuth.scope()));
         String staffIssuer = staffTokens.issuer();
-        return jwt -> staffIssuer.equals(jwt.getClaimAsString(JwtClaimNames.ISS))
-                ? staffAuthentication.convert(jwt)
-                : athlete.convert(jwt);
+        return jwt -> {
+            if (jwt.getAudience() != null && jwt.getAudience().contains(KioskTokens.AUDIENCE)) {
+                return kioskAuthentication.convert(jwt);
+            }
+            return staffIssuer.equals(jwt.getClaimAsString(JwtClaimNames.ISS))
+                    ? staffAuthentication.convert(jwt)
+                    : athlete.convert(jwt);
+        };
     }
 
     /**

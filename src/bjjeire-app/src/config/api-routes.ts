@@ -28,6 +28,11 @@ export const API_RESOURCE_ROUTES = {
   timetableAdmin: '/timetable/admin',
   meMembership: '/me/membership',
   meFamily: '/me/family',
+  meCheckIn: '/me/check-in',
+  attendance: '/attendance',
+  attendanceAdmin: '/attendance/admin',
+  attendanceKiosk: '/attendance/kiosk',
+  accessAdmin: '/access/admin',
 } as const
 
 export const API_ROUTES = {
@@ -56,4 +61,9 @@ export const API_ROUTES = {
   timetableAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.timetableAdmin}`,
   meMembership: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meMembership}`,
   meFamily: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meFamily}`,
+  meCheckIn: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meCheckIn}`,
+  attendance: `${API_BASE_PATH}${API_RESOURCE_ROUTES.attendance}`,
+  attendanceAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.attendanceAdmin}`,
+  attendanceKiosk: `${API_BASE_PATH}${API_RESOURCE_ROUTES.attendanceKiosk}`,
+  accessAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.accessAdmin}`,
 } as const

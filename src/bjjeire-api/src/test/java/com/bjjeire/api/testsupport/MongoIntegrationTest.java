@@ -1,7 +1,12 @@
 package com.bjjeire.api.testsupport;
 
+import com.bjjeire.api.access.AccessEvent;
+import com.bjjeire.api.access.AccessSettings;
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.account.DeletedAccount;
+import com.bjjeire.api.attendance.Attendance;
+import com.bjjeire.api.attendance.CheckInPoint;
+import com.bjjeire.api.attendance.MemberCode;
 import com.bjjeire.api.audit.AuditLogEntry;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.StaffRole;
@@ -206,7 +211,12 @@ public abstract class MongoIntegrationTest {
                 Membership.class,
                 GymPayment.class,
                 TimetableClass.class,
-                ClassSession.class)) {
+                ClassSession.class,
+                Attendance.class,
+                CheckInPoint.class,
+                AccessEvent.class,
+                MemberCode.class,
+                AccessSettings.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {

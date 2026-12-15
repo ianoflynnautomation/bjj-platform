@@ -62,6 +62,13 @@ bjj-platform:
   # generates a key per start when it is blank.
   staff:
     signing-key: ${BJJPLATFORM_STAFF_SIGNINGKEY:}
+  # Paired check-in tablets (spec 010 slice S3). A separate EC P-256 JWK from the staff key. Required outside the
+  # 'local' profile, which generates a key per start when it is blank. Key Vault: bjj-api-kiosk-token-key.
+  kiosk:
+    signing-key: ${BJJPLATFORM_KIOSK_SIGNINGKEY:}
+  # HMAC secret for member codes. Base64. Required outside 'local'. Key Vault: bjj-api-attendance-code-key.
+  attendance:
+    code-key: ${BJJPLATFORM_ATTENDANCE_CODEKEY:}
   # BJJ Éire competition registration (specs/001-tournament-registration, ADR-0012, ADR-0013). The all-zero
   # tenant and the REPLACE_ME keys are placeholders. account-auth is read by SecurityConfig;
   # stripe, mail and registration by the registration package.

@@ -1,6 +1,6 @@
 # Traceability: gym
 
-Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for slice S2: [specs/features/gym.md](../../features/gym.md).
+Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for slices S2 and S3: [specs/features/gym.md](../../features/gym.md).
 Later slices stay in [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
 A row's test path stays "—" until that slice writes the failing test.
 
@@ -16,12 +16,12 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9213` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9214` | T2 (owner) | — (slice S6) | — (slice S6) |
 | `#9215` | T2 (owner) | — (slice S6) | — (slice S6) |
-| `#9220` | T2 (owner) | — (slice S3) | — (slice S3) |
+| `#9220` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/attendance/CheckInIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/attendance/` |
 | `#9220` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9221` | T2 (owner) | — (slice S3) | — (slice S3) |
+| `#9221` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/attendance/CheckInIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/attendance/` |
 | `#9221` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9222` | T2 (owner) | — (slice S7) | — (slice S7) |
-| `#9223` | T4 (owner) | — (slice S3) | — (slice S3) |
+| `#9223` | T4 (owner) | `src/bjjeire-app/src/pages/__tests__/kiosk-page.integration.test.tsx` | `src/bjjeire-app/src/features/kiosk/` |
 | `#9230` | T2 (owner) | — (slice S4) | — (slice S4) |
 | `#9230` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9231` | T1 (owner) | — (slice S4) | — (slice S4) |
@@ -49,11 +49,11 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9252` | T2 (owner) | — (slice S9) | — (slice S9) |
 | `#9252` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9253` | T2 (owner) | — (slice S9) | — (slice S9) |
-| `#9260` | T1 (owner) | — (slice S3) | — (slice S3) |
+| `#9260` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessRulesTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |
 | `#9260` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9261` | T1 (owner) | — (slice S3) | — (slice S3) |
+| `#9261` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessRulesTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |
 | `#9261` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9262` | T2 (owner) | — (slice S3) | — (slice S3) |
+| `#9262` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessLogIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/` |
 | `#9270` | T4 (owner) | — (slice S8) | — (slice S8) |
 | `#9270` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9271` | T2 (owner) | — (slice S8) | — (slice S8) |

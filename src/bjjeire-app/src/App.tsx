@@ -1,16 +1,25 @@
 import { Suspense, ViewTransition, type ReactElement } from 'react'
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router'
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from 'react-router'
 import Navigation from '@/components/layout/navigation'
 import Footer from '@/components/layout/footer'
 import { PageSuspenseFallback } from '@/components/layout/page-suspense-fallback'
 import { legacyRedirects, paths } from '@/config/paths'
 import {
+  AdminAccessLogPage,
+  AdminAttendancePage,
   AdminFeaturesPage,
   AdminMemberPage,
   AdminMembersPage,
   AdminPlansPage,
   AdminTimetablePage,
   DirectoryClosedPage,
+  KioskPage,
   UnavailablePage,
   features,
   featureSubRoutes,
@@ -66,25 +75,42 @@ export function AppRoutes(): ReactElement {
         path={paths.adminTimetable.path}
         element={<AdminTimetablePage />}
       />
+      <Route
+        path={paths.adminAttendance.path}
+        element={<AdminAttendancePage />}
+      />
+      <Route
+        path={paths.adminAccessLog.path}
+        element={<AdminAccessLogPage />}
+      />
+      <Route path={paths.kiosk.path} element={<KioskPage />} />
       <Route path="*" element={<Navigate to={defaultPath} replace />} />
     </Routes>
+  )
+}
+
+/** The check-in tablet is full screen: no site navigation and no footer. */
+function AppChrome(): ReactElement {
+  const kiosk = useLocation().pathname === paths.kiosk.path
+  return (
+    <div className="min-h-screen text-fg">
+      {kiosk ? null : <Navigation />}
+      <main className="grow">
+        <ViewTransition>
+          <Suspense fallback={<PageSuspenseFallback />}>
+            <AppRoutes />
+          </Suspense>
+        </ViewTransition>
+      </main>
+      {kiosk ? null : <Footer />}
+    </div>
   )
 }
 
 export default function App(): ReactElement {
   return (
     <Router>
-      <div className="min-h-screen text-fg">
-        <Navigation />
-        <main className="grow">
-          <ViewTransition>
-            <Suspense fallback={<PageSuspenseFallback />}>
-              <AppRoutes />
-            </Suspense>
-          </ViewTransition>
-        </main>
-        <Footer />
-      </div>
+      <AppChrome />
     </Router>
   )
 }

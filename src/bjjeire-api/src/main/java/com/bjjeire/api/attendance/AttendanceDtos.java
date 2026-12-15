@@ -1,0 +1,134 @@
+package com.bjjeire.api.attendance;
+
+import com.bjjeire.api.common.ValidObjectId;
+import com.bjjeire.api.membership.AccessWindow;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+/** Check-in commands and the shapes the kiosk and the attendance page read. */
+public final class AttendanceDtos {
+    private AttendanceDtos() {}
+
+    /**
+     * One check-in. {@code sessionId} is omitted for an entry that is not a class. {@code at} is the tablet's time when
+     * it was offline.
+     *
+     * @param code a static code, or a rotating code
+     * @param sessionId the class occurrence, when this is a class
+     * @param opId the caller's id for this attempt; repeating it changes nothing
+     * @param at when the member was checked in
+     */
+    public record CheckInCommand(
+            @NotBlank String code,
+            @ValidObjectId String sessionId,
+            @NotBlank String opId,
+            Instant at) {}
+
+    /**
+     * What the check-in decided. {@code memberName} is set only when the member was let in.
+     *
+     * @param outcome {@code allowed}, {@code refused} or {@code overridden}
+     * @param reason why a refusal or an override happened
+     * @param memberId the member, omitted when the code is unknown
+     * @param memberName the name shown on a successful check-in
+     * @param attendanceId the attendance row, when one was recorded
+     * @param accessEventId the access-log row, when facility access is on
+     * @param opId the attempt id
+     */
+    public record CheckInResult(
+            String outcome,
+            String reason,
+            String memberId,
+            String memberName,
+            String attendanceId,
+            String accessEventId,
+            String opId) {}
+
+    /** A tablet catching up. Each item is one {@link CheckInCommand}. */
+    public record SyncCheckInsCommand(@NotNull @Valid List<CheckInCommand> checkIns) {}
+
+    /** One result per synced check-in, in the same order. */
+    public record SyncCheckInsResult(List<CheckInResult> results) {}
+
+    /**
+     * Pairs a tablet at a location.
+     *
+     * @param locationId where the tablet checks people in
+     * @param name what staff call this tablet
+     */
+    public record KioskPairCommand(
+            @NotBlank @ValidObjectId String locationId,
+            @NotBlank String name) {}
+
+    /**
+     * The device token is returned once. It is not stored.
+     *
+     * @param id the check-in point
+     * @param deviceToken the bearer token for this tablet
+     */
+    public record KioskPairResult(String id, String locationId, String name, String deviceToken) {}
+
+    /** Today's classes at the tablet's location. */
+    public record KioskSession(String id, String name, Instant startsAt, Instant endsAt) {}
+
+    /** What the tablet needs to decide offline. No names. */
+    public record KioskMembership(
+            String state,
+            String planId,
+            String kind,
+            List<String> locationIds,
+            boolean anyOpenHours,
+            List<AccessWindow> accessWindows,
+            Integer classesLeft,
+            LocalDate nextBillingOn) {}
+
+    /** A member's current static code and the memberships the tablet evaluates. */
+    public record KioskCode(String memberId, String code, List<KioskMembership> memberships) {}
+
+    /**
+     * What a tablet caches for five minutes.
+     *
+     * @param pastDueRefuses the owner's policy
+     * @param pastDueRefuseAfterDays days after the billing date before a past-due member is refused
+     */
+    public record KioskToday(
+            String locationId,
+            String timeZone,
+            boolean pastDueRefuses,
+            int pastDueRefuseAfterDays,
+            List<KioskSession> sessions,
+            List<KioskCode> codes) {}
+
+    /**
+     * Marks everyone named present at a class.
+     *
+     * @param opId the batch id; each member is recorded as this id plus their id
+     */
+    public record RollCallCommand(
+            @NotBlank @ValidObjectId String sessionId,
+            @NotEmpty List<@NotBlank @ValidObjectId String> memberIds,
+            @NotBlank String opId,
+            Instant at) {}
+
+    /** Why staff are letting a refused member in. */
+    public record AttendanceOverrideCommand(@NotBlank String reason) {}
+
+    /** One attendance row for the attendance page. */
+    public record AttendanceDto(
+            String id,
+            String memberId,
+            String memberName,
+            String sessionId,
+            String locationId,
+            Instant at,
+            LocalDate sessionDate,
+            String method,
+            String opId,
+            String overrideBy,
+            String overrideReason) {}
+}

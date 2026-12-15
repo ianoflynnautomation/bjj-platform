@@ -94,6 +94,24 @@ export const paths = {
     label: 'Timetable',
     getHref: () => '/admin/timetable',
   },
+  /** Who checked in. Every staff role, while Attendance is on (spec 010 slice S3). */
+  adminAttendance: {
+    path: '/admin/attendance',
+    label: 'Attendance',
+    getHref: () => '/admin/attendance',
+  },
+  /** Every attempt to come in. Owners and managers, while Facility Access is on. */
+  adminAccessLog: {
+    path: '/admin/access-log',
+    label: 'Access log',
+    getHref: () => '/admin/access-log',
+  },
+  /** The paired check-in tablet. Full screen, with no site navigation. */
+  kiosk: {
+    path: '/kiosk',
+    label: 'Check-in',
+    getHref: () => '/kiosk',
+  },
   /** The owner's staff logins and support access (spec 007, #9101, #9106). */
   adminStaff: {
     path: '/admin/staff',

@@ -59,8 +59,8 @@ public class StaffTokens {
     public static final String EVERY_LOCATION = "*";
     public static final String SUPPORT_SUBJECT_PREFIX = "support:";
 
-    /** Issuer under the {@code local} profile when no public URL is set. */
-    static final String LOCAL_ISSUER = "http://localhost:3000";
+    /** Issuer under the {@code local} profile when no public URL is set. Kiosk tokens use the same issuer. */
+    public static final String LOCAL_ISSUER = "http://localhost:3000";
 
     private static final Duration CLOCK_SKEW = Duration.ofSeconds(30);
     private static final String REQUIRED_PROFILE = "local";

@@ -31,6 +31,12 @@ const AREAS = {
   timetable: ['OWNER', 'MANAGER'],
   // A hand payment, where Billing is off. A coach does not record one.
   paymentRecord: ['OWNER', 'MANAGER', 'FRONT_DESK'],
+  // Check-in and the roll. Front desk records attendance (spec 010, #9220).
+  attendance: ['OWNER', 'MANAGER', 'COACH', 'FRONT_DESK'],
+  // Who may come in. Owners and managers read the log (spec 010, #9262).
+  accessLog: ['OWNER', 'MANAGER'],
+  // Pairing a tablet. The device token cannot do this (spec 010, #9220).
+  kioskPair: ['OWNER', 'MANAGER'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type StaffArea = keyof typeof AREAS

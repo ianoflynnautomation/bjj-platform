@@ -1,4 +1,4 @@
 package com.bjjeire.api.membership;
 
-/** Hours a plan covers at one location. Stored for check-in; not evaluated in this slice. */
+/** Hours a plan covers at one location. Check-in evaluates these in the location's time zone. */
 public record AccessWindow(String locationId, int weekday, String from, String to) {}

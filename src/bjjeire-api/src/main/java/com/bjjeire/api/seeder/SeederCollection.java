@@ -1,6 +1,8 @@
 package com.bjjeire.api.seeder;
 
 import com.bjjeire.api.account.Account;
+import com.bjjeire.api.attendance.Attendance;
+import com.bjjeire.api.attendance.CheckInPoint;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.member.Member;
@@ -141,6 +143,22 @@ public record SeederCollection(
                     "classes",
                     TimetableClass.class,
                     entity -> ((TimetableClass) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    Attendance.ENTITY_NAME,
+                    "attendance",
+                    Attendance.class,
+                    entity -> ((Attendance) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    CheckInPoint.ENTITY_NAME,
+                    "check-in-points",
+                    CheckInPoint.class,
+                    entity -> ((CheckInPoint) entity).getId(),
                     entity -> {},
                     true,
                     true));

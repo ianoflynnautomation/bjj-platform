@@ -1,11 +1,11 @@
 ---
 feature: gym
-ssot: specs/features/gym.md (members, plans and timetable). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
-database: member, payer, membership-plan, membership, class, class-session, payment (specs/database-contracts/). Later collections stay in data-model.md
-api_package: com.bjjeire.api.member, membership, timetable. Later packages stay in plan.md
-spa: src/bjjeire-app/src/features/gym (members, plans, timetable). Kiosk, member app and till stay planned
-acceptance: bjjeire-tests/specs/features/gym.md (#9210 planned)
-status: S2 built; later slices planned
+ssot: specs/features/gym.md (members, plans, timetable, check-in and access). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
+database: member, payer, membership-plan, membership, class, class-session, payment, attendance, check-in-point, access-event, member-code, access-settings (specs/database-contracts/). Later collections stay in data-model.md
+api_package: com.bjjeire.api.member, membership, timetable, attendance, access. Later packages stay in plan.md
+spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access. Member app and till stay planned
+acceptance: bjjeire-tests/specs/features/gym.md (#9210, #9220, #9221, #9260, #9261 planned)
+status: S3 built; later slices planned
 ---
 
 # STC: Gym
@@ -21,7 +21,7 @@ location or for chosen ones (ADR-0032, proposed). Agents in each feature work
 as the person and change nothing until that person confirms.
 
 Design record: [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
-The living spec, [specs/features/gym.md](../../features/gym.md), holds slice S2.
+The living spec, [specs/features/gym.md](../../features/gym.md), holds slices S2 and S3.
 Each later section moves there when its slice ships. The features page (`#9200`–`#9206`) is
 in the platform overlay from slice S1. Insights is in [../insights/](../insights/spec.md).
 
@@ -91,7 +91,7 @@ Given a class on the timetable,
 When a member checks in by tablet, code or app, or a coach marks them on the roll,
 Then one attendance is recorded for that member and class, however many times they check in.
 
-**Owns**: T2 IT (four methods, one record, repeated `opId` is a no-op). T6 journey.
+**Owns**: T2 IT `CheckInIT` (four methods, one record, repeated `opId` is a no-op, and the tablet token can only check in). T6 journey. The rotating-code window is T1 `RotatingCodesTest` and does not own this issue.
 
 ### `#9221` — Refused check-in and staff override (P1)
 
@@ -99,7 +99,7 @@ Given a member whose membership does not cover this location or class, or is pas
 When they check in,
 Then they are refused with the reason, and staff can override with a recorded reason (umbrella FR-047).
 
-**Owns**: T2 IT (each refusal reason; override needs a reason). T6 journey.
+**Owns**: T2 IT `CheckInIT` (each refusal reason; override needs a reason). T6 journey.
 
 ### `#9222` — No-shows (P1)
 
@@ -115,7 +115,7 @@ Given the front-desk tablet loses its connection,
 When members keep checking in,
 Then check-ins are kept on the tablet and recorded without duplicates when it reconnects, and the tablet shows it is offline.
 
-**Owns**: T4 SPA integration (kiosk queue, offline banner, one sync on reconnect). The server's idempotency is `#9220`'s T2. No T6.
+**Owns**: T4 SPA integration `kiosk-page.integration.test.tsx` (kiosk queue, offline banner, one sync on reconnect). The server's idempotency is `#9220`'s T2. No T6.
 
 ### Belt tracking (slice S4, flag `BeltTracking`)
 
@@ -251,7 +251,7 @@ Given a member with an active membership covering this location and time,
 When they show their code at the tablet or check in in the app,
 Then they are let in and the entry is logged.
 
-**Owns**: T1 (access-window evaluation in the location's time zone). T6 journey.
+**Owns**: T1 `AccessRulesTest` (access-window evaluation in the location's time zone). T6 journey.
 
 ### `#9261` — Refused entry (P3)
 
@@ -259,7 +259,7 @@ Given a member who is past due under a refusing policy, frozen, cancelled, or ou
 When they try to enter,
 Then they are refused, and staff see why.
 
-**Owns**: T1 (same evaluation, each refusal reason). T6 journey.
+**Owns**: T1 `AccessRulesTest` (same evaluation, each refusal reason). T6 journey.
 
 ### `#9262` — The access log (P3)
 
@@ -267,7 +267,7 @@ Given an owner,
 When they open the access log,
 Then they see each entry and refusal with member, check-in point and time, and a member's entries count as attendance where the owner chooses.
 
-**Owns**: T2 IT (an `AccessEvent` per attempt; the attendance setting, FR-062). No T6.
+**Owns**: T2 IT `AccessLogIT` (an `AccessEvent` per attempt; the attendance setting, FR-062). No T6.
 
 ### Members' app (slice S8, flag `MemberApp`)
 

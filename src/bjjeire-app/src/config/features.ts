@@ -195,3 +195,14 @@ export const AdminPlansPage = lazyWithPreload(
 export const AdminTimetablePage = lazyWithPreload(
   () => import('@/pages/AdminTimetablePage')
 )
+
+/** Check-in. Mounted with the other features off; the page stays blank while Attendance is off. */
+export const KioskPage = lazyWithPreload(() => import('@/pages/KioskPage'))
+
+export const AdminAttendancePage = lazyWithPreload(
+  () => import('@/pages/AdminAttendancePage')
+)
+
+export const AdminAccessLogPage = lazyWithPreload(
+  () => import('@/pages/AdminAccessLogPage')
+)

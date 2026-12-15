@@ -155,30 +155,30 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T049 [US3] Add `#9220`–`#9223`, `#9260`–`#9262` to `specs/features/gym.md` and the overlay
-- [ ] T050 [P] [US3] Database contracts `attendance.md` ("unique on (`memberId`, `sessionId`) when `sessionId` is present"; `opId` unique; `method` enum), `check-in-point.md`, `access-event.md` (`outcome` and `reason` enums verbatim), `member-code.md`
-- [ ] T051 [P] [US3] Seeder: attendance for 12 weeks, a paired kiosk, an open-mat-only plan
+- [x] T049 [US3] Add `#9220`–`#9223`, `#9260`–`#9262` to `specs/features/gym.md` and the overlay
+- [x] T050 [P] [US3] Database contracts `attendance.md` ("unique on (`memberId`, `sessionId`) when `sessionId` is present"; `opId` unique; `method` enum), `check-in-point.md`, `access-event.md` (`outcome` and `reason` enums verbatim), `member-code.md`
+- [x] T051 [P] [US3] Seeder: attendance for 12 weeks, a paired kiosk, an open-mat-only plan
 
 ### Phase 2: Tests first
 
-- [ ] T052 [P] [US3] `#9220` JUnit IT: kiosk, code, app and roll-call check-ins for one member and session record one attendance; repeated `opId` is a no-op
-- [ ] T053 [P] [US3] `#9221` JUnit IT: refusal reasons (`notCovered`, `outsideHours`, `pastDue` under a refusing policy, `frozen`, `cancelled`, `unknownCode`); staff override needs a reason and is recorded
-- [ ] T054 [P] [US3] `#9223` Vitest integration (kiosk): offline queue in IndexedDB, banner shown, three check-ins synced once on reconnect; cached access rules refuse offline
-- [ ] T055 [P] [US3] JUnit IT: the kiosk device token can only call `/attendance/kiosk/*`; revoked token refused; it can't read member lists
-- [ ] T056 [P] [US3] T1: the rotating app code (HMAC over member id and 30-second window) verifies within one window of skew and fails after
-- [ ] T057 [P] [US7] `#9260`, `#9261` T1: access-window evaluation per location, weekday and local time, in the location's time zone
-- [ ] T058 [P] [US7] `#9262` JUnit IT: every attempt writes an `AccessEvent`; the owner setting decides whether a non-class entry counts as attendance (FR-062)
-- [ ] T059 [P] [US3] `#9222` is tested in S7 (needs bookings); note it in traceability
-- [ ] T060 [US3] `#9220`, `#9221`, `#9260`, `#9261` scenarios listed for `bjjeire-tests`
+- [x] T052 [P] [US3] `#9220` JUnit IT: kiosk, code, app and roll-call check-ins for one member and session record one attendance; repeated `opId` is a no-op
+- [x] T053 [P] [US3] `#9221` JUnit IT: refusal reasons (`notCovered`, `outsideHours`, `pastDue` under a refusing policy, `frozen`, `cancelled`, `unknownCode`); staff override needs a reason and is recorded
+- [x] T054 [P] [US3] `#9223` Vitest integration (kiosk): offline queue in IndexedDB, banner shown, three check-ins synced once on reconnect; cached access rules refuse offline
+- [x] T055 [P] [US3] JUnit IT: the kiosk device token can only call `/attendance/kiosk/*`; revoked token refused; it can't read member lists
+- [x] T056 [P] [US3] T1: the rotating app code (HMAC over member id and 30-second window) verifies within one window of skew and fails after
+- [x] T057 [P] [US7] `#9260`, `#9261` T1: access-window evaluation per location, weekday and local time, in the location's time zone
+- [x] T058 [P] [US7] `#9262` JUnit IT: every attempt writes an `AccessEvent`; the owner setting decides whether a non-class entry counts as attendance (FR-062)
+- [x] T059 [P] [US3] `#9222` is tested in S7 (needs bookings); note it in traceability
+- [x] T060 [US3] `#9220`, `#9221`, `#9260`, `#9261` scenarios listed for `bjjeire-tests`
 
 ### Phase 3: Implementation
 
-- [ ] T061 [US3] `common/StaffPermission`: `ATTENDANCE_RECORD`; a `CHECK_IN_KIOSK` authority for device tokens in `SecurityConfig` (constitution 1.7.0)
-- [ ] T062 [US3] `attendance/` package: pairing, device token (hash stored), check-in and sync endpoints idempotent by `opId`, roll call, override, member codes and rotating-code verifier; `AttendanceRecorded` event
-- [ ] T063 [US7] `access/` package: access-window rules from the plan, `AccessEvent` log, admin log endpoint, `FeatureOffImpact` for access rules
-- [ ] T064 [US3] Indexes: attendance `(locationId, sessionDate)`, `(memberId, sessionDate)`, `opId` unique
-- [ ] T065 [US3] SPA `features/kiosk/` (`/kiosk`, full screen, IndexedDB queue, offline banner, 5-minute refresh of today's sessions and codes); `/admin/attendance`, `/admin/access-log`; copy `kiosk.ts`, test ids `kioskDataTestIds.ts`
-- [ ] T066 [P] [US3] Sibling repos: Key Vault secrets for the kiosk token key and rotating-code key in terraform; ExternalSecrets in gitops; chart env in deploy
+- [x] T061 [US3] `common/StaffPermission`: `ATTENDANCE_RECORD`; a `CHECK_IN_KIOSK` authority for device tokens in `SecurityConfig` (constitution 1.7.0)
+- [x] T062 [US3] `attendance/` package: pairing, device token (hash stored), check-in and sync endpoints idempotent by `opId`, roll call, override, member codes and rotating-code verifier; `AttendanceRecorded` event
+- [x] T063 [US7] `access/` package: access-window rules from the plan, `AccessEvent` log, admin log endpoint, `FeatureOffImpact` for access rules
+- [x] T064 [US3] Indexes: attendance `(locationId, sessionDate)`, `(memberId, sessionDate)`, `opId` unique
+- [x] T065 [US3] SPA `features/kiosk/` (`/kiosk`, full screen, IndexedDB queue, offline banner, 5-minute refresh of today's sessions and codes); `/admin/attendance`, `/admin/access-log`; copy `kiosk.ts`, test ids `kioskDataTestIds.ts`
+- [x] T066 [P] [US3] Sibling repos: Key Vault secrets for the kiosk token key and rotating-code key in terraform; ExternalSecrets in gitops; chart env in deploy
 
 ### Phase 4: Verify
 
