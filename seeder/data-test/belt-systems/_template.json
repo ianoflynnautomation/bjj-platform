@@ -1,0 +1,29 @@
+[
+  {
+    "id": "000000000000000000000000",
+    "name": "Adult",
+    "kind": "adult",
+    "seedKey": "adult",
+    "ranks": [
+      {
+        "key": "white",
+        "name": "White",
+        "colour": "#FFFFFF",
+        "stripes": 4,
+        "order": 1
+      },
+      {
+        "key": "blue",
+        "name": "Blue",
+        "colour": "#1D4ED8",
+        "stripes": 4,
+        "order": 2
+      }
+    ],
+    "locationIds": [
+      "bbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    "createdAt": "2026-01-01T00:00:00Z",
+    "version": 0
+  }
+]

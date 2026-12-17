@@ -22,16 +22,19 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9221` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9222` | T2 (owner) | — (slice S7) | — (slice S7) |
 | `#9223` | T4 (owner) | `src/bjjeire-app/src/pages/__tests__/kiosk-page.integration.test.tsx` | `src/bjjeire-app/src/features/kiosk/` |
-| `#9230` | T2 (owner) | — (slice S4) | — (slice S4) |
+| `#9230` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/belt/BeltSystemIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/belt/` |
+| `#9230` | T4 | `src/bjjeire-app/src/pages/__tests__/admin-belts.integration.test.tsx` | `src/bjjeire-app/src/features/gym/` (belt components), `src/bjjeire-app/src/pages/AdminBelts*Page.tsx` |
 | `#9230` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9231` | T1 (owner) | — (slice S4) | — (slice S4) |
+| `#9231` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/belt/ReadinessTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/belt/Readiness.java` |
+| `#9231` | T4 | `src/bjjeire-app/src/pages/__tests__/admin-belts.integration.test.tsx` | `src/bjjeire-app/src/features/gym/components/readiness-panel.tsx` |
 | `#9231` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9232` | T2 (owner) | — (slice S4) | — (slice S4) |
+| `#9232` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/belt/PromotionIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/belt/` |
+| `#9232` | T4 | `src/bjjeire-app/src/pages/__tests__/admin-belts.integration.test.tsx` | `src/bjjeire-app/src/features/gym/components/readiness-panel.tsx`, `member-belts.tsx` |
 | `#9232` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9233` | T4 (owner) | — (slice S4) | — (slice S4) |
+| `#9233` | T4 (owner) | `src/bjjeire-app/src/pages/__tests__/member-progress-page.integration.test.tsx` | `src/bjjeire-app/src/pages/MemberProgressPage.tsx`, `src/bjjeire-app/src/features/gym/components/progress-panel.tsx` |
 | `#9233` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9234` | T2 (owner) | — (slice S4) | — (slice S4) |
-| `#9235` | T2 (owner) | — (slice S4) | — (slice S4) |
+| `#9234` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/belt/PromotionIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/belt/` |
+| `#9235` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/belt/PromotionIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/belt/` |
 | `#9235` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9240` | T2 (owner) | — (slice S7) | — (slice S7) |
 | `#9240` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |

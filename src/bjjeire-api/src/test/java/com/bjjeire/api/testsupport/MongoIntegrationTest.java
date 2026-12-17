@@ -8,6 +8,12 @@ import com.bjjeire.api.attendance.Attendance;
 import com.bjjeire.api.attendance.CheckInPoint;
 import com.bjjeire.api.attendance.MemberCode;
 import com.bjjeire.api.audit.AuditLogEntry;
+import com.bjjeire.api.belt.BeltSystem;
+import com.bjjeire.api.belt.CurriculumItem;
+import com.bjjeire.api.belt.CurriculumSignOff;
+import com.bjjeire.api.belt.MemberRank;
+import com.bjjeire.api.belt.Promotion;
+import com.bjjeire.api.belt.RankRequirement;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.StaffRole;
 import com.bjjeire.api.competition.Competition;
@@ -216,7 +222,13 @@ public abstract class MongoIntegrationTest {
                 CheckInPoint.class,
                 AccessEvent.class,
                 MemberCode.class,
-                AccessSettings.class)) {
+                AccessSettings.class,
+                BeltSystem.class,
+                RankRequirement.class,
+                CurriculumItem.class,
+                MemberRank.class,
+                Promotion.class,
+                CurriculumSignOff.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {

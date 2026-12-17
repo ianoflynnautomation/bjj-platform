@@ -162,6 +162,11 @@ export const featureSubRoutes = [
     path: paths.accountSignUps.path,
     Component: lazyWithPreload(() => import('@/pages/MySignUpsPage')),
   },
+  {
+    flag: 'BeltTracking',
+    path: paths.memberProgress.path,
+    Component: lazyWithPreload(() => import('@/pages/MemberProgressPage')),
+  },
 ] as const satisfies readonly FeatureConfig[]
 
 /** Shown when competitions and the shop are both off (#9163). Not flag-gated. */
@@ -205,4 +210,13 @@ export const AdminAttendancePage = lazyWithPreload(
 
 export const AdminAccessLogPage = lazyWithPreload(
   () => import('@/pages/AdminAccessLogPage')
+)
+
+/** Belt set-up and readiness. Mounted with the other features off; the pages stay blank while Belt tracking is off (spec 010 slice S4). */
+export const AdminBeltsPage = lazyWithPreload(
+  () => import('@/pages/AdminBeltsPage')
+)
+
+export const AdminBeltsReadinessPage = lazyWithPreload(
+  () => import('@/pages/AdminBeltsReadinessPage')
 )

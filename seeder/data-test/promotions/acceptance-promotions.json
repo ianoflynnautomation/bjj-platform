@@ -1,0 +1,35 @@
+[
+  {
+    "id": "c40000000000000000000311",
+    "memberId": "c10000000000000000000001",
+    "beltSystemId": "c40000000000000000000101",
+    "toRank": "blue",
+    "toStripes": 0,
+    "on": "2026-01-10",
+    "byStaffId": "5eed00000000000000000001",
+    "source": "import",
+    "recordedAt": "2026-01-10T09:00:00Z"
+  },
+  {
+    "id": "c40000000000000000000312",
+    "memberId": "c10000000000000000000002",
+    "beltSystemId": "c40000000000000000000101",
+    "toRank": "purple",
+    "toStripes": 2,
+    "on": "2025-11-01",
+    "byStaffId": "5eed00000000000000000001",
+    "source": "import",
+    "recordedAt": "2025-11-01T09:00:00Z"
+  },
+  {
+    "id": "c40000000000000000000313",
+    "memberId": "c10000000000000000000003",
+    "beltSystemId": "c40000000000000000000102",
+    "toRank": "grey-white",
+    "toStripes": 1,
+    "on": "2026-02-01",
+    "byStaffId": "5eed00000000000000000001",
+    "source": "import",
+    "recordedAt": "2026-02-01T09:00:00Z"
+  }
+]

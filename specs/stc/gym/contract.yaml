@@ -1,7 +1,7 @@
-# Served surface of the gym overlay. Slices S2 and S3 serve members, plans, the timetable, check-in and access.
+# Served surface of the gym overlay. Slices S2, S3 and S4 serve members, plans, the timetable, check-in, access and belts.
 # Later slices add their routes when they exist (ADR-0002).
 feature: gym
-status: S3
+status: S4
 routes:
   - method: POST
     path: /api/v1/member/admin
@@ -170,6 +170,63 @@ routes:
     path: /api/v1/access/admin/settings
     auth: staff OWNER
     flag: FacilityAccess
+  - method: GET
+    path: /api/v1/belt/admin/system
+    auth: staff BELT_PROMOTE
+    flag: BeltTracking
+    query: [locationId]
+  - method: POST
+    path: /api/v1/belt/admin/system
+    auth: staff BELT_SETUP
+    flag: BeltTracking
+  - method: PUT
+    path: /api/v1/belt/admin/system/{id}
+    auth: staff BELT_SETUP
+    flag: BeltTracking
+  - method: GET
+    path: /api/v1/belt/admin/requirement
+    auth: staff BELT_PROMOTE
+    flag: BeltTracking
+    query: [beltSystemId]
+  - method: PUT
+    path: /api/v1/belt/admin/requirement
+    auth: staff BELT_SETUP
+    flag: BeltTracking
+  - method: GET
+    path: /api/v1/belt/admin/curriculum
+    auth: staff BELT_PROMOTE
+    flag: BeltTracking
+    query: [beltSystemId]
+  - method: POST
+    path: /api/v1/belt/admin/curriculum
+    auth: staff BELT_SETUP
+    flag: BeltTracking
+  - method: GET
+    path: /api/v1/belt/admin/readiness
+    auth: staff BELT_PROMOTE
+    flag: BeltTracking
+    query: [locationId (optional; without it every location the caller reaches), beltSystemId]
+  - method: POST
+    path: /api/v1/belt/admin/promotion
+    auth: staff BELT_PROMOTE
+    flag: BeltTracking
+  - method: POST
+    path: /api/v1/belt/admin/rank
+    auth: staff BELT_SETUP
+    flag: BeltTracking
+  - method: POST
+    path: /api/v1/belt/admin/sign-off
+    auth: staff BELT_PROMOTE
+    flag: BeltTracking
+  - method: GET
+    path: /api/v1/belt/admin/member/{id}
+    auth: staff MEMBER_VIEW
+    flag: BeltTracking
+    query: [locationId]
+  - method: GET
+    path: /api/v1/me/progress
+    auth: account
+    flag: BeltTracking
 spa_routes:
   - path: /admin/members
     flag: Gym
@@ -185,6 +242,12 @@ spa_routes:
     flag: FacilityAccess
   - path: /kiosk
     flag: Attendance
+  - path: /admin/belts
+    flag: BeltTracking
+  - path: /admin/belts/readiness
+    flag: BeltTracking
+  - path: /m/progress
+    flag: BeltTracking
 pagination:
   page: 1-based
   pageSize: 1-100, otherwise 20
@@ -203,3 +266,11 @@ invariants:
   - The kiosk token can call only /api/v1/attendance/kiosk except pair. A revoked token is 401. Pair is 201 and returns the token once.
   - Access events are written only while FacilityAccess is on at the location. Switching it off does not delete them.
   - A non-class entry writes attendance only when countEntriesAsAttendance is true. The default is false.
+  - The first read of the belt systems writes Adult and Kids, used at every open location then. A seed key keeps one of each.
+  - A belt system edit with a stale version is 409. Removing a rank a member holds, or setting fewer stripes on it than a member holds, is 409. Duplicate rank keys or orders, more than 4 stripes, or a colour that is not #RRGGBB is 400.
+  - One rank per member and system. A promotion to the rank held or below, or one that loses a race, is 409 urn:bjjeire:promotion-exists. A promotion at a location that does not use the system is 409. A date in the future is 400 field On; a date before the last promotion is 400 DATE_TOO_EARLY.
+  - A correction names the member's latest promotion in supersedes and is accepted once. It must still be above the rank the corrected promotion started at (else 409 urn:bjjeire:promotion-exists) and not dated before the promotion that set that rank (else 400 DATE_TOO_EARLY). Only BELT_SETUP corrects an imported promotion (403 reason role). History omits superseded promotions.
+  - An imported rank is a promotion with source import and keeps its date. A member who already holds a rank in that system is 409 urn:bjjeire:promotion-exists.
+  - Readiness counts classes at every location after the day of the last promotion. The list returns ready members only. A step with no requirement makes nobody ready. A requirement with no minimum and no curriculum is 400 REQUIREMENT_EMPTY.
+  - Staff reach a member's ranks when the member's home is at one of their locations or the member trained there.
+  - A repeated sign-off answers 200 with the first one. A new one answers 201.

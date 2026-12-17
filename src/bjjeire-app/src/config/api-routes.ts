@@ -33,6 +33,8 @@ export const API_RESOURCE_ROUTES = {
   attendanceAdmin: '/attendance/admin',
   attendanceKiosk: '/attendance/kiosk',
   accessAdmin: '/access/admin',
+  beltAdmin: '/belt/admin',
+  meProgress: '/me/progress',
 } as const
 
 export const API_ROUTES = {
@@ -66,4 +68,6 @@ export const API_ROUTES = {
   attendanceAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.attendanceAdmin}`,
   attendanceKiosk: `${API_BASE_PATH}${API_RESOURCE_ROUTES.attendanceKiosk}`,
   accessAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.accessAdmin}`,
+  beltAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.beltAdmin}`,
+  meProgress: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meProgress}`,
 } as const

@@ -3,6 +3,10 @@ package com.bjjeire.api.seeder;
 import com.bjjeire.api.account.Account;
 import com.bjjeire.api.attendance.Attendance;
 import com.bjjeire.api.attendance.CheckInPoint;
+import com.bjjeire.api.belt.BeltSystem;
+import com.bjjeire.api.belt.MemberRank;
+import com.bjjeire.api.belt.Promotion;
+import com.bjjeire.api.belt.RankRequirement;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.member.Member;
@@ -159,6 +163,38 @@ public record SeederCollection(
                     "check-in-points",
                     CheckInPoint.class,
                     entity -> ((CheckInPoint) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    BeltSystem.ENTITY_NAME,
+                    "belt-systems",
+                    BeltSystem.class,
+                    entity -> ((BeltSystem) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    RankRequirement.ENTITY_NAME,
+                    "rank-requirements",
+                    RankRequirement.class,
+                    entity -> ((RankRequirement) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    MemberRank.ENTITY_NAME,
+                    "member-ranks",
+                    MemberRank.class,
+                    entity -> ((MemberRank) entity).getId(),
+                    entity -> {},
+                    true,
+                    true),
+            new SeederCollection(
+                    Promotion.ENTITY_NAME,
+                    "promotions",
+                    Promotion.class,
+                    entity -> ((Promotion) entity).getId(),
                     entity -> {},
                     true,
                     true));

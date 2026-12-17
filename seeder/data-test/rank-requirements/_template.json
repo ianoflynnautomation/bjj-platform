@@ -1,0 +1,16 @@
+[
+  {
+    "id": "000000000000000000000000",
+    "beltSystemId": "c40000000000000000000101",
+    "step": {
+      "fromRank": "blue",
+      "fromStripe": 0,
+      "toRank": "blue",
+      "toStripe": 1
+    },
+    "curriculumItemIds": [],
+    "version": 0,
+    "minClasses": 10,
+    "minWeeksAtRank": 8
+  }
+]

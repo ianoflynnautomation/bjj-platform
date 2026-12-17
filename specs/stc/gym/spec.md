@@ -1,11 +1,11 @@
 ---
 feature: gym
-ssot: specs/features/gym.md (members, plans, timetable, check-in and access). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
-database: member, payer, membership-plan, membership, class, class-session, payment, attendance, check-in-point, access-event, member-code, access-settings (specs/database-contracts/). Later collections stay in data-model.md
-api_package: com.bjjeire.api.member, membership, timetable, attendance, access. Later packages stay in plan.md
+ssot: specs/features/gym.md (members, plans, timetable, check-in, access and belts). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
+database: member, payer, membership-plan, membership, class, class-session, payment, attendance, check-in-point, access-event, member-code, access-settings, belt-system, rank-requirement, curriculum-item, member-rank, promotion, curriculum-sign-off (specs/database-contracts/). Later collections stay in data-model.md
+api_package: com.bjjeire.api.member, membership, timetable, attendance, access, belt. Later packages stay in plan.md
 spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access. Member app and till stay planned
-acceptance: bjjeire-tests/specs/features/gym.md (#9210, #9220, #9221, #9260, #9261 planned)
-status: S3 built; later slices planned
+acceptance: bjjeire-tests/specs/features/gym.md (#9210, #9220, #9221, #9230–#9233, #9235, #9260, #9261 planned)
+status: S4 built; later slices planned
 ---
 
 # STC: Gym
@@ -21,7 +21,7 @@ location or for chosen ones (ADR-0032, proposed). Agents in each feature work
 as the person and change nothing until that person confirms.
 
 Design record: [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
-The living spec, [specs/features/gym.md](../../features/gym.md), holds slices S2 and S3.
+The living spec, [specs/features/gym.md](../../features/gym.md), holds slices S2, S3 and S4.
 Each later section moves there when its slice ships. The features page (`#9200`–`#9206`) is
 in the platform overlay from slice S1. Insights is in [../insights/](../insights/spec.md).
 
@@ -125,7 +125,7 @@ Given an owner,
 When they set up the organisation's belt systems,
 Then they can use the adult and children's systems as provided, or edit names, colours, stripe counts and order, and choose which systems each location uses.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT `BeltSystemIT` (defaults written once, stale version 409, a held rank cannot be removed, the role matrix, 404 with the flag off). The owner's page is checked in T4 `admin-belts.integration.test.tsx`. T6 journey.
 
 ### `#9231` — The readiness list (P2)
 
@@ -133,7 +133,7 @@ Given requirements for the next stripe or belt,
 When a member meets them,
 Then they appear on the coach's readiness list with what they met. Nothing is awarded until a coach records it (umbrella FR-081).
 
-**Owns**: T1 (readiness rules with met and missing lists). T6 journey.
+**Owns**: T1 `ReadinessTest` (readiness rules with met and missing lists). `PromotionIT` checks that nothing is awarded without a staff caller, and T4 `admin-belts.integration.test.tsx` checks the list and the confirm step. T6 journey.
 
 ### `#9232` — A coach records a promotion (P2)
 
@@ -141,7 +141,7 @@ Given a coach,
 When they record a promotion,
 Then it shows on the member's profile with the date and the coach, and the member is told.
 
-**Owns**: T2 IT (including a duplicate at the same moment, which answers 409 `urn:bjjeire:promotion-exists`). T6 journey.
+**Owns**: T2 IT `PromotionIT` (the mail, a duplicate at the same moment answering 409 `urn:bjjeire:promotion-exists`, a correction that supersedes once). T4 `admin-belts.integration.test.tsx` checks the profile shows the date and the coach. T6 journey.
 
 ### `#9233` — A member's progress (P2)
 
@@ -149,7 +149,7 @@ Given a member,
 When they open their progress,
 Then they see their rank, their promotion history, and what is left for the next stripe where requirements are set.
 
-**Owns**: T4 SPA integration. T6 journey.
+**Owns**: T4 SPA integration `member-progress-page.integration.test.tsx`. The served `/api/v1/me/progress` is checked in `PromotionIT`. T6 journey.
 
 ### `#9234` — Imported ranks keep their dates (P2)
 
@@ -157,7 +157,7 @@ Given a member imported from another system with a belt and a promotion date,
 When the import is confirmed,
 Then their rank and history are kept and time at rank counts from that date.
 
-**Owns**: T2 IT. No T6.
+**Owns**: T2 IT `PromotionIT`. No T6.
 
 ### `#9235` — One rank across locations (P2)
 
@@ -165,7 +165,7 @@ Given a member promoted at one location,
 When they train at another location of the same organisation,
 Then they hold the same rank there, and their time at rank and classes at every location count towards the next stripe.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT `PromotionIT` (classes at both locations count; a location that stops using a system hides it and refuses promotions there, and keeps the data). T6 journey.
 
 ### Booking (slice S7, flag `Booking`)
 

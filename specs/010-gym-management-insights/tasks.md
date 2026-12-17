@@ -194,30 +194,30 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T068 [US4] Add `#9230`–`#9235` to `specs/features/gym.md` and the overlay
-- [ ] T069 [P] [US4] Database contracts `belt-system.md`, `rank-requirement.md`, `curriculum-item.md`, `member-rank.md` ("unique on (`memberId`, `beltSystemId`)"), `promotion.md` ("immutable"; `source` "`coach`, `import`"), `curriculum-sign-off.md`
-- [ ] T070 [P] [US4] Seeder: Adult and Kids systems, requirements, ranks for seeded members
+- [x] T068 [US4] Add `#9230`–`#9235` to `specs/features/gym.md` and the overlay
+- [x] T069 [P] [US4] Database contracts `belt-system.md`, `rank-requirement.md`, `curriculum-item.md`, `member-rank.md` ("unique on (`memberId`, `beltSystemId`)"), `promotion.md` ("immutable"; `source` "`coach`, `import`"), `curriculum-sign-off.md`
+- [x] T070 [P] [US4] Seeder: Adult and Kids systems, requirements, ranks for seeded members
 
 ### Phase 2: Tests first
 
-- [ ] T071 [P] [US4] `#9231` T1: readiness rules (min classes since last promotion, min weeks at rank, min age, curriculum sign-offs) with met and missing lists
-- [ ] T072 [P] [US4] `#9230` JUnit IT: Adult and Kids systems seeded on first use; edit names, colours, stripes, order; choose systems per location
-- [ ] T073 [P] [US4] `#9232` JUnit IT: promotion recorded with date and coach, member told; duplicate at the same moment answers 409 `promotion-exists`; a correction supersedes
-- [ ] T074 [P] [US4] `#9235` JUnit IT: attendance at two locations counts towards one rank; rank shown at both
-- [ ] T075 [P] [US4] `#9234` JUnit IT: imported rank and promotion date kept; time at rank counts from it
-- [ ] T076 [P] [US4] JUnit IT: a location stops using a system; ranks kept and hidden there; FR-081 (umbrella) — no endpoint awards a promotion without a staff caller
-- [ ] T077 [P] [US4] Vitest integration: `/admin/belts`, readiness list, promotion dialog; member `/m/progress` shows rank, history and remaining requirements (`#9233`)
-- [ ] T078 [US4] `#9230`–`#9233`, `#9235` scenarios listed for `bjjeire-tests`
+- [x] T071 [P] [US4] `#9231` T1: readiness rules (min classes since last promotion, min weeks at rank, min age, curriculum sign-offs) with met and missing lists
+- [x] T072 [P] [US4] `#9230` JUnit IT: Adult and Kids systems seeded on first use; edit names, colours, stripes, order; choose systems per location
+- [x] T073 [P] [US4] `#9232` JUnit IT: promotion recorded with date and coach, member told; duplicate at the same moment answers 409 `promotion-exists`; a correction supersedes
+- [x] T074 [P] [US4] `#9235` JUnit IT: attendance at two locations counts towards one rank; rank shown at both
+- [x] T075 [P] [US4] `#9234` JUnit IT: imported rank and promotion date kept; time at rank counts from it
+- [x] T076 [P] [US4] JUnit IT: a location stops using a system; ranks kept and hidden there; FR-081 (umbrella) — no endpoint awards a promotion without a staff caller
+- [x] T077 [P] [US4] Vitest integration: `/admin/belts`, readiness list, promotion dialog; member `/m/progress` shows rank, history and remaining requirements (`#9233`)
+- [x] T078 [US4] `#9230`–`#9233`, `#9235` scenarios listed for `bjjeire-tests`
 
 ### Phase 3: Implementation
 
-- [ ] T079 [US4] `common/StaffPermission`: `BELT_SETUP` (owner), `BELT_PROMOTE` (owner, manager, coach)
-- [ ] T080 [US4] `belt/` package: systems, requirements, curriculum, sign-offs, readiness recomputed on `AttendanceRecorded` and sign-off, promotions with `PromotionRecorded`, member progress endpoint; `x-ai-tool` markings
-- [ ] T081 [US4] SPA `features/gym/` belts pages and member progress page; copy and test ids
+- [x] T079 [US4] `common/StaffPermission`: `BELT_SETUP` (owner), `BELT_PROMOTE` (owner, manager, coach)
+- [x] T080 [US4] `belt/` package: systems, requirements, curriculum, sign-offs, readiness recomputed on `AttendanceRecorded` and sign-off, promotions with `PromotionRecorded`, member progress endpoint; `x-ai-tool` markings
+- [x] T081 [US4] SPA `features/gym/` belts pages and member progress page; copy and test ids
 
 ### Phase 4: Verify
 
-- [ ] T082 [US4] Full checks; quickstart S4
+- [x] T082 [US4] Full checks; quickstart S4
 
 ---
 

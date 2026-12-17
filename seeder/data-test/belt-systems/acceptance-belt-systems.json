@@ -1,0 +1,156 @@
+[
+  {
+    "id": "c40000000000000000000101",
+    "name": "Adult",
+    "kind": "adult",
+    "seedKey": "adult",
+    "ranks": [
+      {
+        "key": "white",
+        "name": "White",
+        "colour": "#FFFFFF",
+        "stripes": 4,
+        "order": 1
+      },
+      {
+        "key": "blue",
+        "name": "Blue",
+        "colour": "#1D4ED8",
+        "stripes": 4,
+        "order": 2
+      },
+      {
+        "key": "purple",
+        "name": "Purple",
+        "colour": "#7E22CE",
+        "stripes": 4,
+        "order": 3
+      },
+      {
+        "key": "brown",
+        "name": "Brown",
+        "colour": "#78350F",
+        "stripes": 4,
+        "order": 4
+      },
+      {
+        "key": "black",
+        "name": "Black",
+        "colour": "#000000",
+        "stripes": 0,
+        "order": 5
+      }
+    ],
+    "locationIds": [
+      "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccc"
+    ],
+    "createdAt": "2026-01-01T00:00:00Z",
+    "version": 0
+  },
+  {
+    "id": "c40000000000000000000102",
+    "name": "Kids",
+    "kind": "kids",
+    "seedKey": "kids",
+    "ranks": [
+      {
+        "key": "white",
+        "name": "White",
+        "colour": "#FFFFFF",
+        "stripes": 4,
+        "order": 1
+      },
+      {
+        "key": "grey-white",
+        "name": "Grey and white",
+        "colour": "#9CA3AF",
+        "stripes": 4,
+        "order": 2
+      },
+      {
+        "key": "grey",
+        "name": "Grey",
+        "colour": "#9CA3AF",
+        "stripes": 4,
+        "order": 3
+      },
+      {
+        "key": "grey-black",
+        "name": "Grey and black",
+        "colour": "#9CA3AF",
+        "stripes": 4,
+        "order": 4
+      },
+      {
+        "key": "yellow-white",
+        "name": "Yellow and white",
+        "colour": "#FACC15",
+        "stripes": 4,
+        "order": 5
+      },
+      {
+        "key": "yellow",
+        "name": "Yellow",
+        "colour": "#FACC15",
+        "stripes": 4,
+        "order": 6
+      },
+      {
+        "key": "yellow-black",
+        "name": "Yellow and black",
+        "colour": "#FACC15",
+        "stripes": 4,
+        "order": 7
+      },
+      {
+        "key": "orange-white",
+        "name": "Orange and white",
+        "colour": "#F97316",
+        "stripes": 4,
+        "order": 8
+      },
+      {
+        "key": "orange",
+        "name": "Orange",
+        "colour": "#F97316",
+        "stripes": 4,
+        "order": 9
+      },
+      {
+        "key": "orange-black",
+        "name": "Orange and black",
+        "colour": "#F97316",
+        "stripes": 4,
+        "order": 10
+      },
+      {
+        "key": "green-white",
+        "name": "Green and white",
+        "colour": "#16A34A",
+        "stripes": 4,
+        "order": 11
+      },
+      {
+        "key": "green",
+        "name": "Green",
+        "colour": "#16A34A",
+        "stripes": 4,
+        "order": 12
+      },
+      {
+        "key": "green-black",
+        "name": "Green and black",
+        "colour": "#16A34A",
+        "stripes": 4,
+        "order": 13
+      }
+    ],
+    "locationIds": [
+      "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccc"
+    ],
+    "createdAt": "2026-01-01T00:00:00.001Z",
+    "version": 0
+  }
+]

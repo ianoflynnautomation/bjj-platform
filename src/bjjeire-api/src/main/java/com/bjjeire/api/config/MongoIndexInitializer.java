@@ -6,6 +6,12 @@ import com.bjjeire.api.account.DeletedAccount;
 import com.bjjeire.api.attendance.Attendance;
 import com.bjjeire.api.attendance.CheckInPoint;
 import com.bjjeire.api.attendance.MemberCode;
+import com.bjjeire.api.belt.BeltSystem;
+import com.bjjeire.api.belt.CurriculumItem;
+import com.bjjeire.api.belt.CurriculumSignOff;
+import com.bjjeire.api.belt.MemberRank;
+import com.bjjeire.api.belt.Promotion;
+import com.bjjeire.api.belt.RankRequirement;
 import com.bjjeire.api.competition.AcademyNames;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureSetting;
@@ -91,6 +97,59 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureRegistrationIndexes();
         ensureGymIndexes();
         ensureAttendanceIndexes();
+        ensureBeltIndexes();
+    }
+
+    private void ensureBeltIndexes() {
+        ensure(
+                BeltSystem.ENTITY_NAME,
+                new Index()
+                        .on("seedKey", Sort.Direction.ASC)
+                        .named("ux_belt_systems_seed_key")
+                        .unique()
+                        .sparse());
+        ensure(
+                RankRequirement.ENTITY_NAME,
+                new Index()
+                        .on("beltSystemId", Sort.Direction.ASC)
+                        .on("step.toRank", Sort.Direction.ASC)
+                        .on("step.toStripe", Sort.Direction.ASC)
+                        .named("ux_rank_requirements_step")
+                        .unique());
+        ensure(
+                CurriculumItem.ENTITY_NAME,
+                new Index().on("beltSystemId", Sort.Direction.ASC).named("ix_curriculum_items_system"));
+        ensure(
+                MemberRank.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .on("beltSystemId", Sort.Direction.ASC)
+                        .named("ux_member_ranks_member_system")
+                        .unique());
+        ensure(
+                MemberRank.ENTITY_NAME,
+                new Index().on("beltSystemId", Sort.Direction.ASC).named("ix_member_ranks_system"));
+        ensure(
+                Promotion.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .on("beltSystemId", Sort.Direction.ASC)
+                        .on("on", Sort.Direction.ASC)
+                        .named("ix_promotions_member_system"));
+        ensure(
+                Promotion.ENTITY_NAME,
+                new Index()
+                        .on("supersedes", Sort.Direction.ASC)
+                        .named("ux_promotions_supersedes")
+                        .unique()
+                        .sparse());
+        ensure(
+                CurriculumSignOff.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .on("curriculumItemId", Sort.Direction.ASC)
+                        .named("ux_curriculum_sign_offs_member_item")
+                        .unique());
     }
 
     private void ensureGymIndexes() {
