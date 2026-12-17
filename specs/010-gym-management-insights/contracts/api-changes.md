@@ -49,8 +49,10 @@ Shipped detail for S1. Members and Timetable are rows that follow Gym (`follows:
 | Route family | Permission | Notes |
 |---|---|---|
 | `/api/v1/belt/admin/system`, `/requirement`, `/curriculum` | `BELT_SETUP` (owner) | |
-| `GET /api/v1/belt/admin/readiness` | `BELT_PROMOTE` (owner, manager, coach) | `#9231` |
-| `POST /api/v1/belt/admin/promotion`, `/sign-off` | `BELT_PROMOTE` | 409 `urn:bjjeire:promotion-exists` on a duplicate (spec edge case) |
+| `POST /api/v1/belt/admin/rank` | `BELT_SETUP` (owner) | `#9234`: an imported rank and its date. No mail, no event. 409 if the member already holds a rank in the system |
+| `GET /api/v1/belt/admin/readiness` | `BELT_PROMOTE` (owner, manager, coach) | `#9231`. `locationId` optional: without it, every location the caller reaches where Belt tracking is on; each row names the location a promotion is recorded at |
+| `POST /api/v1/belt/admin/promotion`, `/sign-off` | `BELT_PROMOTE` | 409 `urn:bjjeire:promotion-exists` on a duplicate or a step not above the held rank; 409 `conflict` when the location does not use the system or a correction is not of the latest promotion; 400 `DATE_IN_FUTURE`, `DATE_TOO_EARLY` |
+| `GET /api/v1/belt/admin/member/{id}` | `MEMBER_VIEW` | Ranks and history (superseded left out), for the member profile (`#9232`) |
 | `GET /api/v1/me/progress` | athlete | `#9233` |
 
 ## Billing (S6) — flag `Billing`

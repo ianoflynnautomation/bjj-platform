@@ -152,6 +152,7 @@ public class SecurityConfig {
                     organisationRules(authorize);
                     gymRules(authorize, accountHolder);
                     attendanceRules(authorize, accountHolder);
+                    beltRules(authorize, accountHolder);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
                 })
@@ -218,6 +219,31 @@ public class SecurityConfig {
                 .hasAuthority(StaffRole.OWNER.authority())
                 .requestMatchers(HttpMethod.GET, accessAdmin + "/log", accessAdmin + "/settings")
                 .access(ownerOrManager());
+    }
+
+    /**
+     * Belts (spec 010 slice S4). Promotions and sign-offs are a coach's, a member's ranks every staff role's, other
+     * reads the promoting roles', and every other belt write the owner's. Specific routes come before the wider ones.
+     */
+    private static void beltRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
+            AuthorizationManager<RequestAuthorizationContext> accountHolder) {
+        String admin = ApiRoutes.BELT + "/admin";
+        authorize
+                .requestMatchers(HttpMethod.POST, admin + "/promotion", admin + "/sign-off")
+                .access(may(StaffPermission.BELT_PROMOTE))
+                .requestMatchers(HttpMethod.GET, admin + "/member/**")
+                .access(may(StaffPermission.MEMBER_VIEW))
+                .requestMatchers(HttpMethod.HEAD, admin + "/member/**")
+                .access(may(StaffPermission.MEMBER_VIEW))
+                .requestMatchers(HttpMethod.GET, admin, admin + "/**")
+                .access(may(StaffPermission.BELT_PROMOTE))
+                .requestMatchers(HttpMethod.HEAD, admin, admin + "/**")
+                .access(may(StaffPermission.BELT_PROMOTE))
+                .requestMatchers(admin, admin + "/**")
+                .access(may(StaffPermission.BELT_SETUP))
+                .requestMatchers(HttpMethod.GET, ApiRoutes.ME_PROGRESS)
+                .access(accountHolder);
     }
 
     /** An owner or a manager. A coach and the front desk are refused. */

@@ -2,6 +2,7 @@
   {
     "id": "c10000000000000000000001",
     "name": "Aoife Byrne",
+    "athleteId": "local-account:5748c6dae8f5a5b9108b158cc6014d0a469fb797b9afb65f0dd8fc9e11b7fcb8",
     "email": "aoife.byrne@example.test",
     "phone": "+353860000001",
     "dateOfBirth": "1992-04-12",

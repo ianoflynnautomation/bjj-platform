@@ -106,6 +106,24 @@ export const paths = {
     label: 'Access log',
     getHref: () => '/admin/access-log',
   },
+  /** Belt systems, requirements and the curriculum. The owner's, while Belt tracking is on (spec 010 slice S4). */
+  adminBelts: {
+    path: '/admin/belts',
+    label: 'Belts',
+    getHref: () => '/admin/belts',
+  },
+  /** Members ready for their next stripe or belt. Owners, managers and coaches record promotions here. */
+  adminBeltsReadiness: {
+    path: '/admin/belts/readiness',
+    label: 'Readiness',
+    getHref: () => '/admin/belts/readiness',
+  },
+  /** The signed-in member's rank, history and what is left (#9233). */
+  memberProgress: {
+    path: '/m/progress',
+    label: 'My progress',
+    getHref: () => '/m/progress',
+  },
   /** The paired check-in tablet. Full screen, with no site navigation. */
   kiosk: {
     path: '/kiosk',

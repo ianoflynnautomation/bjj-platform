@@ -37,6 +37,10 @@ const AREAS = {
   accessLog: ['OWNER', 'MANAGER'],
   // Pairing a tablet. The device token cannot do this (spec 010, #9220).
   kioskPair: ['OWNER', 'MANAGER'],
+  // Belt systems, requirements and the curriculum are the owner's (spec 010, #9230).
+  belts: ['OWNER'],
+  // The readiness list and promotions: owners, managers and coaches (#9231, #9232).
+  beltReadiness: ['OWNER', 'MANAGER', 'COACH'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type StaffArea = keyof typeof AREAS

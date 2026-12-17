@@ -5,9 +5,11 @@ import LoadingState from '@/components/ui/state/loading-state'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { GymTestIds } from '@/constants/gymDataTestIds'
+import { useFeatureFlag } from '@/features/feature-flags'
 import { useStaff } from '@/features/staff/hooks/useStaff'
 import { mayUse } from '@/features/staff/utils/staff-access'
 import { useBillingOff, useMember, useMemberships } from '../hooks/useGymAdmin'
+import { MemberBelts } from './member-belts'
 import { PaymentForm } from './payment-form'
 
 const copy = uiContent.gym.member
@@ -22,6 +24,7 @@ export const MemberPanel = function MemberPanel({
   const member = useMember(memberId)
   const memberships = useMemberships(memberId)
   const staff = useStaff()
+  const beltTracking = useFeatureFlag('BeltTracking')
   const membership = memberships.data?.data[0]
   const billingOff = useBillingOff(membership?.soldAtLocationId)
   const showPayment =
@@ -56,6 +59,7 @@ export const MemberPanel = function MemberPanel({
       {showPayment && membership !== undefined && (
         <PaymentForm memberId={memberId} membershipId={membership.id} />
       )}
+      {beltTracking && <MemberBelts memberId={memberId} />}
     </section>
   )
 }

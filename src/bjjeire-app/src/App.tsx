@@ -13,6 +13,8 @@ import { legacyRedirects, paths } from '@/config/paths'
 import {
   AdminAccessLogPage,
   AdminAttendancePage,
+  AdminBeltsPage,
+  AdminBeltsReadinessPage,
   AdminFeaturesPage,
   AdminMemberPage,
   AdminMembersPage,
@@ -82,6 +84,11 @@ export function AppRoutes(): ReactElement {
       <Route
         path={paths.adminAccessLog.path}
         element={<AdminAccessLogPage />}
+      />
+      <Route path={paths.adminBelts.path} element={<AdminBeltsPage />} />
+      <Route
+        path={paths.adminBeltsReadiness.path}
+        element={<AdminBeltsReadinessPage />}
       />
       <Route path={paths.kiosk.path} element={<KioskPage />} />
       <Route path="*" element={<Navigate to={defaultPath} replace />} />

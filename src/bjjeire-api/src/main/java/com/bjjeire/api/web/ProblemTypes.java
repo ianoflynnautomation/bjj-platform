@@ -123,5 +123,11 @@ public final class ProblemTypes {
     /** A hand payment while Billing is on at the join location. */
     public static final URI BILLING_ON = URI.create("urn:bjjeire:billing-on");
 
+    /**
+     * The member already holds this rank or a higher one: another person recorded it first, or it was recorded before
+     * (spec 010, #9232).
+     */
+    public static final URI PROMOTION_EXISTS = URI.create("urn:bjjeire:promotion-exists");
+
     private ProblemTypes() {}
 }

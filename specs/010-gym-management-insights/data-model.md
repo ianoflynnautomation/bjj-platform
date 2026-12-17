@@ -63,19 +63,19 @@ One document, id `access`. `countEntriesAsAttendance` (default false) · `pastDu
 ## Belt tracking (S4)
 
 ### `beltSystems`
-`name` · `ranks` [{key, name, colour, stripes, order}] · `locationIds` (where it's used) · `kind` (`adult`, `kids`, `custom`).
+`name` · `ranks` [{key, name, colour, stripes, order}] · `locationIds` (where it's used) · `kind` (`adult`, `kids`, `custom`) · `seedKey` (`adult`, `kids` on the provided systems, unique sparse, so they are written once) · `createdAt` · `version`. A rank a member holds cannot be removed.
 
 ### `rankRequirements`
-`beltSystemId` · `step` {fromRank, fromStripe, toRank, toStripe} · `minClasses` · `minWeeksAtRank` · `minAge` · `curriculumItemIds`.
+`beltSystemId` · `step` {fromRank, fromStripe, toRank, toStripe} · `minClasses` · `minWeeksAtRank` · `minAge` · `curriculumItemIds` · `version`. Unique on (`beltSystemId`, `step.toRank`, `step.toStripe`); `from` is worked out from the system's order. Classes count from the day after the last promotion, at every location.
 
 ### `curriculumItems`
 `beltSystemId` · `name` · `link` (optional, external video).
 
 ### `memberRanks`
-`memberId` · `beltSystemId` · `rank` · `stripes` · `since` · `readiness` {ready (bool), met [], missing [], computedAt}. Unique on (`memberId`, `beltSystemId`) (FR-035).
+`memberId` · `beltSystemId` · `rank` · `stripes` · `since` · `promotionId` (the promotion that set it; a move is conditional on it, so two promotions at once give one 409) · `readiness` {ready (bool), met [], missing [], computedAt} (a cache, recomputed on read, on `AttendanceRecorded` and after a promotion). Unique on (`memberId`, `beltSystemId`) (FR-035).
 
 ### `promotions`
-`memberId` · `beltSystemId` · `fromRank`/`fromStripes` · `toRank`/`toStripes` · `on` · `byStaffId` · `locationId` · `supersedes` (optional) · `source` (`coach`, `import`). Immutable.
+`memberId` · `beltSystemId` · `fromRank`/`fromStripes` · `toRank`/`toStripes` · `on` · `byStaffId` · `locationId` (absent on an import) · `supersedes` (optional, unique sparse: a promotion is corrected once) · `source` (`coach`, `import`) · `recordedAt`. Immutable.
 
 ### `curriculumSignOffs`
 `memberId` · `curriculumItemId` · `byStaffId` · `on`.

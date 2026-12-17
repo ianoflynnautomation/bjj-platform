@@ -14,7 +14,7 @@ import { logger } from '@/lib/logger'
  * owner's feature switches `/feature/admin…` (spec 010), and the gym admin
  * reads `/member/admin…`, `/membership-plan/admin…`, `/membership/admin…`
  * and `/timetable/admin…` (spec 010 slice S2), plus `/attendance/admin…`
- * and `/access/admin…` (spec 010 slice S3).
+ * and `/access/admin…` (spec 010 slice S3), and `/belt/admin…` (slice S4).
  */
 function isAdminRead(url: string | undefined): boolean {
   const route = routeOf(url)
@@ -33,6 +33,7 @@ function isAdminRead(url: string | undefined): boolean {
     timetableAdmin,
     attendanceAdmin,
     accessAdmin,
+    beltAdmin,
   } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
@@ -50,6 +51,7 @@ function isAdminRead(url: string | undefined): boolean {
       timetableAdmin,
       attendanceAdmin,
       accessAdmin,
+      beltAdmin,
     ].some(admin => route === admin || route.startsWith(`${admin}/`)) ||
     (route.startsWith(`${competitions}/`) &&
       /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))
@@ -86,13 +88,19 @@ function isKioskDeviceRoute(url: string | undefined): boolean {
 
 function isAccountRoute(url: string | undefined): boolean {
   const path = routeOf(url)
-  const { account, registration, competitions, meMembership, meFamily } =
-    API_RESOURCE_ROUTES
+  const {
+    account,
+    registration,
+    competitions,
+    meMembership,
+    meFamily,
+    meProgress,
+  } = API_RESOURCE_ROUTES
   if (isAccountAdminRoute(path)) {
     return false
   }
   return (
-    [account, registration, meMembership, meFamily].some(
+    [account, registration, meMembership, meFamily, meProgress].some(
       prefix => path === prefix || path.startsWith(`${prefix}/`)
     ) ||
     (path.startsWith(`${competitions}/`) && path.endsWith('/eligible-division'))

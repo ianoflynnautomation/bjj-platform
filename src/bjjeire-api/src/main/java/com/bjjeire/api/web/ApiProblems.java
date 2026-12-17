@@ -127,6 +127,18 @@ public final class ApiProblems {
         return exception;
     }
 
+    /**
+     * A 403 for a staff member whose role may call the route but not do this to the record (spec 007 FR-004).
+     *
+     * @param detail what the role may not do
+     * @return the exception to throw
+     */
+    public static ResponseStatusException forbiddenRole(String detail) {
+        ResponseStatusException exception = problem(HttpStatus.FORBIDDEN, ProblemTypes.FORBIDDEN, "Forbidden", detail);
+        exception.getBody().setProperty("reason", FORBIDDEN_ROLE);
+        return exception;
+    }
+
     /** {@code reason} of a 403 refused by role (spec 007 FR-004). */
     public static final String FORBIDDEN_ROLE = "role";
 

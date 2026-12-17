@@ -28,6 +28,7 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
   const gym = useFeatureFlag('Gym')
   const attendance = useFeatureFlag('Attendance')
   const facilityAccess = useFeatureFlag('FacilityAccess')
+  const beltTracking = useFeatureFlag('BeltTracking')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -72,6 +73,20 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_ACCESS_LOG,
       end: false,
       shown: facilityAccess && mayUse(staff, 'accessLog'),
+    },
+    {
+      to: paths.adminBelts.getHref(),
+      label: tabs.belts,
+      testId: AdminTestIds.TAB_BELTS,
+      end: true,
+      shown: beltTracking && mayUse(staff, 'belts'),
+    },
+    {
+      to: paths.adminBeltsReadiness.getHref(),
+      label: tabs.readiness,
+      testId: AdminTestIds.TAB_READINESS,
+      end: false,
+      shown: beltTracking && mayUse(staff, 'beltReadiness'),
     },
     {
       to: paths.adminCompetitions.getHref(),

@@ -1,0 +1,40 @@
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - link "BJJ Éire" [ref=e9] [cursor=pointer]:
+          - /url: /
+        - generic [ref=e10]:
+          - link "Competitions" [ref=e11] [cursor=pointer]:
+            - /url: /competitions
+          - link "Shop" [ref=e12] [cursor=pointer]:
+            - /url: /shop
+      - generic [ref=e13]:
+        - link "Basket, empty" [ref=e14] [cursor=pointer]:
+          - /url: /shop/basket
+        - link "My account" [ref=e17] [cursor=pointer]:
+          - /url: /account/profile
+        - button "Switch to dark mode" [ref=e20]
+  - main [ref=e23]:
+    - region "Staff sign-in" [ref=e45]:
+      - heading "Staff sign-in" [level=1] [ref=e46]
+      - paragraph [ref=e47]: "Local development: sign in as a staff email without a passkey. Leave it blank for the first owner."
+      - generic [ref=e48]:
+        - generic [ref=e49]: Staff email
+        - textbox "Staff email" [ref=e50]
+      - button "Sign in" [ref=e51]
+  - contentinfo [ref=e29]:
+    - generic [ref=e30]:
+      - generic [ref=e32]:
+        - heading "Quick Links" [level=3] [ref=e33]
+        - list [ref=e34]:
+          - listitem [ref=e35]:
+            - link "Competitions" [ref=e36] [cursor=pointer]:
+              - /url: /competitions
+          - listitem [ref=e37]:
+            - link "Shop" [ref=e38] [cursor=pointer]:
+              - /url: /shop
+      - paragraph [ref=e39]:
+        - link "Contact info@bjjeire.com" [ref=e40] [cursor=pointer]:
+          - /url: mailto:info@bjjeire.com
+      - paragraph [ref=e42]: © 2026 BJJ Éire. All rights reserved.

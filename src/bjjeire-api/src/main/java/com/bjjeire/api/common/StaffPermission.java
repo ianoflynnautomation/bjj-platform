@@ -44,7 +44,11 @@ public enum StaffPermission {
     /** Add and edit classes and sessions. */
     TIMETABLE_MANAGE(StaffRole.OWNER, StaffRole.MANAGER),
     /** Check a member in, take the roll, and override a refusal. */
-    ATTENDANCE_RECORD(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH, StaffRole.FRONT_DESK);
+    ATTENDANCE_RECORD(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH, StaffRole.FRONT_DESK),
+    /** Belt systems, requirements, the curriculum, and a rank brought from another system. */
+    BELT_SETUP(StaffRole.OWNER),
+    /** Read the readiness list, record a promotion, and sign off a technique. */
+    BELT_PROMOTE(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH);
 
     private final Set<StaffRole> roles;
 

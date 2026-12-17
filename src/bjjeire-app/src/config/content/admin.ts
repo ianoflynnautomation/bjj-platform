@@ -23,6 +23,8 @@ export const admin = {
     timetable: 'Timetable',
     attendance: 'Attendance',
     accessLog: 'Access log',
+    belts: 'Belts',
+    readiness: 'Readiness',
   },
   overview: {
     heading: 'What needs doing',
