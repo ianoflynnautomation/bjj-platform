@@ -43,6 +43,9 @@ const AREAS = {
   beltReadiness: ['OWNER', 'MANAGER', 'COACH'],
   // The today screen: every role, each for their own locations. Money figures stay owners' and managers' (#9282).
   dashboard: ['OWNER', 'MANAGER', 'COACH', 'FRONT_DESK'],
+  // Discounts: owners and managers (#9213). Each location's billing rules are the owner's (T108).
+  billing: ['OWNER', 'MANAGER'],
+  billingSettings: ['OWNER'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type StaffArea = keyof typeof AREAS

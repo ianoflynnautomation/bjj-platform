@@ -18,6 +18,7 @@ export const AdminTestIds = {
   TAB_ACCESS_LOG: 'admin-tab-access-log',
   TAB_BELTS: 'admin-tab-belts',
   TAB_READINESS: 'admin-tab-readiness',
+  TAB_BILLING: 'admin-tab-billing',
   TAB_PAYMENTS: 'admin-tab-payments',
   NOT_ALLOWED: 'admin-not-allowed',
   SIGN_OUT: 'admin-sign-out',

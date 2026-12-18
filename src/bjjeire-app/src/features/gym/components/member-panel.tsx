@@ -5,6 +5,7 @@ import LoadingState from '@/components/ui/state/loading-state'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { GymTestIds } from '@/constants/gymDataTestIds'
+import { BillingHistoryPanel } from '@/features/billing/components/billing-history-panel'
 import { useFeatureFlag } from '@/features/feature-flags'
 import { useStaff } from '@/features/staff/hooks/useStaff'
 import { mayUse } from '@/features/staff/utils/staff-access'
@@ -25,6 +26,7 @@ export const MemberPanel = function MemberPanel({
   const memberships = useMemberships(memberId)
   const staff = useStaff()
   const beltTracking = useFeatureFlag('BeltTracking')
+  const billing = useFeatureFlag('Billing')
   const membership = memberships.data?.data[0]
   const billingOff = useBillingOff(membership?.soldAtLocationId)
   const showPayment =
@@ -58,6 +60,12 @@ export const MemberPanel = function MemberPanel({
       </header>
       {showPayment && membership !== undefined && (
         <PaymentForm memberId={memberId} membershipId={membership.id} />
+      )}
+      {billing && mayUse(staff, 'moneyFigures') && (
+        <BillingHistoryPanel
+          memberId={memberId}
+          mayRefund={mayUse(staff, 'refunds')}
+        />
       )}
       {beltTracking && <MemberBelts memberId={memberId} />}
     </section>

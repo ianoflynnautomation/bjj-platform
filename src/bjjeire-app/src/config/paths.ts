@@ -128,6 +128,30 @@ export const paths = {
     getHref: () => '/admin/belts/readiness',
   },
   /** The signed-in member's rank, history and what is left (#9233). */
+  /** Joining online while Billing is on (spec 010 slice S6, #9211). Public. */
+  join: {
+    path: '/join',
+    label: 'Join',
+    getHref: () => '/join',
+  },
+  /** Where the payment provider sends a new member back. */
+  joinComplete: {
+    path: '/join/complete',
+    label: 'Welcome',
+    getHref: () => '/join/complete',
+  },
+  /** The signed-in payer's invoices and payment method (#9215). */
+  memberBilling: {
+    path: '/m/billing',
+    label: 'My billing',
+    getHref: () => '/m/billing',
+  },
+  /** Discounts, and each location's billing rules. Owners and managers. */
+  adminBilling: {
+    path: '/admin/billing',
+    label: 'Billing',
+    getHref: () => '/admin/billing',
+  },
   memberProgress: {
     path: '/m/progress',
     label: 'My progress',

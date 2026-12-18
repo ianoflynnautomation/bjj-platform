@@ -21,9 +21,9 @@ subscriptions on the connected account, with `application_fee_percent`. Spec
 - Family payers, discounts, point-of-sale sales and private-lesson fees all
   write money, and must show in one billing history per member (`#9215`,
   `#9252`).
-- Methods widen beyond Checkout: card and wallets through the Payment Element,
-  SEPA, Bacs and ACH Direct Debit mandates, and Stripe Terminal readers at the
-  desk.
+- Methods widen beyond one-off Checkout payments: card and wallets saved for
+  later charges, SEPA, Bacs and ACH Direct Debit mandates, and Stripe Terminal
+  readers at the desk.
 
 With Stripe Billing, schedules and invoices live in Stripe. A second processor
 would need a second billing model, and the forecast would read Stripe's
@@ -40,9 +40,12 @@ package. Every feature reads and writes money only through it.
   transfer or other. Reports and forecasts don't care which kind it is.
 - **Port.** Processors sit behind `PaymentProcessor`:
   - `createCustomer`
-  - `setupPaymentMethod`, which returns a client secret for the SPA
+  - `setupPaymentMethod`, which returns the processor's hosted page where the
+    payer saves a method (for Stripe, a Checkout Session in `setup` mode)
   - `chargeOffSession(invoice, method)`
-  - `startInPersonPayment(sale, reader)`
+  - `startHostedPayment(invoice)`, the hosted page where a payer pays one
+    invoice now (after the bank asks them to authenticate, or when past due)
+  - `startInPersonPayment(sale, reader)`, added with the till (slice S8)
   - `refund`
   - `interpret(event) → LedgerEvent`
 
@@ -77,7 +80,9 @@ package. Every feature reads and writes money only through it.
 - **Cost.** We build what Stripe Billing would give: retries, dunning and
   proration. Proration is kept small: whole-period changes, plus a prorated
   credit where the owner allows it. The billing run is covered by T2 tests
-  against Stripe test mode, through a recorded-HTTP double.
+  against a recording double of the `PaymentProcessor` port, with T1 tests on
+  the Stripe adapter's request parameters and event mapping. Nothing in CI
+  calls Stripe.
 - **Breaks if reversed.** If a feature calls `com.stripe` directly, for example
   to "just create a PaymentIntent" for a private lesson, the FR-018 test fails.
   If that test is weakened, the second processor needs edits in every feature
@@ -89,7 +94,25 @@ package. Every feature reads and writes money only through it.
   gym charge carries `application_fee_amount`, computed per charge, as
   competitions and merch do.
 
+## Amendment, 2026-12-18 (slice S6)
+
+Payers save a method on Stripe's hosted Checkout in `setup` mode, not the
+embedded Payment Element. The owner chose it while S6 was built: no Stripe
+script, publishable key or connected-account id in the SPA, no CSP change,
+and the same methods (card, Apple Pay and Google Pay, SEPA, Bacs, ACH). It
+matches how competitions and merch already pay (ADR-0013). Returning from the
+hosted page confirms nothing: the `setup_intent.succeeded` event, re-read by
+id, saves the method, and only then is the first invoice charged. The embedded
+element can replace the redirect later as an SPA-only change behind the same
+port.
+
 ## Alternatives considered
+
+- **The embedded Payment Element for saving a method** (this record's first
+  draft). Payers stay on the page, but the SPA must load Stripe's script, carry
+  the publishable key and the connected account in `/config.json` (ADR-0026),
+  and open the CSP to Stripe's frames. Deferred in slice S6 for the hosted
+  page above.
 
 - **Stripe Billing subscriptions on the connected account** (umbrella R7 as
   written). This gives the best Stripe-native dunning. But schedules and

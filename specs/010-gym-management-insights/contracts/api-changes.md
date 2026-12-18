@@ -59,11 +59,12 @@ Shipped detail for S1. Members and Timetable are rows that follow Gym (`follows:
 
 | Route | Auth | Notes |
 |---|---|---|
-| `POST /api/v1/join` | public or athlete | Plan, waiver, payer, children; returns the processor client secret for the payment method (`#9211`, `#9212`) |
-| `/api/v1/billing/admin/invoice`, `/payment`, `/refund` | `MONEY_FIGURES` to read, `REFUND` to refund | `#9215` |
-| `/api/v1/billing/admin/discount` | `PLAN_MANAGE` | `#9213` |
-| `/api/v1/billing/admin/settings` | owner | Tax, retries, past-due policy, methods, financial year end |
-| `/api/v1/me/billing` | athlete (payer) | Invoices, receipts, update payment method |
+| `POST /api/v1/join` | public or athlete | Plan, waiver, payer, children, discount code; returns `setupUrl`, the processor's hosted page for saving a payment method (`#9211`, `#9212`, `#9213`). Built in S6 |
+| `GET /api/v1/billing/admin/member/{memberId}` | `MONEY_FIGURES` | Invoices, payments and refunds for one member (`#9215`). Built in S6 |
+| `POST /api/v1/billing/admin/payment/{paymentId}/refund` | `REFUND` | Full or partial (`#9215`). Built in S6 |
+| `/api/v1/billing/admin/discount`, `/discount/{id}`, `/membership/{membershipId}/discount` | `PLAN_MANAGE` | `#9213`. Built in S6 |
+| `/api/v1/billing/admin/settings/{locationId}` | owner | Tax, retries, methods. The past-due policy stays in access settings (S3); the financial year end waits for S11. Built in S6 |
+| `GET /api/v1/me/billing`, `POST /me/billing/payment-method`, `POST /me/billing/invoice/{invoiceId}/pay` | athlete (payer) | Invoices, the saved method's kind, a hosted page to change it or to pay an invoice now. Built in S6 |
 | `POST /internal/v1/stripe-events` | platform service | Existing route (ADR-0025); new event kinds interpreted by the Stripe adapter |
 
 ## Booking (S7) — flag `Booking`

@@ -3,10 +3,10 @@ package com.bjjeire.api.dashboard;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bjjeire.api.attendance.Attendance;
+import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.common.StaffRole;
 import com.bjjeire.api.member.Member;
-import com.bjjeire.api.membership.GymPayment;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.membership.MembershipPlan;
 import com.bjjeire.api.metrics.MetricRollup;
@@ -95,10 +95,10 @@ class DashboardIT extends MongoIntegrationTest {
         attend("eimear", thereSession, THERE, TODAY);
         attend("brian", null, HERE, TODAY.minusDays(1));
 
-        payment("aoife", HERE, 5000, GymPayment.SUCCEEDED, "2026-05-10T10:00:00Z");
-        payment("brian", HERE, 3000, GymPayment.SUCCEEDED, "2026-04-15T10:00:00Z");
-        payment("brian", HERE, 4000, GymPayment.FAILED, "2026-05-12T10:00:00Z");
-        payment("eimear", THERE, 2000, GymPayment.SUCCEEDED, "2026-05-11T10:00:00Z");
+        payment("aoife", HERE, 5000, Payment.SUCCEEDED, "2026-05-10T10:00:00Z");
+        payment("brian", HERE, 3000, Payment.SUCCEEDED, "2026-04-15T10:00:00Z");
+        payment("brian", HERE, 4000, Payment.FAILED, "2026-05-12T10:00:00Z");
+        payment("eimear", THERE, 2000, Payment.SUCCEEDED, "2026-05-11T10:00:00Z");
     }
 
     @Test
@@ -302,7 +302,7 @@ class DashboardIT extends MongoIntegrationTest {
         member("gwen", newYork, Member.ACTIVE, "2026-05-01T09:00:00Z");
         attend("gwen", null, newYork, LocalDate.parse("2026-05-30"));
         attend("gwen", null, newYork, LocalDate.parse("2026-05-29"));
-        payment("gwen", newYork, 9000, GymPayment.SUCCEEDED, "2026-05-20T10:00:00Z", "USD");
+        payment("gwen", newYork, 9000, Payment.SUCCEEDED, "2026-05-20T10:00:00Z", "USD");
 
         rollupSweep.sweep();
         JsonNode dashboard = body(get(DASHBOARD, OWNER_TOKEN));
@@ -414,13 +414,13 @@ class DashboardIT extends MongoIntegrationTest {
     }
 
     private void payment(String name, String locationId, int amount, String status, String at, String currency) {
-        mongoTemplate.insert(GymPayment.builder()
+        mongoTemplate.insert(Payment.builder()
                 .id(new ObjectId().toHexString())
                 .membershipId(new ObjectId().toHexString())
                 .memberId(members.get(name))
                 .locationId(locationId)
-                .processor(GymPayment.PROCESSOR_NONE)
-                .method(GymPayment.CASH)
+                .processor(Payment.PROCESSOR_NONE)
+                .method(Payment.CASH)
                 .amount(amount)
                 .currency(currency)
                 .status(status)

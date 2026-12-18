@@ -30,6 +30,7 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
   const facilityAccess = useFeatureFlag('FacilityAccess')
   const beltTracking = useFeatureFlag('BeltTracking')
   const dashboard = useFeatureFlag('Dashboard')
+  const billing = useFeatureFlag('Billing')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -96,6 +97,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_READINESS,
       end: false,
       shown: beltTracking && mayUse(staff, 'beltReadiness'),
+    },
+    {
+      // Discounts and billing rules (spec 010 slice S6): owners and managers, while Billing is on.
+      to: paths.adminBilling.getHref(),
+      label: tabs.billing,
+      testId: AdminTestIds.TAB_BILLING,
+      end: false,
+      shown: billing && mayUse(staff, 'billing'),
     },
     {
       to: paths.adminCompetitions.getHref(),

@@ -98,12 +98,13 @@ function isAccountRoute(url: string | undefined): boolean {
     meMembership,
     meFamily,
     meProgress,
+    meBilling,
   } = API_RESOURCE_ROUTES
   if (isAccountAdminRoute(path)) {
     return false
   }
   return (
-    [account, registration, meMembership, meFamily, meProgress].some(
+    [account, registration, meMembership, meFamily, meProgress, meBilling].some(
       prefix => path === prefix || path.startsWith(`${prefix}/`)
     ) ||
     (path.startsWith(`${competitions}/`) && path.endsWith('/eligible-division'))
@@ -116,7 +117,11 @@ function isAccountRoute(url: string | undefined): boolean {
  * It never loads the organiser sign-in.
  */
 function isCheckoutWrite(url: string | undefined): boolean {
-  return routeOf(url) === API_RESOURCE_ROUTES.orders
+  const path = routeOf(url)
+  // Joining a gym online works the same way: a guest, or the signed-in athlete (spec 010 #9211).
+  return (
+    path === API_RESOURCE_ROUTES.orders || path === API_RESOURCE_ROUTES.join
+  )
 }
 
 /**

@@ -36,6 +36,10 @@ export const API_RESOURCE_ROUTES = {
   beltAdmin: '/belt/admin',
   meProgress: '/me/progress',
   dashboardAdmin: '/dashboard/admin',
+  membershipPlans: '/membership-plan',
+  join: '/join',
+  billingAdmin: '/billing/admin',
+  meBilling: '/me/billing',
 } as const
 
 export const API_ROUTES = {
@@ -72,4 +76,8 @@ export const API_ROUTES = {
   beltAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.beltAdmin}`,
   meProgress: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meProgress}`,
   dashboardAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.dashboardAdmin}`,
+  membershipPlans: `${API_BASE_PATH}${API_RESOURCE_ROUTES.membershipPlans}`,
+  join: `${API_BASE_PATH}${API_RESOURCE_ROUTES.join}`,
+  billingAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.billingAdmin}`,
+  meBilling: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meBilling}`,
 } as const

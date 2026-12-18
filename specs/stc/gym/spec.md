@@ -1,11 +1,11 @@
 ---
 feature: gym
-ssot: specs/features/gym.md (members, plans, timetable, check-in, access and belts). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
-database: member, payer, membership-plan, membership, class, class-session, payment, attendance, check-in-point, access-event, member-code, access-settings, belt-system, rank-requirement, curriculum-item, member-rank, promotion, curriculum-sign-off (specs/database-contracts/). Later collections stay in data-model.md
-api_package: com.bjjeire.api.member, membership, timetable, attendance, access, belt. Later packages stay in plan.md
-spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access. Member app and till stay planned
-acceptance: bjjeire-tests/specs/features/gym.md (#9210, #9220, #9221, #9230–#9233, #9235, #9260, #9261 planned)
-status: S4 built; later slices planned
+ssot: specs/features/gym.md (members, plans, timetable, check-in, access, belts and billing). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
+database: member, payer, membership-plan, membership, class, class-session, payment, invoice, refund, discount, billing-settings, attendance, check-in-point, access-event, member-code, access-settings, belt-system, rank-requirement, curriculum-item, member-rank, promotion, curriculum-sign-off (specs/database-contracts/). Later collections stay in data-model.md
+api_package: com.bjjeire.api.member, membership, timetable, attendance, access, belt, billing. Later packages stay in plan.md
+spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access, billing. Member app and till stay planned
+acceptance: bjjeire-tests/specs/features/gym.md (#9210–#9213, #9220, #9221, #9230–#9233, #9235, #9260, #9261 planned)
+status: S6 built; later slices planned
 ---
 
 # STC: Gym
@@ -21,7 +21,7 @@ location or for chosen ones (ADR-0032, proposed). Agents in each feature work
 as the person and change nothing until that person confirms.
 
 Design record: [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
-The living spec, [specs/features/gym.md](../../features/gym.md), holds slices S2, S3 and S4.
+The living spec, [specs/features/gym.md](../../features/gym.md), holds slices S2, S3, S4 and S6.
 Each later section moves there when its slice ships. The features page (`#9200`–`#9206`) is
 in the platform overlay from slice S1. Insights is in [../insights/](../insights/spec.md).
 
@@ -49,7 +49,7 @@ Given Billing is on,
 When a member joins online,
 Then they choose a plan, sign the waiver, choose a payment method the organisation accepts, and are charged each period until they cancel (umbrella `#9041`).
 
-**Owns**: T2 IT (Stripe test mode through a recorded-HTTP double; confirmed only after the event is re-read by id). T6 journey up to the processor.
+**Owns**: T2 IT `BillingJoinIT` (the processor behind the `PaymentProcessor` port, recorded in tests; the first charge waits for the saved method, and only the re-read `payment_intent.succeeded` pays the invoice; renewals until cancelled). `BillingMethodsIT` covers the methods a location accepts. T1 `StripeProcessorTest` and `StripeLedgerEventsTest` cover the Stripe request and event mapping. T4 `billing.integration.test.tsx` covers the `/join` form. T6 journey up to the processor.
 
 ### `#9212` — A parent pays for a family (P1)
 
@@ -57,7 +57,7 @@ Given a parent pays for a family,
 When they join with two children,
 Then each child is a member with their own attendance and belts, the parent receives one charge and one receipt per period, and the parent manages the children's bookings.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT `BillingFamilyIT` (one payer, one invoice with a line per child, one charge, one receipt, `/me/family` and `/me/billing`). T4 `billing.integration.test.tsx` covers adding children on `/join`. Managing the children's bookings waits for Booking (slice S7). T6 journey.
 
 ### `#9213` — Discounts (P1)
 
@@ -65,7 +65,7 @@ Given an owner creates a discount (a percentage or an amount, for some periods o
 When a member joins with it or staff apply it,
 Then the charge reflects it and the receipt shows it.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT `BillingDiscountIT` (a code at joining for two periods; an amount applied by staff for good). T1 `InvoiceMathsTest` covers the rounding, stacking and tax arithmetic. T4 `billing.integration.test.tsx` covers the code on `/join` and adding a discount on `/admin/billing`. T6 journey.
 
 ### `#9214` — A failed renewal becomes past due (P1)
 
@@ -73,7 +73,7 @@ Given a renewal fails,
 When the organisation's retry schedule runs out,
 Then the member is past due, the member and the owner are told, and access follows the owner's past-due policy (umbrella `#9042`).
 
-**Owns**: T2 IT with a fixed clock (the billing run once across two processes, retries, SCA link). No T6.
+**Owns**: T2 IT `BillingRunIT` with a fixed clock (two concurrent runs raise one invoice; retries on days 1, 3, 5 and 7; past due with mail to the payer and the owner; the confirmation link when the bank asks for authentication; an invoice with no saved method waits). `BillingPayNowIT` covers paying on the hosted page with the run kept off the invoice. T1 `RetryScheduleTest` covers the schedule, and `AccessRulesTest` the grace counted from `pastDueSince`. No T6.
 
 ### `#9215` — A member's billing history (P1)
 
@@ -81,7 +81,7 @@ Given Billing is on,
 When an owner opens a member's billing,
 Then they see every invoice, payment, refund, discount and failed attempt, and can refund under their role (umbrella FR-022, spec 007 roles).
 
-**Owns**: T2 IT (history, `REFUND`, `MONEY_FIGURES`). No T6.
+**Owns**: T2 IT `BillingHistoryIT` (history, `REFUND`, `MONEY_FIGURES`). `BillingLedgerIT` covers hand payments in the same history. T4 `billing.integration.test.tsx` covers the member page's history and refund, and `/m/billing`. No T6.
 
 ### Check-in and attendance (slice S3, flag `Attendance`)
 

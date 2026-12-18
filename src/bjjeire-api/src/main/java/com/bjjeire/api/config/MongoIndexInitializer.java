@@ -12,11 +12,15 @@ import com.bjjeire.api.belt.CurriculumSignOff;
 import com.bjjeire.api.belt.MemberRank;
 import com.bjjeire.api.belt.Promotion;
 import com.bjjeire.api.belt.RankRequirement;
+import com.bjjeire.api.billing.Discount;
+import com.bjjeire.api.billing.Invoice;
+import com.bjjeire.api.billing.Payment;
+import com.bjjeire.api.billing.Refund;
 import com.bjjeire.api.competition.AcademyNames;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.member.Member;
-import com.bjjeire.api.membership.GymPayment;
+import com.bjjeire.api.member.Payer;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.metrics.MetricRollup;
 import com.bjjeire.api.order.MerchOrder;
@@ -99,6 +103,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureGymIndexes();
         ensureAttendanceIndexes();
         ensureBeltIndexes();
+        ensureBillingIndexes();
         ensureMetricIndexes();
     }
 
@@ -128,12 +133,69 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .on("startsOn", Sort.Direction.ASC)
                         .named("ix_memberships_location_state_starts"));
         ensure(
-                GymPayment.ENTITY_NAME,
+                Payment.ENTITY_NAME,
                 new Index()
                         .on("locationId", Sort.Direction.ASC)
                         .on("status", Sort.Direction.ASC)
                         .on("at", Sort.Direction.ASC)
                         .named("ix_payments_location_status_at"));
+    }
+
+    /** Gym billing (spec 010 slice S6, ADR-0033): one invoice per period, the run's queries, the history. */
+    private void ensureBillingIndexes() {
+        ensure(
+                Invoice.ENTITY_NAME,
+                new Index()
+                        .on("runKey", Sort.Direction.ASC)
+                        .named("ux_invoices_run_key")
+                        .unique());
+        ensure(
+                Invoice.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("status", Sort.Direction.ASC)
+                        .on("nextAttemptOn", Sort.Direction.ASC)
+                        .named("ix_invoices_location_status_next_attempt"));
+        ensure(
+                Invoice.ENTITY_NAME,
+                new Index()
+                        .on("status", Sort.Direction.ASC)
+                        .on("dueOn", Sort.Direction.ASC)
+                        .named("ix_invoices_status_due"));
+        ensure(
+                Invoice.ENTITY_NAME,
+                new Index()
+                        .on("payerId", Sort.Direction.ASC)
+                        .on("issuedAt", Sort.Direction.ASC)
+                        .named("ix_invoices_payer_issued"));
+        ensure(
+                Invoice.ENTITY_NAME,
+                new Index().on("lines.memberId", Sort.Direction.ASC).named("ix_invoices_line_member"));
+        ensure(
+                Invoice.ENTITY_NAME,
+                new Index().on("membershipIds", Sort.Direction.ASC).named("ix_invoices_memberships"));
+        ensure(
+                Payment.ENTITY_NAME,
+                new Index().on("invoiceId", Sort.Direction.ASC).named("ix_payments_invoice"));
+        ensure(
+                Payment.ENTITY_NAME,
+                new Index().on("payerId", Sort.Direction.ASC).named("ix_payments_payer"));
+        ensure(
+                Refund.ENTITY_NAME,
+                new Index().on("paymentId", Sort.Direction.ASC).named("ix_refunds_payment"));
+        ensure(
+                Discount.ENTITY_NAME,
+                new Index()
+                        .on("code", Sort.Direction.ASC)
+                        .named("ux_discounts_code")
+                        .unique()
+                        .sparse());
+        ensure(
+                Payer.ENTITY_NAME,
+                new Index()
+                        .on("athleteId", Sort.Direction.ASC)
+                        .named("ix_payers_athlete")
+                        .sparse());
     }
 
     private void ensureBeltIndexes() {
@@ -229,7 +291,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .named("ux_class_sessions_class_starts")
                         .unique());
         ensure(
-                GymPayment.ENTITY_NAME,
+                Payment.ENTITY_NAME,
                 new Index()
                         .on("memberId", Sort.Direction.ASC)
                         .on("status", Sort.Direction.ASC)
