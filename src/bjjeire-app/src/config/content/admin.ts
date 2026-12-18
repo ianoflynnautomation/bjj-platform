@@ -15,6 +15,7 @@ export const admin = {
     accounts: 'Accounts',
     locations: 'Locations',
     dashboard: 'Dashboard',
+    sales: 'Sales',
     staff: 'Staff',
     payments: 'Payments',
     features: 'Features',

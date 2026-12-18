@@ -30,3 +30,5 @@ Opening a membership while Billing is off at the join location inserts one `pend
 ## Indexes
 
 `ix_payments_member_status` on `(memberId, status)`, for the unpaid list.
+
+`ix_payments_location_status_at` on `(locationId, status, at)`, for the dashboard's revenue and failed payments (spec 010 slice S5).

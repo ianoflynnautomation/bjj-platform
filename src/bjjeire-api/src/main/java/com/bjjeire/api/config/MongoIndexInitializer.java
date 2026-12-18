@@ -18,6 +18,7 @@ import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.member.Member;
 import com.bjjeire.api.membership.GymPayment;
 import com.bjjeire.api.membership.Membership;
+import com.bjjeire.api.metrics.MetricRollup;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.organisation.OrganisationLocation;
@@ -98,6 +99,41 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureGymIndexes();
         ensureAttendanceIndexes();
         ensureBeltIndexes();
+        ensureMetricIndexes();
+    }
+
+    /** The rollup key, and the filters the metric catalogue reads (ADR-0034, spec 010 SC-005). */
+    private void ensureMetricIndexes() {
+        ensure(
+                MetricRollup.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("day", Sort.Direction.ASC)
+                        .on("metric", Sort.Direction.ASC)
+                        .on("dimensions", Sort.Direction.ASC)
+                        .named("ux_metric_rollups_key")
+                        .unique());
+        ensure(
+                Member.ENTITY_NAME,
+                new Index()
+                        .on("homeLocationId", Sort.Direction.ASC)
+                        .on("state", Sort.Direction.ASC)
+                        .on("createdAt", Sort.Direction.ASC)
+                        .named("ix_members_location_state_created"));
+        ensure(
+                Membership.ENTITY_NAME,
+                new Index()
+                        .on("soldAtLocationId", Sort.Direction.ASC)
+                        .on("state", Sort.Direction.ASC)
+                        .on("startsOn", Sort.Direction.ASC)
+                        .named("ix_memberships_location_state_starts"));
+        ensure(
+                GymPayment.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("status", Sort.Direction.ASC)
+                        .on("at", Sort.Direction.ASC)
+                        .named("ix_payments_location_status_at"));
     }
 
     private void ensureBeltIndexes() {

@@ -229,25 +229,25 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T083 [US9] Create `specs/features/insights.md` (Dashboard section) with `#9280`–`#9283`; overlay rows; move the merch dashboard's route note in `specs/features/admin.md` to `/admin/shop/dashboard`
-- [ ] T084 [P] [US9] Database contract `metric-rollup.md` ("unique on (`locationId`, `day`, `metric`, `dimensions`)"; `version`)
+- [x] T083 [US9] Create `specs/features/insights.md` (Dashboard section) with `#9280`–`#9283`; overlay rows; move the merch dashboard's route note in `specs/features/admin.md` to `/admin/shop/dashboard`
+- [x] T084 [P] [US9] Database contract `metric-rollup.md` ("unique on (`locationId`, `day`, `metric`, `dimensions`)"; `version`)
 
 ### Phase 2: Tests first
 
-- [ ] T085 [P] [US9] `#9280`, `#9281` JUnit IT: dashboard figures (today's sessions with check-ins or bookings, active members, new members and trials this week, members drifting when available) equal the drill-down counts from the same query definition
-- [ ] T086 [P] [US9] `#9282` JUnit IT: manager scoped to some locations sees only those; coach and front desk responses carry no money fields
-- [ ] T087 [P] [US9] `#9283` JUnit IT: figures of features that are off are absent, without error
-- [ ] T088 [P] [US9] T1: the first metric definitions (`activeMembers`, `newMembers`, `checkInsToday`, `sessionFill`) are versioned and used by both figure and drill-down
-- [ ] T089 [P] [US9] SC-005 JUnit IT (tagged performance, run in `verify`): seeded 20,000 members and 200 locations, dashboard query under 3 s on the Testcontainers replica set
-- [ ] T090 [P] [US9] Vitest integration: dashboard cards, empty and partial states, both themes; the old `/admin/dashboard` merch content now at `/admin/shop/dashboard` with a redirect
-- [ ] T091 [US9] `#9280`–`#9283` scenarios listed for `bjjeire-tests`; page-object change for the merch dashboard move
+- [x] T085 [P] [US9] `#9280`, `#9281` JUnit IT: dashboard figures (today's sessions with check-ins or bookings, active members, new members and trials this week, members drifting when available) equal the drill-down counts from the same query definition
+- [x] T086 [P] [US9] `#9282` JUnit IT: manager scoped to some locations sees only those; coach and front desk responses carry no money fields
+- [x] T087 [P] [US9] `#9283` JUnit IT: figures of features that are off are absent, without error
+- [x] T088 [P] [US9] T1: the first metric definitions (`activeMembers`, `newMembers`, `checkInsToday`, `sessionFill`) are versioned and used by both figure and drill-down. As built: seven definitions (`sessions`, `checkIns`, `activeMembers`, `newMembers`, `newTrials`, `revenue`, `failedPayments`); session fill is per row, not a figure
+- [x] T089 [P] [US9] SC-005 JUnit IT (tagged performance, run in `verify`): seeded 20,000 members and 200 locations, dashboard query under 3 s on the Testcontainers replica set
+- [x] T090 [P] [US9] Vitest integration: dashboard cards, empty and partial states, both themes; the old `/admin/dashboard` merch content now at `/admin/shop/dashboard` with a redirect. As built: both themes are not a Vitest case; colours are tokens only (`lint_hardcodes` gate) and the token contrast gate covers light and dark
+- [x] T091 [US9] `#9280`–`#9283` scenarios listed for `bjjeire-tests`; page-object change for the merch dashboard move. As built: the page-object change is a finding in that repo's `specs/features/shop.md`, for the change that runs against an S5 image
 
 ### Phase 3: Implementation
 
-- [ ] T092 [US9] `metrics/` package (first part): metric catalogue type, the four definitions, daily rollups updated by listeners and rebuilt for 3 days by a once-only nightly sweep
-- [ ] T093 [US9] `dashboard/` package: `GET /api/v1/dashboard/admin`, `DASHBOARD_VIEW` permission, money fields only with `MONEY_FIGURES`
-- [ ] T094 [US9] SPA `features/insights/` dashboard page per the dataviz rules; merch dashboard route move; copy `insights.ts`, test ids `insightsDataTestIds.ts`
-- [ ] T095 [US9] Run the ux-ui-agent-skills gates (`scripts/gate.mjs`) and quote the output in the PR
+- [x] T092 [US9] `metrics/` package (first part): metric catalogue type, the four definitions, daily rollups updated by listeners and rebuilt for 3 days by a once-only nightly sweep
+- [x] T093 [US9] `dashboard/` package: `GET /api/v1/dashboard/admin`, `DASHBOARD_VIEW` permission, money fields only with `MONEY_FIGURES`. As built: the drill-down is `GET /api/v1/dashboard/admin/figure/{key}` ([contracts/api-changes.md](contracts/api-changes.md))
+- [x] T094 [US9] SPA `features/insights/` dashboard page per the dataviz rules; merch dashboard route move; copy `insights.ts`, test ids `insightsDataTestIds.ts`
+- [x] T095 [US9] Run the ux-ui-agent-skills gates (`scripts/gate.mjs`) and quote the output in the PR
 
 ### Phase 4: Verify
 

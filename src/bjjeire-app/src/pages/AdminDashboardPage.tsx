@@ -1,28 +1,35 @@
 import type { JSX } from 'react'
+import { Navigate } from 'react-router'
+import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { AdminFrame } from '@/features/admin/components/admin-frame'
-import { SalesDashboard } from '@/features/merch-admin/components/sales-dashboard'
+import { useFeatureFlag } from '@/features/feature-flags'
+import { TodayDashboard } from '@/features/insights/components/today-dashboard'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
-const copy = uiContent.merchAdmin.dashboard
+const copy = uiContent.insights.dashboard
 
-/** The organiser's sales and stock dashboard, the admin area's Dashboard tab while merch is on (#8005, User Story 6). */
+/**
+ * Where the gym stands today (spec 010 slice S5, #9280 to #9283). While
+ * Dashboard is off, the merch sales dashboard that used to live at this path
+ * takes its visitors instead, and that page decides who may see it. With
+ * neither on, the address lands on the default page, as an absent tab does (#8005).
+ */
 export default function AdminDashboardPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
+  const dashboard = useFeatureFlag('Dashboard')
+  const merch = useFeatureFlag('Merch')
+  if (!dashboard) {
+    return (
+      <Navigate
+        to={merch ? paths.adminShopDashboard.getHref() : paths.home.getHref()}
+        replace
+      />
+    )
+  }
   return (
-    <AdminFrame
-      signInMessage={uiContent.merchAdmin.signInMessage}
-      area="moneyFigures"
-    >
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <h1 className="display-expanded text-3xl font-bold text-fg">
-            {copy.heading}
-          </h1>
-          <p className="text-sm text-fg-subtle">{copy.intro}</p>
-        </div>
-        <SalesDashboard />
-      </div>
+    <AdminFrame signInMessage={copy.signInMessage} area="dashboard">
+      <TodayDashboard />
     </AdminFrame>
   )
 }

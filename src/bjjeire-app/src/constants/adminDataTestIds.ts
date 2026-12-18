@@ -6,6 +6,7 @@ export const AdminTestIds = {
   TAB_COMPETITIONS: 'admin-tab-competitions',
   TAB_SHOP: 'admin-tab-shop',
   TAB_DASHBOARD: 'admin-tab-dashboard',
+  TAB_SALES: 'admin-tab-sales',
   TAB_ACCOUNTS: 'admin-tab-accounts',
   TAB_LOCATIONS: 'admin-tab-locations',
   TAB_STAFF: 'admin-tab-staff',

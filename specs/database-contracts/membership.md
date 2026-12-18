@@ -31,3 +31,5 @@ One member on one plan (spec 010 slice S2, `#9210`). `soldAtLocationId` is the j
 ## Indexes
 
 `ix_memberships_member` on `memberId`.
+
+`ix_memberships_location_state_starts` on (`soldAtLocationId`, `state`, `startsOn`), for the dashboard's trials this week (spec 010 slice S5).

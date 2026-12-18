@@ -351,7 +351,7 @@ describe('AdminShopPage: dashboard', () => {
 
     await user.click(screen.getByRole('link', { name: tabs.shop }))
     orders = 4
-    await user.click(screen.getByRole('link', { name: tabs.dashboard }))
+    await user.click(screen.getByRole('link', { name: tabs.sales }))
 
     await waitFor(() => expect(total(copy.orders)).toBe('4'))
     expect(dashboard.calls).toHaveLength(2)

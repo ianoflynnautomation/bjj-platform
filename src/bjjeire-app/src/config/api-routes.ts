@@ -35,6 +35,7 @@ export const API_RESOURCE_ROUTES = {
   accessAdmin: '/access/admin',
   beltAdmin: '/belt/admin',
   meProgress: '/me/progress',
+  dashboardAdmin: '/dashboard/admin',
 } as const
 
 export const API_ROUTES = {
@@ -70,4 +71,5 @@ export const API_ROUTES = {
   accessAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.accessAdmin}`,
   beltAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.beltAdmin}`,
   meProgress: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meProgress}`,
+  dashboardAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.dashboardAdmin}`,
 } as const

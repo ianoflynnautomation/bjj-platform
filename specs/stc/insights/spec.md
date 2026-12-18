@@ -1,11 +1,11 @@
 ---
 feature: insights
-ssot: specs/features/insights.md (created in slice S5; until then the design record specs/010-gym-management-insights/spec.md)
-database: planned, the metric rollups and the member health labels, each contract in its slice (data-model.md)
-api_package: planned, com.bjjeire.api.metrics, dashboard, report, attendanceanalytics, forecast, memberhealth (plan.md § Source Code)
-spa: planned, src/bjjeire-app/src/features/insights
-acceptance: bjjeire-tests/specs/features/insights.md (planned)
-status: planned
+ssot: specs/features/insights.md for the dashboard (slice S5); later slices stay in the design record specs/010-gym-management-insights/spec.md
+database: specs/database-contracts/metric-rollup.md (S5); the member health labels arrive in S12 (data-model.md)
+api_package: com.bjjeire.api.metrics, com.bjjeire.api.dashboard (S5); planned report, attendanceanalytics, forecast, memberhealth (plan.md § Source Code)
+spa: src/bjjeire-app/src/features/insights
+acceptance: bjjeire-tests/specs/features/insights.md (#9280–#9283 planned)
+status: S5
 ---
 
 # STC: Insights
@@ -37,9 +37,9 @@ planned in `bjjeire-tests`. "AI safety" is the umbrella's PR-gating AI test set
 
 Given an owner,
 When they open the dashboard,
-Then they see today's classes with bookings or check-ins, active members, new members and trials this week, and members drifting. Revenue and failed payments appear when Billing is on.
+Then they see today's classes with bookings or check-ins, active members, new members and trials this week, and members drifting. Revenue and failed payments appear when Billing is on. As built in S5, members drifting is absent until Member insights (slice S12); the last seven days of check-ins are shown instead.
 
-**Owns**: T2 IT (each figure from the metric catalogue). T6 journey.
+**Owns**: T2 IT (each figure from the metric catalogue). T1 the catalogue's rules and versions. T4 the page shows the figures, today's classes and the seven-day chart it is sent. T6 journey.
 
 ### `#9281` — Every figure leads to its list (P1)
 
@@ -47,7 +47,7 @@ Given a figure on the dashboard,
 When the owner selects it,
 Then they see the members, classes or payments behind it, and the counts match.
 
-**Owns**: T2 IT (figure equals drill-down count, from one query definition). T6 journey.
+**Owns**: T2 IT (figure equals drill-down count, from one query definition; the daily rollup equals a rebuild). T4 selecting a figure lists its records. T6 journey.
 
 ### `#9282` — Only your locations; no money for coaches (P1)
 
@@ -55,7 +55,7 @@ Given a manager scoped to some locations, or a coach,
 When they open the dashboard,
 Then they see only their locations, and coaches and front desk see no money figures (spec 007 roles).
 
-**Owns**: T2 IT (location scope; no money fields for coach or front desk). T6 journey.
+**Owns**: T2 IT (location scope; no money fields for coach or front desk). T4 the Dashboard tab for every role. T6 journey.
 
 ### `#9283` — Features that are off are left out (P1)
 
@@ -63,7 +63,7 @@ Given a feature is off,
 When the dashboard loads,
 Then its figures are left out without error.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT. T4 the page leaves out what it is not sent and says when nothing is on. T6 journey.
 
 ### Reporting (slice S10, flag `Reporting`)
 

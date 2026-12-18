@@ -1,20 +1,25 @@
 # Traceability: insights
 
-Requirement issues are defined in [spec.md](spec.md). Narrative SSOT until slice S5:
+Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for the dashboard (slice S5):
+[specs/features/insights.md](../../features/insights.md). Later slices stay in
 [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
-Living spec `specs/features/insights.md` starts with S5. No test or implementation
-exists yet. A row's test path stays "—" until that slice writes the failing test.
+A row's test path stays "—" until that slice writes the failing test.
 Agents `#9330`–`#9333` are traced in the [gym overlay](../gym/traceability.md).
 
 | Issue | Layer | Test path | Implementation path |
 | --- | --- | --- | --- |
-| `#9280` | T2 (owner) | — (slice S5) | — (slice S5) |
+| `#9280` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/dashboard/DashboardIT.java` (`shouldShowTodaysClassesMembersNewMembersAndTrialsAndMoneyOnlyWithBilling`, `shouldReadEachLocationOnItsOwnDayAndNeverAddCurrenciesTogether`); SC-005 `dashboard/DashboardPerformanceIT.java` (tag `performance`) | `src/bjjeire-api/src/main/java/com/bjjeire/api/dashboard/`, `src/bjjeire-api/src/main/java/com/bjjeire/api/metrics/` |
+| `#9280` | T1 (rules) | `src/bjjeire-api/src/test/java/com/bjjeire/api/metrics/MetricDefinitionsTest.java` | `metrics/Metric.java`, `metrics/MetricDefinitions.java` |
+| `#9280` | T4 (page) | `src/bjjeire-app/src/pages/__tests__/admin-dashboard.integration.test.tsx` | `src/bjjeire-app/src/features/insights/`, `pages/AdminDashboardPage.tsx` |
 | `#9280` | T6 | `bjjeire-tests/specs/features/insights.md` (planned) | running images |
-| `#9281` | T2 (owner) | — (slice S5) | — (slice S5) |
+| `#9281` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/dashboard/DashboardIT.java` (`shouldLeadEveryFigureToTheRecordsBehindItWithMatchingCounts`, `shouldKeepTheDailyCheckInRollupInStepWithTheRecordsAndRebuildIt`) | `src/bjjeire-api/src/main/java/com/bjjeire/api/dashboard/`, `src/bjjeire-api/src/main/java/com/bjjeire/api/metrics/` |
+| `#9281` | T4 (page) | `src/bjjeire-app/src/pages/__tests__/admin-dashboard.integration.test.tsx` | `features/insights/components/figure-drilldown.tsx` |
 | `#9281` | T6 | `bjjeire-tests/specs/features/insights.md` (planned) | running images |
-| `#9282` | T2 (owner) | — (slice S5) | — (slice S5) |
+| `#9282` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/dashboard/DashboardIT.java` (`shouldShowAManagerOnlyTheirLocationsAndNoMoneyToCoachesOrFrontDesk`) | `dashboard/GymDashboardServiceImpl.java`, `config/SecurityConfig.java` (`dashboardRules`), `common/StaffPermission.java` (`DASHBOARD_VIEW`) |
+| `#9282` | T4 (tab) | `src/bjjeire-app/src/pages/__tests__/admin-dashboard.integration.test.tsx` | `features/admin/components/admin-tabs.tsx`, `features/staff/utils/staff-access.ts` |
 | `#9282` | T6 | `bjjeire-tests/specs/features/insights.md` (planned) | running images |
-| `#9283` | T2 (owner) | — (slice S5) | — (slice S5) |
+| `#9283` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/dashboard/DashboardIT.java` (`shouldLeaveOutTheFiguresOfFeaturesThatAreOff`) | `dashboard/GymDashboardServiceImpl.java`, `metrics/MetricsImpl.java` |
+| `#9283` | T4 (page) | `src/bjjeire-app/src/pages/__tests__/admin-dashboard.integration.test.tsx` | `features/insights/components/today-dashboard.tsx` |
 | `#9283` | T6 | `bjjeire-tests/specs/features/insights.md` (planned) | running images |
 | `#9290` | T2 (owner) | — (slice S10) | — (slice S10) |
 | `#9290` | T6 | `bjjeire-tests/specs/features/insights.md` (planned) | running images |

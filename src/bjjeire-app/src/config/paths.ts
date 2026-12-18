@@ -40,11 +40,20 @@ export const paths = {
     label: 'Admin',
     getHref: () => '/admin',
   },
-  /** The organiser's sales and stock dashboard, its own admin tab while merch is on (#8005, #6022). */
+  /** Where the gym stands today: every staff role, while Dashboard is on (spec 010 slice S5, #9280). */
   adminDashboard: {
     path: '/admin/dashboard',
-    label: 'Sales dashboard',
+    label: 'Dashboard',
     getHref: () => '/admin/dashboard',
+  },
+  /**
+   * The organiser's sales and stock dashboard, its own admin tab while merch is on (#8005, #6022). It was at
+   * /admin/dashboard until spec 010 slice S5; that path still leads here while Dashboard is off.
+   */
+  adminShopDashboard: {
+    path: '/admin/shop/dashboard',
+    label: 'Sales dashboard',
+    getHref: () => '/admin/shop/dashboard',
   },
   /** The organiser's account tools, its own admin tab while either competitions or merch is on (#7030, #8005). */
   adminAccounts: {

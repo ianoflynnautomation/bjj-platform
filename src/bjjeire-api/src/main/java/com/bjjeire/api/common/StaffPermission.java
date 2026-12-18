@@ -48,7 +48,9 @@ public enum StaffPermission {
     /** Belt systems, requirements, the curriculum, and a rank brought from another system. */
     BELT_SETUP(StaffRole.OWNER),
     /** Read the readiness list, record a promotion, and sign off a technique. */
-    BELT_PROMOTE(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH);
+    BELT_PROMOTE(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH),
+    /** Read the today screen and the lists behind its figures. Money figures also need {@link #MONEY_FIGURES}. */
+    DASHBOARD_VIEW(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH, StaffRole.FRONT_DESK);
 
     private final Set<StaffRole> roles;
 

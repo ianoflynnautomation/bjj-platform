@@ -101,8 +101,8 @@ export const featureSubRoutes = [
   {
     // The sales and stock dashboard is the admin area's own tab, not a part of Shop (#8005).
     flag: 'Merch',
-    path: paths.adminDashboard.path,
-    Component: lazyWithPreload(() => import('@/pages/AdminDashboardPage')),
+    path: paths.adminShopDashboard.path,
+    Component: lazyWithPreload(() => import('@/pages/AdminShopDashboardPage')),
   },
   {
     flag: 'Merch',
@@ -219,4 +219,12 @@ export const AdminBeltsPage = lazyWithPreload(
 
 export const AdminBeltsReadinessPage = lazyWithPreload(
   () => import('@/pages/AdminBeltsReadinessPage')
+)
+
+/**
+ * The today screen. Mounted with the other features off; while Dashboard is off it sends a merch organiser on to
+ * the sales dashboard, which used to live at this path (spec 010 slice S5).
+ */
+export const AdminDashboardPage = lazyWithPreload(
+  () => import('@/pages/AdminDashboardPage')
 )

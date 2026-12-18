@@ -17,6 +17,7 @@ import { payments } from './payments'
 import { featuresAdmin } from './features'
 import { gym } from './gym'
 import { kiosk } from './kiosk'
+import { insights } from './insights'
 
 const rawContent = {
   shared,
@@ -42,6 +43,7 @@ const rawContent = {
   featuresAdmin,
   gym,
   kiosk,
+  insights,
 } as const
 
 function fillOrganisationCopy<T>(value: T): T {
