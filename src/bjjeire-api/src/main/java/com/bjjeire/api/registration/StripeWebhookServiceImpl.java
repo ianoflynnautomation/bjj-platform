@@ -102,9 +102,11 @@ public class StripeWebhookServiceImpl implements StripeWebhookService, StripeEve
             log.debug("Stripe event {} of type {} ignored", eventId, type);
             return;
         }
-        if (StripeMetadata.KIND_ORDER.equals(text(event.at("/data/object/metadata/" + StripeMetadata.KIND)))) {
-            // The shop's object (ADR-0016). Not recorded: the shop's own ledger takes the same event id.
-            log.debug("Stripe event {} belongs to the shop; ignored", eventId);
+        String kind = text(event.at("/data/object/metadata/" + StripeMetadata.KIND));
+        if (kind != null && !StripeMetadata.KIND_REGISTRATION.equals(kind)) {
+            // The shop's or gym billing's object (ADR-0016, ADR-0033). Not recorded: its owner's ledger takes the
+            // same event id. An object with no kind predates the shop and is registration's.
+            log.debug("Stripe event {} belongs to {}; ignored", eventId, kind);
             return;
         }
 

@@ -1,6 +1,8 @@
 package com.bjjeire.api.membership;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -40,6 +42,13 @@ public class Membership {
     private Integer classesLeft;
     private LocalDate nextBillingOn;
     private String billingMode;
+
+    /** Discounts taken on each period while they last (spec 010 slice S6). */
+    @Builder.Default
+    private List<String> discountIds = new ArrayList<>();
+
+    /** The due date of the invoice that made the membership past due; the past-due policy counts from it. */
+    private LocalDate pastDueSince;
 
     @Builder.Default
     private Long version = 0L;

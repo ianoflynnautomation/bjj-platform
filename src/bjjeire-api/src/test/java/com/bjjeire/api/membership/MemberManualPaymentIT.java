@@ -2,6 +2,7 @@ package com.bjjeire.api.membership;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.organisation.OrganisationIds;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
@@ -86,8 +87,8 @@ class MemberManualPaymentIT extends MongoIntegrationTest {
 
         assertThat(refused.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(body(refused).path("type").asString()).isEqualTo(ProblemTypes.BILLING_ON.toString());
-        assertThat(mongoTemplate.findAll(GymPayment.class))
-                .noneMatch(payment -> GymPayment.SUCCEEDED.equals(payment.getStatus()));
+        assertThat(mongoTemplate.findAll(Payment.class))
+                .noneMatch(payment -> Payment.SUCCEEDED.equals(payment.getStatus()));
         assertThat(paymentGateway.checkouts()).isEmpty();
         assertThat(shopPaymentGateway.checkouts()).isEmpty();
         assertThat(connectGateway.created()).isEmpty();

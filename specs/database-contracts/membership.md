@@ -20,7 +20,9 @@ One member on one plan (spec 010 slice S2, `#9210`). `soldAtLocationId` is the j
 | `endsOn` | `endsOn` | date \| absent | While `trial`, the first day the trial is over (`startsOn` plus `trialDays`). Cleared when the membership becomes `active`. Also set when a notice is running, a fixed term ends, or the membership is cancelled |
 | `state` | `state` | enum | See transitions |
 | `classesLeft` | `classesLeft` | int \| absent | A class pack starts at the plan's class count |
-| `nextBillingOn` | `nextBillingOn` | date \| absent | The next period for a recurring plan |
+| `nextBillingOn` | `nextBillingOn` | date \| absent | The next period for a recurring plan. With Billing on, the first is `startsOn` (or the day the trial ends), and the billing run moves it on one period when it raises the invoice. Absent on a free plan |
+| `discountIds` | `discountIds` | string[] | Discounts this membership takes each period (slice S6, `#9213`). Empty by default |
+| `pastDueSince` | `pastDueSince` | date \| absent | The due date of the invoice whose retries ran out (slice S6, `#9214`). The access policy's grace days count from it. Cleared when a payment succeeds |
 | `billingMode` | `billingMode` | enum | `manual` or `processor`, taken from Billing at the join location when the membership opens |
 | `version` | `version` | long | Starts at 0 |
 

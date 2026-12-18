@@ -126,7 +126,9 @@ public final class AccessRules {
         if (!pastDueRefuses) {
             return false;
         }
-        LocalDate billing = membership.getNextBillingOn();
+        // The unpaid invoice's due date when billing marked it; a hand-billed membership counts from its billing date.
+        LocalDate billing =
+                membership.getPastDueSince() != null ? membership.getPastDueSince() : membership.getNextBillingOn();
         if (billing == null) {
             return true;
         }

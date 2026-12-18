@@ -14,6 +14,11 @@ import com.bjjeire.api.belt.CurriculumSignOff;
 import com.bjjeire.api.belt.MemberRank;
 import com.bjjeire.api.belt.Promotion;
 import com.bjjeire.api.belt.RankRequirement;
+import com.bjjeire.api.billing.BillingSettings;
+import com.bjjeire.api.billing.Discount;
+import com.bjjeire.api.billing.Invoice;
+import com.bjjeire.api.billing.Payment;
+import com.bjjeire.api.billing.Refund;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.StaffRole;
 import com.bjjeire.api.competition.Competition;
@@ -21,7 +26,6 @@ import com.bjjeire.api.feature.FeatureOffImpactRegistry;
 import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.member.Member;
 import com.bjjeire.api.member.Payer;
-import com.bjjeire.api.membership.GymPayment;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.membership.MembershipPlan;
 import com.bjjeire.api.metrics.MetricRollup;
@@ -157,6 +161,9 @@ public abstract class MongoIntegrationTest {
     protected RecordingStripeConnectGateway connectGateway;
 
     @Autowired
+    protected RecordingPaymentProcessor paymentProcessor;
+
+    @Autowired
     private MongoClient mongoClient;
 
     @Autowired
@@ -216,7 +223,11 @@ public abstract class MongoIntegrationTest {
                 Payer.class,
                 MembershipPlan.class,
                 Membership.class,
-                GymPayment.class,
+                Payment.class,
+                Invoice.class,
+                Refund.class,
+                Discount.class,
+                BillingSettings.class,
                 TimetableClass.class,
                 ClassSession.class,
                 Attendance.class,
@@ -250,6 +261,7 @@ public abstract class MongoIntegrationTest {
         paymentGateway.reset();
         shopPaymentGateway.reset();
         connectGateway.reset();
+        paymentProcessor.reset();
         mailer.reset();
     }
 
@@ -419,6 +431,12 @@ public abstract class MongoIntegrationTest {
         @Primary
         RecordingStripeConnectGateway recordingStripeConnectGateway() {
             return new RecordingStripeConnectGateway();
+        }
+
+        @Bean
+        @Primary
+        RecordingPaymentProcessor recordingPaymentProcessor() {
+            return new RecordingPaymentProcessor();
         }
 
         @Bean

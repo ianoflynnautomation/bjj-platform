@@ -26,6 +26,7 @@ export const admin = {
     accessLog: 'Access log',
     belts: 'Belts',
     readiness: 'Readiness',
+    billing: 'Billing',
   },
   overview: {
     heading: 'What needs doing',

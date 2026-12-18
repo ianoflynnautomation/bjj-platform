@@ -31,6 +31,19 @@ class FeatureGateIT extends MongoIntegrationTest {
             "RevenueForecasting",
             "MemberInsights");
 
+    /** Routes a guest writes with no token once their feature is on: joining online (#9211). */
+    private static final List<String> GUEST_WRITES = List.of(ApiRoutes.JOIN);
+
+    @Test
+    void shouldLetAGuestReachJoinOnceBillingIsOn() {
+        switchOn("Gym");
+        switchOn("Billing");
+
+        ResponseEntity<String> response = post(ApiRoutes.JOIN);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
     @Test
     void shouldHideASwitchedOffFeatureBeforeAskingForAToken() {
         for (OrganisationFeatureGate gate : OrganisationFeatureGates.ALL) {
@@ -60,7 +73,11 @@ class FeatureGateIT extends MongoIntegrationTest {
             switchOn(feature);
         }
         for (OrganisationFeatureGate gate : OrganisationFeatureGates.ALL) {
-            ResponseEntity<String> response = post(gate.prefixes().get(0));
+            String path = gate.prefixes().stream()
+                    .filter(prefix -> !GUEST_WRITES.contains(prefix))
+                    .findFirst()
+                    .orElseThrow();
+            ResponseEntity<String> response = post(path);
             assertThat(response.getStatusCode()).as(gate.flag().wireName()).isEqualTo(HttpStatus.UNAUTHORIZED);
             assertThat(response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE))
                     .isNotBlank();

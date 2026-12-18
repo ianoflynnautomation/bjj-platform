@@ -17,9 +17,12 @@ The person who pays for one or more members (spec 010 slice S2). A member has on
 | `name` | `name` | string | |
 | `email` | `email` | string \| absent | |
 | `memberIds` | `memberIds` | string[] | The members they pay for |
-| `processorCustomerRefs` | `processorCustomerRefs` | object | Empty until billing stores a processor customer id |
+| `athleteId` | `athleteId` | string \| absent | The platform sign-in of a payer who joined online signed in (ADR-0023). A parent who does not train is found by it for `/me/family` and `/me/billing` (slice S6) |
+| `processorCustomerRefs` | `processorCustomerRefs` | object | Processor customer id per `stripe:<connected account>`, written the first time billing charges at that account (slice S6) |
+| `defaultPaymentMethodRef` | `defaultPaymentMethodRef` | string \| absent | The processor's saved method id (`pm_…`), set from the processor's event. Never a card number |
+| `defaultPaymentMethod` | `defaultPaymentMethod` | enum \| absent | Its kind: `card`, `wallet`, `sepaDebit`, `bacsDebit`, `achDebit` |
 | `version` | `version` | long | Starts at 0 |
 
 ## Indexes
 
-None beyond `_id` in this slice. Card references arrive with billing.
+`ix_payers_athlete` sparse on `athleteId` (slice S6).

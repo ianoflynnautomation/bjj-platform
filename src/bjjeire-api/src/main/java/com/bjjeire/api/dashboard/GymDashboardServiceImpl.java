@@ -1,6 +1,7 @@
 package com.bjjeire.api.dashboard;
 
 import com.bjjeire.api.attendance.Attendance;
+import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.common.StaffAccess;
 import com.bjjeire.api.common.StaffPermission;
 import com.bjjeire.api.dashboard.GymDashboardDtos.DashboardDrilldownDto;
@@ -9,7 +10,6 @@ import com.bjjeire.api.dashboard.GymDashboardDtos.DashboardRowDto;
 import com.bjjeire.api.dashboard.GymDashboardDtos.DashboardTrendPointDto;
 import com.bjjeire.api.dashboard.GymDashboardDtos.GymDashboardDto;
 import com.bjjeire.api.member.Member;
-import com.bjjeire.api.membership.GymPayment;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.metrics.Metric;
 import com.bjjeire.api.metrics.MetricWindow;
@@ -226,7 +226,7 @@ public class GymDashboardServiceImpl implements GymDashboardService {
             case NEW_TRIALS -> trialRows(cast(records, Membership.class));
             case SESSIONS -> sessionRows(window);
             case CHECK_INS -> checkInRows(cast(records, Attendance.class));
-            case REVENUE, FAILED_PAYMENTS -> paymentRows(cast(records, GymPayment.class));
+            case REVENUE, FAILED_PAYMENTS -> paymentRows(cast(records, Payment.class));
         };
     }
 
@@ -294,11 +294,11 @@ public class GymDashboardServiceImpl implements GymDashboardService {
                 .toList();
     }
 
-    private List<DashboardRowDto> paymentRows(List<GymPayment> payments) {
+    private List<DashboardRowDto> paymentRows(List<Payment> payments) {
         Map<String, String> names =
-                memberNames(payments.stream().map(GymPayment::getMemberId).toList());
+                memberNames(payments.stream().map(Payment::getMemberId).toList());
         return payments.stream()
-                .sorted(Comparator.comparing(GymPayment::getAt, Comparator.nullsLast(Comparator.naturalOrder())))
+                .sorted(Comparator.comparing(Payment::getAt, Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(payment -> new DashboardRowDto(
                         payment.getId(),
                         names.get(payment.getMemberId()),

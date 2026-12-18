@@ -263,38 +263,38 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T097 [US2] Add `#9211`–`#9215` to `specs/features/gym.md` (Billing section) and the overlay
-- [ ] T098 [P] [US2] Database contracts `invoice.md` (`status` enum verbatim; `lines.kind` "`membership`, `signUpFee`, `privateLesson`, `lateFee`, `sale`"), `payment.md` (`processor` "`stripe`, `none`"; `method` enum verbatim; `status` "`pending`, `succeeded`, `failed`"), `refund.md`, `discount.md`, `billing-settings.md` (`financialYearEnd` "month and day, default 31 December")
-- [ ] T099 [P] [US2] Seeder: 12 months of invoices and payments for the test organisation (needed by S10–S12)
+- [x] T097 [US2] Add `#9211`–`#9215` to `specs/features/gym.md` (Billing section) and the overlay
+- [x] T098 [P] [US2] Database contracts `invoice.md` (`status` enum verbatim; `lines.kind` "`membership`, `signUpFee`, `privateLesson`, `lateFee`, `sale`"), `payment.md` (`processor` "`stripe`, `none`"; `method` enum verbatim; `status` "`pending`, `succeeded`, `failed`"), `refund.md`, `discount.md`, `billing-settings.md` (`financialYearEnd` "month and day, default 31 December") (built without `financialYearEnd`, which moves to S11 with the forecast)
+- [ ] T099 [P] [US2] Seeder: 12 months of invoices and payments for the test organisation (needed by S10–S12) — deferred: not built in S6; needed before S10
 
 ### Phase 2: Tests first
 
-- [ ] T100 [P] [US2] FR-018 T1 architecture test: no class outside `billing` (adapter sub-area) imports `com.stripe`; runs in `java_api`
-- [ ] T101 [P] [US2] T1: invoice maths — discounts (percent, amount, for N periods or for good), tax included or excluded per location, minor units, rounding
-- [ ] T102 [P] [US2] T1: retry schedule (default days 1, 3, 5, 7) then `pastDue`; past-due policy default "refuse check-in after 7 days"
-- [ ] T103 [P] [US2] `#9211` JUnit IT (Stripe test mode via recorded HTTP double): join with a card; payment confirmed only after the event is re-read by id (ADR-0013, ADR-0025); application fee on the charge
-- [ ] T104 [P] [US2] `#9212` JUnit IT: a parent pays for two children — three members, one invoice per period, one receipt; children have no sign-in; the payer books for them
-- [ ] T105 [P] [US2] `#9213` JUnit IT: a discount applied at join and later shows on the invoice and receipt
-- [ ] T106 [P] [US2] `#9214` JUnit IT with a fixed clock: the billing run raises due invoices once across two processes, charges off-session, retries, marks past due, mails the member and the owner; SCA-required charge sends a confirmation link and counts as a failed attempt
-- [ ] T107 [P] [US2] `#9215` JUnit IT: billing history shows invoices, payments, refunds, discounts and failed attempts; refunds need `REFUND`; figures need `MONEY_FIGURES`
-- [ ] T108 [P] [US2] JUnit IT: SEPA, Bacs and ACH debits stay `pending` until the processor reports success; methods offered are those the location turned on
-- [ ] T109 [P] [US2] JUnit IT: S2's manual payments migrate into the ledger with `processor = none` without loss; switching Billing off with autopay members needs the impact confirmed (`FeatureOffImpact`)
-- [ ] T110 [P] [US2] Vitest integration: `/join` with Payment Element (MSW), family step, waiver; `/admin/billing`; `/m/billing` update payment method
-- [ ] T111 [US2] `#9211`–`#9213` scenarios listed for `bjjeire-tests`
+- [x] T100 [P] [US2] FR-018 T1 architecture test: no class outside `billing` (adapter sub-area) imports `com.stripe`; runs in `java_api`
+- [x] T101 [P] [US2] T1: invoice maths — discounts (percent, amount, for N periods or for good), tax included or excluded per location, minor units, rounding
+- [x] T102 [P] [US2] T1: retry schedule (default days 1, 3, 5, 7) then `pastDue`; past-due policy default "refuse check-in after 7 days" (the past-due access policy is S3's, now counted from `pastDueSince`)
+- [x] T103 [P] [US2] `#9211` JUnit IT (Stripe test mode via recorded HTTP double): join with a card; payment confirmed only after the event is re-read by id (ADR-0013, ADR-0025); application fee on the charge (built against a recording double of the `PaymentProcessor` port, with T1 tests on the Stripe request and event mapping; nothing calls Stripe test mode)
+- [x] T104 [P] [US2] `#9212` JUnit IT: a parent pays for two children — three members, one invoice per period, one receipt; children have no sign-in; the payer books for them (booking for the children waits for S7)
+- [x] T105 [P] [US2] `#9213` JUnit IT: a discount applied at join and later shows on the invoice and receipt
+- [x] T106 [P] [US2] `#9214` JUnit IT with a fixed clock: the billing run raises due invoices once across two processes, charges off-session, retries, marks past due, mails the member and the owner; SCA-required charge sends a confirmation link and counts as a failed attempt
+- [x] T107 [P] [US2] `#9215` JUnit IT: billing history shows invoices, payments, refunds, discounts and failed attempts; refunds need `REFUND`; figures need `MONEY_FIGURES`
+- [x] T108 [P] [US2] JUnit IT: SEPA, Bacs and ACH debits stay `pending` until the processor reports success; methods offered are those the location turned on
+- [x] T109 [P] [US2] JUnit IT: S2's manual payments migrate into the ledger with `processor = none` without loss; switching Billing off with autopay members needs the impact confirmed (`FeatureOffImpact`)
+- [x] T110 [P] [US2] Vitest integration: `/join` with Payment Element (MSW), family step, waiver; `/admin/billing`; `/m/billing` update payment method (hosted Checkout in setup mode, not the Payment Element: owner's choice, ADR-0033 amendment 2026-12-18)
+- [x] T111 [US2] `#9211`–`#9213` scenarios listed for `bjjeire-tests`
 
 ### Phase 3: Implementation
 
-- [ ] T112 [US2] `billing/` package: ledger (invoices, payments, refunds, discounts, settings), the once-only billing run, retries and past due, receipts by `Mailer`; `InvoiceRaised`, `PaymentSucceeded`, `PaymentFailed`
-- [ ] T113 [US2] `billing/` `PaymentProcessor` port and `StripeProcessor` adapter on the connected account (customers, SetupIntents with Payment Element methods, off-session PaymentIntents with application fee, refunds, `interpret(event)`); register the new event kinds on `/internal/v1/stripe-events`
-- [ ] T114 [US2] `membership/` join flow (`POST /api/v1/join`, rate-limited public write) using the ledger; manual payments moved into `billing`
-- [ ] T115 [US2] `organisation/`: `financialYearEnd` setting; location close checks open invoices
-- [ ] T116 [US2] Indexes: invoices `(status, dueOn)`, `(payerId, issuedOn)`
-- [ ] T117 [US2] SPA join flow, billing admin and member billing pages
-- [ ] T118 [P] [US2] Sibling repos: none new beyond spec 007's Stripe secrets; confirm the Connect webhook secret is in terraform (spec 007 open item)
+- [x] T112 [US2] `billing/` package: ledger (invoices, payments, refunds, discounts, settings), the once-only billing run, retries and past due, receipts by `Mailer`; `InvoiceRaised`, `PaymentSucceeded`, `PaymentFailed`
+- [x] T113 [US2] `billing/` `PaymentProcessor` port and `StripeProcessor` adapter on the connected account (customers, SetupIntents with Payment Element methods, off-session PaymentIntents with application fee, refunds, `interpret(event)`); register the new event kinds on `/internal/v1/stripe-events` (hosted Checkout in setup mode instead of the Payment Element; `/internal/v1/stripe-events` needed no change, each `StripeEventHandler` takes its own `bjjeireKind`)
+- [x] T114 [US2] `membership/` join flow (`POST /api/v1/join`, rate-limited public write) using the ledger; manual payments moved into `billing` (no join-specific rate limit: the global `RateLimitFilter` applies)
+- [ ] T115 [US2] `organisation/`: `financialYearEnd` setting; location close checks open invoices — deferred: `financialYearEnd` moves to S11; the location-close check on open invoices is not built
+- [x] T116 [US2] Indexes: invoices `(status, dueOn)`, `(payerId, issuedOn)` (`issuedAt`, not `issuedOn`; plus the run's, the history's and the unique run key)
+- [x] T117 [US2] SPA join flow, billing admin and member billing pages
+- [ ] T118 [P] [US2] Sibling repos: none new beyond spec 007's Stripe secrets; confirm the Connect webhook secret is in terraform (spec 007 open item) — checked 2026-12-18: terraform's `main.key-vault.tf` holds the API secret key and the registration and shop webhook secrets, but no Connect webhook secret for the control plane; still spec 007's open item
 
 ### Phase 4: Verify
 
-- [ ] T119 [US2] Full checks; quickstart S6 against Stripe test mode
+- [ ] T119 [US2] Full checks; quickstart S6 against Stripe test mode — S6 full checks ran; the quickstart against Stripe test mode did not (needs a Stripe test key)
 
 ---
 

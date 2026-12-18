@@ -153,6 +153,7 @@ public class SecurityConfig {
                     gymRules(authorize, accountHolder);
                     attendanceRules(authorize, accountHolder);
                     beltRules(authorize, accountHolder);
+                    billingRules(authorize, accountHolder, guestOrAccountHolder(accountHolder));
                     dashboardRules(authorize);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
@@ -245,6 +246,31 @@ public class SecurityConfig {
                 .access(may(StaffPermission.BELT_SETUP))
                 .requestMatchers(HttpMethod.GET, ApiRoutes.ME_PROGRESS)
                 .access(accountHolder);
+    }
+
+    /**
+     * Gym billing (spec 010 slice S6, ADR-0033). Joining is a public write, by a guest or a signed-in athlete. A
+     * member's history needs {@code MONEY_FIGURES}, a refund {@code REFUND}, discounts {@code PLAN_MANAGE}, and the
+     * location's billing rules the owner. Specific routes come before the wider ones.
+     */
+    private static void billingRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
+            AuthorizationManager<RequestAuthorizationContext> accountHolder,
+            AuthorizationManager<RequestAuthorizationContext> guestOrAccountHolder) {
+        String admin = ApiRoutes.BILLING + "/admin";
+        authorize
+                .requestMatchers(HttpMethod.POST, ApiRoutes.JOIN)
+                .access(guestOrAccountHolder)
+                .requestMatchers(ApiRoutes.ME_BILLING, ApiRoutes.ME_BILLING + "/**")
+                .access(accountHolder)
+                .requestMatchers(admin + "/member/**")
+                .access(may(StaffPermission.MONEY_FIGURES))
+                .requestMatchers(HttpMethod.POST, admin + "/payment/*/refund")
+                .access(may(StaffPermission.REFUND))
+                .requestMatchers(admin + "/discount", admin + "/discount/**", admin + "/membership/*/discount")
+                .access(may(StaffPermission.PLAN_MANAGE))
+                .requestMatchers(admin + "/settings/**")
+                .hasAuthority(StaffRole.OWNER.authority());
     }
 
     /**

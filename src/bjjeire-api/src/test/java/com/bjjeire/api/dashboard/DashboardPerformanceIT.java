@@ -3,9 +3,9 @@ package com.bjjeire.api.dashboard;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bjjeire.api.attendance.Attendance;
+import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.member.Member;
-import com.bjjeire.api.membership.GymPayment;
 import com.bjjeire.api.organisation.LocationState;
 import com.bjjeire.api.organisation.OrganisationIds;
 import com.bjjeire.api.organisation.OrganisationLocation;
@@ -133,17 +133,17 @@ class DashboardPerformanceIT extends MongoIntegrationTest {
     }
 
     private void seedPayments(List<String> locations) {
-        List<GymPayment> payments = new ArrayList<>(MEMBERS * 2);
+        List<Payment> payments = new ArrayList<>(MEMBERS * 2);
         for (int i = 0; i < MEMBERS * 2; i++) {
-            payments.add(GymPayment.builder()
+            payments.add(Payment.builder()
                     .id(new ObjectId().toHexString())
                     .memberId(new ObjectId().toHexString())
                     .locationId(locations.get(i % LOCATIONS))
-                    .processor(GymPayment.PROCESSOR_NONE)
-                    .method(GymPayment.CASH)
+                    .processor(Payment.PROCESSOR_NONE)
+                    .method(Payment.CASH)
                     .amount(6000)
                     .currency("EUR")
-                    .status(i % 50 == 0 ? GymPayment.FAILED : GymPayment.SUCCEEDED)
+                    .status(i % 50 == 0 ? Payment.FAILED : Payment.SUCCEEDED)
                     .at(FIXED_NOW.minus(Duration.ofDays(i % 60)))
                     .build());
         }

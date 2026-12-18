@@ -1,8 +1,8 @@
 package com.bjjeire.api.metrics;
 
 import com.bjjeire.api.attendance.Attendance;
+import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.member.Member;
-import com.bjjeire.api.membership.GymPayment;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.timetable.ClassSession;
 import java.time.DayOfWeek;
@@ -32,7 +32,7 @@ public final class MetricDefinitions {
             case NEW_TRIALS -> Membership.class;
             case SESSIONS -> ClassSession.class;
             case CHECK_INS -> Attendance.class;
-            case REVENUE, FAILED_PAYMENTS -> GymPayment.class;
+            case REVENUE, FAILED_PAYMENTS -> Payment.class;
         };
     }
 
@@ -95,8 +95,8 @@ public final class MetricDefinitions {
                         .lt(dayEnd);
             case CHECK_INS ->
                 Criteria.where("locationId").in(locations).and("sessionDate").is(day);
-            case REVENUE -> payments(locations, GymPayment.SUCCEEDED, midnight(monthStart, zone), dayEnd);
-            case FAILED_PAYMENTS -> payments(locations, GymPayment.FAILED, midnight(monthStart, zone), dayEnd);
+            case REVENUE -> payments(locations, Payment.SUCCEEDED, midnight(monthStart, zone), dayEnd);
+            case FAILED_PAYMENTS -> payments(locations, Payment.FAILED, midnight(monthStart, zone), dayEnd);
         };
     }
 

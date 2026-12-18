@@ -3,8 +3,8 @@ package com.bjjeire.api.metrics;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bjjeire.api.attendance.Attendance;
+import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.member.Member;
-import com.bjjeire.api.membership.GymPayment;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.timetable.ClassSession;
 import com.bjjeire.api.web.FeatureFlag;
@@ -52,8 +52,8 @@ class MetricDefinitionsTest {
         assertThat(MetricDefinitions.source(Metric.NEW_TRIALS)).isEqualTo(Membership.class);
         assertThat(MetricDefinitions.source(Metric.SESSIONS)).isEqualTo(ClassSession.class);
         assertThat(MetricDefinitions.source(Metric.CHECK_INS)).isEqualTo(Attendance.class);
-        assertThat(MetricDefinitions.source(Metric.REVENUE)).isEqualTo(GymPayment.class);
-        assertThat(MetricDefinitions.source(Metric.FAILED_PAYMENTS)).isEqualTo(GymPayment.class);
+        assertThat(MetricDefinitions.source(Metric.REVENUE)).isEqualTo(Payment.class);
+        assertThat(MetricDefinitions.source(Metric.FAILED_PAYMENTS)).isEqualTo(Payment.class);
     }
 
     @Test
@@ -99,7 +99,7 @@ class MetricDefinitionsTest {
     @Test
     void shouldReadRevenueForTheMonthToDateAndAllOfLastMonth() {
         Document thisMonth = query(Metric.REVENUE, HERE_TODAY);
-        assertThat(thisMonth.get("status")).isEqualTo(GymPayment.SUCCEEDED);
+        assertThat(thisMonth.get("status")).isEqualTo(Payment.SUCCEEDED);
         Document at = (Document) thisMonth.get("at");
         assertThat(at.get("$gte")).isEqualTo(Instant.parse("2026-04-30T23:00:00Z"));
         assertThat(at.get("$lt")).isEqualTo(Instant.parse("2026-05-31T23:00:00Z"));
@@ -109,7 +109,7 @@ class MetricDefinitionsTest {
         assertThat(lastAt.get("$gte")).isEqualTo(Instant.parse("2026-03-31T23:00:00Z"));
         assertThat(lastAt.get("$lt")).isEqualTo(Instant.parse("2026-04-30T23:00:00Z"));
 
-        assertThat(query(Metric.FAILED_PAYMENTS, HERE_TODAY).get("status")).isEqualTo(GymPayment.FAILED);
+        assertThat(query(Metric.FAILED_PAYMENTS, HERE_TODAY).get("status")).isEqualTo(Payment.FAILED);
     }
 
     @Test

@@ -140,6 +140,25 @@ class AccessRulesTest {
     }
 
     @Test
+    @Tag("#9214")
+    void shouldCountTheGraceFromTheUnpaidInvoiceWhenBillingMarkedItPastDue() {
+        MembershipPlan plan = open(DUBLIN_ID);
+        Membership due = state(Membership.PAST_DUE);
+        // The billing run moved the next billing date on when it raised the unpaid invoice due on 24 May.
+        due.setNextBillingOn(LocalDate.parse("2026-06-24"));
+        due.setPastDueSince(LocalDate.parse("2026-05-24"));
+
+        assertThat(AccessRules.decide(List.of(covered(due, plan)), DUBLIN_ID, AT, DUBLIN, false, true, 7)
+                        .reason())
+                .isEqualTo(AccessEvent.PAST_DUE);
+        due.setPastDueSince(LocalDate.parse("2026-05-25"));
+        assertThat(AccessRules.decide(List.of(covered(due, plan)), DUBLIN_ID, AT, DUBLIN, false, true, 7)
+                        .allowed())
+                .as("still inside the grace")
+                .isTrue();
+    }
+
+    @Test
     @Tag("#9261")
     void shouldRefuseAClassPackWithNothingLeftOnlyForAClass() {
         MembershipPlan pack = open(DUBLIN_ID);

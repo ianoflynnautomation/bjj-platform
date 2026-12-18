@@ -1,0 +1,68 @@
+package com.bjjeire.api.billing;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+/**
+ * What one payer owes one location for one billing period: a line per member and charge. {@code runKey} is unique, so a
+ * period is raised once however many copies of the billing run start (ADR-0033).
+ */
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Document(Invoice.ENTITY_NAME)
+public class Invoice {
+    public static final String ENTITY_NAME = "invoices";
+    public static final String DRAFT = "draft";
+    public static final String OPEN = "open";
+    public static final String PAID = "paid";
+    public static final String PAST_DUE = "pastDue";
+    public static final String VOID = "void";
+    public static final String REFUNDED = "refunded";
+    public static final String PARTIALLY_REFUNDED = "partiallyRefunded";
+
+    @Id
+    private String id;
+
+    private String runKey;
+    private String payerId;
+    private String locationId;
+
+    @Builder.Default
+    private List<String> membershipIds = new ArrayList<>();
+
+    @Builder.Default
+    private List<InvoiceLine> lines = new ArrayList<>();
+
+    @Builder.Default
+    private List<AppliedDiscount> discounts = new ArrayList<>();
+
+    private int taxTotal;
+    private int total;
+    private int refunded;
+    private String currency;
+    private LocalDate periodStart;
+    private Instant issuedAt;
+    private LocalDate dueOn;
+    private String status;
+
+    @Builder.Default
+    private List<ChargeAttempt> attempts = new ArrayList<>();
+
+    /** The day the next charge is tried; null while a payment is pending, and once paid or past due. */
+    private LocalDate nextAttemptOn;
+
+    @Builder.Default
+    private Long version = 0L;
+}

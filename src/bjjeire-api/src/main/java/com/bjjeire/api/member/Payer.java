@@ -26,6 +26,10 @@ public class Payer {
     private String id;
 
     private String memberId;
+
+    /** The account that joined and pays online; null when staff added the payer. */
+    private String athleteId;
+
     private String name;
     private String email;
 
@@ -34,6 +38,11 @@ public class Payer {
 
     @Builder.Default
     private Map<String, String> processorCustomerRefs = new LinkedHashMap<>();
+
+    /** The saved method charged off-session, its processor id and our method name ({@code card} …). */
+    private String defaultPaymentMethodRef;
+
+    private String defaultPaymentMethod;
 
     @Builder.Default
     private Long version = 0L;

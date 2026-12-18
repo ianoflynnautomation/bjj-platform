@@ -1,7 +1,7 @@
-# Served surface of the gym overlay. Slices S2, S3 and S4 serve members, plans, the timetable, check-in, access and belts.
+# Served surface of the gym overlay. Slices S2, S3, S4 and S6 serve members, plans, the timetable, check-in, access, belts and billing.
 # Later slices add their routes when they exist (ADR-0002).
 feature: gym
-status: S4
+status: S6
 routes:
   - method: POST
     path: /api/v1/member/admin
@@ -227,6 +227,54 @@ routes:
     path: /api/v1/me/progress
     auth: account
     flag: BeltTracking
+  - method: POST
+    path: /api/v1/join
+    auth: guest or account
+    flag: Billing
+  - method: GET
+    path: /api/v1/billing/admin/member/{memberId}
+    auth: staff MONEY_FIGURES
+    flag: Billing
+  - method: POST
+    path: /api/v1/billing/admin/payment/{paymentId}/refund
+    auth: staff REFUND
+    flag: Billing
+  - method: GET
+    path: /api/v1/billing/admin/discount
+    auth: staff PLAN_MANAGE
+    flag: Billing
+  - method: POST
+    path: /api/v1/billing/admin/discount
+    auth: staff PLAN_MANAGE
+    flag: Billing
+  - method: PUT
+    path: /api/v1/billing/admin/discount/{id}
+    auth: staff PLAN_MANAGE
+    flag: Billing
+  - method: POST
+    path: /api/v1/billing/admin/membership/{membershipId}/discount
+    auth: staff PLAN_MANAGE
+    flag: Billing
+  - method: GET
+    path: /api/v1/billing/admin/settings/{locationId}
+    auth: staff owner
+    flag: Billing
+  - method: PUT
+    path: /api/v1/billing/admin/settings/{locationId}
+    auth: staff owner
+    flag: Billing
+  - method: GET
+    path: /api/v1/me/billing
+    auth: account
+    flag: Billing
+  - method: POST
+    path: /api/v1/me/billing/payment-method
+    auth: account
+    flag: Billing
+  - method: POST
+    path: /api/v1/me/billing/invoice/{invoiceId}/pay
+    auth: account
+    flag: Billing
 spa_routes:
   - path: /admin/members
     flag: Gym
@@ -248,6 +296,14 @@ spa_routes:
     flag: BeltTracking
   - path: /m/progress
     flag: BeltTracking
+  - path: /admin/billing
+    flag: Billing
+  - path: /join
+    flag: Billing
+  - path: /join/complete
+    flag: Billing
+  - path: /m/billing
+    flag: Billing
 pagination:
   page: 1-based
   pageSize: 1-100, otherwise 20
@@ -274,3 +330,12 @@ invariants:
   - Readiness counts classes at every location after the day of the last promotion. The list returns ready members only. A step with no requirement makes nobody ready. A requirement with no minimum and no curriculum is 400 REQUIREMENT_EMPTY.
   - Staff reach a member's ranks when the member's home is at one of their locations or the member trained there.
   - A repeated sign-off answers 200 with the first one. A new one answers 201.
+  - POST /api/v1/join needs a signed waiver (400 WAIVER_REQUIRED), a known discount code in any case (400 DISCOUNT_UNKNOWN) and a payment account at the location (409 urn:bjjeire:payment-account-missing); a refusal stores nothing. It answers 201 with setupUrl, the processor's hosted page.
+  - An invoice is paid, a payment succeeds or fails, and a method is saved only from a processor event re-read by id. The return from a hosted page confirms nothing.
+  - One invoice per payer, location, period and set of memberships (unique runKey), however many billing runs start. The first invoice is charged when the method is saved.
+  - A failed charge is retried on the location's retry days after dueOn; after the last, the invoice and its memberships are pastDue from dueOn and the payer and owner are mailed. A pending debit is not retried.
+  - A refund is at most what is left of the payment, reserved in one conditional write (400 REFUND_TOO_LARGE). It answers 201 pending and settles from the processor's refund event; a hand payment's refund settles at once.
+  - POST /api/v1/me/billing/invoice/{invoiceId}/pay answers 409 while a payment for that invoice is pending. The run does not charge an invoice with a pending payment. checkout.session.expired fails the hosted payment and restores the retry schedule. The hosted page takes card and wallets only.
+  - An invoice whose payer has no saved method waits with no attempt and does not become past due.
+  - A discount code is unique (400 DISCOUNT_CODE_TAKEN). A percent value is in basis points, at most 10000. Retry days rise from 1 to 30, at most ten (400 RETRY_DAYS_INVALID); methods are card, wallet, sepaDebit, bacsDebit, achDebit (400 METHOD_NOT_SUPPORTED).
+  - Switching Billing off with automatic payers answers 409 urn:bjjeire:feature-off-impact until confirmed; invoices and payments are kept.

@@ -2,6 +2,7 @@ package com.bjjeire.api.membership;
 
 import com.bjjeire.api.audit.AuditAction;
 import com.bjjeire.api.audit.AuditRecorder;
+import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.common.PagedResponse;
 import com.bjjeire.api.common.PagedResponses;
 import com.bjjeire.api.common.PaginationRequest;
@@ -170,17 +171,17 @@ public class MembershipServiceImpl implements MembershipService {
             throw ApiProblems.conflict(
                     ProblemTypes.BILLING_ON, "Billing is on at this location. Record the payment there.");
         }
-        if (!GymPayment.handMethod(command.method())) {
+        if (!Payment.handMethod(command.method())) {
             throw ApiProblems.validation(
                     "Method", "Record cash, a bank transfer, or another hand method.", "METHOD_NOT_MANUAL");
         }
-        GymPayment payment = pendingFor(membership.getId());
+        Payment payment = pendingFor(membership.getId());
         payment.setMethod(command.method());
         payment.setAmount(command.amount());
         payment.setAt(paidAt(command.paidOn(), membership.getSoldAtLocationId()));
         payment.setRecordedBy(
                 StaffAccess.current().map(StaffAccess::staffLoginId).orElse(null));
-        payment.setStatus(GymPayment.SUCCEEDED);
+        payment.setStatus(Payment.SUCCEEDED);
         payment.setVersion(payment.getVersion() + 1);
         mongoTemplate.save(payment);
         if (Membership.PAST_DUE.equals(membership.getState())) {
@@ -191,7 +192,7 @@ public class MembershipServiceImpl implements MembershipService {
                     requirePlan(membership.getPlanId()).getKind(),
                     membership.getEndsOn());
         }
-        auditRecorder.record(AuditAction.PaymentRecorded, GymPayment.ENTITY_NAME, payment.getId(), 1);
+        auditRecorder.record(AuditAction.PaymentRecorded, Payment.ENTITY_NAME, payment.getId(), 1);
         return toDto(payment);
     }
 
@@ -201,11 +202,13 @@ public class MembershipServiceImpl implements MembershipService {
             return List.of();
         }
         Query query = Query.query(Criteria.where("status")
-                .is(GymPayment.PENDING)
+                .is(Payment.PENDING)
+                .and("processor")
+                .is(Payment.PROCESSOR_NONE)
                 .and("locationId")
                 .in(locationIds));
-        return mongoTemplate.find(query, GymPayment.class).stream()
-                .map(GymPayment::getMemberId)
+        return mongoTemplate.find(query, Payment.class).stream()
+                .map(Payment::getMemberId)
                 .distinct()
                 .toList();
     }
@@ -226,11 +229,18 @@ public class MembershipServiceImpl implements MembershipService {
     @Override
     public List<MemberDto> family(String athleteId) {
         Member caller = linked(athleteId);
-        if (caller == null) {
-            return List.of();
+        Set<String> ids = new LinkedHashSet<>();
+        if (caller != null) {
+            featureGuard.require(FeatureFlag.GYM, caller.getHomeLocationId());
+            ids.addAll(familyIds(caller.getId()));
         }
-        featureGuard.require(FeatureFlag.GYM, caller.getHomeLocationId());
-        Set<String> ids = familyIds(caller.getId());
+        // A parent who pays but does not train has no member record: their payer names the members (#9212).
+        for (Payer payer :
+                mongoTemplate.find(Query.query(Criteria.where("athleteId").is(athleteId)), Payer.class)) {
+            if (payer.getMemberIds() != null) {
+                ids.addAll(payer.getMemberIds());
+            }
+        }
         if (ids.isEmpty()) {
             return List.of();
         }
@@ -273,22 +283,22 @@ public class MembershipServiceImpl implements MembershipService {
                 .endsOn(trial ? starts.plusDays(plan.getTrialDays()) : null)
                 .state(state)
                 .classesLeft(classesLeft)
-                .nextBillingOn(nextBilling(plan, starts))
+                .nextBillingOn(firstBilling(plan, starts, trial, billing))
                 .billingMode(billing ? Membership.PROCESSOR : Membership.MANUAL)
                 .version(0L)
                 .build();
     }
 
-    private static GymPayment pending(Membership membership, PlanPrice price) {
-        return GymPayment.builder()
+    private static Payment pending(Membership membership, PlanPrice price) {
+        return Payment.builder()
                 .id(new ObjectId().toHexString())
                 .membershipId(membership.getId())
                 .memberId(membership.getMemberId())
                 .locationId(membership.getSoldAtLocationId())
-                .processor(GymPayment.PROCESSOR_NONE)
+                .processor(Payment.PROCESSOR_NONE)
                 .amount(price.amount())
                 .currency(price.currency())
-                .status(GymPayment.PENDING)
+                .status(Payment.PENDING)
                 .version(0L)
                 .build();
     }
@@ -362,13 +372,13 @@ public class MembershipServiceImpl implements MembershipService {
         return membership;
     }
 
-    private GymPayment pendingFor(String membershipId) {
-        GymPayment payment = mongoTemplate.findOne(
+    private Payment pendingFor(String membershipId) {
+        Payment payment = mongoTemplate.findOne(
                 Query.query(Criteria.where("membershipId")
                         .is(membershipId)
                         .and("status")
-                        .is(GymPayment.PENDING)),
-                GymPayment.class);
+                        .is(Payment.PENDING)),
+                Payment.class);
         if (payment == null) {
             throw ApiProblems.notFound();
         }
@@ -414,6 +424,20 @@ public class MembershipServiceImpl implements MembershipService {
 
     private LocalDate today(String locationId) {
         return LocalDate.now(clock.withZone(locationGuard.zoneOf(locationId)));
+    }
+
+    /**
+     * With Billing on, the billing run raises the first period on its start (after a trial, on the trial's end) and the
+     * join raises it at once; any paid plan is billed. With Billing off, the next hand payment is due a period on.
+     */
+    private static LocalDate firstBilling(MembershipPlan plan, LocalDate starts, boolean trial, boolean billing) {
+        if (!billing) {
+            return nextBilling(plan, starts);
+        }
+        if (MembershipPlan.FREE.equals(plan.getKind())) {
+            return null;
+        }
+        return trial ? starts.plusDays(plan.getTrialDays()) : starts;
     }
 
     private static LocalDate nextBilling(MembershipPlan plan, LocalDate starts) {
@@ -475,7 +499,7 @@ public class MembershipServiceImpl implements MembershipService {
                 membership.getVersion());
     }
 
-    private static ManualPaymentDto toDto(GymPayment payment) {
+    private static ManualPaymentDto toDto(Payment payment) {
         return new ManualPaymentDto(
                 payment.getId(),
                 payment.getMembershipId(),

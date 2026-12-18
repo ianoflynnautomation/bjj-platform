@@ -13,6 +13,8 @@ public final class StripeMetadata {
     public static final String KIND_REGISTRATION = "registration";
     /** A merch order. */
     public static final String KIND_ORDER = "order";
+    /** A gym billing payment, saved method or refund (spec 010, ADR-0033). */
+    public static final String KIND_GYM_BILLING = "gymBilling";
 
     private StripeMetadata() {}
 }

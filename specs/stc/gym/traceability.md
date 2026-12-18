@@ -1,6 +1,6 @@
 # Traceability: gym
 
-Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for slices S2 and S3: [specs/features/gym.md](../../features/gym.md).
+Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for slices S2, S3, S4 and S6: [specs/features/gym.md](../../features/gym.md).
 Later slices stay in [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
 A row's test path stays "—" until that slice writes the failing test.
 
@@ -8,14 +8,21 @@ A row's test path stays "—" until that slice writes the failing test.
 | --- | --- | --- | --- |
 | `#9210` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/membership/MemberManualPaymentIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/member/`, `src/bjjeire-api/src/main/java/com/bjjeire/api/membership/` |
 | `#9210` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9211` | T2 (owner) | — (slice S6) | — (slice S6) |
+| `#9211` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingJoinIT.java`, `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingMethodsIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/`, `src/bjjeire-api/src/main/java/com/bjjeire/api/membership/JoinServiceImpl.java` |
+| `#9211` | T1 | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/StripeProcessorTest.java`, `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/StripeLedgerEventsTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/StripeProcessor.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/StripeLedgerEvents.java` |
+| `#9211` | T4 | `src/bjjeire-app/src/pages/__tests__/billing.integration.test.tsx` | `src/bjjeire-app/src/features/billing/components/join-form.tsx` |
 | `#9211` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9212` | T2 (owner) | — (slice S6) | — (slice S6) |
+| `#9212` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingFamilyIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingLedger.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/membership/JoinServiceImpl.java` |
+| `#9212` | T4 | `src/bjjeire-app/src/pages/__tests__/billing.integration.test.tsx` | `src/bjjeire-app/src/features/billing/components/join-form.tsx` |
 | `#9212` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9213` | T2 (owner) | — (slice S6) | — (slice S6) |
+| `#9213` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingDiscountIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingLedger.java` |
+| `#9213` | T1 | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/InvoiceMathsTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/InvoiceMaths.java` |
+| `#9213` | T4 | `src/bjjeire-app/src/pages/__tests__/billing.integration.test.tsx` | `src/bjjeire-app/src/features/billing/components/discounts-panel.tsx` |
 | `#9213` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9214` | T2 (owner) | — (slice S6) | — (slice S6) |
-| `#9215` | T2 (owner) | — (slice S6) | — (slice S6) |
+| `#9214` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingRunIT.java`, `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingPayNowIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingRun.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingLedger.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |
+| `#9214` | T1 | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/RetryScheduleTest.java`, `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessRulesTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/RetrySchedule.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |
+| `#9215` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingHistoryIT.java`, `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingLedgerIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingAdminController.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/MeBillingController.java` |
+| `#9215` | T4 | `src/bjjeire-app/src/pages/__tests__/billing.integration.test.tsx` | `src/bjjeire-app/src/features/billing/components/billing-history-panel.tsx`, `src/bjjeire-app/src/features/billing/components/my-billing-panel.tsx` |
 | `#9220` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/attendance/CheckInIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/attendance/` |
 | `#9220` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9221` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/attendance/CheckInIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/attendance/` |

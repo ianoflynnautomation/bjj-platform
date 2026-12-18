@@ -167,6 +167,21 @@ export const featureSubRoutes = [
     path: paths.memberProgress.path,
     Component: lazyWithPreload(() => import('@/pages/MemberProgressPage')),
   },
+  {
+    flag: 'Billing',
+    path: paths.join.path,
+    Component: lazyWithPreload(() => import('@/pages/JoinPage')),
+  },
+  {
+    flag: 'Billing',
+    path: paths.joinComplete.path,
+    Component: lazyWithPreload(() => import('@/pages/JoinCompletePage')),
+  },
+  {
+    flag: 'Billing',
+    path: paths.memberBilling.path,
+    Component: lazyWithPreload(() => import('@/pages/MemberBillingPage')),
+  },
 ] as const satisfies readonly FeatureConfig[]
 
 /** Shown when competitions and the shop are both off (#9163). Not flag-gated. */
@@ -227,4 +242,9 @@ export const AdminBeltsReadinessPage = lazyWithPreload(
  */
 export const AdminDashboardPage = lazyWithPreload(
   () => import('@/pages/AdminDashboardPage')
+)
+
+/** Discounts and billing rules. Mounted with the other features off; the page stays blank while Billing is off (spec 010 slice S6). */
+export const AdminBillingPage = lazyWithPreload(
+  () => import('@/pages/AdminBillingPage')
 )
