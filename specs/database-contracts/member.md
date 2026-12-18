@@ -37,3 +37,4 @@ Declared in `config/MongoIndexInitializer`.
 - `ux_members_email` is a partial unique index on `email` where the value is a string (`$type: "string"`). A stored null is not indexed, so it does not reserve the address. `$ne: null` is not a legal partial-index filter.
 - `ux_members_identity` is a partial unique index on `identityKey` where the value is a string.
 - `ux_members_athlete` is a partial unique index on `athleteId` where the value is a string.
+- `ix_members_location_state_created` on (`homeLocationId`, `state`, `createdAt`), for the dashboard's active and new members (spec 010 slice S5, [metric-rollup.md](metric-rollup.md)).

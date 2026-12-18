@@ -1,10 +1,35 @@
-# Served surface of the insights overlay. Slice S0 records the decisions only.
+# Served surface of the insights overlay. Slice S5 serves the dashboard.
 # Each later slice adds the routes it actually serves. Do not describe a route
 # here before it exists (ADR-0002, specs/stc/README.md).
 feature: insights
-status: planned
-routes: []
-spa_routes: []
+status: S5
+routes:
+  - method: GET
+    path: /api/v1/dashboard/admin
+    auth: staff DASHBOARD_VIEW
+    flag: Dashboard
+    query: [locationId]
+  - method: GET
+    path: /api/v1/dashboard/admin/figure/{key}
+    auth: staff DASHBOARD_VIEW; money keys need MONEY_FIGURES
+    flag: Dashboard
+    query: [locationId, currency, previous]
+spa_routes:
+  - path: /admin/dashboard
+    flag: Dashboard
+    page: AdminDashboardPage # every staff role. While Dashboard is off it leads to /admin/shop/dashboard when Merch is on (specs/stc/shop; that page refuses a coach or front desk), else to the default page (#8005)
 pagination: {}
-filters: {}
-invariants: []
+filters:
+  figureCurrency: currency=EUR (money keys only)
+  figurePrevious: previous=true (money keys only; last month instead of this month)
+invariants:
+  - A figure and its list read the same rule of the metric catalogue and carry its version. The list's count equals the figure.
+  - A figure whose feature is off at every location in scope is absent from the response, never zero. Its list is 404.
+  - Revenue and failedPayments are absent for a role without MONEY_FIGURES (coach, front desk). Their lists are 403 reason role.
+  - Revenue appears once per currency, with previous holding last month's whole total. The revenue list's total is absent when its rows hold more than one currency.
+  - Each location is read on its own day. The trend adds each location's seven days by how many days ago they were, labelled with the first location's dates.
+  - Without locationId the dashboard covers every open location the caller reaches. A named location the caller does not reach is 403 reason location; an unknown or closed one is 404.
+  - A session row carries checkIns only where Attendance is on and booked only where Booking is on.
+  - checkInTrend holds seven days from the metricRollups total rows, oldest first, zero where no row exists. It is absent while Attendance is off everywhere in scope.
+  - A rollup is recounted from the records, never incremented. The nightly sweep recounts the last three days.
+  - An unknown figure key is 404.

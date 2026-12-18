@@ -96,8 +96,9 @@ Shipped detail for S1. Members and Timetable are rows that follow Gym (`follows:
 | Route | Flag | Permission | Notes |
 |---|---|---|---|
 | `GET /api/v1/dashboard/admin` | `Dashboard` | `DASHBOARD_VIEW` (all staff; money fields only with `MONEY_FIGURES`) | `#9280`–`#9283` |
+| `GET /api/v1/dashboard/admin/figure/{key}` | `Dashboard` | `DASHBOARD_VIEW`; money keys need `MONEY_FIGURES` | As built in S5: the dashboard's own drill-down, so it answers while `Reporting` is off (the `Reporting` gate filter would 404 a route under `/report`). Same query definition as the figure (FR-081) |
 | `GET /api/v1/report/admin/{metric}`, `/export`, `/schedule` | `Reporting` | `REPORT_VIEW` (owner, manager); money metrics need `MONEY_FIGURES` | `#9290`, `#9291` |
-| `GET /api/v1/report/admin/drilldown` | `Reporting` or `Dashboard` | as above | Same query definition as the figure (FR-081) |
+| `GET /api/v1/report/admin/drilldown` | `Reporting` | as above | Same query definition as the figure (FR-081). The dashboard's drill-down is `/api/v1/dashboard/admin/figure/{key}` (S5); S10 reuses the same metric catalogue |
 | `GET /api/v1/attendance-analytics/admin/*` | `AttendanceAnalytics` | `REPORT_VIEW` | `#9300`, `#9301` |
 | `GET`, `POST /api/v1/forecast/admin` (what-if) | `RevenueForecasting` | owner, manager with `MONEY_FIGURES` | `#9310`–`#9312` |
 | `GET /api/v1/member-insights/admin` | `MemberInsights` | `INSIGHTS_VIEW` (owner, manager, coach) | `#9320`, `#9324` |

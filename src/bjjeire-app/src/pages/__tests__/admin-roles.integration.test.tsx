@@ -61,7 +61,7 @@ describe('admin area by staff role', () => {
         tabs.shop,
         tabs.accounts,
         tabs.locations,
-        tabs.dashboard,
+        tabs.sales,
         tabs.payments,
         tabs.staff,
         tabs.features,
@@ -74,7 +74,7 @@ describe('admin area by staff role', () => {
         tabs.competitions,
         tabs.shop,
         tabs.locations,
-        tabs.dashboard,
+        tabs.sales,
       ],
     },
     { role: 'COACH', expected: [tabs.overview, tabs.competitions] },
@@ -94,7 +94,7 @@ describe('admin area by staff role', () => {
 
   it.each<{ role: StaffRole; route: string }>([
     { role: 'COACH', route: paths.adminShop.path },
-    { role: 'COACH', route: paths.adminDashboard.path },
+    { role: 'COACH', route: paths.adminShopDashboard.path },
     { role: 'FRONT_DESK', route: paths.adminCompetitions.path },
     { role: 'MANAGER', route: paths.adminStaff.path },
     { role: 'MANAGER', route: paths.adminAccounts.path },

@@ -15,6 +15,7 @@ import {
   AdminAttendancePage,
   AdminBeltsPage,
   AdminBeltsReadinessPage,
+  AdminDashboardPage,
   AdminFeaturesPage,
   AdminMemberPage,
   AdminMembersPage,
@@ -89,6 +90,10 @@ export function AppRoutes(): ReactElement {
       <Route
         path={paths.adminBeltsReadiness.path}
         element={<AdminBeltsReadinessPage />}
+      />
+      <Route
+        path={paths.adminDashboard.path}
+        element={<AdminDashboardPage />}
       />
       <Route path={paths.kiosk.path} element={<KioskPage />} />
       <Route path="*" element={<Navigate to={defaultPath} replace />} />

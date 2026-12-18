@@ -14,7 +14,8 @@ import { logger } from '@/lib/logger'
  * owner's feature switches `/feature/admin…` (spec 010), and the gym admin
  * reads `/member/admin…`, `/membership-plan/admin…`, `/membership/admin…`
  * and `/timetable/admin…` (spec 010 slice S2), plus `/attendance/admin…`
- * and `/access/admin…` (spec 010 slice S3), and `/belt/admin…` (slice S4).
+ * and `/access/admin…` (spec 010 slice S3), `/belt/admin…` (slice S4), and
+ * `/dashboard/admin…` (slice S5).
  */
 function isAdminRead(url: string | undefined): boolean {
   const route = routeOf(url)
@@ -34,6 +35,7 @@ function isAdminRead(url: string | undefined): boolean {
     attendanceAdmin,
     accessAdmin,
     beltAdmin,
+    dashboardAdmin,
   } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
@@ -52,6 +54,7 @@ function isAdminRead(url: string | undefined): boolean {
       attendanceAdmin,
       accessAdmin,
       beltAdmin,
+      dashboardAdmin,
     ].some(admin => route === admin || route.startsWith(`${admin}/`)) ||
     (route.startsWith(`${competitions}/`) &&
       /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))

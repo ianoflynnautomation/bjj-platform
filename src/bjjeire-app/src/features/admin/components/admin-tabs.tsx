@@ -29,6 +29,7 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
   const attendance = useFeatureFlag('Attendance')
   const facilityAccess = useFeatureFlag('FacilityAccess')
   const beltTracking = useFeatureFlag('BeltTracking')
+  const dashboard = useFeatureFlag('Dashboard')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -38,6 +39,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_OVERVIEW,
       end: true,
       shown: true,
+    },
+    {
+      // Where the gym stands today (spec 010 slice S5): every role, while Dashboard is on.
+      to: paths.adminDashboard.getHref(),
+      label: tabs.dashboard,
+      testId: AdminTestIds.TAB_DASHBOARD,
+      end: false,
+      shown: dashboard && mayUse(staff, 'dashboard'),
     },
     {
       to: paths.adminMembers.getHref(),
@@ -119,9 +128,10 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       shown: either && mayUse(staff, 'locations'),
     },
     {
-      to: paths.adminDashboard.getHref(),
-      label: tabs.dashboard,
-      testId: AdminTestIds.TAB_DASHBOARD,
+      // The merch sales dashboard, at /admin/shop/dashboard since the today screen took /admin/dashboard (spec 010 S5).
+      to: paths.adminShopDashboard.getHref(),
+      label: tabs.sales,
+      testId: AdminTestIds.TAB_SALES,
       end: false,
       shown: shop && mayUse(staff, 'moneyFigures'),
     },

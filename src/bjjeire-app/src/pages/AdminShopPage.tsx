@@ -88,7 +88,7 @@ const ShopForRole = function ShopForRole(): JSX.Element {
   return mayUse(staff, 'shopManage') ? <AdminShop /> : <OrdersOnly />
 }
 
-/** The organiser's shop admin: products (User Story 4), orders (User Story 5) and the delivery fee. The dashboard is the admin area's own tab (AdminDashboardPage). */
+/** The organiser's shop admin: products (User Story 4), orders (User Story 5) and the delivery fee. The sales dashboard is the admin area's own tab (AdminShopDashboardPage). */
 export default function AdminShopPage(): JSX.Element {
   useDocumentTitle(copy.documentTitle)
   return (

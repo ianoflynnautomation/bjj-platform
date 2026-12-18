@@ -24,6 +24,7 @@ import com.bjjeire.api.member.Payer;
 import com.bjjeire.api.membership.GymPayment;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.membership.MembershipPlan;
+import com.bjjeire.api.metrics.MetricRollup;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.order.ShopSettings;
@@ -228,7 +229,8 @@ public abstract class MongoIntegrationTest {
                 CurriculumItem.class,
                 MemberRank.class,
                 Promotion.class,
-                CurriculumSignOff.class)) {
+                CurriculumSignOff.class,
+                MetricRollup.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {
