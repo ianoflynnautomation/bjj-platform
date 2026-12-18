@@ -1,11 +1,11 @@
 ---
 feature: gym
-ssot: specs/features/gym.md (members, plans, timetable, check-in, access, belts and billing). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
-database: member, payer, membership-plan, membership, class, class-session, payment, invoice, refund, discount, billing-settings, attendance, check-in-point, access-event, member-code, access-settings, belt-system, rank-requirement, curriculum-item, member-rank, promotion, curriculum-sign-off (specs/database-contracts/). Later collections stay in data-model.md
-api_package: com.bjjeire.api.member, membership, timetable, attendance, access, belt, billing. Later packages stay in plan.md
-spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access, billing. Member app and till stay planned
-acceptance: bjjeire-tests/specs/features/gym.md (#9210–#9213, #9220, #9221, #9230–#9233, #9235, #9260, #9261 planned)
-status: S6 built; later slices planned
+ssot: specs/features/gym.md (members, plans, timetable, check-in, access, belts, billing and booking). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
+database: member, payer, membership-plan, membership, class, class-session, payment, invoice, refund, discount, billing-settings, attendance, check-in-point, access-event, member-code, access-settings, belt-system, rank-requirement, curriculum-item, member-rank, promotion, curriculum-sign-off, booking, booking-rules, private-slot (specs/database-contracts/). Later collections stay in data-model.md
+api_package: com.bjjeire.api.member, membership, timetable, attendance, access, belt, billing, booking. Later packages stay in plan.md
+spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access, billing, booking. Member app and till stay planned
+acceptance: bjjeire-tests/specs/features/gym.md (#9210–#9213, #9220, #9221, #9230–#9233, #9235, #9240–#9244, #9260, #9261 planned)
+status: S7 built; later slices planned
 ---
 
 # STC: Gym
@@ -21,7 +21,7 @@ location or for chosen ones (ADR-0032, proposed). Agents in each feature work
 as the person and change nothing until that person confirms.
 
 Design record: [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
-The living spec, [specs/features/gym.md](../../features/gym.md), holds slices S2, S3, S4 and S6.
+The living spec, [specs/features/gym.md](../../features/gym.md), holds slices S2, S3, S4, S6 and S7.
 Each later section moves there when its slice ships. The features page (`#9200`–`#9206`) is
 in the platform overlay from slice S1. Insights is in [../insights/](../insights/spec.md).
 
@@ -107,7 +107,7 @@ Given a member booked a class (Booking on),
 When the class ends without their check-in,
 Then they are recorded as a no-show.
 
-**Owns**: T2 IT, built in slice S7 because it needs bookings. No T6.
+**Owns**: T2 IT `NoShowIT` (a booked member without a check-in becomes a no-show when the class ends; a cancelled class records none). Built in slice S7 because it needs bookings. No T6.
 
 ### `#9223` — The tablet keeps working offline (P1)
 
@@ -175,7 +175,7 @@ Given a class with a capacity,
 When a member books it,
 Then they hold a place, and when it is full they can join the waitlist.
 
-**Owns**: T2 IT (concurrent bookings for the last place: exactly one wins, the other gets 409 `urn:bjjeire:session-full`). T6 journey.
+**Owns**: T2 IT `BookingIT` (concurrent bookings for the last place: exactly one wins, the other gets 409 `urn:bjjeire:session-full` with the waitlist offered). T4 `booking.integration.test.tsx` for the member's waitlist offer. T6 journey.
 
 ### `#9241` — The waitlist moves up (P2)
 
@@ -183,7 +183,7 @@ Given a waitlist,
 When a booked member cancels,
 Then the first person waiting is moved in and told, before the owner's cut-off before class.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT `BookingIT` (moved in and mailed before the cut-off; left alone after it). T6 journey.
 
 ### `#9242` — Late cancellation and no-show rules (P2)
 
@@ -191,7 +191,7 @@ Given an owner's cancellation window,
 When a member cancels late or doesn't show,
 Then the owner's rule applies (counted as attended for a class pack, a fee, or nothing), and the member was told the rule when booking.
 
-**Owns**: T1 (rules `none`, `useCredit`, `fee`). T6 journey for the rule shown at booking.
+**Owns**: T1 `LateRulesTest` (rules `none`, `useCredit`, `fee`). `NoShowIT` checks the fee reaches the ledger with Billing on and is recorded to collect by hand with it off. T6 journey for the rule shown at booking.
 
 ### `#9243` — Private lessons (P2)
 
@@ -199,7 +199,7 @@ Given a coach's private-lesson times,
 When a member books one and pays (Billing on) or is marked to pay (Billing off),
 Then the time is held, and the coach and member are told.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT `PrivateLessonIT` (held and both mailed; invoiced through Billing when on; a coach manages only their own times). T6 journey.
 
 ### `#9244` — Trial classes (P2)
 
@@ -207,7 +207,7 @@ Given a visitor on the gym's public page,
 When they book a trial class with their name and email,
 Then they get a confirmation, staff see the trial on the class list, and the visitor is offered membership after the class.
 
-**Owns**: T2 IT (rate limit, trial limit, conversion on joining). T6 journey.
+**Owns**: T2 IT `TrialIT` (trial limit, the trial on the class list, one follow-up after the class, conversion on joining). The rate limit is the global `RateLimitFilter`, as for joining (#9211); no booking-specific limit. T6 journey.
 
 ### Point of sale (slice S9, flag `PointOfSale`)
 

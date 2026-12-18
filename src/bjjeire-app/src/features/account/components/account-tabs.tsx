@@ -15,11 +15,12 @@ const inactiveClass = 'text-fg-muted hover:bg-surface-solid hover:text-fg'
 
 /**
  * The account's sections (#7002): details always, sign-ups while competitions
- * are on, orders while merch is on.
+ * are on, orders while merch is on, and bookings while Booking is on (spec 010 #9240).
  */
 export const AccountTabs = function AccountTabs(): JSX.Element {
   const signUps = useFeatureFlag('Competitions')
   const orders = useFeatureFlag('Merch')
+  const bookings = useFeatureFlag('Booking')
   const items = [
     {
       to: paths.accountProfile.getHref(),
@@ -43,6 +44,13 @@ export const AccountTabs = function AccountTabs(): JSX.Element {
       shown: orders,
       // An order's own page sits under Orders, so the tab stays current there.
       exact: false,
+    },
+    {
+      to: paths.memberBookings.getHref(),
+      label: tabs.bookings,
+      testId: AccountTabsTestIds.BOOKINGS,
+      shown: bookings,
+      exact: true,
     },
   ].filter(item => item.shown)
 

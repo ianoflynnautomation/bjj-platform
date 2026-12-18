@@ -41,6 +41,7 @@ class StaffPermissionTest {
                 Arguments.of(StaffPermission.ATTENDANCE_RECORD, new boolean[] {Y, Y, Y, Y}),
                 Arguments.of(StaffPermission.BELT_SETUP, new boolean[] {Y, N, N, N}),
                 Arguments.of(StaffPermission.BELT_PROMOTE, new boolean[] {Y, Y, Y, N}),
+                Arguments.of(StaffPermission.BOOKING_MANAGE, new boolean[] {Y, Y, N, Y}),
                 Arguments.of(StaffPermission.DASHBOARD_VIEW, new boolean[] {Y, Y, Y, Y}));
     }
 

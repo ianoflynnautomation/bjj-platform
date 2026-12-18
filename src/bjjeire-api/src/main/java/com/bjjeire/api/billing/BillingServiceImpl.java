@@ -30,6 +30,8 @@ import com.bjjeire.api.web.FeatureFlag;
 import com.bjjeire.api.web.FeatureGuard;
 import com.bjjeire.api.web.ProblemTypes;
 import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -130,6 +132,18 @@ public class BillingServiceImpl implements BillingService {
     @Override
     public Optional<String> raiseFirst(List<Membership> memberships) {
         return ledger.raiseFirst(memberships, clock.instant()).map(Invoice::getId);
+    }
+
+    @Override
+    public Optional<String> raiseCharge(OneOffCharge charge) {
+        Instant now = clock.instant();
+        LocalDate today = now.atZone(locationGuard.zoneOf(charge.locationId())).toLocalDate();
+        return ledger.raiseOneOff(charge, today, now);
+    }
+
+    @Override
+    public boolean voidCharge(String kind, String refId) {
+        return ledger.voidOneOff(kind, refId);
     }
 
     @Override

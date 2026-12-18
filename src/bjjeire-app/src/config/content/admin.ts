@@ -27,6 +27,7 @@ export const admin = {
     belts: 'Belts',
     readiness: 'Readiness',
     billing: 'Billing',
+    bookings: 'Bookings',
   },
   overview: {
     heading: 'What needs doing',

@@ -40,6 +40,9 @@ export const API_RESOURCE_ROUTES = {
   join: '/join',
   billingAdmin: '/billing/admin',
   meBilling: '/me/billing',
+  bookingAdmin: '/booking/admin',
+  meBooking: '/me/booking',
+  trial: '/trial',
 } as const
 
 export const API_ROUTES = {
@@ -80,4 +83,7 @@ export const API_ROUTES = {
   join: `${API_BASE_PATH}${API_RESOURCE_ROUTES.join}`,
   billingAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.billingAdmin}`,
   meBilling: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meBilling}`,
+  bookingAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.bookingAdmin}`,
+  meBooking: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meBooking}`,
+  trial: `${API_BASE_PATH}${API_RESOURCE_ROUTES.trial}`,
 } as const

@@ -19,7 +19,7 @@ One occurrence of a class (spec 010 slice S2). Generated eight weeks ahead by a 
 | `endsAt` | `endsAt` | instant | UTC |
 | `coachIds` | `coachIds` | string[] | Copied from the class, then editable on this session |
 | `capacity` | `capacity` | int \| absent | Copied from the class |
-| `booked` | `booked` | int | Counter, conditional update. Starts at 0. The count moves only when it still matches the value read and, when `capacity` is set, is still below that capacity |
+| `booked` | `booked` | int | Counter, conditional update. Starts at 0. A booking takes a place in one atomic update while the session is `scheduled` and, when `capacity` is set, `booked` is below it; a cancelled booked place gives one back, never below 0 (spec 010 slice S7) |
 | `state` | `state` | enum | `scheduled`, `cancelled`, `done` |
 | `version` | `version` | long | Starts at 0 |
 

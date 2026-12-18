@@ -80,6 +80,9 @@ describe('api client: the competitor token (ADR-0012)', () => {
     ['get', 'registration/me'],
     ['post', 'registration'],
     ['get', 'competition/0123456789abcdef01234567/eligible-division'],
+    ['get', 'me/booking'],
+    ['post', 'me/booking'],
+    ['delete', 'me/booking/0123456789abcdef01234567'],
   ] as const)(
     'given both people are signed in, when %s %s is sent, then the competitor token is attached and the organiser token is never fetched',
     async (method, path) => {

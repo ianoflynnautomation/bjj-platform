@@ -182,6 +182,16 @@ export const featureSubRoutes = [
     path: paths.memberBilling.path,
     Component: lazyWithPreload(() => import('@/pages/MemberBillingPage')),
   },
+  {
+    flag: 'Booking',
+    path: paths.memberBookings.path,
+    Component: lazyWithPreload(() => import('@/pages/MemberBookingsPage')),
+  },
+  {
+    flag: 'Booking',
+    path: paths.trial.path,
+    Component: lazyWithPreload(() => import('@/pages/TrialPage')),
+  },
 ] as const satisfies readonly FeatureConfig[]
 
 /** Shown when competitions and the shop are both off (#9163). Not flag-gated. */
@@ -247,4 +257,9 @@ export const AdminDashboardPage = lazyWithPreload(
 /** Discounts and billing rules. Mounted with the other features off; the page stays blank while Billing is off (spec 010 slice S6). */
 export const AdminBillingPage = lazyWithPreload(
   () => import('@/pages/AdminBillingPage')
+)
+
+/** Class lists, rules and private-lesson times. Mounted with the other features off; blank while Booking is off (spec 010 slice S7). */
+export const AdminBookingsPage = lazyWithPreload(
+  () => import('@/pages/AdminBookingsPage')
 )

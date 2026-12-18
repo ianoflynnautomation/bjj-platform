@@ -31,6 +31,7 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
   const beltTracking = useFeatureFlag('BeltTracking')
   const dashboard = useFeatureFlag('Dashboard')
   const billing = useFeatureFlag('Billing')
+  const booking = useFeatureFlag('Booking')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -105,6 +106,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_BILLING,
       end: false,
       shown: billing && mayUse(staff, 'billing'),
+    },
+    {
+      // Class lists, rules and private-lesson times (spec 010 slice S7): every role sees its part, while Booking is on.
+      to: paths.adminBookings.getHref(),
+      label: tabs.bookings,
+      testId: AdminTestIds.TAB_BOOKINGS,
+      end: false,
+      shown: booking && mayUse(staff, 'bookings'),
     },
     {
       to: paths.adminCompetitions.getHref(),

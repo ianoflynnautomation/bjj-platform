@@ -1,0 +1,23 @@
+/** A member's bookings, a visitor's trial and the staff's class lists (spec 010 slice S7). */
+export const BookingTestIds = {
+  MINE: 'booking-mine',
+  SESSION_ROW: 'booking-session-row',
+  BOOK: 'booking-book',
+  JOIN_WAITLIST: 'booking-join-waitlist',
+  MY_BOOKING: 'booking-my-booking',
+  CANCEL: 'booking-cancel',
+  SLOT_ROW: 'booking-slot-row',
+  BOOK_SLOT: 'booking-book-slot',
+  TRIAL_FORM: 'booking-trial-form',
+  TRIAL_SUBMIT: 'booking-trial-submit',
+  TRIAL_DONE: 'booking-trial-done',
+  ADMIN: 'booking-admin',
+  CLASS_LIST: 'booking-class-list',
+  CLASS_LIST_ROW: 'booking-class-list-row',
+  ADMIN_CANCEL: 'booking-admin-cancel',
+  RULES_SAVE: 'booking-rules-save',
+  RULES_SAVED: 'booking-rules-saved',
+  ADMIN_SLOT_ROW: 'booking-admin-slot-row',
+  SLOT_ADD: 'booking-slot-add',
+  SLOT_REMOVE: 'booking-slot-remove',
+} as const

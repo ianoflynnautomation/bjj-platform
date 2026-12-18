@@ -8,6 +8,7 @@ import { RETIRED_NAME_PATTERN } from '@/testing/retired-name'
 const ALL_OFF = {
   Competitions: false,
   Merch: false,
+  Booking: false,
 }
 
 function renderNavItems(
@@ -44,6 +45,22 @@ describe('useNavItems', () => {
         expect(item.label).not.toMatch(/gyms|events/i)
         expect(item.to).not.toMatch(/\/(gyms|events|stores)/)
       }
+    }
+  )
+
+  // #9244: a visitor reaches the trial page from the site navigation while Booking is on.
+  it.each([
+    { Booking: false, expected: [] },
+    { Booking: true, expected: ['trial'] },
+  ])(
+    'given Booking $Booking, when the nav items are built, then they are $expected',
+    ({ expected, Booking }) => {
+      const items = renderNavItems({ Booking })
+
+      expect(items.map(i => i.id)).toEqual(expected)
+      expect(items.map(i => i.to)).toEqual(
+        Booking ? [paths.trial.getHref()] : []
+      )
     }
   )
 

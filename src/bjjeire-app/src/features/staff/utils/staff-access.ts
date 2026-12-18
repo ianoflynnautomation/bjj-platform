@@ -46,6 +46,14 @@ const AREAS = {
   // Discounts: owners and managers (#9213). Each location's billing rules are the owner's (T108).
   billing: ['OWNER', 'MANAGER'],
   billingSettings: ['OWNER'],
+  // Bookings (spec 010 slice S7): the page shows each role its part.
+  bookings: ['OWNER', 'MANAGER', 'COACH', 'FRONT_DESK'],
+  // Class lists and cancelling for a member: BOOKING_MANAGE.
+  bookingClassList: ['OWNER', 'MANAGER', 'FRONT_DESK'],
+  // Each location's cancellation rules.
+  bookingRules: ['OWNER', 'MANAGER'],
+  // Private-lesson times; a coach manages only their own.
+  privateSlots: ['OWNER', 'MANAGER', 'COACH'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type StaffArea = keyof typeof AREAS

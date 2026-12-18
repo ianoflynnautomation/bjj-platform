@@ -128,6 +128,14 @@ public final class ProblemTypes {
      * (spec 010, #9232).
      */
     public static final URI PROMOTION_EXISTS = URI.create("urn:bjjeire:promotion-exists");
+    /** The session has no place left; the problem says whether the waitlist is open ({@code waitlist}). */
+    public static final URI SESSION_FULL = URI.create("urn:bjjeire:session-full");
+    /** The class takes no bookings, or the session has started or is not scheduled. */
+    public static final URI BOOKING_OFF = URI.create("urn:bjjeire:booking-off");
+
+    public static final URI ALREADY_BOOKED = URI.create("urn:bjjeire:already-booked");
+    public static final URI TRIAL_LIMIT = URI.create("urn:bjjeire:trial-limit");
+    public static final URI SLOT_TAKEN = URI.create("urn:bjjeire:slot-taken");
 
     private ProblemTypes() {}
 }

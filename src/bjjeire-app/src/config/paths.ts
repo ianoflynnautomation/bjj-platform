@@ -152,6 +152,24 @@ export const paths = {
     label: 'Billing',
     getHref: () => '/admin/billing',
   },
+  /** The signed-in member's class bookings, waitlist places and private lessons (#9240, #9243). */
+  memberBookings: {
+    path: '/m/bookings',
+    label: 'My bookings',
+    getHref: () => '/m/bookings',
+  },
+  /** A visitor books a trial class while Booking is on (#9244). Public. */
+  trial: {
+    path: '/trial',
+    label: 'Try a class',
+    getHref: () => '/trial',
+  },
+  /** Class lists, cancellation rules and private-lesson times. */
+  adminBookings: {
+    path: '/admin/bookings',
+    label: 'Bookings',
+    getHref: () => '/admin/bookings',
+  },
   memberProgress: {
     path: '/m/progress',
     label: 'My progress',

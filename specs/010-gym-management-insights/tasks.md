@@ -306,29 +306,29 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T120 [US5] Add `#9240`–`#9244` and `#9222` to `specs/features/gym.md` and the overlay
-- [ ] T121 [P] [US5] Database contracts `booking.md` (`state` "`booked`, `waitlisted`, `cancelled`, `lateCancelled`, `attended`, `noShow`"), `booking-rules.md` (defaults: waitlist cut-off 2 hours, trial limit 1 per person per location), `private-slot.md`
+- [x] T120 [US5] Add `#9240`–`#9244` and `#9222` to `specs/features/gym.md` and the overlay
+- [x] T121 [P] [US5] Database contracts `booking.md` (`state` "`booked`, `waitlisted`, `cancelled`, `lateCancelled`, `attended`, `noShow`"), `booking-rules.md` (defaults: waitlist cut-off 2 hours, trial limit 1 per person per location), `private-slot.md`
 
 ### Phase 2: Tests first
 
-- [ ] T122 [P] [US5] `#9240` JUnit IT: concurrent bookings for the last place — exactly one wins (conditional update); the other gets 409 `session-full` and a waitlist offer
-- [ ] T123 [P] [US5] `#9241` JUnit IT: cancellation publishes `PlaceFreed`; the first waiting person is moved in and mailed before the cut-off, not after
-- [ ] T124 [P] [US5] `#9242` T1: late-cancel and no-show rules (`none`, `useCredit`, `fee` raised as an invoice through billing)
-- [ ] T125 [P] [US5] `#9222` JUnit IT: a booked member without a check-in becomes `noShow` when the session ends; a cancelled session records no no-shows and returns credits (FR-045)
-- [ ] T126 [P] [US5] `#9243` JUnit IT: private-slot booking holds the slot; paid through billing where Billing is on, marked to pay where off
-- [ ] T127 [P] [US5] `#9244` JUnit IT: public trial booking, rate limit, trial limit; trial shows on the class list; converted on joining
-- [ ] T128 [P] [US5] JUnit IT: booking routes 404 at a location where Booking is off (`#9206` behaviour)
-- [ ] T129 [P] [US5] Vitest integration: member booking and waitlist UI, admin bookings, `/trial`
-- [ ] T130 [US5] `#9240`–`#9244` scenarios listed for `bjjeire-tests`
+- [x] T122 [P] [US5] `#9240` JUnit IT: concurrent bookings for the last place — exactly one wins (conditional update); the other gets 409 `session-full` and a waitlist offer
+- [x] T123 [P] [US5] `#9241` JUnit IT: cancellation publishes `PlaceFreed`; the first waiting person is moved in and mailed before the cut-off, not after
+- [x] T124 [P] [US5] `#9242` T1: late-cancel and no-show rules (`none`, `useCredit`, `fee` raised as an invoice through billing) (fee raised through the ledger is checked in `NoShowIT`)
+- [x] T125 [P] [US5] `#9222` JUnit IT: a booked member without a check-in becomes `noShow` when the session ends; a cancelled session records no no-shows and returns credits (FR-045)
+- [x] T126 [P] [US5] `#9243` JUnit IT: private-slot booking holds the slot; paid through billing where Billing is on, marked to pay where off (Billing on: an invoice line through the ledger, collected by the billing run, not paid at booking)
+- [x] T127 [P] [US5] `#9244` JUnit IT: public trial booking, rate limit, trial limit; trial shows on the class list; converted on joining (built: no trial-specific rate limit; the global `RateLimitFilter` applies, as for joining)
+- [x] T128 [P] [US5] JUnit IT: booking routes 404 at a location where Booking is off (`#9206` behaviour)
+- [x] T129 [P] [US5] Vitest integration: member booking and waitlist UI, admin bookings, `/trial`
+- [x] T130 [US5] `#9240`–`#9244` scenarios listed for `bjjeire-tests`
 
 ### Phase 3: Implementation
 
-- [ ] T131 [US5] `booking/` package: bookings, waitlist, rules, private slots, trials, no-show sweep, listeners for session cancel and `PlaceFreed`; `FeatureOffImpact` for future bookings; `BOOKING_MANAGE` permission
-- [ ] T132 [US5] SPA booking pages (member, admin, trial)
+- [x] T131 [US5] `booking/` package: bookings, waitlist, rules, private slots, trials, no-show sweep, listeners for session cancel and `PlaceFreed`; `FeatureOffImpact` for future bookings; `BOOKING_MANAGE` permission (also: `PlaceFreed`, attendance and membership listeners; `BillingService.raiseCharge` for one-off lines; the session counter is now one atomic conditional update. Not built: moving a booking, and a booking window past the coming week)
+- [x] T132 [US5] SPA booking pages (member, admin, trial) (`/m/bookings` books for the signed-in member only; children and paid-for members are API-only for now)
 
 ### Phase 4: Verify
 
-- [ ] T133 [US5] Full checks; quickstart S7
+- [x] T133 [US5] Full checks; quickstart S7
 
 ---
 
