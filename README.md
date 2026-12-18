@@ -1,10 +1,6 @@
 # BJJ Platform
 
 <p align="center">
-  <img src="docs/bjjeire.jpg" alt="Athletes grappling on a mat" width="800" />
-</p>
-
-<p align="center">
   <strong>An open-source, all-in-one platform for Brazilian Jiu-Jitsu gyms: competitions, merch and gym management.</strong>
 </p>
 

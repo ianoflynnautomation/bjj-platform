@@ -117,6 +117,7 @@ export const account = {
     details: 'Details',
     signUps: 'Sign-ups',
     orders: 'Orders',
+    bookings: 'Bookings',
   },
   orders: {
     documentTitle: 'My orders | {orgName}',

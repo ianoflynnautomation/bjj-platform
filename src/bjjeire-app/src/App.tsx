@@ -19,6 +19,7 @@ import {
   AdminFeaturesPage,
   AdminMemberPage,
   AdminBillingPage,
+  AdminBookingsPage,
   AdminMembersPage,
   AdminPlansPage,
   AdminTimetablePage,
@@ -97,6 +98,7 @@ export function AppRoutes(): ReactElement {
         element={<AdminDashboardPage />}
       />
       <Route path={paths.adminBilling.path} element={<AdminBillingPage />} />
+      <Route path={paths.adminBookings.path} element={<AdminBookingsPage />} />
       <Route path={paths.kiosk.path} element={<KioskPage />} />
       <Route path="*" element={<Navigate to={defaultPath} replace />} />
     </Routes>

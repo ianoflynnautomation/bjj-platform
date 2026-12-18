@@ -16,6 +16,8 @@ import com.bjjeire.api.billing.Discount;
 import com.bjjeire.api.billing.Invoice;
 import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.billing.Refund;
+import com.bjjeire.api.booking.Booking;
+import com.bjjeire.api.booking.PrivateSlot;
 import com.bjjeire.api.competition.AcademyNames;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureSetting;
@@ -104,7 +106,63 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureAttendanceIndexes();
         ensureBeltIndexes();
         ensureBillingIndexes();
+        ensureBookingIndexes();
         ensureMetricIndexes();
+    }
+
+    /**
+     * Booking (spec 010 slice S7): one active booking per person and session or slot, the waitlist in order, a member's
+     * bookings, the trial limit per email and location, and a coach's slots.
+     */
+    private void ensureBookingIndexes() {
+        ensure(
+                Booking.ENTITY_NAME,
+                new Index()
+                        .on("activeKey", Sort.Direction.ASC)
+                        .named("ux_bookings_active_key")
+                        .unique()
+                        .partial(PartialIndexFilter.of(
+                                Criteria.where("activeKey").exists(true))));
+        ensure(
+                Booking.ENTITY_NAME,
+                new Index()
+                        .on("sessionId", Sort.Direction.ASC)
+                        .on("state", Sort.Direction.ASC)
+                        .on("waitlistedAt", Sort.Direction.ASC)
+                        .named("ix_bookings_session_state_waitlisted"));
+        ensure(
+                Booking.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .on("createdAt", Sort.Direction.DESC)
+                        .named("ix_bookings_member_created"));
+        ensure(
+                Booking.ENTITY_NAME,
+                new Index()
+                        .on("state", Sort.Direction.ASC)
+                        .on("endsAt", Sort.Direction.ASC)
+                        .named("ix_bookings_state_ends"));
+        ensure(
+                Booking.ENTITY_NAME,
+                new Index()
+                        .on("prospect.emailKey", Sort.Direction.ASC)
+                        .on("locationId", Sort.Direction.ASC)
+                        .named("ix_bookings_prospect_location")
+                        .partial(
+                                PartialIndexFilter.of(Criteria.where("prospect").exists(true))));
+        ensure(
+                PrivateSlot.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("state", Sort.Direction.ASC)
+                        .on("startsAt", Sort.Direction.ASC)
+                        .named("ix_private_slots_location_state_starts"));
+        ensure(
+                PrivateSlot.ENTITY_NAME,
+                new Index()
+                        .on("coachId", Sort.Direction.ASC)
+                        .on("startsAt", Sort.Direction.ASC)
+                        .named("ix_private_slots_coach_starts"));
     }
 
     /** The rollup key, and the filters the metric catalogue reads (ADR-0034, spec 010 SC-005). */

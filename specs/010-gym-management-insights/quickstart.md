@@ -50,7 +50,7 @@ Use Stripe test mode on a connected test account (the slice 6 quickstart from sp
 
 ## S7: booking
 
-Set a class to capacity 2. Two members book; a third is waitlisted; one cancels; the third is moved in and mailed (`#9240`, `#9241`). Book a trial from `/trial` as a visitor: it shows on the class list (`#9244`).
+Set a class to capacity 2. Two members book; a third is waitlisted; one cancels; the third is moved in and mailed (`#9240`, `#9241`). Book a trial from `/trial` as a visitor: it shows on the class list (`#9244`). Members book on `/m/bookings`; staff see class lists, rules and private-lesson times on `/admin/bookings`. Set the late rule to a fee and cancel inside the window: with Billing on, the fee is an open invoice line (`#9242`). Run the booking sweep after a class ends: a booked member who did not check in is a no-show (`#9222`).
 
 ## S8: members' app
 

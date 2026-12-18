@@ -7,13 +7,13 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.aggregation.ComparisonOperators;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
@@ -52,23 +52,31 @@ class ClassSessionGenerator {
         }
     }
 
-    /** @return whether this call took the place */
+    /**
+     * Takes one place in one atomic update while the session is scheduled and below its capacity, so two callers can
+     * never both take the last place (research R8). A session with no capacity has no limit.
+     *
+     * @return whether this call took the place
+     */
     boolean reserve(String sessionId) {
-        ClassSession session = mongoTemplate.findById(sessionId, ClassSession.class);
-        if (session == null || !ClassSession.SCHEDULED.equals(session.getState())) {
-            return false;
-        }
-        List<Criteria> parts = new ArrayList<>();
-        parts.add(Criteria.where("_id").is(sessionId));
-        parts.add(Criteria.where("booked").is(session.getBooked()));
-        if (session.getCapacity() != null) {
-            parts.add(Criteria.where("booked").lt(session.getCapacity()));
-        }
-        Query query = new Query(new Criteria().andOperator(parts));
-        Update update = new Update().inc("booked", 1);
+        Criteria criteria = Criteria.where("_id").is(sessionId).and("state").is(ClassSession.SCHEDULED);
+        criteria = criteria.orOperator(
+                Criteria.where("capacity").is(null),
+                Criteria.expr(ComparisonOperators.Lt.valueOf("booked").lessThan("capacity")));
         ClassSession updated = mongoTemplate.findAndModify(
-                query, update, FindAndModifyOptions.options().returnNew(true), ClassSession.class);
+                Query.query(criteria),
+                new Update().inc("booked", 1),
+                FindAndModifyOptions.options().returnNew(true),
+                ClassSession.class);
         return updated != null;
+    }
+
+    /** Gives one place back; the count never goes below zero. */
+    void release(String sessionId) {
+        mongoTemplate.updateFirst(
+                Query.query(Criteria.where("_id").is(sessionId).and("booked").gt(0)),
+                new Update().inc("booked", -1),
+                ClassSession.class);
     }
 
     private void insert(TimetableClass timetableClass, Instant starts) {

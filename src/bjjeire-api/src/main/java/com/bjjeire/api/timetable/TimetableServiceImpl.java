@@ -173,7 +173,17 @@ public class TimetableServiceImpl implements TimetableService {
 
     @Override
     public boolean reservePlace(String sessionId) {
-        return generator.reserve(sessionId);
+        boolean reserved = generator.reserve(sessionId);
+        if (reserved) {
+            apiCache.removeByTag(ApiCache.GYM_TAG);
+        }
+        return reserved;
+    }
+
+    @Override
+    public void releasePlace(String sessionId) {
+        generator.release(sessionId);
+        apiCache.removeByTag(ApiCache.GYM_TAG);
     }
 
     private List<ClassSessionDto> loadWeek(String locationId, LocalDate start, boolean scheduledOnly) {

@@ -14,8 +14,8 @@ import { logger } from '@/lib/logger'
  * owner's feature switches `/feature/admin…` (spec 010), and the gym admin
  * reads `/member/admin…`, `/membership-plan/admin…`, `/membership/admin…`
  * and `/timetable/admin…` (spec 010 slice S2), plus `/attendance/admin…`
- * and `/access/admin…` (spec 010 slice S3), `/belt/admin…` (slice S4), and
- * `/dashboard/admin…` (slice S5).
+ * and `/access/admin…` (spec 010 slice S3), `/belt/admin…` (slice S4),
+ * `/dashboard/admin…` (slice S5), and `/booking/admin…` (slice S7).
  */
 function isAdminRead(url: string | undefined): boolean {
   const route = routeOf(url)
@@ -36,6 +36,7 @@ function isAdminRead(url: string | undefined): boolean {
     accessAdmin,
     beltAdmin,
     dashboardAdmin,
+    bookingAdmin,
   } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
@@ -55,6 +56,7 @@ function isAdminRead(url: string | undefined): boolean {
       accessAdmin,
       beltAdmin,
       dashboardAdmin,
+      bookingAdmin,
     ].some(admin => route === admin || route.startsWith(`${admin}/`)) ||
     (route.startsWith(`${competitions}/`) &&
       /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))
@@ -99,14 +101,21 @@ function isAccountRoute(url: string | undefined): boolean {
     meFamily,
     meProgress,
     meBilling,
+    meBooking,
   } = API_RESOURCE_ROUTES
   if (isAccountAdminRoute(path)) {
     return false
   }
   return (
-    [account, registration, meMembership, meFamily, meProgress, meBilling].some(
-      prefix => path === prefix || path.startsWith(`${prefix}/`)
-    ) ||
+    [
+      account,
+      registration,
+      meMembership,
+      meFamily,
+      meProgress,
+      meBilling,
+      meBooking,
+    ].some(prefix => path === prefix || path.startsWith(`${prefix}/`)) ||
     (path.startsWith(`${competitions}/`) && path.endsWith('/eligible-division'))
   )
 }
@@ -122,6 +131,11 @@ function isCheckoutWrite(url: string | undefined): boolean {
   return (
     path === API_RESOURCE_ROUTES.orders || path === API_RESOURCE_ROUTES.join
   )
+}
+
+/** A visitor's trial class (spec 010 #9244): a public write that sends no token. */
+function isPublicWrite(url: string | undefined): boolean {
+  return routeOf(url) === API_RESOURCE_ROUTES.trial
 }
 
 /**
@@ -189,6 +203,9 @@ class ApiService {
         return config
       }
       if (method === 'get' && !isAdminRead(config.url)) {
+        return config
+      }
+      if (method === 'post' && isPublicWrite(config.url)) {
         return config
       }
       // Public reads never need a token, so the sign-in code loads only for a write or an admin read.

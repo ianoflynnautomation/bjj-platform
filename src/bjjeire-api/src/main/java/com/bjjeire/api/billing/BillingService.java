@@ -40,6 +40,38 @@ public interface BillingService {
      */
     HostedPageDto startSetup(Payer payer, String locationId, String successUrl, String cancelUrl);
 
+    /**
+     * Raises a charge outside the membership schedule, such as a private lesson or a late fee, to the member's payer.
+     * The next billing run charges it. The same kind and reference raise one invoice however often this is called.
+     *
+     * @return the invoice id, or empty when the member has no payer
+     */
+    Optional<String> raiseCharge(OneOffCharge charge);
+
+    /**
+     * Voids a charge {@link #raiseCharge} raised, when nothing was collected for it yet.
+     *
+     * @return true when it is void or was never raised; false when it was paid or a payment is on its way, and a refund
+     *     is then the way to give it back
+     */
+    boolean voidCharge(String kind, String refId);
+
+    /**
+     * A charge outside the membership schedule.
+     *
+     * @param kind an {@link InvoiceLine} kind: {@code privateLesson} or {@code lateFee}
+     * @param refId the booking it is for
+     * @param amount minor units in {@code currency}
+     */
+    record OneOffCharge(
+            String kind,
+            String refId,
+            String memberId,
+            String locationId,
+            String description,
+            int amount,
+            String currency) {}
+
     /** @return the first period's invoice id for memberships opened together, or empty when nothing is due yet */
     Optional<String> raiseFirst(List<Membership> memberships);
 

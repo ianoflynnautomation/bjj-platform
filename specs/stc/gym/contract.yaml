@@ -1,7 +1,7 @@
-# Served surface of the gym overlay. Slices S2, S3, S4 and S6 serve members, plans, the timetable, check-in, access, belts and billing.
+# Served surface of the gym overlay. Slices S2, S3, S4, S6 and S7 serve members, plans, the timetable, check-in, access, belts, billing and booking.
 # Later slices add their routes when they exist (ADR-0002).
 feature: gym
-status: S6
+status: S7
 routes:
   - method: POST
     path: /api/v1/member/admin
@@ -275,6 +275,69 @@ routes:
     path: /api/v1/me/billing/invoice/{invoiceId}/pay
     auth: account
     flag: Billing
+  - method: GET
+    path: /api/v1/me/booking
+    auth: account
+    flag: Booking
+  - method: POST
+    path: /api/v1/me/booking
+    auth: account
+    flag: Booking
+  - method: DELETE
+    path: /api/v1/me/booking/{id}
+    auth: account
+    flag: Booking
+  - method: GET
+    path: /api/v1/me/booking/rules/{locationId}
+    auth: account
+    flag: Booking
+  - method: GET
+    path: /api/v1/me/booking/private-slot
+    auth: account
+    flag: Booking
+    query: [locationId]
+  - method: POST
+    path: /api/v1/me/booking/private-slot/{slotId}
+    auth: account
+    flag: Booking
+  - method: GET
+    path: /api/v1/booking/admin/session/{sessionId}
+    auth: staff BOOKING_MANAGE
+    flag: Booking
+  - method: POST
+    path: /api/v1/booking/admin/{id}/cancel
+    auth: staff BOOKING_MANAGE
+    flag: Booking
+  - method: GET
+    path: /api/v1/booking/admin/rules/{locationId}
+    auth: staff owner or manager
+    flag: Booking
+  - method: PUT
+    path: /api/v1/booking/admin/rules/{locationId}
+    auth: staff owner or manager
+    flag: Booking
+  - method: GET
+    path: /api/v1/booking/admin/private-slot
+    auth: staff owner, manager or coach
+    flag: Booking
+    query: [locationId]
+  - method: POST
+    path: /api/v1/booking/admin/private-slot
+    auth: staff owner, manager or coach (own slots)
+    flag: Booking
+  - method: DELETE
+    path: /api/v1/booking/admin/private-slot/{id}
+    auth: staff owner, manager or coach (own slots)
+    flag: Booking
+  - method: GET
+    path: /api/v1/trial
+    auth: public
+    flag: Booking
+    query: [locationId, from]
+  - method: POST
+    path: /api/v1/trial
+    auth: public
+    flag: Booking
 spa_routes:
   - path: /admin/members
     flag: Gym
@@ -304,6 +367,12 @@ spa_routes:
     flag: Billing
   - path: /m/billing
     flag: Billing
+  - path: /admin/bookings
+    flag: Booking
+  - path: /m/bookings
+    flag: Booking
+  - path: /trial
+    flag: Booking
 pagination:
   page: 1-based
   pageSize: 1-100, otherwise 20
@@ -316,7 +385,7 @@ invariants:
   - A trial moves to active on a read once endsOn has arrived. Cancelling a trial that has not ended goes straight to cancelled.
   - A payer response omits email unless the role may see contact details. The list includes only payers linked to a member the caller can reach.
   - GET /api/v1/timetable/admin/session requires locationId and returns a list.
-  - Session booked is a counter updated only while it still matches and the session is not full.
+  - Session booked is a counter taken in one atomic update while the session is scheduled and below its capacity, and given back when a booked place is cancelled.
   - One attendance per member and session. The same opId again writes nothing.
   - A check-in answers 200 with outcome allowed, refused or overridden. A missing override reason is 400. A check-in time more than a day ago, or more than 30 seconds ahead, is 400 field At.
   - The kiosk token can call only /api/v1/attendance/kiosk except pair. A revoked token is 401. Pair is 201 and returns the token once.
@@ -339,3 +408,10 @@ invariants:
   - An invoice whose payer has no saved method waits with no attempt and does not become past due.
   - A discount code is unique (400 DISCOUNT_CODE_TAKEN). A percent value is in basis points, at most 10000. Retry days rise from 1 to 30, at most ten (400 RETRY_DAYS_INVALID); methods are card, wallet, sepaDebit, bacsDebit, achDebit (400 METHOD_NOT_SUPPORTED).
   - Switching Billing off with automatic payers answers 409 urn:bjjeire:feature-off-impact until confirmed; invoices and payments are kept.
+  - A booking needs Booking on at the session's location (404 otherwise), a class whose booking is not off and a scheduled session that has not started (409 urn:bjjeire:booking-off). A full session is 409 urn:bjjeire:session-full with waitlist true; the same request with waitlist true answers 201 waitlisted. One open booking per member and session (409 urn:bjjeire:already-booked). A member who is not the caller's own, paid for or looked after is 403.
+  - The waitlist is ordered by the time each person joined. A booked cancel publishes PlaceFreed; before the location's cut-off (default 2 hours) the first person waiting is moved in and mailed. After it, the waitlist stays as it is.
+  - A booking carries the rule shown when it was made. A cancel inside the window (default 12 hours; its first moment is late) is lateCancelled. Under none the class-pack credit comes back; under useCredit it stays used; under fee it comes back and the fee is raised as a lateFee invoice line where Billing is on, or kept on the booking to collect by hand.
+  - When a session ends, a booked member with an attendance for it is attended and one without is noShow under the same rule. A cancelled session cancels every open booking, gives back credits, mails each person and records no no-shows.
+  - A private slot moves open to booked once (409 urn:bjjeire:slot-taken). A priced lesson is a privateLesson invoice line where Billing is on and the member has a payer (payment invoiced), otherwise payment toPay. The coach and member are mailed. A coach offers and removes only their own slots (403 reason role); a booked slot is not removed (409). Staff cancelling a lesson reopens the slot and voids an uncollected invoice (payment free); a paid one stays paid.
+  - A trial needs a name and an email, takes a place, and is mailed. The location's trial limit (default 1) counts the email, in any case, across its trials there (409 urn:bjjeire:trial-limit). After the class the visitor is mailed an offer to join once. A member who joins with that email marks the trial converted.
+  - Switching Booking off with future bookings answers 409 urn:bjjeire:feature-off-impact until confirmed; bookings are kept.

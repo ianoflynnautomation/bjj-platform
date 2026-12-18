@@ -9,7 +9,7 @@ import {
 interface NavItem {
   to: string
   label: string
-  id: 'competitions' | 'shop'
+  id: 'competitions' | 'shop' | 'trial'
 }
 
 // The Irish directory was retired (spec 006, #9001): no Gyms or Events entry.
@@ -20,6 +20,8 @@ const FEATURE_NAV_ITEMS = [
     route: paths.competitions,
   },
   { flag: 'Merch', id: 'shop', route: paths.shop },
+  // A visitor books a trial class (spec 010 #9244).
+  { flag: 'Booking', id: 'trial', route: paths.trial },
 ] as const satisfies readonly {
   flag: FeatureFlagRequirement
   id: NavItem['id']

@@ -154,6 +154,7 @@ public class SecurityConfig {
                     attendanceRules(authorize, accountHolder);
                     beltRules(authorize, accountHolder);
                     billingRules(authorize, accountHolder, guestOrAccountHolder(accountHolder));
+                    bookingRules(authorize, accountHolder);
                     dashboardRules(authorize);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
@@ -271,6 +272,33 @@ public class SecurityConfig {
                 .access(may(StaffPermission.PLAN_MANAGE))
                 .requestMatchers(admin + "/settings/**")
                 .hasAuthority(StaffRole.OWNER.authority());
+    }
+
+    /**
+     * Booking (spec 010 slice S7). Trials are a public write and the bookable week a public read. A member's bookings
+     * take an account token. The rules are an owner's or a manager's; private-lesson slots also a coach's, whose own
+     * slots only the service lets them change. Every other booking route is {@code BOOKING_MANAGE}'s.
+     */
+    private static void bookingRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
+            AuthorizationManager<RequestAuthorizationContext> accountHolder) {
+        String admin = ApiRoutes.BOOKING + "/admin";
+        authorize
+                .requestMatchers(HttpMethod.GET, ApiRoutes.TRIAL)
+                .permitAll()
+                .requestMatchers(HttpMethod.HEAD, ApiRoutes.TRIAL)
+                .permitAll()
+                .requestMatchers(HttpMethod.POST, ApiRoutes.TRIAL)
+                .permitAll()
+                .requestMatchers(ApiRoutes.ME_BOOKING, ApiRoutes.ME_BOOKING + "/**")
+                .access(accountHolder)
+                .requestMatchers(admin + "/rules/**")
+                .access(ownerOrManager())
+                .requestMatchers(admin + "/private-slot", admin + "/private-slot/**")
+                .access(AuthorityAuthorizationManager.hasAnyAuthority(
+                        StaffRole.OWNER.authority(), StaffRole.MANAGER.authority(), StaffRole.COACH.authority()))
+                .requestMatchers(admin, admin + "/**")
+                .access(may(StaffPermission.BOOKING_MANAGE));
     }
 
     /**

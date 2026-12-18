@@ -152,6 +152,88 @@ public class BillingLedger {
     }
 
     /**
+     * Raises one invoice for a charge outside the membership schedule: a private lesson or a late fee (spec 010 slice
+     * S7). It goes to the member's payer and is charged by the next run. The same kind and reference raise it once.
+     *
+     * @return the invoice id, or empty when the member has no payer
+     */
+    Optional<String> raiseOneOff(BillingService.OneOffCharge charge, LocalDate today, Instant now) {
+        Member member = mongoTemplate.findById(charge.memberId(), Member.class);
+        if (member == null || member.getPayerId() == null || Member.DELETED.equals(member.getState())) {
+            return Optional.empty();
+        }
+        String runKey = charge.kind() + "|" + charge.refId();
+        InvoiceMaths.Priced priced = InvoiceMaths.price(
+                List.of(new InvoiceMaths.Charge(
+                        charge.kind(),
+                        charge.refId(),
+                        member.getId(),
+                        charge.description(),
+                        charge.amount(),
+                        List.of())),
+                settings(charge.locationId()).taxPolicy());
+        Invoice invoice = Invoice.builder()
+                .id(new ObjectId().toHexString())
+                .runKey(runKey)
+                .payerId(member.getPayerId())
+                .locationId(charge.locationId())
+                .lines(priced.lines())
+                .discounts(priced.discounts())
+                .taxTotal(priced.taxTotal())
+                .total(priced.total())
+                .refunded(0)
+                .currency(charge.currency())
+                .periodStart(today)
+                .issuedAt(now)
+                .dueOn(today)
+                .status(priced.total() == 0 ? Invoice.PAID : Invoice.OPEN)
+                .nextAttemptOn(priced.total() == 0 ? null : today)
+                .version(0L)
+                .build();
+        try {
+            mongoTemplate.insert(invoice);
+        } catch (DuplicateKeyException raisedBefore) {
+            Invoice existing =
+                    mongoTemplate.findOne(Query.query(Criteria.where("runKey").is(runKey)), Invoice.class);
+            return Optional.ofNullable(existing).map(Invoice::getId);
+        }
+        String invoiceId = invoice.getId();
+        transactions.executeWithoutResult(status -> events.publishEvent(new InvoiceRaised(invoiceId)));
+        return Optional.of(invoiceId);
+    }
+
+    /**
+     * Voids a one-off charge that was never collected: open or past due, with no payment on its way.
+     *
+     * @return true when the charge is void or was never raised; false when it was paid or a payment is pending
+     */
+    boolean voidOneOff(String kind, String refId) {
+        Invoice invoice =
+                mongoTemplate.findOne(Query.query(Criteria.where("runKey").is(kind + "|" + refId)), Invoice.class);
+        if (invoice == null || Invoice.VOID.equals(invoice.getStatus())) {
+            return true;
+        }
+        if (pendingPayment(invoice.getId())) {
+            return false;
+        }
+        return mongoTemplate
+                        .updateFirst(
+                                Query.query(Criteria.where("_id")
+                                        .is(invoice.getId())
+                                        .and("version")
+                                        .is(invoice.getVersion())
+                                        .and("status")
+                                        .in(Invoice.OPEN, Invoice.PAST_DUE)),
+                                new Update()
+                                        .set("status", Invoice.VOID)
+                                        .unset("nextAttemptOn")
+                                        .inc("version", 1),
+                                Invoice.class)
+                        .getModifiedCount()
+                > 0;
+    }
+
+    /**
      * Raises every period that has come due at one location: one invoice per payer, with a line per member.
      *
      * @return how many invoices were raised

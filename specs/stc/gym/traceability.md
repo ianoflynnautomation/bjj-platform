@@ -1,6 +1,6 @@
 # Traceability: gym
 
-Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for slices S2, S3, S4 and S6: [specs/features/gym.md](../../features/gym.md).
+Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for slices S2, S3, S4, S6 and S7: [specs/features/gym.md](../../features/gym.md).
 Later slices stay in [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
 A row's test path stays "—" until that slice writes the failing test.
 
@@ -27,7 +27,7 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9220` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9221` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/attendance/CheckInIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/attendance/` |
 | `#9221` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9222` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9222` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/booking/NoShowIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingSettlement.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingSweep.java` |
 | `#9223` | T4 (owner) | `src/bjjeire-app/src/pages/__tests__/kiosk-page.integration.test.tsx` | `src/bjjeire-app/src/features/kiosk/` |
 | `#9230` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/belt/BeltSystemIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/belt/` |
 | `#9230` | T4 | `src/bjjeire-app/src/pages/__tests__/admin-belts.integration.test.tsx` | `src/bjjeire-app/src/features/gym/` (belt components), `src/bjjeire-app/src/pages/AdminBelts*Page.tsx` |
@@ -43,15 +43,20 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9234` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/belt/PromotionIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/belt/` |
 | `#9235` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/belt/PromotionIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/belt/` |
 | `#9235` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9240` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9240` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/booking/BookingIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/timetable/ClassSessionGenerator.java` |
+| `#9240` | T4 | `src/bjjeire-app/src/pages/__tests__/booking.integration.test.tsx` | `src/bjjeire-app/src/features/booking/components/member-bookings-panel.tsx` |
 | `#9240` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9241` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9241` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/booking/BookingIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingSettlement.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingListeners.java` |
 | `#9241` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9242` | T1 (owner) | — (slice S7) | — (slice S7) |
+| `#9242` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/booking/LateRulesTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/LateRules.java` |
+| `#9242` | T2 | `src/bjjeire-api/src/test/java/com/bjjeire/api/booking/NoShowIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingSettlement.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingLedger.java` |
+| `#9242` | T4 | `src/bjjeire-app/src/pages/__tests__/booking.integration.test.tsx` | `src/bjjeire-app/src/features/booking/components/booking-rules-form.tsx` |
 | `#9242` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9243` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9243` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/booking/PrivateLessonIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingMail.java` |
+| `#9243` | T4 | `src/bjjeire-app/src/pages/__tests__/booking.integration.test.tsx` | `src/bjjeire-app/src/features/booking/components/private-slots-admin.tsx`, `src/bjjeire-app/src/features/booking/components/member-bookings-panel.tsx` |
 | `#9243` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9244` | T2 (owner) | — (slice S7) | — (slice S7) |
+| `#9244` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/booking/TrialIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingSettlement.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/TrialController.java` |
+| `#9244` | T4 | `src/bjjeire-app/src/pages/__tests__/booking.integration.test.tsx` | `src/bjjeire-app/src/features/booking/components/trial-form.tsx`, `src/bjjeire-app/src/features/booking/components/class-list.tsx` |
 | `#9244` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9250` | T2 (owner) | — (slice S9) | — (slice S9) |
 | `#9250` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |

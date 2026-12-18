@@ -29,9 +29,12 @@ public interface TimetableService {
     List<ClassSessionDto> week(String locationId, LocalDate from);
 
     /**
-     * Takes one place when the count still matches and the session is not full.
+     * Takes one place while the session is scheduled and not full, in one atomic update.
      *
      * @return whether this caller took the place
      */
     boolean reservePlace(String sessionId);
+
+    /** Gives back one place a booking held. */
+    void releasePlace(String sessionId);
 }

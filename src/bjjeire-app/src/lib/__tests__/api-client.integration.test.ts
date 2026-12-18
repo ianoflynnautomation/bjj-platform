@@ -165,6 +165,11 @@ describe('request interceptor: auth', () => {
     ['/product/admin/0123456789abcdef01234567', 'product/admin/*'],
     ['product/admin?page=1&pageSize=100', 'product/admin'],
     ['order/admin', 'order/admin'],
+    // Class lists, rules and private-lesson times (spec 010 slice S7).
+    [
+      'booking/admin/session/0123456789abcdef01234567',
+      'booking/admin/session/*',
+    ],
   ])(
     'given a signed-in organiser, when the shop admin read %s is sent, then the Bearer token is attached',
     async (path, route) => {
@@ -261,7 +266,8 @@ describe('request interceptor: auth', () => {
   })
 
   // The guest resume route went with the order key (ADR-0019); a checkout is the one shop write without the organiser.
-  it.each(['order'])(
+  // A visitor's trial class is a public write too (spec 010 #9244).
+  it.each(['order', 'trial'])(
     'given a guest checkout write to %s (ADR-0016, #6012, #7011), when it is sent, then no organiser token is asked for or attached',
     async route => {
       mockGetAdminToken.mockRejectedValue(new Error('Token expired'))

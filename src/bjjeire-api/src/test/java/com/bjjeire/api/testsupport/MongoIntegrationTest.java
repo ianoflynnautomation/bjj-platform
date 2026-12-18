@@ -19,6 +19,9 @@ import com.bjjeire.api.billing.Discount;
 import com.bjjeire.api.billing.Invoice;
 import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.billing.Refund;
+import com.bjjeire.api.booking.Booking;
+import com.bjjeire.api.booking.BookingRules;
+import com.bjjeire.api.booking.PrivateSlot;
 import com.bjjeire.api.common.ApiCache;
 import com.bjjeire.api.common.StaffRole;
 import com.bjjeire.api.competition.Competition;
@@ -241,7 +244,10 @@ public abstract class MongoIntegrationTest {
                 MemberRank.class,
                 Promotion.class,
                 CurriculumSignOff.class,
-                MetricRollup.class)) {
+                MetricRollup.class,
+                Booking.class,
+                BookingRules.class,
+                PrivateSlot.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {
