@@ -18,6 +18,7 @@ One member on one plan (spec 010 slice S2, `#9210`). `soldAtLocationId` is the j
 | `soldAtLocationId` | `soldAtLocationId` | string | The join location |
 | `startsOn` | `startsOn` | date | |
 | `endsOn` | `endsOn` | date \| absent | While `trial`, the first day the trial is over (`startsOn` plus `trialDays`). Cleared when the membership becomes `active`. Also set when a notice is running, a fixed term ends, or the membership is cancelled |
+| `cancelledOn` | `cancelledOn` | date \| absent | The local day staff or the member cancelled a membership that was past its trial (to `cancelling` or `cancelled`). Kept when `cancelling` becomes `cancelled`. Not set for a trial cancelled. The reports' cancellations and churn read it (slice S10). Memberships cancelled before S10 are dated once at startup (`CancelledOnBackfill`): under notice by `endsOn` less the plan's notice, otherwise by the day of the last audited change, else `endsOn`; a trial cancelled during its trial stays absent |
 | `state` | `state` | enum | See transitions |
 | `classesLeft` | `classesLeft` | int \| absent | A class pack starts at the plan's class count |
 | `nextBillingOn` | `nextBillingOn` | date \| absent | The next period for a recurring plan. With Billing on, the first is `startsOn` (or the day the trial ends), and the billing run moves it on one period when it raises the invoice. Absent on a free plan |
@@ -35,3 +36,5 @@ One member on one plan (spec 010 slice S2, `#9210`). `soldAtLocationId` is the j
 `ix_memberships_member` on `memberId`.
 
 `ix_memberships_location_state_starts` on (`soldAtLocationId`, `state`, `startsOn`), for the dashboard's trials this week (spec 010 slice S5).
+
+`ix_memberships_location_cancelled` on (`soldAtLocationId`, `cancelledOn`), for the reports' cancellations (spec 010 slice S10).

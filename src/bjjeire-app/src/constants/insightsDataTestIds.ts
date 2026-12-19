@@ -1,4 +1,4 @@
-/** The today screen (spec 010 slice S5). */
+/** The today screen (spec 010 slice S5), reports and attendance analytics (slice S10). */
 export const InsightsTestIds = {
   DASHBOARD: 'insights-dashboard',
   FIGURE: 'insights-figure',
@@ -9,4 +9,18 @@ export const InsightsTestIds = {
   DRILLDOWN: 'insights-drilldown',
   DRILLDOWN_ROW: 'insights-drilldown-row',
   NOTHING_ON: 'insights-nothing-on',
+  REPORTS: 'insights-reports',
+  REPORT_TABLE: 'insights-report-table',
+  REPORT_ROW: 'insights-report-row',
+  REPORT_DRILLDOWN: 'insights-report-drilldown',
+  REPORT_DRILLDOWN_ROW: 'insights-report-drilldown-row',
+  REPORT_EXPORT: 'insights-report-export',
+  SCHEDULES: 'insights-schedules',
+  SCHEDULE_ROW: 'insights-schedule-row',
+  SCHEDULE_FORM: 'insights-schedule-form',
+  ANALYTICS: 'insights-analytics',
+  PEAK_HOURS: 'insights-peak-hours',
+  PEAK_BUSIEST: 'insights-peak-busiest',
+  CLASS_FILL: 'insights-class-fill',
+  CLASS_FILL_ROW: 'insights-class-fill-row',
 } as const

@@ -176,6 +176,18 @@ export const paths = {
     label: 'Till',
     getHref: () => '/admin/till',
   },
+  /** Revenue, retention and attendance reports, export and scheduled emails (spec 010 slice S10). */
+  adminReports: {
+    path: '/admin/reports',
+    label: 'Reports',
+    getHref: () => '/admin/reports',
+  },
+  /** Peak hours and which classes fill (spec 010 slice S10). */
+  adminAttendanceAnalytics: {
+    path: '/admin/attendance-analytics',
+    label: 'Attendance patterns',
+    getHref: () => '/admin/attendance-analytics',
+  },
   memberProgress: {
     path: '/m/progress',
     label: 'My progress',

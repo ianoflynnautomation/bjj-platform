@@ -205,15 +205,24 @@ public class MongoIndexInitializer implements ApplicationRunner {
 
     /** The rollup key, and the filters the metric catalogue reads (ADR-0034, spec 010 SC-005). */
     private void ensureMetricIndexes() {
+        // Slice S10: the S5 key had no grain, so a compacted month would clash with its first day. Retire it first.
+        dropObsolete(MetricRollup.ENTITY_NAME, "ux_metric_rollups_key");
         ensure(
                 MetricRollup.ENTITY_NAME,
                 new Index()
                         .on("locationId", Sort.Direction.ASC)
+                        .on("grain", Sort.Direction.ASC)
                         .on("day", Sort.Direction.ASC)
                         .on("metric", Sort.Direction.ASC)
                         .on("dimensions", Sort.Direction.ASC)
-                        .named("ux_metric_rollups_key")
+                        .named("ux_metric_rollups_grain_key")
                         .unique());
+        ensure(
+                Membership.ENTITY_NAME,
+                new Index()
+                        .on("soldAtLocationId", Sort.Direction.ASC)
+                        .on("cancelledOn", Sort.Direction.ASC)
+                        .named("ix_memberships_location_cancelled"));
         ensure(
                 Member.ENTITY_NAME,
                 new Index()

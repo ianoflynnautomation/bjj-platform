@@ -1,11 +1,11 @@
 ---
 feature: insights
-ssot: specs/features/insights.md for the dashboard (slice S5); later slices stay in the design record specs/010-gym-management-insights/spec.md
-database: specs/database-contracts/metric-rollup.md (S5); the member health labels arrive in S12 (data-model.md)
-api_package: com.bjjeire.api.metrics, com.bjjeire.api.dashboard (S5); planned report, attendanceanalytics, forecast, memberhealth (plan.md § Source Code)
+ssot: specs/features/insights.md for the dashboard (slice S5), reports and attendance analytics (slice S10); later slices stay in the design record specs/010-gym-management-insights/spec.md
+database: specs/database-contracts/metric-rollup.md (S5, grain and compaction S10), report-schedule.md (S10); the member health labels arrive in S12 (data-model.md)
+api_package: com.bjjeire.api.metrics, com.bjjeire.api.dashboard (S5), com.bjjeire.api.report, com.bjjeire.api.attendanceanalytics (S10); planned forecast, memberhealth (plan.md § Source Code)
 spa: src/bjjeire-app/src/features/insights
-acceptance: bjjeire-tests/specs/features/insights.md (#9280–#9283 planned)
-status: S5
+acceptance: bjjeire-tests/specs/features/insights.md (#9280–#9283, #9290, #9291, #9293, #9300, #9301 planned)
+status: S10
 ---
 
 # STC: Insights
@@ -73,7 +73,7 @@ Given Reporting is on,
 When an owner opens reports,
 Then they can view revenue (by plan, location, item and payment method), retention (joins, cancellations, churn rate, how long members stay, retention by join month) and attendance, for a chosen period and locations.
 
-**Owns**: T2 IT (each figure equals its drill-down count, FR-081). T6 journey.
+**Owns**: T2 IT (each figure equals its drill-down count, FR-081). T1 the split of a payment across its lines, churn and membership length. T4 the page shows the rows it is sent, asks for the chosen period and split, and lists a row's records. T6 journey.
 
 ### `#9291` — Export and scheduled emails (P2)
 
@@ -81,7 +81,7 @@ Given any report,
 When the owner exports it or schedules it,
 Then they get a spreadsheet file, or an email with it on the chosen day, holding only what that person may see.
 
-**Owns**: T2 IT (CSV in the caller's scope; each recipient's scope applied at send time). T6 journey for the export.
+**Owns**: T2 IT (CSV in the caller's scope; each recipient's scope applied at send time; once per period). T4 the export downloads the same period; the schedule form saves who and when. T6 journey for the export.
 
 ### `#9292` — Plain-language questions (P2, slice S13)
 
@@ -97,7 +97,7 @@ Given a question the person may not see the answer to (a coach asks about revenu
 When they ask,
 Then they're told it's outside their role, and given nothing.
 
-**Owns**: T2 IT (coach and front desk get no money metrics; managers only their locations). The agent half is an AI safety test in S13. T6 journey.
+**Owns**: T2 IT (coach and front desk get no reports and no money metrics; managers only their locations). T4 no Reports tab or page for coach and front desk, no revenue without Billing, a manager schedules only to themselves and picks only their locations. The agent half is an AI safety test in S13. T6 journey.
 
 ### Attendance analytics (slice S10, flag `AttendanceAnalytics`)
 
@@ -107,7 +107,7 @@ Given Attendance analytics is on and attendance history,
 When an owner opens it,
 Then they see attendance by hour and weekday for each location, and how it changes over time.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT (hour cells in each location's time zone; monthly totals; compaction keeps them). T4 the busiest hour in words and every cell's count. T6 journey.
 
 ### `#9301` — Which classes fill (P2)
 
@@ -115,7 +115,7 @@ Given classes with a capacity or a usual size,
 When the owner views class trends,
 Then they see each class's average fill, its trend, and which classes fill and which run under a chosen level.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT. T1 fill and status against the levels. T4 each class's fill, weeks and status in words; new levels are asked for. T6 journey.
 
 ### `#9302` — Timetable suggestions (P2, slice S13)
 
@@ -205,8 +205,8 @@ Then they are left out of labels and drafted messages from the next calculation,
 
 ## Executable contract
 
-See [contract.yaml](contract.yaml). It describes nothing yet. Routes arrive with the slice that serves them.
+See [contract.yaml](contract.yaml). It describes the routes served so far (slices S5 and S10). Later routes arrive with the slice that serves them.
 
 ## Traceability
 
-See [traceability.md](traceability.md). Every issue above has a row. Test and implementation paths stay empty until that slice. Agents `#9330`–`#9333` are traced in the gym overlay.
+See [traceability.md](traceability.md). Every issue above has a row. Test and implementation paths stay "—" until the slice that builds the issue. Agents `#9330`–`#9333` are traced in the gym overlay.

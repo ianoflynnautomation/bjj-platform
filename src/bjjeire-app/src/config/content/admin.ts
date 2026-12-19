@@ -29,6 +29,8 @@ export const admin = {
     billing: 'Billing',
     bookings: 'Bookings',
     till: 'Till',
+    reports: 'Reports',
+    attendanceAnalytics: 'Attendance patterns',
   },
   overview: {
     heading: 'What needs doing',

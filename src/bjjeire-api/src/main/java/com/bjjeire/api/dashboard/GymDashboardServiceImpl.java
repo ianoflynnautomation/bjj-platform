@@ -98,7 +98,7 @@ public class GymDashboardServiceImpl implements GymDashboardService {
 
     @Override
     public DashboardDrilldownDto drilldown(String key, String locationId, String currency, boolean previous) {
-        Metric metric = Metric.fromKey(key).orElseThrow(ApiProblems::notFound);
+        Metric metric = Metric.fromKey(key).filter(Metric::today).orElseThrow(ApiProblems::notFound);
         if (metric.money() && !seesMoney()) {
             throw ApiProblems.forbiddenRole("Your role does not see money figures.");
         }
@@ -227,6 +227,7 @@ public class GymDashboardServiceImpl implements GymDashboardService {
             case SESSIONS -> sessionRows(window);
             case CHECK_INS -> checkInRows(cast(records, Attendance.class));
             case REVENUE, FAILED_PAYMENTS -> paymentRows(cast(records, Payment.class));
+            default -> throw ApiProblems.notFound();
         };
     }
 

@@ -408,30 +408,30 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T162 [US10] Add `#9290`, `#9291`, `#9293`, `#9300`, `#9301` to `specs/features/insights.md` and the overlay (`#9292`, `#9302` stay planned for S13)
-- [ ] T163 [P] [US10] Database contract `report-schedule.md`; extend `metric-rollup.md` with monthly compaction
+- [x] T162 [US10] Add `#9290`, `#9291`, `#9293`, `#9300`, `#9301` to `specs/features/insights.md` and the overlay (`#9292`, `#9302` stay planned for S13)
+- [x] T163 [P] [US10] Database contract `report-schedule.md`; extend `metric-rollup.md` with monthly compaction As built: also `membership.md` (`cancelledOn`) and `class.md` (`usualSize`).
 
 ### Phase 2: Tests first
 
-- [ ] T164 [P] [US10] T1: every catalogue metric (revenue by plan, location, item, method; joins; cancellations; churn rate; average membership length; retention by join month; attendance; average fill) against a hand-computed seed
-- [ ] T165 [P] [US10] JUnit IT: rollup rebuild equals listener totals; daily rollups older than 90 days compact to monthly with the same totals, keeping hour and weekday dimensions (`#9300`)
-- [ ] T166 [P] [US10] `#9290` JUnit IT: report figures per period and locations; each equals its drill-down count (FR-081)
-- [ ] T167 [P] [US10] `#9291` JUnit IT: CSV export (UTF-8 with BOM) holds only the caller's scope; a schedule sends once per period to staff recipients with each recipient's scope applied at send time
-- [ ] T168 [P] [US10] `#9293` JUnit IT: coach and front desk get no money metrics; managers only their locations
-- [ ] T169 [P] [US11] `#9300`, `#9301` JUnit IT: attendance by hour and weekday per location; class average fill against capacity or usual size; classes under a chosen level listed
-- [ ] T170 [P] [US10] Vitest integration: `/admin/reports`, `/admin/attendance-analytics` (heatmap, trends), export and schedule dialogs, both themes
-- [ ] T171 [US10] `#9290`, `#9291`, `#9293`, `#9300`, `#9301` scenarios listed for `bjjeire-tests`
+- [x] T164 [P] [US10] T1: every catalogue metric (revenue by plan, location, item, method; joins; cancellations; churn rate; average membership length; retention by join month; attendance; average fill) against a hand-computed seed As built: `MetricMathsTest` holds the arithmetic (split, churn, length, fill, status); the period rules read Mongo, so the hand-computed seed is in `ReportIT` and `AttendanceAnalyticsIT`.
+- [x] T165 [P] [US10] JUnit IT: rollup rebuild equals listener totals; daily rollups older than 90 days compact to monthly with the same totals, keeping hour and weekday dimensions (`#9300`)
+- [x] T166 [P] [US10] `#9290` JUnit IT: report figures per period and locations; each equals its drill-down count (FR-081)
+- [x] T167 [P] [US10] `#9291` JUnit IT: CSV export (UTF-8 with BOM) holds only the caller's scope; a schedule sends once per period to staff recipients with each recipient's scope applied at send time
+- [x] T168 [P] [US10] `#9293` JUnit IT: coach and front desk get no money metrics; managers only their locations
+- [x] T169 [P] [US11] `#9300`, `#9301` JUnit IT: attendance by hour and weekday per location; class average fill against capacity or usual size; classes under a chosen level listed
+- [x] T170 [P] [US10] Vitest integration: `/admin/reports`, `/admin/attendance-analytics` (heatmap, trends), export and schedule dialogs, both themes As built: no per-theme test, as on the other admin pages; components use semantic tokens only and the ux-ui gates pass. The schedule is a form on the page, not a dialog.
+- [x] T171 [US10] `#9290`, `#9291`, `#9293`, `#9300`, `#9301` scenarios listed for `bjjeire-tests`
 
 ### Phase 3: Implementation
 
-- [ ] T172 [US10] `metrics/`: full catalogue, rollups for revenue and retention, monthly compaction sweep
-- [ ] T173 [US10] `report/` package: reports, drill-down, CSV export, schedules sweep; `REPORT_VIEW` permission
-- [ ] T174 [US11] `attendanceanalytics/` package
-- [ ] T175 [US10] SPA `features/insights/` reports and analytics pages; ux-ui gates run and quoted
+- [x] T172 [US10] `metrics/`: full catalogue, rollups for revenue and retention, monthly compaction sweep As built: revenue and retention read the records, so each figure is its drill-down's own query (FR-081); only check-ins by hour use rollups, which compact to months after 90 days.
+- [x] T173 [US10] `report/` package: reports, drill-down, CSV export, schedules sweep; `REPORT_VIEW` permission
+- [x] T174 [US11] `attendanceanalytics/` package
+- [x] T175 [US10] SPA `features/insights/` reports and analytics pages; ux-ui gates run and quoted As built: `/admin/reports`, `/admin/attendance-analytics`; generated API types refreshed. `usualSize` is set through the API: the SPA has no class form yet.
 
 ### Phase 4: Verify
 
-- [ ] T176 [US10] Full checks; quickstart S10
+- [ ] T176 [US10] Full checks; quickstart S10 As built: `mvn clean verify` and the SPA checks green; quickstart and QA not run (no local stack up).
 
 ---
 

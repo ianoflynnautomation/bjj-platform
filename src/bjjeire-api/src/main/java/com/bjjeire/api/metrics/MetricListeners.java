@@ -28,6 +28,7 @@ class MetricListeners {
         Attendance attendance = mongoTemplate.findById(event.attendanceId(), Attendance.class);
         if (attendance != null && attendance.getSessionDate() != null) {
             metrics.refresh(Metric.CHECK_INS, attendance.getLocationId(), attendance.getSessionDate());
+            metrics.refresh(Metric.CHECK_INS_BY_HOUR, attendance.getLocationId(), attendance.getSessionDate());
         }
     }
 }

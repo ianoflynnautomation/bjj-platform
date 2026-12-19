@@ -50,6 +50,13 @@ public class Membership {
     /** The due date of the invoice that made the membership past due; the past-due policy counts from it. */
     private LocalDate pastDueSince;
 
+    /**
+     * The local day a membership past its trial was cancelled, to {@code cancelling} or {@code cancelled}. Kept when
+     * {@code cancelling} becomes {@code cancelled}; never set for a trial. The reports' cancellations read it (slice
+     * S10).
+     */
+    private LocalDate cancelledOn;
+
     @Builder.Default
     private Long version = 0L;
 }

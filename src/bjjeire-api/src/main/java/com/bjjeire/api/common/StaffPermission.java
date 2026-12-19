@@ -56,7 +56,11 @@ public enum StaffPermission {
     /** Read a till day's totals and close it with the cash counted. */
     TILL_CLOSE(StaffRole.OWNER, StaffRole.MANAGER),
     /** Read the today screen and the lists behind its figures. Money figures also need {@link #MONEY_FIGURES}. */
-    DASHBOARD_VIEW(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH, StaffRole.FRONT_DESK);
+    DASHBOARD_VIEW(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH, StaffRole.FRONT_DESK),
+    /**
+     * Reports, their lists, export and schedules, and attendance analytics. Revenue also needs {@link #MONEY_FIGURES}.
+     */
+    REPORT_VIEW(StaffRole.OWNER, StaffRole.MANAGER);
 
     private final Set<StaffRole> roles;
 

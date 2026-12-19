@@ -1,7 +1,9 @@
 package com.bjjeire.api.metrics;
 
 import com.bjjeire.api.web.FeatureFlag;
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The metric catalogue (ADR-0034). Each figure is a named, versioned definition, and the feature that owns its records.
@@ -22,7 +24,26 @@ public enum Metric {
     /** Succeeded payments, month to date. */
     REVENUE("revenue", 1, FeatureFlag.BILLING, true),
     /** Failed payments, month to date. */
-    FAILED_PAYMENTS("failedPayments", 1, FeatureFlag.BILLING, true);
+    FAILED_PAYMENTS("failedPayments", 1, FeatureFlag.BILLING, true),
+    /** Members added in a period, not erased (slice S10). */
+    JOINS("joins", 1, FeatureFlag.GYM, false),
+    /** Memberships past their trial cancelled in a period. */
+    CANCELLATIONS("cancellations", 1, FeatureFlag.GYM, false),
+    /** Memberships, not on trial now, live when a period began. */
+    ACTIVE_AT_START("activeAtStart", 1, FeatureFlag.GYM, false),
+    /** Cancellations over memberships at the start, in basis points. Its records are the cancellations. */
+    CHURN_RATE("churnRate", 1, FeatureFlag.GYM, false),
+    /** Memberships that ended or were cancelled in a period, and the average days they lasted. */
+    MEMBERSHIP_LENGTH("averageMembershipDays", 1, FeatureFlag.GYM, false),
+    /** Members who joined in a period, by join month, and how many are active now. */
+    RETENTION_BY_JOIN_MONTH("retentionByJoinMonth", 1, FeatureFlag.GYM, false),
+    /** Check-ins by local hour and weekday; read from rollups only. */
+    CHECK_INS_BY_HOUR("checkInsByHour", 1, FeatureFlag.ATTENDANCE, false),
+    /** A class's check-ins against its places, per session. */
+    AVERAGE_FILL("averageFill", 1, FeatureFlag.ATTENDANCE, false);
+
+    private static final Set<Metric> TODAY =
+            EnumSet.of(ACTIVE_MEMBERS, NEW_MEMBERS, NEW_TRIALS, SESSIONS, CHECK_INS, REVENUE, FAILED_PAYMENTS);
 
     private final String key;
     private final int version;
@@ -39,6 +60,11 @@ public enum Metric {
     /** @return the wire name, used in the dashboard and its drill-down route */
     public String key() {
         return key;
+    }
+
+    /** @return whether the today screen shows it, and its drill-down route answers for it */
+    public boolean today() {
+        return TODAY.contains(this);
     }
 
     /** @return the rule's version */
