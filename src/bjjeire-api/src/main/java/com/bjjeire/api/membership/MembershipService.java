@@ -11,6 +11,14 @@ public interface MembershipService {
     /** @return the opened membership. The member becomes active */
     MembershipDto open(OpenMembershipCommand command);
 
+    /**
+     * Opens a membership a front-desk sale paid for (spec 010 slice S9): a drop-in, a class pack or a fixed term, paid
+     * in full, so nothing is billed and no hand payment is due. Opening the same id twice opens one.
+     *
+     * @param membershipId the id the sale chose when it was started
+     */
+    void openSold(String membershipId, String memberId, String planId, String locationId);
+
     /** @return memberships for one member, inside the locations the caller may see */
     PagedResponse<MembershipDto> list(PaginationRequest page, String memberId, Collection<String> locationIds);
 

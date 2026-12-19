@@ -170,6 +170,12 @@ export const paths = {
     label: 'Bookings',
     getHref: () => '/admin/bookings',
   },
+  /** The front desk's till: sales, the card reader and closing the day (spec 010 slice S9). */
+  adminTill: {
+    path: '/admin/till',
+    label: 'Till',
+    getHref: () => '/admin/till',
+  },
   memberProgress: {
     path: '/m/progress',
     label: 'My progress',

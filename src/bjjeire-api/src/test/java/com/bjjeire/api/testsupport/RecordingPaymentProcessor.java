@@ -27,6 +27,9 @@ public class RecordingPaymentProcessor implements PaymentProcessor {
     private final List<ChargeRequest> charges = new CopyOnWriteArrayList<>();
     private final List<HostedPaymentRequest> hostedPayments = new CopyOnWriteArrayList<>();
     private final List<RefundRequest> refunds = new CopyOnWriteArrayList<>();
+    private final List<InPersonRequest> inPersonPayments = new CopyOnWriteArrayList<>();
+    private final Map<String, String> inPersonRefs = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Set<String> paidAtReader = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final Queue<ChargeResult> nextOutcomes = new ConcurrentLinkedQueue<>();
     private final AtomicInteger sequence = new AtomicInteger();
     private volatile ChargeResult.Outcome defaultOutcome = ChargeResult.Outcome.PROCESSING;
@@ -70,6 +73,37 @@ public class RecordingPaymentProcessor implements PaymentProcessor {
         hostedPayments.add(request);
         String id = "cs_test_pay_" + sequence.incrementAndGet();
         return new HostedSession(id, "https://checkout.stripe.test/c/pay/" + id);
+    }
+
+    @Override
+    public ReaderInfo readReader(String readerRef, com.bjjeire.api.common.PaymentRoute route) {
+        if (!readerRef.startsWith("tmr_")) {
+            throw new ProcessorException("No such reader " + readerRef, null);
+        }
+        return new ReaderInfo(readerRef, "Simulated reader", "simulated_wisepos_e");
+    }
+
+    @Override
+    public String startInPersonPayment(InPersonRequest request) {
+        inPersonPayments.add(request);
+        String ref = "pi_desk_" + request.paymentId();
+        inPersonRefs.put(request.paymentId(), ref);
+        return ref;
+    }
+
+    @Override
+    public boolean cancelInPersonPayment(
+            String readerRef, String processorRef, com.bjjeire.api.common.PaymentRoute route) {
+        return !paidAtReader.contains(processorRef);
+    }
+
+    /** The reader took the card for {@code processorRef}, so a cancel comes too late. */
+    public void paidAtReader(String processorRef) {
+        paidAtReader.add(processorRef);
+    }
+
+    public List<InPersonRequest> inPersonPayments() {
+        return List.copyOf(inPersonPayments);
     }
 
     @Override
@@ -131,6 +165,9 @@ public class RecordingPaymentProcessor implements PaymentProcessor {
         charges.clear();
         hostedPayments.clear();
         refunds.clear();
+        inPersonPayments.clear();
+        inPersonRefs.clear();
+        paidAtReader.clear();
         nextOutcomes.clear();
         defaultOutcome = ChargeResult.Outcome.PROCESSING;
     }

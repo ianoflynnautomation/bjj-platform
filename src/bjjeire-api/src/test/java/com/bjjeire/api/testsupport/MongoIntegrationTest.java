@@ -39,6 +39,10 @@ import com.bjjeire.api.organisation.OrganisationDataMove;
 import com.bjjeire.api.organisation.OrganisationIds;
 import com.bjjeire.api.organisation.OrganisationLocation;
 import com.bjjeire.api.organisation.OrganisationSettings;
+import com.bjjeire.api.pos.PosItem;
+import com.bjjeire.api.pos.PosReader;
+import com.bjjeire.api.pos.Sale;
+import com.bjjeire.api.pos.TillDay;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.product.ProductPhotoStore;
 import com.bjjeire.api.registration.CompetitionRegistration;
@@ -247,7 +251,11 @@ public abstract class MongoIntegrationTest {
                 MetricRollup.class,
                 Booking.class,
                 BookingRules.class,
-                PrivateSlot.class)) {
+                PrivateSlot.class,
+                Sale.class,
+                TillDay.class,
+                PosItem.class,
+                PosReader.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {

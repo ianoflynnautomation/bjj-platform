@@ -92,6 +92,12 @@ public class MerchOrder {
     /** The same for the client address ({@code ux_order_unpaid_ip_slot}); null when the address is unknown. */
     private Integer ipSlot;
 
+    /** {@link OrderChannel#POS} for a desk sale; null for an order made online (spec 010 slice S9). */
+    private OrderChannel channel;
+
+    /** The desk sale a {@code POS} order records; unique ({@code ux_order_sale}). */
+    private String saleId;
+
     /** The TTL index removes the order then: {@code paidAt} + 6 years, or {@code expiredAt} + 30 days (R11). */
     private Instant retainUntil;
 }

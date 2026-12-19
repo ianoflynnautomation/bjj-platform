@@ -13,8 +13,8 @@ What a payer owes for one billing period at one location, with a line per member
 | Field | Mongo | Type | Notes |
 |---|---|---|---|
 | `id` | `_id` | string | 24-character hex |
-| `runKey` | `runKey` | string | `payerId\|locationId\|periodStart\|membershipIds` (sorted). Unique, so a second billing run raises nothing |
-| `payerId` | `payerId` | string | |
+| `runKey` | `runKey` | string | `payerId\|locationId\|periodStart\|membershipIds` (sorted). Unique, so a second billing run raises nothing. A desk sale's invoice (spec 010 slice S9) is `sale\|<saleId>` |
+| `payerId` | `payerId` | string \| null | Null only on a desk sale to a walk-in |
 | `locationId` | `locationId` | string | |
 | `membershipIds` | `membershipIds` | string[] | |
 | `lines` | `lines` | object[] | `{kind, refId, memberId, description, amount, taxRate, taxAmount}`. `kind` is `membership`, `signUpFee`, `privateLesson`, `lateFee` or `sale`. `amount` is after discounts, minor units. `taxRate` is basis points |
@@ -26,7 +26,7 @@ What a payer owes for one billing period at one location, with a line per member
 | `periodStart` | `periodStart` | date | |
 | `issuedAt` | `issuedAt` | instant | |
 | `dueOn` | `dueOn` | date | The period's start |
-| `status` | `status` | enum | `draft`, `open`, `paid`, `pastDue`, `void`, `refunded`, `partiallyRefunded` |
+| `status` | `status` | enum | `draft`, `open`, `paid`, `pastDue`, `void`, `refunded`, `partiallyRefunded`. A desk sale's invoice stays `draft` until the desk takes the money (then `paid`) or the sale is cancelled (`void`); the billing run, pay-now and the receipt mail never touch it |
 | `attempts` | `attempts` | object[] | `{at, paymentId, outcome, failureCode}`; `outcome` is `pending`, `failed` or `actionRequired` |
 | `nextAttemptOn` | `nextAttemptOn` | date \| absent | When the run charges it next. Absent while a payment is pending (including one on the hosted page), once paid or past due, and while the payer has no saved payment method: such an invoice waits, with no attempt, until one is saved. The run claims an invoice by unsetting it |
 | `version` | `version` | long | Starts at 0 |

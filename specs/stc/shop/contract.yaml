@@ -122,7 +122,7 @@ openapi:
       path: /api/v1/order/admin
       auth: admin
       query: status? (OrderStatus), refundStatus? (OrderRefundStatus, repeatable; refundStatus=PENDING&refundStatus=FAILED is the overview's unsettled refunds, #8003), page, pageSize
-      response: PagedResponse<AdminOrderDto> # newest first; lines, amounts, email, address, paymentStatus, paymentUnconfirmed, refund{status, amountCents, attempts, requestedAt, completedAt, failureReason}, dispatch, releasedAt (set when the account it belonged to was deleted; accounts #7023)
+      response: PagedResponse<AdminOrderDto> # newest first; lines, amounts, email, address, paymentStatus, paymentUnconfirmed, refund{status, amountCents, attempts, requestedAt, completedAt, failureReason}, dispatch, releasedAt (set when the account it belonged to was deleted; accounts #7023), channel ONLINE | POS (POS: sold at a gym's till, spec 010 #9251, no email or address)
       notes: never accessKey, accessKeyHash or clientIp; an unknown status is 400
       covers: ["#6018", "#6025"]
     - method: GET
@@ -144,7 +144,7 @@ openapi:
       request: RefundCommand # confirmDispatched (boolean)
       response: AdminOrderDto (status REFUNDED; refund.status REFUNDED, PENDING, or FAILED when Stripe could not complete it)
       notes: full amount, key order-refund-<id>-<attempt>; stock returns unless dispatched; asking again retries a FAILED refund and returns a completed or pending one unchanged
-      conflicts: [order-not-refundable, dispatched-needs-confirmation, conflict (changed meanwhile)]
+      conflicts: [order-not-refundable, dispatched-needs-confirmation, conflict (changed meanwhile), desk-sale (channel POS: refunded from the gym's billing)]
       covers: ["#6020", "#6021"]
     - method: GET
       path: /api/v1/order/admin/summary

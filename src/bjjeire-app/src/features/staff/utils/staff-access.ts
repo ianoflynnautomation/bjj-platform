@@ -54,6 +54,10 @@ const AREAS = {
   bookingRules: ['OWNER', 'MANAGER'],
   // Private-lesson times; a coach manages only their own.
   privateSlots: ['OWNER', 'MANAGER', 'COACH'],
+  // The till (spec 010 slice S9): selling is POS_SELL; closing the day TILL_CLOSE; items and readers owners' and managers'.
+  till: ['OWNER', 'MANAGER', 'FRONT_DESK'],
+  tillClose: ['OWNER', 'MANAGER'],
+  tillSetup: ['OWNER', 'MANAGER'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type StaffArea = keyof typeof AREAS

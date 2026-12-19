@@ -203,6 +203,255 @@ public class BillingLedger {
     }
 
     /**
+     * Raises a front-desk sale's invoice as a draft (slice S9): priced with the location's tax rules, to the member's
+     * payer when there is one, and never charged by the billing run. The same sale raises one invoice.
+     *
+     * @return the invoice
+     */
+    Invoice raiseDesk(BillingService.DeskCharge charge, LocalDate today, Instant now) {
+        String runKey = Invoice.DESK_SALE + charge.saleId();
+        Invoice existing =
+                mongoTemplate.findOne(Query.query(Criteria.where("runKey").is(runKey)), Invoice.class);
+        if (existing != null) {
+            return existing;
+        }
+        String payerId = null;
+        if (charge.memberId() != null) {
+            Member member = mongoTemplate.findById(charge.memberId(), Member.class);
+            payerId = member == null ? null : member.getPayerId();
+        }
+        InvoiceMaths.TaxPolicy tax = settings(charge.locationId()).taxPolicy();
+        List<InvoiceMaths.Charge> charges = new ArrayList<>();
+        for (BillingService.DeskLine line : charge.lines()) {
+            Integer rate = line.taxRate() != null ? line.taxRate() : tax.rateFor(line.taxKind());
+            charges.add(new InvoiceMaths.Charge(
+                    InvoiceLine.SALE,
+                    charge.saleId(),
+                    charge.memberId(),
+                    line.description(),
+                    line.amount(),
+                    List.of(),
+                    rate));
+        }
+        InvoiceMaths.Priced priced = InvoiceMaths.price(charges, tax);
+        Invoice invoice = Invoice.builder()
+                .id(new ObjectId().toHexString())
+                .runKey(runKey)
+                .payerId(payerId)
+                .locationId(charge.locationId())
+                .lines(priced.lines())
+                .discounts(priced.discounts())
+                .taxTotal(priced.taxTotal())
+                .total(priced.total())
+                .refunded(0)
+                .currency(charge.currency())
+                .periodStart(today)
+                .issuedAt(now)
+                .dueOn(today)
+                .status(Invoice.DRAFT)
+                .version(0L)
+                .build();
+        try {
+            mongoTemplate.insert(invoice);
+        } catch (DuplicateKeyException raisedBefore) {
+            return mongoTemplate.findOne(Query.query(Criteria.where("runKey").is(runKey)), Invoice.class);
+        }
+        return invoice;
+    }
+
+    /** @return true when the draft desk invoice is now void, or already was */
+    boolean voidDesk(String invoiceId) {
+        Invoice invoice = mongoTemplate.findById(invoiceId, Invoice.class);
+        if (invoice == null || Invoice.VOID.equals(invoice.getStatus())) {
+            return true;
+        }
+        return mongoTemplate
+                        .updateFirst(
+                                Query.query(Criteria.where("_id")
+                                        .is(invoiceId)
+                                        .and("status")
+                                        .is(Invoice.DRAFT)),
+                                new Update().set("status", Invoice.VOID).inc("version", 1),
+                                Invoice.class)
+                        .getModifiedCount()
+                > 0;
+    }
+
+    /**
+     * Records cash taken at the desk for a draft desk invoice, and marks it paid. Cash needs no processor event: the
+     * desk holds the money.
+     *
+     * @return false when the invoice is no longer a draft
+     */
+    boolean payDeskCash(Invoice invoice, String paymentId, String recordedBy, Instant now) {
+        // The invoice, the payment and its event are one transaction: none of them is left without the others.
+        Boolean paid = transactions.execute(status -> claimDeskCash(invoice, paymentId, recordedBy, now));
+        return Boolean.TRUE.equals(paid);
+    }
+
+    private boolean claimDeskCash(Invoice invoice, String paymentId, String recordedBy, Instant now) {
+        boolean claimed = mongoTemplate
+                        .updateFirst(
+                                Query.query(Criteria.where("_id")
+                                        .is(invoice.getId())
+                                        .and("status")
+                                        .is(Invoice.DRAFT)),
+                                new Update().set("status", Invoice.PAID).inc("version", 1),
+                                Invoice.class)
+                        .getModifiedCount()
+                > 0;
+        if (!claimed) {
+            return false;
+        }
+        mongoTemplate.insert(Payment.builder()
+                .id(paymentId)
+                .invoiceId(invoice.getId())
+                .payerId(invoice.getPayerId())
+                .memberId(deskMember(invoice))
+                .locationId(invoice.getLocationId())
+                .processor(Payment.PROCESSOR_NONE)
+                .method(Payment.CASH)
+                .amount(invoice.getTotal())
+                .currency(invoice.getCurrency())
+                .status(Payment.SUCCEEDED)
+                .at(now)
+                .recordedBy(recordedBy)
+                .version(0L)
+                .build());
+        events.publishEvent(new PaymentSucceeded(paymentId));
+        return true;
+    }
+
+    /**
+     * Sends a draft desk invoice to a reader. The payment stays {@code pending} until the processor's event, read back
+     * by id, says how it ended.
+     *
+     * @throws ResponseStatusException 409 when the invoice is not a draft or a payment is already on its way, 503 when
+     *     the processor cannot be reached
+     */
+    void startDeskCard(Invoice invoice, String paymentId, String readerRef, Instant now) {
+        if (!Invoice.DRAFT.equals(invoice.getStatus()) || pendingPayment(invoice.getId())) {
+            throw ApiProblems.conflict(ProblemTypes.CONFLICT, "A payment for this sale is already under way or done.");
+        }
+        PaymentRoute route = requireRoute(invoice.getLocationId(), invoice.getTotal());
+        Payment payment = Payment.builder()
+                .id(paymentId)
+                .invoiceId(invoice.getId())
+                .payerId(invoice.getPayerId())
+                .memberId(deskMember(invoice))
+                .locationId(invoice.getLocationId())
+                .processor(processor.name())
+                .processorAccount(route.stripeAccount())
+                .method(Payment.TERMINAL)
+                .amount(invoice.getTotal())
+                .currency(invoice.getCurrency())
+                .applicationFee(route.applicationFeeCents())
+                .status(Payment.PENDING)
+                .at(now)
+                .version(0L)
+                .build();
+        mongoTemplate.insert(payment);
+        try {
+            String ref = processor.startInPersonPayment(new PaymentProcessor.InPersonRequest(
+                    paymentId,
+                    invoice.getId(),
+                    invoice.getTotal(),
+                    invoice.getCurrency(),
+                    readerRef,
+                    route,
+                    "Front desk sale"));
+            mongoTemplate.updateFirst(byId(paymentId), Update.update("processorRef", ref), Payment.class);
+        } catch (PaymentProcessor.ProcessorException unreachable) {
+            mongoTemplate.updateFirst(
+                    Query.query(
+                            Criteria.where("_id").is(paymentId).and("status").is(Payment.PENDING)),
+                    Update.update("status", Payment.FAILED).set("failureCode", PROCESSOR_UNAVAILABLE),
+                    Payment.class);
+            throw ApiProblems.serviceUnavailable("The card reader could not be reached. Try again or take cash.");
+        }
+    }
+
+    /**
+     * Stops a reader payment that has not gone through. The payment fails here only once the processor has cancelled
+     * it, so a card taken at the same moment is never lost.
+     *
+     * @return true when it is cancelled; false when it already went through
+     */
+    boolean cancelDeskCard(String paymentId, String readerRef) {
+        Payment payment = mongoTemplate.findById(paymentId, Payment.class);
+        if (payment == null || !Payment.PENDING.equals(payment.getStatus())) {
+            return payment != null && Payment.FAILED.equals(payment.getStatus());
+        }
+        if (payment.getProcessorRef() == null) {
+            // The request to the reader has not come back: cancelling now could miss a card tapped a moment later.
+            throw ApiProblems.conflict(
+                    ProblemTypes.CONFLICT, "The reader is still being contacted. Wait a moment, then cancel.");
+        }
+        PaymentRoute route = paymentAccounts.refundRoute(payment.getProcessorAccount(), payment.getLocationId());
+        boolean cancelled;
+        try {
+            cancelled = processor.cancelInPersonPayment(readerRef, payment.getProcessorRef(), route);
+        } catch (PaymentProcessor.ProcessorException unreachable) {
+            throw ApiProblems.serviceUnavailable("The card reader could not be reached. Try again.");
+        }
+        if (!cancelled) {
+            return false;
+        }
+        mongoTemplate.updateFirst(
+                Query.query(Criteria.where("_id").is(paymentId).and("status").is(Payment.PENDING)),
+                Update.update("status", Payment.FAILED)
+                        .set("failureCode", "cancelled")
+                        .inc("version", 1),
+                Payment.class);
+        return true;
+    }
+
+    /** @return what the desk invoices took and gave back: card and cash that went through, refunds not failed */
+    BillingService.DeskFigures deskFigures(List<String> invoiceIds) {
+        if (invoiceIds.isEmpty()) {
+            return new BillingService.DeskFigures(0, 0, 0, 0);
+        }
+        List<Payment> payments = mongoTemplate.find(
+                Query.query(
+                        Criteria.where("invoiceId").in(invoiceIds).and("status").is(Payment.SUCCEEDED)),
+                Payment.class);
+        int card = 0;
+        int cash = 0;
+        Map<String, Boolean> byCash = new LinkedHashMap<>();
+        for (Payment payment : payments) {
+            boolean isCash = Payment.PROCESSOR_NONE.equals(payment.getProcessor());
+            byCash.put(payment.getId(), isCash);
+            if (isCash) {
+                cash += payment.getAmount();
+            } else {
+                card += payment.getAmount();
+            }
+        }
+        int refunds = 0;
+        int cashRefunds = 0;
+        if (!byCash.isEmpty()) {
+            for (Refund refund : mongoTemplate.find(
+                    Query.query(Criteria.where("paymentId")
+                            .in(byCash.keySet())
+                            .and("status")
+                            .in(Refund.PENDING, Refund.SUCCEEDED)),
+                    Refund.class)) {
+                refunds += refund.getAmount();
+                if (Boolean.TRUE.equals(byCash.get(refund.getPaymentId()))) {
+                    cashRefunds += refund.getAmount();
+                }
+            }
+        }
+        return new BillingService.DeskFigures(card, cash, refunds, cashRefunds);
+    }
+
+    private static String deskMember(Invoice invoice) {
+        return invoice.getLines().isEmpty()
+                ? null
+                : invoice.getLines().getFirst().memberId();
+    }
+
+    /**
      * Voids a one-off charge that was never collected: open or past due, with no payment on its way.
      *
      * @return true when the charge is void or was never raised; false when it was paid or a payment is pending
@@ -777,13 +1026,14 @@ public class BillingLedger {
                 Query.query(Criteria.where("_id")
                         .is(payment.getInvoiceId())
                         .and("status")
-                        .in(Invoice.OPEN, Invoice.PAST_DUE)),
+                        .in(Invoice.OPEN, Invoice.PAST_DUE, Invoice.DRAFT)),
                 new Update().set("status", Invoice.PAID).unset("nextAttemptOn").inc("version", 1),
                 FindAndModifyOptions.options().returnNew(true),
                 Invoice.class);
         String paymentId = payment.getId();
         transactions.executeWithoutResult(status -> events.publishEvent(new PaymentSucceeded(paymentId)));
-        if (paid == null) {
+        if (paid == null || paid.deskSale()) {
+            // A desk sale's receipt is the desk's to send (#9252).
             return;
         }
         for (String membershipId : paid.getMembershipIds()) {

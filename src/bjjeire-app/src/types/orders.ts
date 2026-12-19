@@ -137,8 +137,10 @@ export interface AdminOrderDto {
   deliveryCents: number
   totalCents: number
   currency: string
-  email: string
-  address: DeliveryAddressDto
+  /** Absent for a merch sale at the front desk (`channel` `POS`). */
+  email?: string | null
+  /** Absent for a merch sale at the front desk (`channel` `POS`). */
+  address?: DeliveryAddressDto | null
   paymentStatus?: OrderPaymentStatus | null
   /** Stripe has the payment but no webhook confirmed it: resolve it by hand. */
   paymentUnconfirmed: boolean
@@ -150,7 +152,11 @@ export interface AdminOrderDto {
   stripeAccount?: string | null
   /** The platform fee taken on the payment, in cents; 0 while the rate is 0%. */
   applicationFeeCents?: number
+  /** `POS` for merch sold at the front desk (spec 010 slice S9): handed over, refunded through the gym's billing. */
+  channel?: OrderChannel
 }
+
+export type OrderChannel = 'ONLINE' | 'POS'
 
 export interface DispatchCommand {
   trackingReference?: string | null

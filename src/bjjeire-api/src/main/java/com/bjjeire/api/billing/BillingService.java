@@ -72,6 +72,62 @@ public interface BillingService {
             int amount,
             String currency) {}
 
+    /**
+     * Raises a front-desk sale's invoice as a draft, priced with the location's tax rules (slice S9, #9250). The
+     * billing run never charges it; the desk takes it in cash or on a reader. The same sale raises one invoice.
+     */
+    DeskInvoice raiseDesk(DeskCharge charge);
+
+    /** @return true when the sale's draft invoice is void, or already was; false once money was taken */
+    boolean voidDesk(String invoiceId);
+
+    /**
+     * Records cash for a desk invoice and marks it paid.
+     *
+     * @param paymentId the id the payment is stored under, chosen by the caller so it can find the payment again
+     * @throws org.springframework.web.server.ResponseStatusException 409 when the invoice is no longer a draft
+     */
+    void payDeskCash(String invoiceId, String paymentId);
+
+    /**
+     * Sends a desk invoice to a paired reader. Only the processor's event, read back by id, confirms it; it ends as
+     * {@link PaymentSucceeded} or {@link PaymentFailed}.
+     *
+     * @throws org.springframework.web.server.ResponseStatusException 409 when a payment is already on its way or done,
+     *     503 when the processor cannot be reached
+     */
+    void startDeskCard(String invoiceId, String paymentId, String readerRef);
+
+    /** @return true when the reader payment is cancelled and can no longer succeed; false when it went through */
+    boolean cancelDeskCard(String paymentId, String readerRef);
+
+    /**
+     * @return the reader as the processor knows it on the location's payment account
+     * @throws org.springframework.web.server.ResponseStatusException 400 {@code READER_UNKNOWN}
+     */
+    PaymentProcessor.ReaderInfo readReader(String locationId, String readerRef);
+
+    /** @return card and cash taken and refunds given (not failed) for these desk invoices */
+    DeskFigures deskFigures(List<String> invoiceIds);
+
+    /**
+     * One line of a desk sale.
+     *
+     * @param amount minor units, quantity included
+     * @param taxKind the {@link InvoiceLine} kind whose location rate applies when {@code taxRate} is null
+     * @param taxRate basis points of the item's own rate, or null
+     */
+    record DeskLine(String description, int amount, String taxKind, Integer taxRate) {}
+
+    /** @param memberId who it is sold to, or null for a walk-in */
+    record DeskCharge(String saleId, String locationId, String memberId, String currency, List<DeskLine> lines) {}
+
+    /** @param lines in the order of the charge's lines */
+    record DeskInvoice(String invoiceId, List<InvoiceLine> lines, int taxTotal, int total) {}
+
+    /** Minor units. */
+    record DeskFigures(int cardTotal, int cashTotal, int refunds, int cashRefunds) {}
+
     /** @return the first period's invoice id for memberships opened together, or empty when nothing is due yet */
     Optional<String> raiseFirst(List<Membership> memberships);
 

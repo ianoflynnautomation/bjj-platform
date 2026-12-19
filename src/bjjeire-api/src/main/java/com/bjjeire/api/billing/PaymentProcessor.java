@@ -8,8 +8,8 @@ import tools.jackson.databind.JsonNode;
 /**
  * The port every payment processor sits behind (ADR-0033, FR-018). Gym features read and write money only through
  * {@code billing}, and {@code billing} reaches a processor only through this interface. {@link StripeProcessor} is the
- * only adapter; a second processor is a second adapter. The desk's card readers ({@code startInPersonPayment}) come
- * with point of sale (slice S9).
+ * only adapter; a second processor is a second adapter. The desk's card readers ({@code startInPersonPayment}) are
+ * point of sale's (slice S9), driven from the server: no reader software runs in the browser (research R11).
  *
  * <p>Nothing an adapter returns confirms a payment. Only {@link #interpret} of an event the processor served when asked
  * by id does (ADR-0013, ADR-0025).
@@ -29,6 +29,26 @@ public interface PaymentProcessor {
 
     /** @return a hosted page where the payer pays one invoice now, authenticating if their bank asks */
     HostedSession startHostedPayment(HostedPaymentRequest request);
+
+    /**
+     * @return the reader as the processor knows it on the route's account
+     * @throws ProcessorException when the processor cannot be reached or the account has no such reader
+     */
+    ReaderInfo readReader(String readerRef, PaymentRoute route);
+
+    /**
+     * Sends a payment to a desk reader. The answer is never a confirmation: the processor's event, read back by id, is.
+     *
+     * @return the processor's payment id
+     */
+    String startInPersonPayment(InPersonRequest request);
+
+    /**
+     * Stops a reader payment that has not gone through, so it can never succeed afterwards.
+     *
+     * @return true when it is cancelled; false when it already went through and its event will say so
+     */
+    boolean cancelInPersonPayment(String readerRef, String processorRef, PaymentRoute route);
 
     /** Gives money back on the account that took it. */
     RefundResult refund(RefundRequest request);
@@ -93,6 +113,23 @@ public interface PaymentProcessor {
             PaymentRoute route,
             String description,
             String returnUrl) {}
+
+    /**
+     * @param paymentId ours, sent as metadata and as the idempotency key
+     * @param readerRef the processor's reader id
+     * @param amount minor units
+     */
+    record InPersonRequest(
+            String paymentId,
+            String invoiceId,
+            int amount,
+            String currency,
+            String readerRef,
+            PaymentRoute route,
+            String description) {}
+
+    /** @param ref the processor's reader id */
+    record ReaderInfo(String ref, String label, String deviceType) {}
 
     /** @param ref the processor's session id */
     record HostedSession(String ref, String url) {}

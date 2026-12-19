@@ -147,6 +147,66 @@ public class BillingServiceImpl implements BillingService {
     }
 
     @Override
+    public DeskInvoice raiseDesk(DeskCharge charge) {
+        Instant now = clock.instant();
+        LocalDate today = now.atZone(locationGuard.zoneOf(charge.locationId())).toLocalDate();
+        Invoice invoice = ledger.raiseDesk(charge, today, now);
+        return new DeskInvoice(
+                invoice.getId(), List.copyOf(invoice.getLines()), invoice.getTaxTotal(), invoice.getTotal());
+    }
+
+    @Override
+    public boolean voidDesk(String invoiceId) {
+        return ledger.voidDesk(invoiceId);
+    }
+
+    @Override
+    public void payDeskCash(String invoiceId, String paymentId) {
+        Invoice invoice = requireDesk(invoiceId);
+        String staff = StaffAccess.current().map(StaffAccess::staffLoginId).orElse(null);
+        if (!ledger.payDeskCash(invoice, paymentId, staff, clock.instant())) {
+            throw ApiProblems.conflict(ProblemTypes.CONFLICT, "This sale is already paid or cancelled.");
+        }
+        auditRecorder.record(AuditAction.PaymentRecorded, Payment.ENTITY_NAME, paymentId, 1);
+    }
+
+    @Override
+    public void startDeskCard(String invoiceId, String paymentId, String readerRef) {
+        ledger.startDeskCard(requireDesk(invoiceId), paymentId, readerRef, clock.instant());
+    }
+
+    @Override
+    public boolean cancelDeskCard(String paymentId, String readerRef) {
+        return ledger.cancelDeskCard(paymentId, readerRef);
+    }
+
+    @Override
+    public PaymentProcessor.ReaderInfo readReader(String locationId, String readerRef) {
+        PaymentRoute route = ledger.requireRoute(locationId, 0);
+        try {
+            return processor.readReader(readerRef, route);
+        } catch (PaymentProcessor.ProcessorException unknown) {
+            throw ApiProblems.validation(
+                    "ProcessorRef",
+                    "We could not find that reader on your payment account. Check its id and that it is registered.",
+                    "READER_UNKNOWN");
+        }
+    }
+
+    @Override
+    public DeskFigures deskFigures(List<String> invoiceIds) {
+        return ledger.deskFigures(invoiceIds);
+    }
+
+    private Invoice requireDesk(String invoiceId) {
+        Invoice invoice = mongoTemplate.findById(invoiceId, Invoice.class);
+        if (invoice == null || !invoice.deskSale()) {
+            throw ApiProblems.notFound();
+        }
+        return invoice;
+    }
+
+    @Override
     public BillingHistoryDto history(String memberId) {
         Member member = mongoTemplate.findById(memberId, Member.class);
         if (member == null) {

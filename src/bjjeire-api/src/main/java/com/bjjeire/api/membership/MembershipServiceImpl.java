@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
 /** Opens memberships and records hand payments. Card charging waits for billing. */
+@Slf4j
 @Service
 public class MembershipServiceImpl implements MembershipService {
     private final MongoTemplate mongoTemplate;
@@ -88,6 +90,33 @@ public class MembershipServiceImpl implements MembershipService {
         publish(membership.getId());
         auditRecorder.record(AuditAction.Create, Membership.ENTITY_NAME, membership.getId(), 1);
         return toDto(membership);
+    }
+
+    @Override
+    public void openSold(String membershipId, String memberId, String planId, String locationId) {
+        if (mongoTemplate.exists(Query.query(Criteria.where("_id").is(membershipId)), Membership.class)) {
+            return;
+        }
+        Member member = mongoTemplate.findById(memberId, Member.class);
+        MembershipPlan plan = mongoTemplate.findById(planId, MembershipPlan.class);
+        if (member == null || Member.DELETED.equals(member.getState()) || plan == null) {
+            log.warn(
+                    "A desk sale paid for membership {} of member {}, who or whose plan is gone",
+                    membershipId,
+                    memberId);
+            return;
+        }
+        HostingLocation location = locationGuard.requireUsable(locationId, locationId);
+        Membership membership = newMembership(member, plan, location, today(locationId), false);
+        membership.setId(membershipId);
+        membership.setState(Membership.ACTIVE);
+        membership.setEndsOn(null);
+        membership.setNextBillingOn(null);
+        // Runs in the sale listener's transaction: a duplicate key aborts it, and the registry's retry finds it above.
+        mongoTemplate.insert(membership);
+        activate(member.getId());
+        publish(membershipId);
+        auditRecorder.record(AuditAction.Create, Membership.ENTITY_NAME, membershipId, 1);
     }
 
     @Override

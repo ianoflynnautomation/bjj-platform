@@ -60,6 +60,8 @@ Open the site on a phone emulator: the install prompt shows the organisation nam
 
 With a Stripe simulated Terminal reader, sell a drop-in and a merch product: stock drops by one, the sale appears with shop orders, and the receipt is mailed (`#9250`–`#9252`). Close the till day with a counted cash figure (`#9253`).
 
+As built: turn on Gym, Billing and Point of sale at the location. Pair the simulated reader at `/admin/till` by its `tmr_…` id from the organisation's Stripe test account (the reader is registered there first). A reader sale completes only when Stripe's `payment_intent.succeeded` reaches the tenant through the control plane's Connect door; without the control plane running locally, take cash. The till day opens with the first sale; close it as an owner or manager with the float and the cash counted.
+
 ## S10: reports and attendance analytics
 
 Seed 12 weeks of attendance and billing. The retention report's figures match a hand count from the seed. Export it: the CSV opens in a spreadsheet app with accented names intact. The peak-hours view shows the seeded peak; the seeded quarter-full class is listed as running empty (`#9300`, `#9301`).

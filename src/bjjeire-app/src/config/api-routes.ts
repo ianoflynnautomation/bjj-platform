@@ -41,6 +41,7 @@ export const API_RESOURCE_ROUTES = {
   billingAdmin: '/billing/admin',
   meBilling: '/me/billing',
   bookingAdmin: '/booking/admin',
+  posAdmin: '/pos/admin',
   meBooking: '/me/booking',
   trial: '/trial',
 } as const
@@ -84,6 +85,7 @@ export const API_ROUTES = {
   billingAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.billingAdmin}`,
   meBilling: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meBilling}`,
   bookingAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.bookingAdmin}`,
+  posAdmin: `${API_BASE_PATH}${API_RESOURCE_ROUTES.posAdmin}`,
   meBooking: `${API_BASE_PATH}${API_RESOURCE_ROUTES.meBooking}`,
   trial: `${API_BASE_PATH}${API_RESOURCE_ROUTES.trial}`,
 } as const

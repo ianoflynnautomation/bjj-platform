@@ -1,5 +1,6 @@
 package com.bjjeire.api.billing;
 
+import com.bjjeire.api.common.PaymentRoute;
 import com.bjjeire.api.common.StripeMetadata;
 import com.bjjeire.api.common.StripeSecrets;
 import com.bjjeire.api.config.BjjEireProperties;
@@ -10,15 +11,18 @@ import com.stripe.model.Customer;
 import com.stripe.model.PaymentIntent;
 import com.stripe.model.PaymentMethod;
 import com.stripe.model.checkout.Session;
+import com.stripe.model.terminal.Reader;
 import com.stripe.net.RequestOptions;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.PaymentIntentCreateParams;
 import com.stripe.param.RefundCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
+import com.stripe.param.terminal.ReaderProcessPaymentIntentParams;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
@@ -28,6 +32,7 @@ import tools.jackson.databind.JsonNode;
  * {@code bjjeireKind = gymBilling} so its events come back to billing and nowhere else (ADR-0016). The only class
  * outside the pre-gym packages that imports {@code com.stripe} ({@code ProcessorBoundaryTest}).
  */
+@Slf4j
 @Component
 public class StripeProcessor implements PaymentProcessor {
     static final String AUTHENTICATION_REQUIRED = "authentication_required";
@@ -125,6 +130,88 @@ public class StripeProcessor implements PaymentProcessor {
     }
 
     @Override
+    public ReaderInfo readReader(String readerRef, PaymentRoute route) {
+        requireConfigured();
+        try {
+            Reader reader = client.v1().terminal().readers().retrieve(readerRef, route.requestOptions(null));
+            if (Boolean.TRUE.equals(reader.getDeleted())) {
+                throw new ProcessorException("Stripe has no reader " + readerRef + " on this account", null);
+            }
+            return new ReaderInfo(reader.getId(), reader.getLabel(), reader.getDeviceType());
+        } catch (StripeException failed) {
+            throw new ProcessorException("Stripe could not read the reader: " + failed.getMessage(), failed);
+        }
+    }
+
+    @Override
+    public String startInPersonPayment(InPersonRequest request) {
+        requireConfigured();
+        PaymentIntent intent;
+        try {
+            intent = client.v1()
+                    .paymentIntents()
+                    .create(inPersonParams(request), request.route().requestOptions(request.paymentId()));
+        } catch (StripeException failed) {
+            throw new ProcessorException("Stripe could not create the reader payment: " + failed.getMessage(), failed);
+        }
+        try {
+            client.v1()
+                    .terminal()
+                    .readers()
+                    .processPaymentIntent(
+                            request.readerRef(),
+                            ReaderProcessPaymentIntentParams.builder()
+                                    .setPaymentIntent(intent.getId())
+                                    .build(),
+                            request.route().requestOptions(request.paymentId() + "-reader"));
+            return intent.getId();
+        } catch (StripeException failed) {
+            // The reader may have the amount even though the call failed: cancel it, or keep it so its event confirms
+            // it.
+            if (withdrawn(request, intent.getId())) {
+                throw new ProcessorException(
+                        "Stripe could not send the payment to the reader: " + failed.getMessage(), failed);
+            }
+            log.warn(
+                    "Reader payment {} for payment {} could not be confirmed as sent or cancelled; kept pending",
+                    intent.getId(),
+                    request.paymentId());
+            return intent.getId();
+        }
+    }
+
+    /** @return true when the payment intent is cancelled; false when it went through or Stripe could not say */
+    private boolean withdrawn(InPersonRequest request, String intentId) {
+        try {
+            return cancelInPersonPayment(request.readerRef(), intentId, request.route());
+        } catch (ProcessorException unreachable) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean cancelInPersonPayment(String readerRef, String processorRef, PaymentRoute route) {
+        requireConfigured();
+        try {
+            try {
+                client.v1().terminal().readers().cancelAction(readerRef, route.requestOptions(null));
+            } catch (StripeException readerIdle) {
+                // The reader has nothing to cancel any more; the payment itself decides below.
+            }
+            PaymentIntent intent = client.v1().paymentIntents().retrieve(processorRef, route.requestOptions(null));
+            if ("succeeded".equals(intent.getStatus()) || "processing".equals(intent.getStatus())) {
+                return false;
+            }
+            if (!"canceled".equals(intent.getStatus())) {
+                client.v1().paymentIntents().cancel(processorRef, route.requestOptions(null));
+            }
+            return true;
+        } catch (StripeException failed) {
+            throw new ProcessorException("Stripe could not cancel the reader payment: " + failed.getMessage(), failed);
+        }
+    }
+
+    @Override
     public RefundResult refund(RefundRequest request) {
         requireConfigured();
         try {
@@ -183,6 +270,24 @@ public class StripeProcessor implements PaymentProcessor {
                 .addAllowedPaymentMethodType(intentMethodType(StripeLedgerEvents.processorMethod(request.method())))
                 .setOffSession(true)
                 .setConfirm(true)
+                .setDescription(request.description())
+                .putMetadata(StripeMetadata.KIND, StripeMetadata.KIND_GYM_BILLING)
+                .putMetadata("paymentId", request.paymentId())
+                .putMetadata("invoiceId", request.invoiceId())
+                .putAllMetadata(request.route().metadata());
+        if (request.route().takesFee()) {
+            builder.setApplicationFeeAmount((long) request.route().applicationFeeCents());
+        }
+        return builder.build();
+    }
+
+    /** A card-present payment for a desk reader, captured at once, on the connected account with the fee. */
+    static PaymentIntentCreateParams inPersonParams(InPersonRequest request) {
+        PaymentIntentCreateParams.Builder builder = PaymentIntentCreateParams.builder()
+                .setAmount((long) request.amount())
+                .setCurrency(request.currency().toLowerCase(Locale.ROOT))
+                .addAllowedPaymentMethodType(PaymentIntentCreateParams.AllowedPaymentMethodType.CARD_PRESENT)
+                .setCaptureMethod(PaymentIntentCreateParams.CaptureMethod.AUTOMATIC)
                 .setDescription(request.description())
                 .putMetadata(StripeMetadata.KIND, StripeMetadata.KIND_GYM_BILLING)
                 .putMetadata("paymentId", request.paymentId())

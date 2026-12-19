@@ -15,11 +15,11 @@ One payment: by hand while Billing is off (spec 010 slice S2, `#9210`), or one c
 | `id` | `_id` | string | 24-character hex |
 | `membershipId` | `membershipId` | string \| absent | A hand payment's membership. Absent on a processor charge, which belongs to an invoice |
 | `memberId` | `memberId` | string \| absent | A hand payment's member; on a processor charge, the member on the invoice's first line |
-| `invoiceId` | `invoiceId` | string \| absent | The invoice a processor charge is for |
+| `invoiceId` | `invoiceId` | string \| absent | The invoice a processor charge is for; also on desk cash, which pays a desk sale's invoice (spec 010 slice S9) |
 | `payerId` | `payerId` | string \| absent | Who was charged |
 | `locationId` | `locationId` | string | The join location |
-| `processor` | `processor` | enum | `none` for a hand payment, `stripe` for a charge |
-| `method` | `method` | enum \| absent | Absent while a hand payment is unpaid. Hand: `cash`, `bankTransfer`, `other`. Processor: `card`, `wallet`, `sepaDebit`, `bacsDebit`, `achDebit`. `terminal` is reserved for the till |
+| `processor` | `processor` | enum | `none` for a hand payment or desk cash, `stripe` for a charge or a card on a desk reader |
+| `method` | `method` | enum \| absent | Absent while a hand payment is unpaid. Hand: `cash`, `bankTransfer`, `other`. Processor: `card`, `wallet`, `sepaDebit`, `bacsDebit`, `achDebit`. Desk: `cash` (processor `none`, succeeded at once) or `terminal` (a card on a paired reader, pending until the processor's event is read back) |
 | `amount` | `amount` | int | Minor units |
 | `refunded` | `refunded` | int | Minor units reserved by refunds that are pending or succeeded, raised in one conditional write so it never passes `amount`; a failed refund gives its share back. 0 on a payment never refunded (absent on rows written before slice S6) |
 | `currency` | `currency` | string | ISO currency of the location |

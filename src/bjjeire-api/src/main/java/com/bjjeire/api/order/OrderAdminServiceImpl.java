@@ -152,7 +152,8 @@ public class OrderAdminServiceImpl implements OrderAdminService {
                 dto.dispatch(),
                 dto.releasedAt(),
                 dto.stripeAccount(),
-                dto.applicationFeeCents());
+                dto.applicationFeeCents(),
+                dto.channel());
     }
 
     // ---- Dispatch -------------------------------------------------------------------------------------------------
@@ -213,6 +214,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
             return Optional.empty();
         }
         locationGuard.requireReach(order.getLocationId());
+        refuseDeskSale(order);
         boolean confirmDispatched = command != null && command.confirmDispatched();
         switch (order.getStatus()) {
             case AWAITING_PAYMENT -> throw neverPaid();
@@ -435,6 +437,15 @@ public class OrderAdminServiceImpl implements OrderAdminService {
                 .toList();
     }
 
+    /** A desk sale's money is the gym ledger's (spec 010 slice S9): the shop does not refund it. */
+    private static void refuseDeskSale(MerchOrder order) {
+        if (order.getChannel() == OrderChannel.POS) {
+            throw ApiProblems.conflict(
+                    ProblemTypes.DESK_SALE,
+                    "This was sold at the front desk. Refund it from the member's billing or the day's sales.");
+        }
+    }
+
     static AdminOrderDto toDto(MerchOrder order) {
         OrderPayment payment = order.getPayment();
         OrderRefund refund = order.getRefund();
@@ -472,6 +483,7 @@ public class OrderAdminServiceImpl implements OrderAdminService {
                                 order.getDispatch().getTrackingReference()),
                 order.getReleasedAt(),
                 payment == null ? null : payment.getStripeAccount(),
-                payment == null ? 0 : payment.getApplicationFeeCents());
+                payment == null ? 0 : payment.getApplicationFeeCents(),
+                order.getChannel() == null ? OrderChannel.ONLINE : order.getChannel());
     }
 }

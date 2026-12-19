@@ -1,0 +1,22 @@
+/** The front desk's till (spec 010 slice S9). */
+export const PosTestIds = {
+  TILL: 'pos-till',
+  BUILDER: 'pos-builder',
+  ADD_LINE: 'pos-add-line',
+  BASKET_LINE: 'pos-basket-line',
+  START: 'pos-start',
+  SALE: 'pos-sale',
+  SALE_TOTAL: 'pos-sale-total',
+  CASH: 'pos-cash',
+  CARD: 'pos-card',
+  CANCEL: 'pos-cancel',
+  SALE_STATUS: 'pos-sale-status',
+  RECEIPT: 'pos-receipt',
+  NEXT: 'pos-next',
+  CLOSE: 'pos-close',
+  CLOSE_SUBMIT: 'pos-close-submit',
+  CLOSE_RESULT: 'pos-close-result',
+  SETUP: 'pos-setup',
+  ADD_ITEM: 'pos-add-item',
+  PAIR_READER: 'pos-pair-reader',
+} as const

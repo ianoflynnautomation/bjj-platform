@@ -53,8 +53,11 @@ export const OrderRowActions = function OrderRowActions({
   // Front desk dispatches but cannot refund (FR-001a, #9103).
   const mayRefund = mayUse(useStaff(), 'refunds')
   const refundFailed = mayRefund && order.refund?.status === 'FAILED'
+  // A desk sale is refunded through the gym's billing, not the shop (spec 010 slice S9).
   const canRefund =
-    mayRefund && (order.status === 'CONFIRMED' || order.status === 'DISPATCHED')
+    mayRefund &&
+    order.channel !== 'POS' &&
+    (order.status === 'CONFIRMED' || order.status === 'DISPATCHED')
 
   function askRefund(): void {
     const dispatched = order.status === 'DISPATCHED'

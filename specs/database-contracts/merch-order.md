@@ -36,6 +36,8 @@ BJJ Éire merch orders, by guests and account holders (ADR-0016, ADR-0019). Buil
 | `emailSlot` | `emailSlot` | int? | 0–2 while `AWAITING_PAYMENT`: which of the email's three unpaid places the order holds. Unique per email (`ux_order_unpaid_email_slot`), so the limit is exact under concurrency, as registration's `unpaidSlot`. Removed on any change of state, which frees the place |
 | `ipSlot` | `ipSlot` | int? | the same per client address (`ux_order_unpaid_ip_slot`); absent when the address is unknown |
 | `retainUntil` | `retainUntil` | instant? | TTL (`ttl_order_retainUntil`): `paidAt` + 6 years for a paid order (FR-022), `expiredAt` + 30 days for an unpaid one. An order still awaiting payment has none, so an unconfirmed payment is never lost |
+| `channel` | `channel` | enum? | `ONLINE` or `POS` (spec 010 slice S9, `#9251`). Absent means `ONLINE`. A `POS` order is a merch sale at the front desk: written once when the sale completes, `DISPATCHED` at once (handed over), with no email, address or Stripe Checkout, and `payment.status` `PAID`. Its money is the gym ledger's (`invoices`), so the shop refuses to refund it (409 `urn:bjjeire:desk-sale`) |
+| `saleId` | `saleId` | ObjectId string? | For `POS`: the desk sale (`sales`). Unique (`ux_order_sale`, partial on `saleId` existing), so a redelivered sale event records one order |
 
 ### OrderLine (embedded)
 
@@ -93,7 +95,7 @@ Each is one `findAndModify` guarded on the status it leaves, so a redelivered ev
 
 ### Indexes
 
-`ux_order_number` (unique), `ix_order_status_created`, `ix_order_refundStatus_created` (`refund.status`, `createdAt` descending: the admin overview's unsettled refunds and the list filtered to them), `ix_order_account_created` (`accountId`, `createdAt` desc; partial on `accountId` existing: the account's orders, `#7008`), `ix_order_guest_email_created` (`email`, `createdAt` desc; not partial, because a partial filter cannot say "field absent": guest orders under an account's verified email, `#7012`), `ix_order_checkoutSessionId` (`payment.checkoutSessionId`: the return page's `checkout-status`, `#7011`), `ix_order_paidAt` (sparse), `ix_order_refundedAt` (sparse), `ix_order_hold` (`status`, `holdExpiresAt`), `ux_order_unpaid_email_slot` and `ux_order_unpaid_ip_slot` (unique, partial on the slot existing), `ttl_order_retainUntil` (`expireAfterSeconds: 0`). Declared in `config/MongoIndexInitializer`.
+`ux_order_number` (unique), `ix_order_status_created`, `ix_order_refundStatus_created` (`refund.status`, `createdAt` descending: the admin overview's unsettled refunds and the list filtered to them), `ix_order_account_created` (`accountId`, `createdAt` desc; partial on `accountId` existing: the account's orders, `#7008`), `ix_order_guest_email_created` (`email`, `createdAt` desc; not partial, because a partial filter cannot say "field absent": guest orders under an account's verified email, `#7012`), `ix_order_checkoutSessionId` (`payment.checkoutSessionId`: the return page's `checkout-status`, `#7011`), `ix_order_paidAt` (sparse), `ix_order_refundedAt` (sparse), `ix_order_hold` (`status`, `holdExpiresAt`), `ux_order_unpaid_email_slot` and `ux_order_unpaid_ip_slot` (unique, partial on the slot existing), `ux_order_sale` (unique, partial on `saleId` existing), `ttl_order_retainUntil` (`expireAfterSeconds: 0`). Declared in `config/MongoIndexInitializer`.
 
 ## OrderStripeEvent
 

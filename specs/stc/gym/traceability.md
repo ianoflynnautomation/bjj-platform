@@ -1,6 +1,6 @@
 # Traceability: gym
 
-Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for slices S2, S3, S4, S6 and S7: [specs/features/gym.md](../../features/gym.md).
+Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for slices S2, S3, S4, S6, S7 and S9: [specs/features/gym.md](../../features/gym.md).
 Later slices stay in [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
 A row's test path stays "—" until that slice writes the failing test.
 
@@ -58,12 +58,18 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9244` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/booking/TrialIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingSettlement.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/TrialController.java` |
 | `#9244` | T4 | `src/bjjeire-app/src/pages/__tests__/booking.integration.test.tsx` | `src/bjjeire-app/src/features/booking/components/trial-form.tsx`, `src/bjjeire-app/src/features/booking/components/class-list.tsx` |
 | `#9244` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9250` | T2 (owner) | — (slice S9) | — (slice S9) |
+| `#9250` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/pos/PosSaleIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/pos/PosServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/pos/SaleCompletion.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingLedger.java` |
+| `#9250` | T1 | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/StripeProcessorTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/StripeProcessor.java` |
+| `#9250` | T4 | `src/bjjeire-app/src/pages/__tests__/pos.integration.test.tsx` | `src/bjjeire-app/src/features/pos/components/sale-builder.tsx`, `src/bjjeire-app/src/features/pos/components/sale-view.tsx` |
 | `#9250` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9251` | T2 (owner) | — (slice S9) | — (slice S9) |
-| `#9252` | T2 (owner) | — (slice S9) | — (slice S9) |
+| `#9251` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/pos/PosStockIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/order/PosOrderRecorder.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/order/OrderAdminServiceImpl.java` |
+| `#9251` | T4 | `src/bjjeire-app/src/pages/__tests__/admin-shop-orders.integration.test.tsx` | `src/bjjeire-app/src/features/merch-admin/components/admin-order-list.tsx`, `src/bjjeire-app/src/features/merch-admin/components/order-row-actions.tsx` |
+| `#9252` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/pos/PosMemberSaleIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/pos/PosServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/membership/MembershipServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/pos/PosMail.java` |
+| `#9252` | T4 | `src/bjjeire-app/src/pages/__tests__/pos.integration.test.tsx` | `src/bjjeire-app/src/features/pos/components/sale-view.tsx` |
 | `#9252` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9253` | T2 (owner) | — (slice S9) | — (slice S9) |
+| `#9253` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/pos/TillDayIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/pos/TillDays.java` |
+| `#9253` | T1 | `src/bjjeire-api/src/test/java/com/bjjeire/api/pos/TillMathsTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/pos/TillMaths.java` |
+| `#9253` | T4 | `src/bjjeire-app/src/pages/__tests__/pos.integration.test.tsx` | `src/bjjeire-app/src/features/pos/components/close-till.tsx` |
 | `#9260` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessRulesTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |
 | `#9260` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9261` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessRulesTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |

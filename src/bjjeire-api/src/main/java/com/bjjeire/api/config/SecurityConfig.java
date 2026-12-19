@@ -155,6 +155,7 @@ public class SecurityConfig {
                     beltRules(authorize, accountHolder);
                     billingRules(authorize, accountHolder, guestOrAccountHolder(accountHolder));
                     bookingRules(authorize, accountHolder);
+                    posRules(authorize);
                     dashboardRules(authorize);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
@@ -299,6 +300,22 @@ public class SecurityConfig {
                         StaffRole.OWNER.authority(), StaffRole.MANAGER.authority(), StaffRole.COACH.authority()))
                 .requestMatchers(admin, admin + "/**")
                 .access(may(StaffPermission.BOOKING_MANAGE));
+    }
+
+    /**
+     * Point of sale (spec 010 slice S9). The till day is {@code TILL_CLOSE}'s; items and readers an owner's or a
+     * manager's; reading the catalogue and every sale route {@code POS_SELL}'s. Specific routes come first.
+     */
+    private static void posRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize) {
+        String admin = ApiRoutes.POS + "/admin";
+        authorize
+                .requestMatchers(admin + "/till-day", admin + "/till-day/**")
+                .access(may(StaffPermission.TILL_CLOSE))
+                .requestMatchers(admin + "/item", admin + "/item/**", admin + "/reader", admin + "/reader/**")
+                .access(ownerOrManager())
+                .requestMatchers(admin, admin + "/**")
+                .access(may(StaffPermission.POS_SELL));
     }
 
     /**
