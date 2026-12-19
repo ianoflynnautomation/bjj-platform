@@ -1,8 +1,9 @@
-# Served surface of the insights overlay. Slice S5 serves the dashboard.
+# Served surface of the insights overlay. Slice S5 serves the dashboard; slice S10
+# serves reports and attendance analytics.
 # Each later slice adds the routes it actually serves. Do not describe a route
 # here before it exists (ADR-0002, specs/stc/README.md).
 feature: insights
-status: S5
+status: S10
 routes:
   - method: GET
     path: /api/v1/dashboard/admin
@@ -14,10 +15,55 @@ routes:
     auth: staff DASHBOARD_VIEW; money keys need MONEY_FIGURES
     flag: Dashboard
     query: [locationId, currency, previous]
+  - method: GET
+    path: /api/v1/report/admin/{report} # revenue, retention, attendance
+    auth: staff REPORT_VIEW; revenue needs MONEY_FIGURES
+    flag: Reporting
+    query: [from, to, locationId (repeatable), dimension (revenue: plan, location, item, method)]
+  - method: GET
+    path: /api/v1/report/admin/{report}/export
+    auth: as the report
+    flag: Reporting
+    query: as the report
+    response: text/csv; charset=UTF-8 with a byte-order mark, Content-Disposition attachment <report>-<from>-<to>.csv
+  - method: GET
+    path: /api/v1/report/admin/drilldown
+    auth: staff REPORT_VIEW; revenue needs MONEY_FIGURES
+    flag: Reporting
+    query: [metric, from, to, locationId (repeatable), dimension, key, currency]
+  - method: GET
+    path: /api/v1/report/admin/schedule
+    auth: staff REPORT_VIEW # a manager sees the schedules they made, an owner every schedule
+    flag: Reporting
+  - method: POST
+    path: /api/v1/report/admin/schedule
+    auth: staff REPORT_VIEW
+    flag: Reporting
+    body: ReportScheduleCommand {name, report, dimension, locationIds, recipientStaffIds, cadence, day}
+  - method: DELETE
+    path: /api/v1/report/admin/schedule/{id}
+    auth: staff REPORT_VIEW # a manager only their own
+    flag: Reporting
+  - method: GET
+    path: /api/v1/attendance-analytics/admin/peak-hours
+    auth: staff REPORT_VIEW
+    flag: AttendanceAnalytics
+    query: [from, to, locationId (repeatable)]
+  - method: GET
+    path: /api/v1/attendance-analytics/admin/classes
+    auth: staff REPORT_VIEW
+    flag: AttendanceAnalytics
+    query: [from, to, locationId (repeatable), below (default 25), fills (default 80)]
 spa_routes:
   - path: /admin/dashboard
     flag: Dashboard
     page: AdminDashboardPage # every staff role. While Dashboard is off it leads to /admin/shop/dashboard when Merch is on (specs/stc/shop; that page refuses a coach or front desk), else to the default page (#8005)
+  - path: /admin/reports
+    flag: Reporting
+    page: AdminReportsPage # owner and manager
+  - path: /admin/attendance-analytics
+    flag: AttendanceAnalytics
+    page: AdminAttendanceAnalyticsPage # owner and manager
 pagination: {}
 filters:
   figureCurrency: currency=EUR (money keys only)
@@ -33,3 +79,10 @@ invariants:
   - checkInTrend holds seven days from the metricRollups total rows, oldest first, zero where no row exists. It is absent while Attendance is off everywhere in scope.
   - A rollup is recounted from the records, never incremented. The nightly sweep recounts the last three days.
   - An unknown figure key is 404.
+  - A report row's count equals its drill-down's count; a revenue row's value equals the drill-down's total (FR-081).
+  - A report or analytics route is 403 reason role for a coach or the front desk, whatever the report. Revenue needs MONEY_FIGURES too.
+  - A report whose features are off at every location in scope is 404. A period over 366 days, or to before from, is 400.
+  - The export holds exactly the rows the same report request returns, as UTF-8 CSV with a byte-order mark.
+  - A schedule is sent once per period. Each recipient's role and locations are read at send time; a recipient who may not see the report, or reaches none of its locations, gets nothing.
+  - Peak hours read checkInsByHour rollups, daily and monthly. Compaction recounts a month from the records and keeps hour and weekday.
+  - A class's fill is check-ins against session capacity, else class capacity, else usualSize; without any of them it has no fill and no status.

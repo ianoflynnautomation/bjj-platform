@@ -52,6 +52,8 @@ export interface TimetableClassDto {
   booking: string
   active: boolean
   version: number
+  /** How many usually come to a class with no capacity; attendance analytics measures fill against it (slice S10). */
+  usualSize?: number
 }
 
 /** A session as `GET /api/v1/timetable/admin/session` returns it. */

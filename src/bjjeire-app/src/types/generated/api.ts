@@ -2918,6 +2918,118 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/report/admin/schedule': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['schedules']
+    put?: never
+    post: operations['saveSchedule']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/report/admin/{report}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['report']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/report/admin/{report}/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['export']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/report/admin/drilldown': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['drilldown']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance-analytics/admin/peak-hours': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['peakHours']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance-analytics/admin/classes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['classes_1']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/report/admin/schedule/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: operations['deleteSchedule']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -4128,6 +4240,8 @@ export interface components {
       active: boolean
       /** Format: int64 */
       version?: number
+      /** Format: int32 */
+      usualSize?: number
     }
     TimetableClassDto: {
       id?: string
@@ -4146,6 +4260,8 @@ export interface components {
       active?: boolean
       /** Format: int64 */
       version?: number
+      /** Format: int32 */
+      usualSize?: number
     }
     SavePosItemCommand: {
       locationId: string
@@ -5210,6 +5326,141 @@ export interface components {
     PagedResponseAccessEventDto: {
       data?: components['schemas']['AccessEventDto'][]
       pagination?: components['schemas']['PaginationMetadata']
+    }
+    ReportScheduleCommand: {
+      name: string
+      report: string
+      dimension?: string
+      locationIds?: string[]
+      recipientStaffIds: string[]
+      cadence: string
+      /** Format: int32 */
+      day: number
+    }
+    ReportScheduleDto: {
+      id?: string
+      name?: string
+      report?: string
+      dimension?: string
+      locationIds?: string[]
+      recipientStaffIds?: string[]
+      cadence?: string
+      /** Format: int32 */
+      day?: number
+      lastSentPeriod?: string
+      createdBy?: string
+      /** Format: date-time */
+      createdAt?: string
+    }
+    ReportDto: {
+      report?: string
+      /** Format: date */
+      from?: string
+      /** Format: date */
+      to?: string
+      locationIds?: string[]
+      dimension?: string
+      rows?: components['schemas']['ReportRowDto'][]
+    }
+    ReportRowDto: {
+      metric?: string
+      /** Format: int32 */
+      version?: number
+      dimension?: string
+      key?: string
+      label?: string
+      /** Format: int64 */
+      value?: number
+      /** Format: int64 */
+      count?: number
+      /** Format: int64 */
+      base?: number
+      currency?: string
+    }
+    ReportDrilldownDto: {
+      metric?: string
+      /** Format: int32 */
+      version?: number
+      /** Format: int64 */
+      count?: number
+      /** Format: int64 */
+      total?: number
+      currency?: string
+      rows?: components['schemas']['ReportRecordDto'][]
+    }
+    ReportRecordDto: {
+      id?: string
+      label?: string
+      locationId?: string
+      memberId?: string
+      /** Format: date-time */
+      at?: string
+      /** Format: date */
+      on?: string
+      /** Format: int64 */
+      amount?: number
+      currency?: string
+      state?: string
+      /** Format: int64 */
+      days?: number
+    }
+    LocationPeakHoursDto: {
+      locationId?: string
+      name?: string
+      cells?: components['schemas']['PeakHourCellDto'][]
+      months?: components['schemas']['MonthTotalDto'][]
+      busiest?: components['schemas']['PeakHourCellDto']
+    }
+    MonthTotalDto: {
+      month?: string
+      /** Format: int64 */
+      value?: number
+    }
+    PeakHourCellDto: {
+      /** Format: int32 */
+      weekday?: number
+      /** Format: int32 */
+      hour?: number
+      /** Format: int64 */
+      value?: number
+    }
+    PeakHoursDto: {
+      /** Format: date */
+      from?: string
+      /** Format: date */
+      to?: string
+      locations?: components['schemas']['LocationPeakHoursDto'][]
+    }
+    ClassFillDto: {
+      classId?: string
+      name?: string
+      locationId?: string
+      /** Format: int32 */
+      sessions?: number
+      /** Format: int64 */
+      checkIns?: number
+      basis?: string
+      /** Format: int32 */
+      averageFill?: number
+      status?: string
+      trend?: components['schemas']['WeekFillDto'][]
+    }
+    ClassFillReportDto: {
+      /** Format: date */
+      from?: string
+      /** Format: date */
+      to?: string
+      /** Format: int32 */
+      below?: number
+      /** Format: int32 */
+      fills?: number
+      classes?: components['schemas']['ClassFillDto'][]
+    }
+    WeekFillDto: {
+      /** Format: date */
+      weekStart?: string
+      /** Format: int32 */
+      fill?: number
     }
   }
   responses: never
@@ -10102,6 +10353,202 @@ export interface operations {
     }
   }
   deleteSlot: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  schedules: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ReportScheduleDto'][]
+        }
+      }
+    }
+  }
+  saveSchedule: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportScheduleCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ReportScheduleDto']
+        }
+      }
+    }
+  }
+  report: {
+    parameters: {
+      query: {
+        from: string
+        to: string
+        locationId?: string[]
+        dimension?: string
+      }
+      header?: never
+      path: {
+        report: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ReportDto']
+        }
+      }
+    }
+  }
+  export: {
+    parameters: {
+      query: {
+        from: string
+        to: string
+        locationId?: string[]
+        dimension?: string
+      }
+      header?: never
+      path: {
+        report: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/csv': string
+        }
+      }
+    }
+  }
+  drilldown: {
+    parameters: {
+      query: {
+        metric: string
+        from: string
+        to: string
+        locationId?: string[]
+        dimension?: string
+        key?: string
+        currency?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ReportDrilldownDto']
+        }
+      }
+    }
+  }
+  peakHours: {
+    parameters: {
+      query: {
+        from: string
+        to: string
+        locationId?: string[]
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PeakHoursDto']
+        }
+      }
+    }
+  }
+  classes_1: {
+    parameters: {
+      query: {
+        from: string
+        to: string
+        locationId?: string[]
+        below?: number
+        fills?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ClassFillReportDto']
+        }
+      }
+    }
+  }
+  deleteSchedule: {
     parameters: {
       query?: never
       header?: never

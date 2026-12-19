@@ -77,3 +77,185 @@ export interface DashboardFigureRef {
   key: DashboardFigureKey
   currency?: string
 }
+
+// --- Reports (spec 010 slice S10, `GET /api/v1/report/admin/{report}`) ---
+
+export const REPORT_KINDS = ['revenue', 'retention', 'attendance'] as const
+export type ReportKind = (typeof REPORT_KINDS)[number]
+
+export const REVENUE_DIMENSIONS = [
+  'location',
+  'plan',
+  'item',
+  'method',
+] as const
+export type RevenueDimension = (typeof REVENUE_DIMENSIONS)[number]
+
+/** The catalogue metrics reports show (ADR-0034). */
+export type ReportMetricKey =
+  | 'revenue'
+  | 'joins'
+  | 'cancellations'
+  | 'activeAtStart'
+  | 'churnRate'
+  | 'averageMembershipDays'
+  | 'retentionByJoinMonth'
+  | 'checkIns'
+
+/** One figure of a report. Its list is the drill-down with the same metric, dimension, key and currency. */
+export interface ReportRowDto {
+  metric: ReportMetricKey
+  version: number
+  /** Absent for a total. */
+  dimension?: string
+  /** Absent for a total. */
+  key?: string
+  /** A location's or plan's name. */
+  label?: string
+  /** A count, an amount in the minor unit, basis points (churn) or days. */
+  value: number
+  /** How many records are behind it. */
+  count: number
+  /** The churn rate's memberships at the start. */
+  base?: number
+  /** Revenue only. */
+  currency?: string
+}
+
+export interface ReportDto {
+  report: ReportKind
+  from: string
+  to: string
+  locationIds: string[]
+  /** Revenue only. */
+  dimension?: RevenueDimension
+  rows: ReportRowDto[]
+}
+
+/** What a report is asked for. */
+export interface ReportQuery {
+  report: ReportKind
+  from: string
+  to: string
+  /** None means every location the staff member works at. */
+  locationIds: string[]
+  dimension?: RevenueDimension
+}
+
+/** One record behind a report figure. Which fields are present depends on the metric. */
+export interface ReportRecordDto {
+  id: string
+  label?: string
+  locationId?: string
+  memberId?: string
+  at?: string
+  on?: string
+  amount?: number
+  currency?: string
+  state?: string
+  days?: number
+}
+
+/** `GET /api/v1/report/admin/drilldown`: the records behind one row (FR-081). */
+export interface ReportDrilldownDto {
+  metric: ReportMetricKey
+  version: number
+  count: number
+  /** Revenue only, when the records hold one currency. */
+  total?: number
+  currency?: string
+  rows: ReportRecordDto[]
+}
+
+export const REPORT_CADENCES = ['weekly', 'monthly'] as const
+export type ReportCadence = (typeof REPORT_CADENCES)[number]
+
+export interface ReportScheduleDto {
+  id: string
+  name: string
+  report: ReportKind
+  dimension?: RevenueDimension
+  locationIds: string[]
+  recipientStaffIds: string[]
+  cadence: ReportCadence
+  /** Weekly: 1 Monday to 7 Sunday. Monthly: 1 to 28. */
+  day: number
+  lastSentPeriod?: string
+  createdBy: string
+  createdAt: string
+}
+
+export interface ReportScheduleCommand {
+  name: string
+  report: ReportKind
+  dimension?: RevenueDimension
+  locationIds: string[]
+  recipientStaffIds: string[]
+  cadence: ReportCadence
+  day: number
+}
+
+// --- Attendance analytics (spec 010 slice S10, `GET /api/v1/attendance-analytics/admin/*`) ---
+
+export interface PeakHourCellDto {
+  /** 1 Monday to 7 Sunday. */
+  weekday: number
+  /** 0 to 23, local time of the check-in. */
+  hour: number
+  value: number
+}
+
+export interface MonthTotalDto {
+  /** yyyy-MM */
+  month: string
+  value: number
+}
+
+export interface LocationPeakHoursDto {
+  locationId: string
+  name?: string
+  cells: PeakHourCellDto[]
+  months: MonthTotalDto[]
+  busiest?: PeakHourCellDto
+}
+
+export interface PeakHoursDto {
+  from: string
+  to: string
+  locations: LocationPeakHoursDto[]
+}
+
+export interface WeekFillDto {
+  weekStart: string
+  fill: number
+}
+
+export type ClassFillStatus = 'fills' | 'under' | 'between'
+
+export interface ClassFillDto {
+  classId: string
+  name?: string
+  locationId: string
+  sessions: number
+  checkIns: number
+  /** Absent for a class with neither a capacity nor a usual size. */
+  basis?: 'capacity' | 'usualSize'
+  averageFill?: number
+  status?: ClassFillStatus
+  trend: WeekFillDto[]
+}
+
+export interface ClassFillReportDto {
+  from: string
+  to: string
+  below: number
+  fills: number
+  classes: ClassFillDto[]
+}
+
+/** What attendance analytics is asked for. */
+export interface AnalyticsQuery {
+  from: string
+  to: string
+  locationIds: string[]
+}

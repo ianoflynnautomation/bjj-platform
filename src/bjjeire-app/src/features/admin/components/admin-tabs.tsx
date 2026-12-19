@@ -33,6 +33,8 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
   const billing = useFeatureFlag('Billing')
   const booking = useFeatureFlag('Booking')
   const pointOfSale = useFeatureFlag('PointOfSale')
+  const reporting = useFeatureFlag('Reporting')
+  const attendanceAnalytics = useFeatureFlag('AttendanceAnalytics')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -123,6 +125,22 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_TILL,
       end: false,
       shown: pointOfSale && mayUse(staff, 'till'),
+    },
+    {
+      // Reports (spec 010 slice S10): owners and managers, while Reporting is on.
+      to: paths.adminReports.getHref(),
+      label: tabs.reports,
+      testId: AdminTestIds.TAB_REPORTS,
+      end: false,
+      shown: reporting && mayUse(staff, 'reports'),
+    },
+    {
+      // Attendance patterns (spec 010 slice S10): owners and managers, while Attendance analytics is on.
+      to: paths.adminAttendanceAnalytics.getHref(),
+      label: tabs.attendanceAnalytics,
+      testId: AdminTestIds.TAB_ATTENDANCE_ANALYTICS,
+      end: false,
+      shown: attendanceAnalytics && mayUse(staff, 'reports'),
     },
     {
       to: paths.adminCompetitions.getHref(),

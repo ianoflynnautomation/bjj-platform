@@ -15,13 +15,14 @@ import org.springframework.stereotype.Component;
 
 /**
  * Rebuilds the last three days of daily rollups from the records, so a missed or failed listener heals itself by the
- * next morning (ADR-0034). One copy runs at a time (spec 008).
+ * next morning, then compacts full months older than 90 days into monthly rollups (ADR-0034, slice S10). One copy runs
+ * at a time (spec 008).
  */
 @Component
 @Profile("!seeder")
 public class MetricRollupSweep {
     static final int DAYS = 3;
-    private static final List<Metric> DAILY = List.of(Metric.CHECK_INS);
+    private static final List<Metric> DAILY = List.of(Metric.CHECK_INS, Metric.CHECK_INS_BY_HOUR);
 
     private final Metrics metrics;
     private final FeatureFlagService featureFlags;
@@ -37,9 +38,14 @@ public class MetricRollupSweep {
         this.clock = clock;
     }
 
-    /** Nightly. Recounts today and the two days before it, at every open location where the metric's feature is on. */
+    /**
+     * Nightly. Recounts today and the two days before it, at every open location where the metric's feature is on;
+     * then, at every open location, builds hour rollups for check-ins older than any (history from before slice S10)
+     * and compacts old months.
+     */
     @Scheduled(cron = "${bjj-platform.metrics.rollup-sweep-cron:0 30 3 * * *}", zone = "UTC")
-    @SchedulerLock(name = "metricRollupSweep", lockAtMostFor = "PT30M")
+    // The first night after slice S10 also builds the hour history, so the lock allows for a long run.
+    @SchedulerLock(name = "metricRollupSweep", lockAtMostFor = "PT2H")
     public void sweep() {
         Map<String, Map<String, Boolean>> locations = featureFlags.locations();
         Map<String, ZoneId> zones = locationGuard.zones();
@@ -54,6 +60,11 @@ public class MetricRollupSweep {
                     metrics.refresh(metric, location.getKey(), today.minusDays(back));
                 }
             }
+        }
+        for (String locationId : locations.keySet()) {
+            ZoneId zone = zones.getOrDefault(locationId, ZoneId.of("Europe/Dublin"));
+            metrics.backfillHours(locationId);
+            metrics.compact(locationId, LocalDate.now(clock.withZone(zone)));
         }
     }
 

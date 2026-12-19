@@ -13,7 +13,8 @@ public final class OrganisationMail {
         if (sender.isBlank() && name.isBlank()) {
             return message;
         }
-        return new MailMessage(message.to(), message.subject(), message.body() + "\n" + sender + "\n" + name);
+        return new MailMessage(
+                message.to(), message.subject(), message.body() + "\n" + sender + "\n" + name, message.attachments());
     }
 
     /** {@code Display Name <address>}, with quotes and line breaks stripped from the display name. */

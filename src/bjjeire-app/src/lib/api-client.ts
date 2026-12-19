@@ -15,7 +15,8 @@ import { logger } from '@/lib/logger'
  * reads `/member/admin…`, `/membership-plan/admin…`, `/membership/admin…`
  * and `/timetable/admin…` (spec 010 slice S2), plus `/attendance/admin…`
  * and `/access/admin…` (spec 010 slice S3), `/belt/admin…` (slice S4),
- * `/dashboard/admin…` (slice S5), `/billing/admin…` (slice S6), `/booking/admin…` (slice S7), and `/pos/admin…` (slice S9).
+ * `/dashboard/admin…` (slice S5), `/billing/admin…` (slice S6), `/booking/admin…` (slice S7), `/pos/admin…` (slice S9),
+ * and `/report/admin…` and `/attendance-analytics/admin…` (slice S10).
  */
 function isAdminRead(url: string | undefined): boolean {
   const route = routeOf(url)
@@ -39,6 +40,8 @@ function isAdminRead(url: string | undefined): boolean {
     billingAdmin,
     bookingAdmin,
     posAdmin,
+    reportAdmin,
+    attendanceAnalyticsAdmin,
   } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
@@ -61,6 +64,8 @@ function isAdminRead(url: string | undefined): boolean {
       billingAdmin,
       bookingAdmin,
       posAdmin,
+      reportAdmin,
+      attendanceAnalyticsAdmin,
     ].some(admin => route === admin || route.startsWith(`${admin}/`)) ||
     (route.startsWith(`${competitions}/`) &&
       /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))

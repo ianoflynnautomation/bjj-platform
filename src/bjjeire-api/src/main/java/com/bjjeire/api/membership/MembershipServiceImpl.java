@@ -186,6 +186,9 @@ public class MembershipServiceImpl implements MembershipService {
         LocalDate today = today(membership.getSoldAtLocationId());
         LocalDate ends =
                 Membership.CANCELLING.equals(target) ? today.plusDays(notice) : trial ? today : membership.getEndsOn();
+        if (!trial && membership.getCancelledOn() == null) {
+            membership.setCancelledOn(today);
+        }
         return move(membership, version, target, plan.getKind(), ends);
     }
 

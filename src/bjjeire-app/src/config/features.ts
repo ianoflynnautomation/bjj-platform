@@ -264,6 +264,16 @@ export const AdminBookingsPage = lazyWithPreload(
   () => import('@/pages/AdminBookingsPage')
 )
 
+/** Reports. Mounted with the other features off; blank while Reporting is off (spec 010 slice S10). */
+export const AdminReportsPage = lazyWithPreload(
+  () => import('@/pages/AdminReportsPage')
+)
+
+/** Attendance patterns. Mounted with the other features off; blank while Attendance analytics is off (slice S10). */
+export const AdminAttendanceAnalyticsPage = lazyWithPreload(
+  () => import('@/pages/AdminAttendanceAnalyticsPage')
+)
+
 /** The front desk's till. Mounted with the other features off; blank while Point of sale is off (spec 010 slice S9). */
 export const AdminTillPage = lazyWithPreload(
   () => import('@/pages/AdminTillPage')

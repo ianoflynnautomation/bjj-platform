@@ -15,4 +15,5 @@ public record TimetableClassDto(
         Integer capacity,
         String booking,
         boolean active,
-        Long version) {}
+        Long version,
+        Integer usualSize) {}

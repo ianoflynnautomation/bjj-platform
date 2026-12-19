@@ -47,6 +47,7 @@ import com.bjjeire.api.product.Product;
 import com.bjjeire.api.product.ProductPhotoStore;
 import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
+import com.bjjeire.api.report.ReportSchedule;
 import com.bjjeire.api.staff.StaffCeremony;
 import com.bjjeire.api.staff.StaffCredential;
 import com.bjjeire.api.staff.StaffDirectory;
@@ -255,7 +256,8 @@ public abstract class MongoIntegrationTest {
                 Sale.class,
                 TillDay.class,
                 PosItem.class,
-                PosReader.class)) {
+                PosReader.class,
+                ReportSchedule.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {

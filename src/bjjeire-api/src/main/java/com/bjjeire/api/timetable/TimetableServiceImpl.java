@@ -266,6 +266,7 @@ public class TimetableServiceImpl implements TimetableService {
         timetableClass.setStartsAt(command.startsAt());
         timetableClass.setDurationMinutes(command.durationMinutes());
         timetableClass.setCapacity(command.capacity());
+        timetableClass.setUsualSize(command.usualSize());
         timetableClass.setBooking(command.booking());
         timetableClass.setActive(command.active());
         return timetableClass;
@@ -284,7 +285,8 @@ public class TimetableServiceImpl implements TimetableService {
                 timetableClass.getCapacity(),
                 timetableClass.getBooking(),
                 timetableClass.isActive(),
-                timetableClass.getVersion());
+                timetableClass.getVersion(),
+                timetableClass.getUsualSize());
     }
 
     private static ClassSessionDto toDto(ClassSession session) {

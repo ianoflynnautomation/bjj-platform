@@ -21,6 +21,7 @@ A weekly class at one location (spec 010 slice S2). The session sweep reads this
 | `startsAt` | `startsAt` | string | Local time `HH:mm` in the location's zone |
 | `durationMinutes` | `durationMinutes` | int | Greater than 0 |
 | `capacity` | `capacity` | int \| absent | Absent when the class is not capped |
+| `usualSize` | `usualSize` | int \| absent | 1 to 500. How many usually come, for a class with no capacity: attendance analytics measures fill against it (slice S10). Ignored while `capacity` is set |
 | `booking` | `booking` | enum | `off`, `optional`, `required` |
 | `active` | `active` | boolean | An inactive class is not given new sessions |
 | `version` | `version` | long | Starts at 0 |

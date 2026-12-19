@@ -157,6 +157,7 @@ public class SecurityConfig {
                     bookingRules(authorize, accountHolder);
                     posRules(authorize);
                     dashboardRules(authorize);
+                    reportRules(authorize);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
                 })
@@ -330,6 +331,19 @@ public class SecurityConfig {
                 .access(may(StaffPermission.DASHBOARD_VIEW))
                 .requestMatchers(HttpMethod.HEAD, admin, admin + "/**")
                 .access(may(StaffPermission.DASHBOARD_VIEW));
+    }
+
+    /**
+     * Reports and attendance analytics (spec 010 slice S10): an owner or a manager. The service refuses revenue to
+     * roles without {@code MONEY_FIGURES}, and other locations through the location guard.
+     */
+    private static void reportRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize) {
+        String report = ApiRoutes.REPORT + "/admin";
+        String analytics = ApiRoutes.ATTENDANCE_ANALYTICS + "/admin";
+        authorize
+                .requestMatchers(report, report + "/**", analytics, analytics + "/**")
+                .access(may(StaffPermission.REPORT_VIEW));
     }
 
     /** An owner or a manager. A coach and the front desk are refused. */

@@ -42,6 +42,12 @@ public class TimetableClass {
     private String startsAt;
     private int durationMinutes;
     private Integer capacity;
+
+    /**
+     * How many usually come, for a class with no capacity; attendance analytics measures fill against it (slice S10).
+     */
+    private Integer usualSize;
+
     private String booking;
 
     @Builder.Default

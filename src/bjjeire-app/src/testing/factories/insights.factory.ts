@@ -1,4 +1,14 @@
 import type {
+  ClassFillDto,
+  ClassFillReportDto,
+  LocationPeakHoursDto,
+  PeakHoursDto,
+  ReportDrilldownDto,
+  ReportDto,
+  ReportMetricKey,
+  ReportRecordDto,
+  ReportRowDto,
+  ReportScheduleDto,
   DashboardDrilldownDto,
   DashboardFigureDto,
   DashboardFigureKey,
@@ -81,4 +91,138 @@ export function createDashboardDrilldown(
   overrides: Partial<DashboardDrilldownDto> = {}
 ): DashboardDrilldownDto {
   return { key, version: 1, count: rows.length, rows, ...overrides }
+}
+
+// --- Reports and attendance analytics (slice S10) ---
+
+export function createReportRow(
+  metric: ReportMetricKey,
+  value: number,
+  overrides: Partial<ReportRowDto> = {}
+): ReportRowDto {
+  return { metric, version: 1, value, count: value, ...overrides }
+}
+
+export function createReport(overrides: Partial<ReportDto> = {}): ReportDto {
+  return {
+    report: 'revenue',
+    from: '2026-05-01',
+    to: '2026-05-31',
+    locationIds: [DUBLIN],
+    dimension: 'plan',
+    rows: [
+      createReportRow('revenue', 12000, { count: 3, currency: 'EUR' }),
+      createReportRow('revenue', 9000, {
+        count: 2,
+        currency: 'EUR',
+        dimension: 'plan',
+        key: 'd50000000000000000000301',
+        label: 'Adults monthly',
+      }),
+      createReportRow('revenue', 3000, {
+        count: 1,
+        currency: 'EUR',
+        dimension: 'plan',
+        key: 'none',
+      }),
+    ],
+    ...overrides,
+  }
+}
+
+export function createReportRecord(
+  overrides: Partial<ReportRecordDto> = {}
+): ReportRecordDto {
+  return {
+    id: 'd50000000000000000000401',
+    label: 'Aoife Byrne',
+    locationId: DUBLIN,
+    at: '2026-05-12T10:00:00Z',
+    amount: 4500,
+    currency: 'EUR',
+    ...overrides,
+  }
+}
+
+export function createReportDrilldown(
+  metric: ReportMetricKey,
+  rows: ReportRecordDto[],
+  overrides: Partial<ReportDrilldownDto> = {}
+): ReportDrilldownDto {
+  return { metric, version: 1, count: rows.length, rows, ...overrides }
+}
+
+export function createReportSchedule(
+  overrides: Partial<ReportScheduleDto> = {}
+): ReportScheduleDto {
+  return {
+    id: 'd50000000000000000000501',
+    name: 'Weekly revenue',
+    report: 'revenue',
+    dimension: 'plan',
+    locationIds: [],
+    recipientStaffIds: ['d50000000000000000000601'],
+    cadence: 'weekly',
+    day: 1,
+    createdBy: 'd50000000000000000000601',
+    createdAt: '2026-05-01T09:00:00Z',
+    ...overrides,
+  }
+}
+
+export function createPeakHours(
+  overrides: Partial<LocationPeakHoursDto> = {}
+): PeakHoursDto {
+  return {
+    from: '2026-05-01',
+    to: '2026-05-31',
+    locations: [
+      {
+        locationId: DUBLIN,
+        name: 'Dublin',
+        cells: [
+          { weekday: 2, hour: 18, value: 12 },
+          { weekday: 4, hour: 18, value: 9 },
+          { weekday: 6, hour: 10, value: 4 },
+        ],
+        months: [{ month: '2026-05', value: 25 }],
+        busiest: { weekday: 2, hour: 18, value: 12 },
+        ...overrides,
+      },
+    ],
+  }
+}
+
+export function createClassFill(
+  overrides: Partial<ClassFillDto> = {}
+): ClassFillDto {
+  return {
+    classId: 'd50000000000000000000701',
+    name: 'Fundamentals',
+    locationId: DUBLIN,
+    sessions: 4,
+    checkIns: 68,
+    basis: 'capacity',
+    averageFill: 85,
+    status: 'fills',
+    trend: [
+      { weekStart: '2026-05-04', fill: 80 },
+      { weekStart: '2026-05-11', fill: 90 },
+    ],
+    ...overrides,
+  }
+}
+
+export function createClassFillReport(
+  classes: ClassFillDto[],
+  overrides: Partial<ClassFillReportDto> = {}
+): ClassFillReportDto {
+  return {
+    from: '2026-05-01',
+    to: '2026-05-31',
+    below: 25,
+    fills: 80,
+    classes,
+    ...overrides,
+  }
 }

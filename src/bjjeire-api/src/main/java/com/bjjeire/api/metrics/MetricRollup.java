@@ -24,15 +24,23 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Document(MetricRollup.ENTITY_NAME)
 public class MetricRollup {
     public static final String ENTITY_NAME = "metricRollups";
+    public static final String HOUR = "hour";
+    public static final String WEEKDAY = "weekday";
+    /** The {@code grain} of a compacted rollup; a daily one has none. */
+    public static final String MONTH = "month";
 
     @Id
     private String id;
 
     private String locationId;
+
+    /** Null for a daily rollup; {@link #MONTH} once compacted, when {@code day} is the month's first day. */
+    private String grain;
+
     private LocalDate day;
     private String metric;
 
-    /** Empty for a location's total. Later slices add plan, item, method, class, coach and hour. */
+    /** Empty for a location's total. {@code checkInsByHour} has {@code hour} and {@code weekday}. */
     @Builder.Default
     private Map<String, String> dimensions = new LinkedHashMap<>();
 

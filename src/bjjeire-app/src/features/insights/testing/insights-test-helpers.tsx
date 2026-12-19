@@ -6,9 +6,21 @@ import {
   renderAdminRoute,
 } from '@/features/admin/testing/admin-test-helpers'
 import type { FeatureFlagsMap } from '@/features/feature-flags'
+import { STAFF_LOGINS_API } from '@/features/staff/testing/staff-test-helpers'
+import { createPaginatedProducts } from '@/testing/factories/product.factory'
 import { server } from '@/testing/msw/server'
 import { testApiUrl } from '@/testing/seed-helpers'
-import type { DashboardDrilldownDto, GymDashboardDto } from '@/types/insights'
+import {
+  REPORT_KINDS,
+  type ClassFillReportDto,
+  type DashboardDrilldownDto,
+  type GymDashboardDto,
+  type PeakHoursDto,
+  type ReportDrilldownDto,
+  type ReportDto,
+  type ReportKind,
+  type ReportScheduleDto,
+} from '@/types/insights'
 
 const DASHBOARD = testApiUrl(API_ROUTES.dashboardAdmin)
 
@@ -62,4 +74,147 @@ export function renderDashboardPage(
   flags: FeatureFlagsMap = DASHBOARD_ON
 ): ReturnType<typeof renderAdminRoute> {
   return renderAdminRoute(paths.adminDashboard.path, flags)
+}
+
+// --- Reports and attendance analytics (slice S10) ---
+
+const REPORTS = testApiUrl(API_ROUTES.reportAdmin)
+const ANALYTICS = testApiUrl(API_ROUTES.attendanceAnalyticsAdmin)
+
+/** Reporting with members, attendance and billing (spec 010 FR-005). */
+export const REPORTS_ON: FeatureFlagsMap = {
+  ...ALL_OFF,
+  Gym: true,
+  Attendance: true,
+  Billing: true,
+  Reporting: true,
+}
+
+export const ANALYTICS_ON: FeatureFlagsMap = {
+  ...ALL_OFF,
+  Gym: true,
+  Attendance: true,
+  AttendanceAnalytics: true,
+}
+
+function problem(status: number): Response {
+  return HttpResponse.json({ type: 'urn:bjjeire:problem', status }, { status })
+}
+
+/**
+ * Answers each report by kind, or 404 for a kind not given (its features off); records each query string. Also answers
+ * the schedule list and the staff list with none, unless a test seeds them after.
+ */
+export function seedReports(
+  byKind: Partial<Record<ReportKind, ReportDto>>
+): URLSearchParams[] {
+  const asked: URLSearchParams[] = []
+  server.use(
+    ...REPORT_KINDS.map(kind =>
+      http.get(`${REPORTS}/${kind}`, ({ request }) => {
+        asked.push(new URL(request.url).searchParams)
+        const report = byKind[kind]
+        return report ? HttpResponse.json(report) : problem(404)
+      })
+    ),
+    http.get(`${REPORTS}/schedule`, () => HttpResponse.json([])),
+    http.get(STAFF_LOGINS_API, () =>
+      HttpResponse.json(createPaginatedProducts([], 1, 1))
+    )
+  )
+  return asked
+}
+
+/** Answers every drill-down with `drilldown`; records each query string. */
+export function seedReportDrilldown(
+  drilldown: ReportDrilldownDto
+): URLSearchParams[] {
+  const asked: URLSearchParams[] = []
+  server.use(
+    http.get(`${REPORTS}/drilldown`, ({ request }) => {
+      asked.push(new URL(request.url).searchParams)
+      return HttpResponse.json(drilldown)
+    })
+  )
+  return asked
+}
+
+/** Answers the export with `csv`; records each query string. */
+export function seedReportExport(csv: string): URLSearchParams[] {
+  const asked: URLSearchParams[] = []
+  server.use(
+    http.get(`${REPORTS}/:report/export`, ({ request }) => {
+      asked.push(new URL(request.url).searchParams)
+      return new HttpResponse(csv, {
+        headers: { 'Content-Type': 'text/csv; charset=UTF-8' },
+      })
+    })
+  )
+  return asked
+}
+
+/** Answers the schedule list, a save (201 with the body echoed) and a delete; records each saved body. */
+export function seedReportSchedules(schedules: ReportScheduleDto[]): {
+  saved: unknown[]
+  deleted: string[]
+} {
+  const saved: unknown[] = []
+  const deleted: string[] = []
+  server.use(
+    http.get(`${REPORTS}/schedule`, () => HttpResponse.json(schedules)),
+    http.post(`${REPORTS}/schedule`, async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>
+      saved.push(body)
+      return HttpResponse.json(
+        {
+          id: 'd50000000000000000000599',
+          createdBy: 'me',
+          createdAt: '2026-05-31T00:00:00Z',
+          ...body,
+        },
+        { status: 201 }
+      )
+    }),
+    http.delete(`${REPORTS}/schedule/:id`, ({ params }) => {
+      deleted.push(String(params.id))
+      return new HttpResponse(null, { status: 204 })
+    })
+  )
+  return { saved, deleted }
+}
+
+export function seedPeakHours(peak: PeakHoursDto | number): void {
+  server.use(
+    http.get(`${ANALYTICS}/peak-hours`, () =>
+      typeof peak === 'number' ? problem(peak) : HttpResponse.json(peak)
+    )
+  )
+}
+
+/** Answers the class fill; records each query string. */
+export function seedClassFill(
+  report: ClassFillReportDto | number
+): URLSearchParams[] {
+  const asked: URLSearchParams[] = []
+  server.use(
+    http.get(`${ANALYTICS}/classes`, ({ request }) => {
+      asked.push(new URL(request.url).searchParams)
+      return typeof report === 'number'
+        ? problem(report)
+        : HttpResponse.json(report)
+    })
+  )
+  return asked
+}
+
+export function renderReportsPage(
+  flags: FeatureFlagsMap = REPORTS_ON
+): ReturnType<typeof renderAdminRoute> {
+  return renderAdminRoute(paths.adminReports.path, flags)
+}
+
+export function renderAnalyticsPage(
+  flags: FeatureFlagsMap = ANALYTICS_ON
+): ReturnType<typeof renderAdminRoute> {
+  return renderAdminRoute(paths.adminAttendanceAnalytics.path, flags)
 }
