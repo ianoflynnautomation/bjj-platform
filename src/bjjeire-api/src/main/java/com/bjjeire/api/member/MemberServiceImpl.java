@@ -21,9 +21,11 @@ import org.bson.types.ObjectId;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -232,6 +234,37 @@ public class MemberServiceImpl implements MemberService {
         if (existing != null && !existing.getId().equals(currentId)) {
             throw exists();
         }
+    }
+
+    @Override
+    public InsightsOptOutDto insightsOptOut(String athleteId) {
+        return new InsightsOptOutDto(ownMember(athleteId).isInsightsOptOut());
+    }
+
+    @Override
+    public InsightsOptOutDto setInsightsOptOut(String athleteId, boolean optOut) {
+        Member member = mongoTemplate.findAndModify(
+                ownMemberQuery(athleteId),
+                new Update().set("insightsOptOut", optOut).inc("version", 1),
+                FindAndModifyOptions.options().returnNew(true),
+                Member.class);
+        if (member == null) {
+            throw ApiProblems.notFound();
+        }
+        return new InsightsOptOutDto(member.isInsightsOptOut());
+    }
+
+    private Member ownMember(String athleteId) {
+        Member member = mongoTemplate.findOne(ownMemberQuery(athleteId), Member.class);
+        if (member == null) {
+            throw ApiProblems.notFound();
+        }
+        return member;
+    }
+
+    private static Query ownMemberQuery(String athleteId) {
+        return Query.query(
+                Criteria.where("athleteId").is(athleteId).and("state").ne(Member.DELETED));
     }
 
     private Member live(String id) {

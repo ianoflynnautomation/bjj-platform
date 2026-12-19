@@ -168,6 +168,11 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/MemberProgressPage')),
   },
   {
+    flag: 'MemberInsights',
+    path: paths.memberSettings.path,
+    Component: lazyWithPreload(() => import('@/pages/MemberSettingsPage')),
+  },
+  {
     flag: 'Billing',
     path: paths.join.path,
     Component: lazyWithPreload(() => import('@/pages/JoinPage')),
@@ -277,6 +282,11 @@ export const AdminAttendanceAnalyticsPage = lazyWithPreload(
 /** The revenue forecast. Mounted with the other features off; blank while Revenue forecasting is off (slice S11). */
 export const AdminForecastPage = lazyWithPreload(
   () => import('@/pages/AdminForecastPage')
+)
+
+/** Member insights. Mounted with the other features off; blank while Member insights is off (slice S12). */
+export const AdminMemberInsightsPage = lazyWithPreload(
+  () => import('@/pages/AdminMemberInsightsPage')
 )
 
 /** The front desk's till. Mounted with the other features off; blank while Point of sale is off (spec 010 slice S9). */

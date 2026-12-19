@@ -3,6 +3,8 @@ package com.bjjeire.api.metrics;
 import com.bjjeire.api.attendance.Attendance;
 import com.bjjeire.api.billing.Payment;
 import com.bjjeire.api.member.Member;
+import com.bjjeire.api.memberhealth.HealthRules;
+import com.bjjeire.api.memberhealth.MemberHealth;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.timetable.ClassSession;
 import java.time.DayOfWeek;
@@ -33,6 +35,7 @@ public final class MetricDefinitions {
             case SESSIONS, AVERAGE_FILL -> ClassSession.class;
             case CHECK_INS, CHECK_INS_BY_HOUR -> Attendance.class;
             case REVENUE, FAILED_PAYMENTS -> Payment.class;
+            case MEMBERS_DRIFTING -> MemberHealth.class;
         };
     }
 
@@ -97,6 +100,8 @@ public final class MetricDefinitions {
                 Criteria.where("locationId").in(locations).and("sessionDate").is(day);
             case REVENUE -> payments(locations, Payment.SUCCEEDED, midnight(monthStart, zone), dayEnd);
             case FAILED_PAYMENTS -> payments(locations, Payment.FAILED, midnight(monthStart, zone), dayEnd);
+            case MEMBERS_DRIFTING ->
+                Criteria.where("locationId").in(locations).and("label").is(HealthRules.DRIFTING);
             default -> throw new IllegalArgumentException(metric.key() + " is read over a period, not for today");
         };
     }
@@ -207,7 +212,7 @@ public final class MetricDefinitions {
                         .and("startsAt")
                         .gte(start)
                         .lt(end);
-            case ACTIVE_MEMBERS, NEW_TRIALS ->
+            case ACTIVE_MEMBERS, NEW_TRIALS, MEMBERS_DRIFTING ->
                 throw new IllegalArgumentException(metric.key() + " is read for today, not over a period");
         };
     }

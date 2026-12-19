@@ -2,6 +2,7 @@ package com.bjjeire.api.metrics;
 
 import com.bjjeire.api.web.FeatureFlag;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -40,10 +41,15 @@ public enum Metric {
     /** Check-ins by local hour and weekday; read from rollups only. */
     CHECK_INS_BY_HOUR("checkInsByHour", 1, FeatureFlag.ATTENDANCE, false),
     /** A class's check-ins against its places, per session. */
-    AVERAGE_FILL("averageFill", 1, FeatureFlag.ATTENDANCE, false);
+    AVERAGE_FILL("averageFill", 1, FeatureFlag.ATTENDANCE, false),
+    /**
+     * Adult members labelled drifting by the last nightly run, at their home location (slice S12). Only roles with
+     * {@code INSIGHTS_VIEW} see it.
+     */
+    MEMBERS_DRIFTING("membersDrifting", 1, FeatureFlag.MEMBER_INSIGHTS, false);
 
-    private static final Set<Metric> TODAY =
-            EnumSet.of(ACTIVE_MEMBERS, NEW_MEMBERS, NEW_TRIALS, SESSIONS, CHECK_INS, REVENUE, FAILED_PAYMENTS);
+    private static final Set<Metric> TODAY = EnumSet.of(
+            ACTIVE_MEMBERS, NEW_MEMBERS, NEW_TRIALS, SESSIONS, CHECK_INS, REVENUE, FAILED_PAYMENTS, MEMBERS_DRIFTING);
 
     private final String key;
     private final int version;
@@ -75,6 +81,20 @@ public enum Metric {
     /** @return the feature whose records this counts; a location where it is off is left out */
     public FeatureFlag flag() {
         return flag;
+    }
+
+    /**
+     * Whether a location counts towards this metric: its feature is on there, and for members drifting Attendance too,
+     * since Member insights is switched for the whole organisation but its labels read check-ins.
+     *
+     * @param at the location's resolved flags
+     * @return whether to count the location
+     */
+    public boolean onAt(Map<String, Boolean> at) {
+        if (at == null || !Boolean.TRUE.equals(at.get(flag.wireName()))) {
+            return false;
+        }
+        return this != MEMBERS_DRIFTING || Boolean.TRUE.equals(at.get(FeatureFlag.ATTENDANCE.wireName()));
     }
 
     /** @return whether only roles with {@code MONEY_FIGURES} may see it */

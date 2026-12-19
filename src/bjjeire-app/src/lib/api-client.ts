@@ -16,7 +16,8 @@ import { logger } from '@/lib/logger'
  * and `/timetable/admin…` (spec 010 slice S2), plus `/attendance/admin…`
  * and `/access/admin…` (spec 010 slice S3), `/belt/admin…` (slice S4),
  * `/dashboard/admin…` (slice S5), `/billing/admin…` (slice S6), `/booking/admin…` (slice S7), `/pos/admin…` (slice S9),
- * `/report/admin…` and `/attendance-analytics/admin…` (slice S10), and `/forecast/admin…` (slice S11).
+ * `/report/admin…` and `/attendance-analytics/admin…` (slice S10), `/forecast/admin…` (slice S11), and
+ * `/member-insights/admin…` (slice S12).
  */
 function isAdminRead(url: string | undefined): boolean {
   const route = routeOf(url)
@@ -43,6 +44,7 @@ function isAdminRead(url: string | undefined): boolean {
     reportAdmin,
     attendanceAnalyticsAdmin,
     forecastAdmin,
+    memberInsightsAdmin,
   } = API_RESOURCE_ROUTES
   return (
     isAccountAdminRoute(route) ||
@@ -68,6 +70,7 @@ function isAdminRead(url: string | undefined): boolean {
       reportAdmin,
       attendanceAnalyticsAdmin,
       forecastAdmin,
+      memberInsightsAdmin,
     ].some(admin => route === admin || route.startsWith(`${admin}/`)) ||
     (route.startsWith(`${competitions}/`) &&
       /^\/[^/]+\/registration(?:\/|$)/u.test(route.slice(competitions.length)))
@@ -113,6 +116,7 @@ function isAccountRoute(url: string | undefined): boolean {
     meProgress,
     meBilling,
     meBooking,
+    meInsightsOptOut,
   } = API_RESOURCE_ROUTES
   if (isAccountAdminRoute(path)) {
     return false
@@ -126,6 +130,7 @@ function isAccountRoute(url: string | undefined): boolean {
       meProgress,
       meBilling,
       meBooking,
+      meInsightsOptOut,
     ].some(prefix => path === prefix || path.startsWith(`${prefix}/`)) ||
     (path.startsWith(`${competitions}/`) && path.endsWith('/eligible-division'))
   )

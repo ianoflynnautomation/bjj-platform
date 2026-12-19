@@ -431,7 +431,7 @@ spa_routes:
   - path: /admin/billing
     flag: Billing
   - path: /join
-    flag: Billing
+    flag: Billing # shows the member insights notice while MemberInsights is on (insights overlay, #9324)
   - path: /join/complete
     flag: Billing
   - path: /m/billing

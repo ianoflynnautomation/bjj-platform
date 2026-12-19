@@ -24,6 +24,7 @@ import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.forecast.Forecast;
 import com.bjjeire.api.member.Member;
 import com.bjjeire.api.member.Payer;
+import com.bjjeire.api.memberhealth.MemberHealth;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.metrics.MetricRollup;
 import com.bjjeire.api.order.MerchOrder;
@@ -115,6 +116,23 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensurePosIndexes();
         ensureMetricIndexes();
         ensureForecastIndexes();
+        ensureMemberHealthIndexes();
+    }
+
+    /** Slice S12: one health record a member, and the list and dashboard figure by location and label. */
+    private void ensureMemberHealthIndexes() {
+        ensure(
+                MemberHealth.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .named("ux_member_health_member")
+                        .unique());
+        ensure(
+                MemberHealth.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("label", Sort.Direction.ASC)
+                        .named("ix_member_health_location_label"));
     }
 
     /**

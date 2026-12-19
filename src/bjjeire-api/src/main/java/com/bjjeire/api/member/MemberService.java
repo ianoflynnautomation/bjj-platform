@@ -33,4 +33,19 @@ public interface MemberService {
      * @return payers linked to a non-deleted member at one of those locations
      */
     List<PayerDto> payers(Collection<String> locationIds);
+
+    /**
+     * @param athleteId the signed-in athlete
+     * @return whether their member record is left out of member insights. 404 when they are not a member
+     */
+    InsightsOptOutDto insightsOptOut(String athleteId);
+
+    /**
+     * Records the member's own choice. The next nightly run reads it (spec 010 FR-086a).
+     *
+     * @param athleteId the signed-in athlete
+     * @param optOut true to be left out of labels and drafted messages
+     * @return the choice as stored. 404 when they are not a member
+     */
+    InsightsOptOutDto setInsightsOptOut(String athleteId, boolean optOut);
 }

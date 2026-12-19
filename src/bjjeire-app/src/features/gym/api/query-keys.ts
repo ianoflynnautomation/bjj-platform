@@ -9,3 +9,4 @@ export const BELT_REQUIREMENTS_KEY = ['admin-belts', 'requirements'] as const
 export const BELT_READINESS_KEY = ['admin-belts', 'readiness'] as const
 export const BELT_MEMBER_KEY = ['admin-belts', 'member'] as const
 export const BELT_PROGRESS_KEY = ['me', 'progress'] as const
+export const INSIGHTS_OPT_OUT_KEY = ['member', 'insights-opt-out'] as const

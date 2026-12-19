@@ -159,6 +159,7 @@ public class SecurityConfig {
                     dashboardRules(authorize);
                     reportRules(authorize);
                     forecastRules(authorize);
+                    memberInsightsRules(authorize, accountHolder);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
                 })
@@ -355,6 +356,22 @@ public class SecurityConfig {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize) {
         String admin = ApiRoutes.FORECAST + "/admin";
         authorize.requestMatchers(admin, admin + "/**").access(may(StaffPermission.MONEY_FIGURES));
+    }
+
+    /**
+     * Member insights (spec 010 slice S12): the labels are {@code INSIGHTS_VIEW}'s (owner, manager, coach), never the
+     * front desk's or the member's. A member reads and sets only their own opt-out, with an account token. Other
+     * locations are refused in the service.
+     */
+    private static void memberInsightsRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
+            AuthorizationManager<RequestAuthorizationContext> accountHolder) {
+        String admin = ApiRoutes.MEMBER_INSIGHTS + "/admin";
+        authorize
+                .requestMatchers(admin, admin + "/**")
+                .access(may(StaffPermission.INSIGHTS_VIEW))
+                .requestMatchers(ApiRoutes.ME_INSIGHTS_OPT_OUT)
+                .access(accountHolder);
     }
 
     /** An owner or a manager. A coach and the front desk are refused. */

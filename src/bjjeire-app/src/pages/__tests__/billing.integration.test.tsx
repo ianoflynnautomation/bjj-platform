@@ -7,6 +7,7 @@ import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
 import { AdminTestIds } from '@/constants/adminDataTestIds'
 import { BillingTestIds } from '@/constants/billingDataTestIds'
+import { GymTestIds } from '@/constants/gymDataTestIds'
 import {
   ALL_OFF,
   LAZY_PAGE,
@@ -200,6 +201,42 @@ describe('Joining online (#9211)', () => {
         screen.queryByTestId(BillingTestIds.JOIN_FORM)
       ).not.toBeInTheDocument()
     )
+  })
+})
+
+describe('The member insights notice when joining (#9324)', () => {
+  it('#9324 given Member insights is on, when a visitor opens the join page, then they are told staff see a health label and how to opt out', async () => {
+    seedJoinable()
+    renderAdminRoute(paths.join.path, {
+      ...BILLING_ON,
+      Attendance: true,
+      MemberInsights: true,
+    })
+
+    const notice = await screen.findByTestId(
+      GymTestIds.INSIGHTS_NOTICE,
+      {},
+      LAZY_PAGE
+    )
+    expect(notice).toHaveTextContent(
+      'worked out each night from attendance, bookings and payments'
+    )
+    expect(notice).toHaveTextContent(uiContent.gym.insightsNotice.optOut)
+    expect(
+      within(notice).getByRole('link', {
+        name: uiContent.gym.insightsNotice.settingsLink,
+      })
+    ).toHaveAttribute('href', paths.memberSettings.getHref())
+  })
+
+  it('#9324 given Member insights is off, when a visitor opens the join page, then there is no notice', async () => {
+    seedJoinable()
+    renderAdminRoute(paths.join.path, BILLING_ON)
+
+    await screen.findByTestId(BillingTestIds.JOIN_PLAN, {}, LAZY_PAGE)
+    expect(
+      screen.queryByTestId(GymTestIds.INSIGHTS_NOTICE)
+    ).not.toBeInTheDocument()
   })
 })
 

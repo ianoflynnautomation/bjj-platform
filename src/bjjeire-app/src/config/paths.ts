@@ -194,6 +194,18 @@ export const paths = {
     label: 'Revenue forecast',
     getHref: () => '/admin/forecast',
   },
+  /** Who is thriving and who is drifting (spec 010 slice S12). Owners, managers and coaches. */
+  adminMemberInsights: {
+    path: '/admin/member-insights',
+    label: 'Member insights',
+    getHref: () => '/admin/member-insights',
+  },
+  /** The signed-in member's own settings: the member insights opt-out (#9324). */
+  memberSettings: {
+    path: '/m/settings',
+    label: 'My settings',
+    getHref: () => '/m/settings',
+  },
   memberProgress: {
     path: '/m/progress',
     label: 'My progress',
