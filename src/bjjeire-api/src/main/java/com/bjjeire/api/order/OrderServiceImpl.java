@@ -908,7 +908,11 @@ public class OrderServiceImpl implements OrderService {
                 line.getPhoto());
     }
 
+    /** @return the address, or null for a desk sale, which has none */
     static DeliveryAddressDto toDto(DeliveryAddress address) {
+        if (address == null) {
+            return null;
+        }
         return new DeliveryAddressDto(
                 address.getName(),
                 address.getLine1(),

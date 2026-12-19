@@ -40,6 +40,24 @@ class StripeProcessorTest {
     }
 
     @Test
+    @Tag("#9250")
+    void shouldAskForACardPresentPaymentOnTheConnectedAccountForADeskReader() {
+        var params = StripeProcessor.inPersonParams(new PaymentProcessor.InPersonRequest(
+                "pay9", "inv9", 4900, "EUR", "tmr_desk", ROUTE, "Front desk sale"));
+
+        assertThat(params.getAmount()).isEqualTo(4900L);
+        assertThat(params.getCurrency()).isEqualTo("eur");
+        assertThat(params.getAllowedPaymentMethodTypes())
+                .extracting(type -> type.getValue())
+                .containsExactly("card_present");
+        assertThat(params.getApplicationFeeAmount()).isEqualTo(158L);
+        assertThat(params.getMetadata())
+                .containsEntry(StripeMetadata.KIND, StripeMetadata.KIND_GYM_BILLING)
+                .containsEntry("paymentId", "pay9")
+                .containsEntry("invoiceId", "inv9");
+    }
+
+    @Test
     void shouldSendNoFeeWhenTheRateIsZero() {
         var params = StripeProcessor.offSessionParams(new ChargeRequest(
                 "pay1",

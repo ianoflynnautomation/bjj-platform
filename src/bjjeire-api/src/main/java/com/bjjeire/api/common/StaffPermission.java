@@ -51,6 +51,10 @@ public enum StaffPermission {
     BELT_PROMOTE(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH),
     /** Read class lists with their bookings and trials, and cancel a booking for a member. */
     BOOKING_MANAGE(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.FRONT_DESK),
+    /** Sell at the front desk: start a sale, take cash or a card on a reader, cancel it, and mail its receipt. */
+    POS_SELL(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.FRONT_DESK),
+    /** Read a till day's totals and close it with the cash counted. */
+    TILL_CLOSE(StaffRole.OWNER, StaffRole.MANAGER),
     /** Read the today screen and the lists behind its figures. Money figures also need {@link #MONEY_FIGURES}. */
     DASHBOARD_VIEW(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH, StaffRole.FRONT_DESK);
 

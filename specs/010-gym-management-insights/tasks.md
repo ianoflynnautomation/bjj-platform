@@ -375,28 +375,28 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T149 [US6] Add `#9250`–`#9253` to `specs/features/gym.md` and the overlay; note in `specs/features/shop.md` that POS sales appear as `pos` channel orders
-- [ ] T150 [P] [US6] Database contracts `sale.md`, `till-day.md`, `pos-item.md`
+- [x] T149 [US6] Add `#9250`–`#9253` to `specs/features/gym.md` and the overlay; note in `specs/features/shop.md` that POS sales appear as `pos` channel orders As built: User Story 8 in the living spec; the overlay Owns lines name the ITs; shop.md notes `POS` channel orders (uppercase, as the order enum).
+- [x] T150 [P] [US6] Database contracts `sale.md`, `till-day.md`, `pos-item.md` As built: also `posReaders` in `pos-item.md`, and `channel`, `saleId`, `ux_order_sale` in `merch-order.md`.
 
 ### Phase 2: Tests first
 
-- [ ] T151 [P] [US6] `#9250` JUnit IT: a sale of a drop-in and a product totals with tax; card through a simulated Terminal reader confirmed only after the re-read event; cash recorded directly
-- [ ] T152 [P] [US6] `#9251` JUnit IT: `StockSold` reduces the location's stock once; the sale appears with shop orders
-- [ ] T153 [P] [US6] `#9252` JUnit IT: a sale to a member shows in their billing history; receipt can be mailed
-- [ ] T154 [P] [US6] `#9253` JUnit IT owns closing the till against the day's sales (T2). T1 covers only the arithmetic helper
-- [ ] T155 [P] [US6] JUnit IT: a declined card keeps the sale open (retry, cash or cancel)
-- [ ] T156 [P] [US6] Vitest integration: `/admin/till` sale builder, reader status, close-day dialog
-- [ ] T157 [US6] `#9250`, `#9252` scenarios listed for `bjjeire-tests`
+- [x] T151 [P] [US6] `#9250` JUnit IT: a sale of a drop-in and a product totals with tax; card through a simulated Terminal reader confirmed only after the re-read event; cash recorded directly As built: `PosSaleIT`; the reader event goes through the Connect door, as live.
+- [x] T152 [P] [US6] `#9251` JUnit IT: `StockSold` reduces the location's stock once; the sale appears with shop orders As built: `PosStockIT`. The listener is in `order/` (`PosOrderRecorder`), so `ux_order_sale` makes it idempotent; the shop refund is 409 `desk-sale`.
+- [x] T153 [P] [US6] `#9252` JUnit IT: a sale to a member shows in their billing history; receipt can be mailed As built: `PosMemberSaleIT`; a sold plan opens its membership (fixed-term plans only at the desk).
+- [x] T154 [P] [US6] `#9253` JUnit IT owns closing the till against the day's sales (T2). T1 covers only the arithmetic helper As built: `TillDayIT` and `TillMathsTest`. The till day opens with the first sale; the float is entered at close.
+- [x] T155 [P] [US6] JUnit IT: a declined card keeps the sale open (retry, cash or cancel) As built: in `PosSaleIT`.
+- [x] T156 [P] [US6] Vitest integration: `/admin/till` sale builder, reader status, close-day dialog As built: `pos.integration.test.tsx`, plus the desk order row in `admin-shop-orders.integration.test.tsx`.
+- [x] T157 [US6] `#9250`, `#9252` scenarios listed for `bjjeire-tests` As built: added to `bjjeire-tests/specs/features/gym.md`.
 
 ### Phase 3: Implementation
 
-- [ ] T158 [US6] `pos/` package: sales, items, readers, till days; `POS_SELL`, `TILL_CLOSE` permissions; Terminal calls only through `billing`'s `PaymentProcessor` (`startInPersonPayment`)
-- [ ] T159 [US6] `product/`: listener for `StockSold`; `pos` order channel
-- [ ] T160 [US6] SPA `features/pos/`
+- [x] T158 [US6] `pos/` package: sales, items, readers, till days; `POS_SELL`, `TILL_CLOSE` permissions; Terminal calls only through `billing`'s `PaymentProcessor` (`startInPersonPayment`) As built: `PaymentProcessor` gained `readReader`, `startInPersonPayment`, `cancelInPersonPayment`; the ledger raises desk invoices as drafts (`sale|` runKey).
+- [x] T159 [US6] `product/`: listener for `StockSold`; `pos` order channel As built: in `order/`, not `product/` (see T152); stock through the existing `StockLedger`.
+- [x] T160 [US6] SPA `features/pos/` As built: `/admin/till`; generated API types refreshed.
 
 ### Phase 4: Verify
 
-- [ ] T161 [US6] Full checks; quickstart S9; SC-004 two-item sale under 30 s
+- [ ] T161 [US6] Full checks; quickstart S9; SC-004 two-item sale under 30 s As built: `mvn clean verify` and the SPA checks green; SC-004 not timed (no local stack with a Terminal simulator).
 
 ---
 

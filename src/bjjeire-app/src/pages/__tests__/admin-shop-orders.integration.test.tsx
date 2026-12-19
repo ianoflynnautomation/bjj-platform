@@ -169,6 +169,30 @@ describe('AdminShopPage: orders', () => {
     ).toBeInTheDocument()
   })
 
+  // #9251 (spec 010 slice S9): merch sold at the till is listed with the shop's orders, handed over, and refunded through billing.
+  it('given merch sold at the front desk, when the owner opens the orders tab, then it is marked as sold at the desk with no address and no shop refund', async () => {
+    signedIn()
+    seedAdminOrders([
+      createAdminOrder({
+        number: 'BJE-DESK',
+        status: 'DISPATCHED',
+        channel: 'POS',
+        email: null,
+        address: null,
+      }),
+    ])
+    renderAdminShopPage(ORDERS)
+
+    await screen.findByText('BJE-DESK')
+    const row = rowFor('BJE-DESK')
+    expect(
+      within(row).getByTestId(MerchAdminOrderTestIds.ROW_SHOPPER)
+    ).toHaveTextContent(copy.soldAtDesk)
+    expect(
+      within(row).queryByRole('button', { name: copy.refund })
+    ).not.toBeInTheDocument()
+  })
+
   // #6020
   it('given a paid order, when the organiser confirms the warning, then it is refunded in full without the dispatched confirmation', async () => {
     signedIn()

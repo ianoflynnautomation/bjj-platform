@@ -156,6 +156,7 @@ Rules:
 - A refund Stripe cannot complete shows as "refund pending" and is alerted; the organiser resolves it by hand or retries it. A completed refund is never made twice.
 - An unpaid or expired order cannot be refunded: nothing was taken. The exception is a payment that arrived after its hold ended and whose automatic refund Stripe refused: the list shows it as "Paid late" with "refund pending", and the organiser can retry the refund. Its stock was never taken, so none comes back.
 - A refund saved but never sent to Stripe, after an interruption, is sent when the organiser asks again; it is never made twice.
+- Merch sold at a gym's till (spec 010 slice S9, `#9251`, [gym.md](gym.md) User Story 8) is listed with the orders as channel `POS`: already handed over, with no address or email, and marked as sold at the front desk. Its refund is refused here (`urn:bjjeire:desk-sale`); it is refunded from the member's billing.
 - The list is paged.
 - The Settings tab sets the flat delivery fee, between €0 and €50. It applies to orders made from then on; an order keeps the fee it was made with. A change saved from an old copy is refused and the organiser reloads.
 

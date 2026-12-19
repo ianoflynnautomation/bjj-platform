@@ -609,22 +609,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/health': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get: operations['health']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/api/v1/registration/me': {
     parameters: {
       query?: never
@@ -829,7 +813,8 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    get: operations['get']
+    /** List which features are on */
+    get: operations['get_3']
     put?: never
     post?: never
     delete?: never
@@ -1597,6 +1582,1342 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/timetable/admin/session/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['updateSession']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/timetable/admin/class/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['updateClass']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/item/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['updateItem']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/membership-plan/admin/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['get']
+    put: operations['update']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/member/admin/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['get_1']
+    put: operations['update_1']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/feature/admin/{feature}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Switch one feature on or off */
+    put: operations['update_2']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/booking/admin/rules/{locationId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['rules']
+    put: operations['saveRules']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/billing/admin/settings/{locationId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['settings']
+    put: operations['saveSettings']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/billing/admin/discount/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['updateDiscount']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/belt/admin/system/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['updateSystem']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/belt/admin/requirement': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['requirements']
+    put: operations['saveRequirement']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/access/admin/settings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['settings_1']
+    put: operations['update_3']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/trial': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['week']
+    put?: never
+    /** @description Books a visitor's trial and mails a confirmation. The owner's trial limit per email and location is 409 urn:bjjeire:trial-limit; a full class is 409 urn:bjjeire:session-full. The global rate limit applies. */
+    post: operations['book']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/timetable/admin/session/{id}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['cancel']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/timetable/admin/class': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['classes']
+    put?: never
+    post: operations['createClass']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/till-day/{id}/close': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['closeTillDay']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/sale': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['list']
+    put?: never
+    post: operations['start']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/sale/{id}/receipt': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['receipt']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/sale/{id}/cash': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['cash']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/sale/{id}/card': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['card']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/sale/{id}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['cancel_1']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/reader': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['readers']
+    put?: never
+    post: operations['pairReader']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/item': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['items']
+    put?: never
+    post: operations['createItem']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/membership/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['list_1']
+    put?: never
+    post: operations['open']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/membership/admin/{id}/thaw': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['thaw']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/membership/admin/{id}/freeze': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['freeze']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/membership/admin/{id}/change': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['change']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/membership/admin/{id}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['cancel_2']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/membership-plan/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['list_2']
+    put?: never
+    post: operations['create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/member/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['list_3']
+    put?: never
+    post: operations['create_1']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/member/admin/{id}/payment': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['payment']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/member/admin/{id}/erase': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['erase']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/member/admin/payer': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['payers']
+    put?: never
+    post: operations['createPayer']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/check-in': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['checkIn']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/booking': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['mine']
+    put?: never
+    /** @description Books a place. A full session is 409 urn:bjjeire:session-full with waitlist true; send waitlist true to join it. There is no Idempotency-Key: a second booking of the same session is 409 urn:bjjeire:already-booked. */
+    post: operations['book_1']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/booking/private-slot/{slotId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** @description Books a private lesson. A time already taken is 409 urn:bjjeire:slot-taken. */
+    post: operations['bookPrivate']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/billing/payment-method': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['paymentMethod']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/billing/invoice/{invoiceId}/pay': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['pay']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/join': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['join']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/feature/admin/preset': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Preview or apply a feature preset */
+    post: operations['preset']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/booking/admin/{id}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['cancel_3']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/booking/admin/private-slot': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['slots']
+    put?: never
+    post: operations['createSlot']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/billing/admin/payment/{paymentId}/refund': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['refund']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/billing/admin/membership/{membershipId}/discount': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['applyDiscount']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/billing/admin/discount': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['discounts']
+    put?: never
+    post: operations['createDiscount']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/belt/admin/system': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['systems']
+    put?: never
+    post: operations['createSystem']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/belt/admin/sign-off': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['signOff']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/belt/admin/rank': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['importRank']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/belt/admin/promotion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['recordPromotion']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/belt/admin/curriculum': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['curriculum']
+    put?: never
+    post: operations['addCurriculumItem']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance/kiosk/sync': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['sync']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance/kiosk/pair': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['pair']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance/kiosk/check-in': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['checkIn_1']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance/admin/{id}/override': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['override']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance/admin/roll-call': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['rollCall']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance/admin/point/{id}/revoke': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post: operations['revoke']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/health': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['health']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/timetable': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['week_1']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/timetable/admin/session': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['sessions']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/till-day': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['tillDay']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/sale/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['get_2']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/catalogue': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['catalogue']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/membership-plan': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['list_4']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/progress': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['progress']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/membership': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['membership']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/family': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['family']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/booking/rules/{locationId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['rules_1']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/booking/private-slot': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['openSlots']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/billing': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['mine_1']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/featureflag/locations': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List which features are on at each location */
+    get: operations['locations']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/feature/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List the organisation's feature switches */
+    get: operations['list_5']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/dashboard/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['dashboard']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/dashboard/admin/figure/{key}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['figure']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/booking/admin/session/{sessionId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['classList']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/billing/admin/member/{memberId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['history']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/belt/admin/readiness': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['readiness']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/belt/admin/member/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['member']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance/kiosk/today': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['today']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/attendance/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['list_6']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/access/admin/log': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['log']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/pos/admin/reader/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: operations['unpairReader']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/booking/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** @description Cancels under the location's rule: inside the window it is lateCancelled, and a fee or a class-pack credit may apply. A second cancel is 409. */
+    delete: operations['cancel_4']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/booking/admin/private-slot/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete: operations['deleteSlot']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -2059,6 +3380,8 @@ export interface components {
       stripeAccount?: string
       /** Format: int32 */
       applicationFeeCents?: number
+      /** @enum {string} */
+      channel?: 'ONLINE' | 'POS'
     }
     AdminOrderRefundDto: {
       /** @enum {string} */
@@ -2763,6 +4086,1129 @@ export interface components {
     }
     PagedResponseStaffLoginDto: {
       data?: components['schemas']['StaffLoginDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    UpdateSessionCommand: {
+      startsAt?: string
+      endsAt?: string
+      coachIds?: string[]
+      /** Format: int64 */
+      version: number
+    }
+    ClassSessionDto: {
+      id?: string
+      classId?: string
+      locationId?: string
+      /** Format: date-time */
+      startsAt?: string
+      /** Format: date-time */
+      endsAt?: string
+      coachIds?: string[]
+      /** Format: int32 */
+      capacity?: number
+      /** Format: int32 */
+      booked?: number
+      state?: string
+      /** Format: int64 */
+      version?: number
+    }
+    SaveClassCommand: {
+      name: string
+      locationId: string
+      discipline: string
+      coachIds?: string[]
+      /** Format: int32 */
+      weekday: number
+      startsAt: string
+      /** Format: int32 */
+      durationMinutes: number
+      /** Format: int32 */
+      capacity?: number
+      booking: string
+      active: boolean
+      /** Format: int64 */
+      version?: number
+    }
+    TimetableClassDto: {
+      id?: string
+      locationId?: string
+      name?: string
+      discipline?: string
+      coachIds?: string[]
+      /** Format: int32 */
+      weekday?: number
+      startsAt?: string
+      /** Format: int32 */
+      durationMinutes?: number
+      /** Format: int32 */
+      capacity?: number
+      booking?: string
+      active?: boolean
+      /** Format: int64 */
+      version?: number
+    }
+    SavePosItemCommand: {
+      locationId: string
+      name: string
+      /** Format: int32 */
+      price?: number
+      /** Format: int32 */
+      taxRate?: number
+      active?: boolean
+      /** Format: int64 */
+      version?: number
+    }
+    PosItemDto: {
+      id?: string
+      locationId?: string
+      name?: string
+      /** Format: int32 */
+      price?: number
+      /** Format: int32 */
+      taxRate?: number
+      active?: boolean
+      /** Format: int64 */
+      version?: number
+    }
+    AccessWindow: {
+      locationId?: string
+      /** Format: int32 */
+      weekday?: number
+      from?: string
+      to?: string
+    }
+    PlanCancellation: {
+      /** Format: int32 */
+      noticeDays?: number
+    }
+    PlanFreeze: {
+      allowed?: boolean
+      /** Format: int32 */
+      maxWeeks?: number
+    }
+    PlanPrice: {
+      locationId?: string
+      /** Format: int32 */
+      amount?: number
+      currency?: string
+    }
+    SaveMembershipPlanCommand: {
+      name: string
+      kind: string
+      locationIds: string[]
+      prices: components['schemas']['PlanPrice'][]
+      period?: string
+      /** Format: int32 */
+      termPeriods?: number
+      /** Format: int32 */
+      classCount?: number
+      /** Format: int32 */
+      signUpFee?: number
+      /** Format: int32 */
+      trialDays: number
+      accessWindows?: components['schemas']['AccessWindow'][]
+      anyOpenHours?: boolean
+      cancellation?: components['schemas']['PlanCancellation']
+      freeze?: components['schemas']['PlanFreeze']
+      active: boolean
+      /** Format: int64 */
+      version?: number
+    }
+    MembershipPlanDto: {
+      id?: string
+      name?: string
+      kind?: string
+      locationIds?: string[]
+      prices?: components['schemas']['PlanPrice'][]
+      period?: string
+      /** Format: int32 */
+      termPeriods?: number
+      /** Format: int32 */
+      classCount?: number
+      /** Format: int32 */
+      signUpFee?: number
+      /** Format: int32 */
+      trialDays?: number
+      accessWindows?: components['schemas']['AccessWindow'][]
+      anyOpenHours?: boolean
+      cancellation?: components['schemas']['PlanCancellation']
+      freeze?: components['schemas']['PlanFreeze']
+      active?: boolean
+      /** Format: int64 */
+      version?: number
+    }
+    MemberWaiver: {
+      version?: string
+      /** Format: date-time */
+      signedAt?: string
+      signedBy?: string
+    }
+    SaveMemberCommand: {
+      name: string
+      email?: string
+      phone?: string
+      dateOfBirth?: string
+      homeLocationId: string
+      payerId?: string
+      guardianIds?: string[]
+      waiver?: components['schemas']['MemberWaiver']
+      athleteId?: string
+      planId?: string
+      /** Format: int64 */
+      version?: number
+    }
+    MemberDto: {
+      id?: string
+      name?: string
+      email?: string
+      phone?: string
+      dateOfBirth?: string
+      homeLocationId?: string
+      payerId?: string
+      guardianIds?: string[]
+      waiver?: components['schemas']['MemberWaiver']
+      athleteId?: string
+      state?: string
+      /** Format: int64 */
+      version?: number
+    }
+    UpdateFeatureCommand: {
+      scope: string
+      locationIds?: string[]
+      agent?: boolean
+      /** Format: int64 */
+      version: number
+      confirmImpact?: boolean
+    }
+    FeatureSettingView: {
+      feature?: string
+      descriptionKey?: string
+      entitled?: boolean
+      scope?: string
+      locationIds?: string[]
+      agent?: boolean
+      needs?: string[]
+      follows?: string
+      /** Format: date-time */
+      readOnlyUntil?: string
+      /** Format: int64 */
+      version?: number
+    }
+    SaveBookingRulesCommand: {
+      /** Format: int32 */
+      cancelWindowHours?: number
+      lateRule: string
+      /** Format: int32 */
+      lateFee?: number
+      /** Format: int32 */
+      waitlistCutOffHours?: number
+      /** Format: int32 */
+      trialLimit?: number
+      /** Format: int64 */
+      version: number
+    }
+    BookingRulesDto: {
+      locationId?: string
+      /** Format: int32 */
+      cancelWindowHours?: number
+      lateRule?: string
+      /** Format: int32 */
+      lateFee?: number
+      currency?: string
+      /** Format: int32 */
+      waitlistCutOffHours?: number
+      /** Format: int32 */
+      trialLimit?: number
+      description?: string
+      /** Format: int64 */
+      version?: number
+    }
+    SaveBillingSettingsCommand: {
+      pricesIncludeTax: boolean
+      taxRates?: {
+        [key: string]: number
+      }
+      retryDays: number[]
+      methods: string[]
+    }
+    BillingSettingsDto: {
+      locationId?: string
+      pricesIncludeTax?: boolean
+      taxRates?: {
+        [key: string]: number
+      }
+      retryDays?: number[]
+      methods?: string[]
+      /** Format: int64 */
+      version?: number
+    }
+    SaveDiscountCommand: {
+      name: string
+      code?: string
+      kind: string
+      /** Format: int32 */
+      value: number
+      /** Format: int32 */
+      periods?: number
+      planIds?: string[]
+      active: boolean
+      /** Format: int64 */
+      version?: number
+    }
+    DiscountDto: {
+      id?: string
+      name?: string
+      code?: string
+      kind?: string
+      /** Format: int32 */
+      value?: number
+      /** Format: int32 */
+      periods?: number
+      planIds?: string[]
+      active?: boolean
+      /** Format: int64 */
+      version?: number
+    }
+    BeltRankDto: {
+      key: string
+      name: string
+      colour: string
+      /** Format: int32 */
+      stripes?: number
+      /** Format: int32 */
+      order?: number
+    }
+    SaveBeltSystemCommand: {
+      name: string
+      ranks: components['schemas']['BeltRankDto'][]
+      locationIds?: string[]
+      /** Format: int64 */
+      version?: number
+    }
+    BeltSystemDto: {
+      id?: string
+      name?: string
+      kind?: string
+      ranks?: components['schemas']['BeltRankDto'][]
+      locationIds?: string[]
+      /** Format: int64 */
+      version?: number
+    }
+    SaveRankRequirementCommand: {
+      beltSystemId: string
+      toRank: string
+      /** Format: int32 */
+      toStripes?: number
+      /** Format: int32 */
+      minClasses?: number
+      /** Format: int32 */
+      minWeeksAtRank?: number
+      /** Format: int32 */
+      minAge?: number
+      curriculumItemIds?: string[]
+    }
+    RankRequirementDto: {
+      id?: string
+      beltSystemId?: string
+      fromRank?: string
+      /** Format: int32 */
+      fromStripes?: number
+      toRank?: string
+      /** Format: int32 */
+      toStripes?: number
+      /** Format: int32 */
+      minClasses?: number
+      /** Format: int32 */
+      minWeeksAtRank?: number
+      /** Format: int32 */
+      minAge?: number
+      curriculumItemIds?: string[]
+    }
+    UpdateAccessSettingsCommand: {
+      countEntriesAsAttendance?: boolean
+      pastDueRefuses?: boolean
+      /** Format: int32 */
+      pastDueRefuseAfterDays?: number
+      /** Format: int64 */
+      version?: number
+    }
+    AccessSettingsDto: {
+      countEntriesAsAttendance?: boolean
+      pastDueRefuses?: boolean
+      /** Format: int32 */
+      pastDueRefuseAfterDays?: number
+      /** Format: int64 */
+      version?: number
+    }
+    TrialCommand: {
+      sessionId: string
+      name: string
+      /** Format: email */
+      email: string
+    }
+    TrialResultDto: {
+      bookingId?: string
+      sessionId?: string
+      className?: string
+      /** Format: date-time */
+      startsAt?: string
+    }
+    VersionCommand: {
+      /** Format: int64 */
+      version: number
+    }
+    CloseTillDayCommand: {
+      /** Format: int32 */
+      openingFloat?: number
+      /** Format: int32 */
+      cashCounted?: number
+      /** Format: int64 */
+      version: number
+    }
+    TillDayDto: {
+      id?: string
+      locationId?: string
+      /** Format: date */
+      day?: string
+      state?: string
+      currency?: string
+      /** Format: int32 */
+      salesCount?: number
+      /** Format: int32 */
+      pendingSales?: number
+      /** Format: int32 */
+      cardTotal?: number
+      /** Format: int32 */
+      cashTotal?: number
+      /** Format: int32 */
+      refunds?: number
+      /** Format: int32 */
+      cashRefunds?: number
+      /** Format: int32 */
+      openingFloat?: number
+      /** Format: int32 */
+      expectedCash?: number
+      /** Format: int32 */
+      cashCounted?: number
+      /** Format: int32 */
+      difference?: number
+      /** Format: date-time */
+      openedAt?: string
+      /** Format: date-time */
+      closedAt?: string
+      /** Format: int64 */
+      version?: number
+    }
+    SaleLineCommand: {
+      kind: string
+      refId: string
+      sizeId?: string
+      /** Format: int32 */
+      quantity?: number
+    }
+    StartSaleCommand: {
+      locationId: string
+      memberId?: string
+      lines: components['schemas']['SaleLineCommand'][]
+    }
+    SaleDto: {
+      id?: string
+      locationId?: string
+      tillDayId?: string
+      memberId?: string
+      memberName?: string
+      lines?: components['schemas']['SaleLineDto'][]
+      /** Format: int32 */
+      taxTotal?: number
+      /** Format: int32 */
+      total?: number
+      currency?: string
+      state?: string
+      method?: string
+      paymentId?: string
+      readerId?: string
+      invoiceId?: string
+      failureCode?: string
+      /** Format: date-time */
+      at?: string
+      /** Format: date-time */
+      completedAt?: string
+      /** Format: date-time */
+      receiptSentAt?: string
+      /** Format: int64 */
+      version?: number
+    }
+    SaleLineDto: {
+      kind?: string
+      refId?: string
+      sizeId?: string
+      description?: string
+      /** Format: int32 */
+      quantity?: number
+      /** Format: int32 */
+      unitPrice?: number
+      /** Format: int32 */
+      amount?: number
+      /** Format: int32 */
+      taxRate?: number
+      /** Format: int32 */
+      taxAmount?: number
+      membershipId?: string
+    }
+    ReceiptCommand: {
+      /** Format: email */
+      email?: string
+    }
+    CardPaymentCommand: {
+      readerId: string
+    }
+    PairReaderCommand: {
+      locationId: string
+      label: string
+      processorRef: string
+    }
+    PosReaderDto: {
+      id?: string
+      locationId?: string
+      label?: string
+      processorRef?: string
+      deviceType?: string
+    }
+    OpenMembershipCommand: {
+      memberId: string
+      planId: string
+      soldAtLocationId: string
+      startsOn?: string
+    }
+    MembershipDto: {
+      id?: string
+      memberId?: string
+      planId?: string
+      soldAtLocationId?: string
+      /** Format: date */
+      startsOn?: string
+      /** Format: date */
+      endsOn?: string
+      state?: string
+      /** Format: int32 */
+      classesLeft?: number
+      /** Format: date */
+      nextBillingOn?: string
+      billingMode?: string
+      /** Format: int64 */
+      version?: number
+    }
+    ChangeMembershipCommand: {
+      planId: string
+      /** Format: int64 */
+      version: number
+    }
+    RecordPaymentCommand: {
+      membershipId: string
+      /** Format: int32 */
+      amount: number
+      paidOn: string
+      method: string
+    }
+    ManualPaymentDto: {
+      id?: string
+      membershipId?: string
+      memberId?: string
+      locationId?: string
+      processor?: string
+      method?: string
+      /** Format: int32 */
+      amount?: number
+      currency?: string
+      status?: string
+      /** Format: date-time */
+      at?: string
+      /** Format: int64 */
+      version?: number
+    }
+    SavePayerCommand: {
+      memberId?: string
+      name: string
+      email?: string
+      memberIds?: string[]
+      /** Format: int64 */
+      version?: number
+    }
+    PayerDto: {
+      id?: string
+      memberId?: string
+      name?: string
+      email?: string
+      memberIds?: string[]
+      /** Format: int64 */
+      version?: number
+    }
+    CheckInCommand: {
+      code: string
+      sessionId?: string
+      opId: string
+      /** Format: date-time */
+      at?: string
+    }
+    CheckInResult: {
+      outcome?: string
+      reason?: string
+      memberId?: string
+      memberName?: string
+      attendanceId?: string
+      accessEventId?: string
+      opId?: string
+    }
+    BookCommand: {
+      sessionId: string
+      memberId?: string
+      waitlist?: boolean
+    }
+    BookingDto: {
+      id?: string
+      sessionId?: string
+      privateSlotId?: string
+      locationId?: string
+      memberId?: string
+      memberName?: string
+      trial?: boolean
+      className?: string
+      /** Format: date-time */
+      startsAt?: string
+      /** Format: date-time */
+      endsAt?: string
+      state?: string
+      /** Format: int32 */
+      waitlistPosition?: number
+      rule?: string
+      /** Format: int32 */
+      fee?: number
+      currency?: string
+      payment?: string
+      /** Format: int64 */
+      version?: number
+    }
+    BookPrivateCommand: {
+      memberId?: string
+    }
+    HostedPageDto: {
+      url?: string
+    }
+    JoinCommand: {
+      locationId: string
+      planId: string
+      payer: components['schemas']['JoinPayer']
+      members: components['schemas']['JoinMember'][]
+      waiver?: components['schemas']['JoinWaiver']
+      discountCode?: string
+    }
+    JoinMember: {
+      name: string
+      email?: string
+      dateOfBirth?: string
+      self?: boolean
+    }
+    JoinPayer: {
+      name: string
+      email: string
+    }
+    JoinWaiver: {
+      version: string
+      signedBy: string
+    }
+    JoinResultDto: {
+      payerId?: string
+      memberIds?: string[]
+      membershipIds?: string[]
+      invoiceId?: string
+      setupUrl?: string
+    }
+    ApplyPresetCommand: {
+      preset: string
+      dryRun: boolean
+      confirmImpact?: boolean
+    }
+    FeatureChange: {
+      feature?: string
+      scope?: string
+      locationIds?: string[]
+    }
+    FeatureImpact: {
+      feature?: string
+      impact?: string[]
+    }
+    PresetResult: {
+      dryRun?: boolean
+      changes?: components['schemas']['FeatureChange'][]
+      impacts?: components['schemas']['FeatureImpact'][]
+    }
+    SavePrivateSlotCommand: {
+      locationId: string
+      coachId: string
+      /** Format: date-time */
+      startsAt: string
+      /** Format: int32 */
+      durationMinutes?: number
+      /** Format: int32 */
+      price?: number
+    }
+    PrivateSlotDto: {
+      id?: string
+      coachId?: string
+      coachName?: string
+      locationId?: string
+      /** Format: date-time */
+      startsAt?: string
+      /** Format: int32 */
+      durationMinutes?: number
+      /** Format: int32 */
+      price?: number
+      currency?: string
+      state?: string
+      /** Format: int64 */
+      version?: number
+    }
+    BillingRefundCommand: {
+      /** Format: int32 */
+      amount: number
+      reason?: string
+    }
+    BillingRefundDto: {
+      id?: string
+      paymentId?: string
+      invoiceId?: string
+      /** Format: int32 */
+      amount?: number
+      currency?: string
+      reason?: string
+      status?: string
+      /** Format: date-time */
+      at?: string
+    }
+    ApplyDiscountCommand: {
+      discountId: string
+    }
+    MembershipDiscountsDto: {
+      membershipId?: string
+      discountIds?: string[]
+    }
+    SignOffCommand: {
+      memberId: string
+      curriculumItemId: string
+      /** Format: date */
+      on?: string
+    }
+    SignOffDto: {
+      id?: string
+      memberId?: string
+      curriculumItemId?: string
+      byStaffId?: string
+      /** Format: date */
+      on?: string
+    }
+    ImportRankCommand: {
+      memberId: string
+      beltSystemId: string
+      rank: string
+      /** Format: int32 */
+      stripes?: number
+      /** Format: date */
+      on: string
+    }
+    PromotionDto: {
+      id?: string
+      memberId?: string
+      beltSystemId?: string
+      fromRank?: string
+      /** Format: int32 */
+      fromStripes?: number
+      toRank?: string
+      toRankName?: string
+      /** Format: int32 */
+      toStripes?: number
+      /** Format: date */
+      on?: string
+      byStaffId?: string
+      byName?: string
+      locationId?: string
+      supersedes?: string
+      source?: string
+    }
+    RecordPromotionCommand: {
+      memberId: string
+      beltSystemId: string
+      toRank: string
+      /** Format: int32 */
+      toStripes?: number
+      locationId: string
+      /** Format: date */
+      on?: string
+      supersedes?: string
+    }
+    SaveCurriculumItemCommand: {
+      beltSystemId: string
+      name: string
+      link?: string
+    }
+    CurriculumItemDto: {
+      id?: string
+      beltSystemId?: string
+      name?: string
+      link?: string
+    }
+    SyncCheckInsCommand: {
+      checkIns: components['schemas']['CheckInCommand'][]
+    }
+    SyncCheckInsResult: {
+      results?: components['schemas']['CheckInResult'][]
+    }
+    KioskPairCommand: {
+      locationId: string
+      name: string
+    }
+    KioskPairResult: {
+      id?: string
+      locationId?: string
+      name?: string
+      deviceToken?: string
+    }
+    AttendanceOverrideCommand: {
+      reason: string
+    }
+    RollCallCommand: {
+      sessionId: string
+      memberIds: string[]
+      opId: string
+      /** Format: date-time */
+      at?: string
+    }
+    TrialSessionDto: {
+      sessionId?: string
+      classId?: string
+      className?: string
+      locationId?: string
+      /** Format: date-time */
+      startsAt?: string
+      /** Format: date-time */
+      endsAt?: string
+      /** Format: int32 */
+      placesLeft?: number
+    }
+    PagedResponseTimetableClassDto: {
+      data?: components['schemas']['TimetableClassDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    PosCatalogueDto: {
+      locationId?: string
+      currency?: string
+      plans?: components['schemas']['PosPlanDto'][]
+      products?: components['schemas']['PosProductDto'][]
+      items?: components['schemas']['PosItemDto'][]
+      readers?: components['schemas']['PosReaderDto'][]
+    }
+    PosPlanDto: {
+      id?: string
+      name?: string
+      saleKind?: string
+      /** Format: int32 */
+      price?: number
+    }
+    PosProductDto: {
+      id?: string
+      name?: string
+      /** Format: int32 */
+      price?: number
+      sizes?: components['schemas']['PosSizeDto'][]
+    }
+    PosSizeDto: {
+      sizeId?: string
+      /** Format: int32 */
+      available?: number
+    }
+    PagedResponseMembershipDto: {
+      data?: components['schemas']['MembershipDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    PagedResponseMembershipPlanDto: {
+      data?: components['schemas']['MembershipPlanDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    PagedResponseMemberDto: {
+      data?: components['schemas']['MemberDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    Check: {
+      requirement?: string
+      /** Format: int32 */
+      required?: number
+      /** Format: int32 */
+      actual?: number
+      curriculumItemId?: string
+      name?: string
+    }
+    ProgressDto: {
+      beltSystemId?: string
+      beltSystemName?: string
+      rank?: string
+      rankName?: string
+      colour?: string
+      /** Format: int32 */
+      stripes?: number
+      /** Format: date */
+      since?: string
+      next?: components['schemas']['StepDto']
+      requirementsSet?: boolean
+      ready?: boolean
+      met?: components['schemas']['Check'][]
+      missing?: components['schemas']['Check'][]
+      history?: components['schemas']['PromotionDto'][]
+    }
+    StepDto: {
+      rank?: string
+      rankName?: string
+      colour?: string
+      /** Format: int32 */
+      stripes?: number
+    }
+    AppliedDiscount: {
+      discountId?: string
+      name?: string
+      memberId?: string
+      refId?: string
+      /** Format: int32 */
+      amount?: number
+    }
+    BillingPaymentDto: {
+      id?: string
+      invoiceId?: string
+      membershipId?: string
+      memberId?: string
+      locationId?: string
+      processor?: string
+      method?: string
+      /** Format: int32 */
+      amount?: number
+      currency?: string
+      status?: string
+      failureCode?: string
+      /** Format: date-time */
+      at?: string
+    }
+    ChargeAttempt: {
+      /** Format: date-time */
+      at?: string
+      paymentId?: string
+      outcome?: string
+      failureCode?: string
+    }
+    InvoiceDto: {
+      id?: string
+      payerId?: string
+      locationId?: string
+      /** Format: date */
+      periodStart?: string
+      /** Format: date */
+      dueOn?: string
+      /** Format: date-time */
+      issuedAt?: string
+      status?: string
+      lines?: components['schemas']['InvoiceLine'][]
+      discounts?: components['schemas']['AppliedDiscount'][]
+      /** Format: int32 */
+      taxTotal?: number
+      /** Format: int32 */
+      total?: number
+      /** Format: int32 */
+      refunded?: number
+      currency?: string
+      attempts?: components['schemas']['ChargeAttempt'][]
+      /** Format: date */
+      nextAttemptOn?: string
+    }
+    InvoiceLine: {
+      kind?: string
+      refId?: string
+      memberId?: string
+      description?: string
+      /** Format: int32 */
+      amount?: number
+      /** Format: int32 */
+      taxRate?: number
+      /** Format: int32 */
+      taxAmount?: number
+    }
+    MyBillingDto: {
+      payerId?: string
+      paymentMethod?: string
+      invoices?: components['schemas']['InvoiceDto'][]
+      payments?: components['schemas']['BillingPaymentDto'][]
+    }
+    DashboardFigureDto: {
+      key?: string
+      /** Format: int32 */
+      version?: number
+      /** Format: int64 */
+      value?: number
+      currency?: string
+      /** Format: int64 */
+      previous?: number
+    }
+    DashboardRowDto: {
+      id?: string
+      label?: string
+      locationId?: string
+      memberId?: string
+      /** Format: date-time */
+      at?: string
+      /** Format: date */
+      on?: string
+      /** Format: date-time */
+      startsAt?: string
+      /** Format: date-time */
+      endsAt?: string
+      /** Format: int32 */
+      capacity?: number
+      /** Format: int32 */
+      booked?: number
+      /** Format: int64 */
+      checkIns?: number
+      /** Format: int64 */
+      amount?: number
+      currency?: string
+    }
+    DashboardTrendPointDto: {
+      /** Format: date */
+      day?: string
+      /** Format: int64 */
+      value?: number
+    }
+    GymDashboardDto: {
+      /** Format: date */
+      day?: string
+      locationIds?: string[]
+      figures?: components['schemas']['DashboardFigureDto'][]
+      sessions?: components['schemas']['DashboardRowDto'][]
+      checkInTrend?: components['schemas']['DashboardTrendPointDto'][]
+    }
+    DashboardDrilldownDto: {
+      key?: string
+      /** Format: int32 */
+      version?: number
+      /** Format: int64 */
+      count?: number
+      /** Format: int64 */
+      total?: number
+      currency?: string
+      rows?: components['schemas']['DashboardRowDto'][]
+    }
+    BillingHistoryDto: {
+      memberId?: string
+      invoices?: components['schemas']['InvoiceDto'][]
+      payments?: components['schemas']['BillingPaymentDto'][]
+      refunds?: components['schemas']['BillingRefundDto'][]
+    }
+    ReadinessDto: {
+      memberId?: string
+      memberName?: string
+      beltSystemId?: string
+      beltSystemName?: string
+      locationId?: string
+      rank?: string
+      rankName?: string
+      /** Format: int32 */
+      stripes?: number
+      /** Format: date */
+      since?: string
+      next?: components['schemas']['StepDto']
+      ready?: boolean
+      met?: components['schemas']['Check'][]
+      missing?: components['schemas']['Check'][]
+    }
+    HeldRankDto: {
+      beltSystemId?: string
+      beltSystemName?: string
+      rank?: string
+      rankName?: string
+      colour?: string
+      /** Format: int32 */
+      stripes?: number
+      /** Format: date */
+      since?: string
+    }
+    MemberBeltsDto: {
+      memberId?: string
+      ranks?: components['schemas']['HeldRankDto'][]
+      promotions?: components['schemas']['PromotionDto'][]
+    }
+    KioskCode: {
+      memberId?: string
+      code?: string
+      memberships?: components['schemas']['KioskMembership'][]
+    }
+    KioskMembership: {
+      state?: string
+      planId?: string
+      kind?: string
+      locationIds?: string[]
+      anyOpenHours?: boolean
+      accessWindows?: components['schemas']['AccessWindow'][]
+      /** Format: int32 */
+      classesLeft?: number
+      /** Format: date */
+      nextBillingOn?: string
+    }
+    KioskSession: {
+      id?: string
+      name?: string
+      /** Format: date-time */
+      startsAt?: string
+      /** Format: date-time */
+      endsAt?: string
+    }
+    KioskToday: {
+      locationId?: string
+      timeZone?: string
+      pastDueRefuses?: boolean
+      /** Format: int32 */
+      pastDueRefuseAfterDays?: number
+      sessions?: components['schemas']['KioskSession'][]
+      codes?: components['schemas']['KioskCode'][]
+    }
+    AttendanceDto: {
+      id?: string
+      memberId?: string
+      memberName?: string
+      sessionId?: string
+      locationId?: string
+      /** Format: date-time */
+      at?: string
+      /** Format: date */
+      sessionDate?: string
+      method?: string
+      opId?: string
+      overrideBy?: string
+      overrideReason?: string
+    }
+    PagedResponseAttendanceDto: {
+      data?: components['schemas']['AttendanceDto'][]
+      pagination?: components['schemas']['PaginationMetadata']
+    }
+    AccessEventDto: {
+      id?: string
+      memberId?: string
+      memberName?: string
+      checkInPointId?: string
+      checkInPointName?: string
+      locationId?: string
+      sessionId?: string
+      /** Format: date-time */
+      at?: string
+      outcome?: string
+      reason?: string
+      opId?: string
+    }
+    PagedResponseAccessEventDto: {
+      data?: components['schemas']['AccessEventDto'][]
       pagination?: components['schemas']['PaginationMetadata']
     }
   }
@@ -3975,29 +6421,6 @@ export interface operations {
       }
     }
   }
-  health: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*':
-            | components['schemas']['CompositeHealthDescriptor']
-            | components['schemas']['IndicatedHealthDescriptor']
-            | components['schemas']['SystemHealthDescriptor']
-        }
-      }
-    }
-  }
   getOwnRegistrations: {
     parameters: {
       query?: never
@@ -4233,7 +6656,7 @@ export interface operations {
       }
     }
   }
-  get: {
+  get_3: {
     parameters: {
       query?: never
       header?: never
@@ -5275,6 +7698,2415 @@ export interface operations {
       path: {
         id: string
         passkeyId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  updateSession: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateSessionCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ClassSessionDto']
+        }
+      }
+    }
+  }
+  updateClass: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveClassCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['TimetableClassDto']
+        }
+      }
+    }
+  }
+  updateItem: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavePosItemCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PosItemDto']
+        }
+      }
+    }
+  }
+  get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipPlanDto']
+        }
+      }
+    }
+  }
+  update: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveMembershipPlanCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipPlanDto']
+        }
+      }
+    }
+  }
+  get_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MemberDto']
+        }
+      }
+    }
+  }
+  update_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveMemberCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MemberDto']
+        }
+      }
+    }
+  }
+  update_2: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        feature: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateFeatureCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['FeatureSettingView']
+        }
+      }
+    }
+  }
+  rules: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        locationId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BookingRulesDto']
+        }
+      }
+    }
+  }
+  saveRules: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        locationId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveBookingRulesCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BookingRulesDto']
+        }
+      }
+    }
+  }
+  settings: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        locationId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BillingSettingsDto']
+        }
+      }
+    }
+  }
+  saveSettings: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        locationId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveBillingSettingsCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BillingSettingsDto']
+        }
+      }
+    }
+  }
+  updateDiscount: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveDiscountCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DiscountDto']
+        }
+      }
+    }
+  }
+  updateSystem: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveBeltSystemCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BeltSystemDto']
+        }
+      }
+    }
+  }
+  requirements: {
+    parameters: {
+      query: {
+        beltSystemId: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['RankRequirementDto'][]
+        }
+      }
+    }
+  }
+  saveRequirement: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveRankRequirementCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['RankRequirementDto']
+        }
+      }
+    }
+  }
+  settings_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AccessSettingsDto']
+        }
+      }
+    }
+  }
+  update_3: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateAccessSettingsCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['AccessSettingsDto']
+        }
+      }
+    }
+  }
+  week: {
+    parameters: {
+      query: {
+        locationId: string
+        from?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['TrialSessionDto'][]
+        }
+      }
+    }
+  }
+  book: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TrialCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['TrialResultDto']
+        }
+      }
+    }
+  }
+  cancel: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ClassSessionDto']
+        }
+      }
+    }
+  }
+  classes: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseTimetableClassDto']
+        }
+      }
+    }
+  }
+  createClass: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveClassCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['TimetableClassDto']
+        }
+      }
+    }
+  }
+  closeTillDay: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CloseTillDayCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['TillDayDto']
+        }
+      }
+    }
+  }
+  list: {
+    parameters: {
+      query: {
+        locationId: string
+        day?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SaleDto'][]
+        }
+      }
+    }
+  }
+  start: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartSaleCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SaleDto']
+        }
+      }
+    }
+  }
+  receipt: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['ReceiptCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SaleDto']
+        }
+      }
+    }
+  }
+  cash: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SaleDto']
+        }
+      }
+    }
+  }
+  card: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CardPaymentCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SaleDto']
+        }
+      }
+    }
+  }
+  cancel_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SaleDto']
+        }
+      }
+    }
+  }
+  readers: {
+    parameters: {
+      query: {
+        locationId: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PosReaderDto'][]
+        }
+      }
+    }
+  }
+  pairReader: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PairReaderCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PosReaderDto']
+        }
+      }
+    }
+  }
+  items: {
+    parameters: {
+      query: {
+        locationId: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PosItemDto'][]
+        }
+      }
+    }
+  }
+  createItem: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavePosItemCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PosItemDto']
+        }
+      }
+    }
+  }
+  list_1: {
+    parameters: {
+      query?: {
+        memberId?: string
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseMembershipDto']
+        }
+      }
+    }
+  }
+  open: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OpenMembershipCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipDto']
+        }
+      }
+    }
+  }
+  thaw: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipDto']
+        }
+      }
+    }
+  }
+  freeze: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipDto']
+        }
+      }
+    }
+  }
+  change: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangeMembershipCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipDto']
+        }
+      }
+    }
+  }
+  cancel_2: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipDto']
+        }
+      }
+    }
+  }
+  list_2: {
+    parameters: {
+      query?: {
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseMembershipPlanDto']
+        }
+      }
+    }
+  }
+  create: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveMembershipPlanCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipPlanDto']
+        }
+      }
+    }
+  }
+  list_3: {
+    parameters: {
+      query?: {
+        unpaid?: boolean
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseMemberDto']
+        }
+      }
+    }
+  }
+  create_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveMemberCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MemberDto']
+        }
+      }
+    }
+  }
+  payment: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RecordPaymentCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ManualPaymentDto']
+        }
+      }
+    }
+  }
+  erase: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MemberDto']
+        }
+      }
+    }
+  }
+  payers: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PayerDto'][]
+        }
+      }
+    }
+  }
+  createPayer: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavePayerCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PayerDto']
+        }
+      }
+    }
+  }
+  checkIn: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CheckInCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['CheckInResult']
+        }
+      }
+    }
+  }
+  mine: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BookingDto'][]
+        }
+      }
+    }
+  }
+  book_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BookCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BookingDto']
+        }
+      }
+    }
+  }
+  bookPrivate: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        slotId: string
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['BookPrivateCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BookingDto']
+        }
+      }
+    }
+  }
+  paymentMethod: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['HostedPageDto']
+        }
+      }
+    }
+  }
+  pay: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        invoiceId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['HostedPageDto']
+        }
+      }
+    }
+  }
+  join: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['JoinCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['JoinResultDto']
+        }
+      }
+    }
+  }
+  preset: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApplyPresetCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PresetResult']
+        }
+      }
+    }
+  }
+  cancel_3: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BookingDto']
+        }
+      }
+    }
+  }
+  slots: {
+    parameters: {
+      query: {
+        locationId: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PrivateSlotDto'][]
+        }
+      }
+    }
+  }
+  createSlot: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavePrivateSlotCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PrivateSlotDto']
+        }
+      }
+    }
+  }
+  refund: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        paymentId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BillingRefundCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BillingRefundDto']
+        }
+      }
+    }
+  }
+  applyDiscount: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        membershipId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApplyDiscountCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipDiscountsDto']
+        }
+      }
+    }
+  }
+  discounts: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DiscountDto'][]
+        }
+      }
+    }
+  }
+  createDiscount: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveDiscountCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DiscountDto']
+        }
+      }
+    }
+  }
+  systems: {
+    parameters: {
+      query?: {
+        locationId?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BeltSystemDto'][]
+        }
+      }
+    }
+  }
+  createSystem: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveBeltSystemCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BeltSystemDto']
+        }
+      }
+    }
+  }
+  signOff: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignOffCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SignOffDto']
+        }
+      }
+    }
+  }
+  importRank: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ImportRankCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PromotionDto']
+        }
+      }
+    }
+  }
+  recordPromotion: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RecordPromotionCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PromotionDto']
+        }
+      }
+    }
+  }
+  curriculum: {
+    parameters: {
+      query: {
+        beltSystemId: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['CurriculumItemDto'][]
+        }
+      }
+    }
+  }
+  addCurriculumItem: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveCurriculumItemCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['CurriculumItemDto']
+        }
+      }
+    }
+  }
+  sync: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SyncCheckInsCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SyncCheckInsResult']
+        }
+      }
+    }
+  }
+  pair: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['KioskPairCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['KioskPairResult']
+        }
+      }
+    }
+  }
+  checkIn_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CheckInCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['CheckInResult']
+        }
+      }
+    }
+  }
+  override: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AttendanceOverrideCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['CheckInResult']
+        }
+      }
+    }
+  }
+  rollCall: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RollCallCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['CheckInResult'][]
+        }
+      }
+    }
+  }
+  revoke: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  health: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*':
+            | components['schemas']['CompositeHealthDescriptor']
+            | components['schemas']['IndicatedHealthDescriptor']
+            | components['schemas']['SystemHealthDescriptor']
+        }
+      }
+    }
+  }
+  week_1: {
+    parameters: {
+      query: {
+        locationId: string
+        from?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ClassSessionDto'][]
+        }
+      }
+    }
+  }
+  sessions: {
+    parameters: {
+      query: {
+        locationId: string
+        from?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ClassSessionDto'][]
+        }
+      }
+    }
+  }
+  tillDay: {
+    parameters: {
+      query: {
+        locationId: string
+        day?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['TillDayDto']
+        }
+      }
+    }
+  }
+  get_2: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SaleDto']
+        }
+      }
+    }
+  }
+  catalogue: {
+    parameters: {
+      query: {
+        locationId: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PosCatalogueDto']
+        }
+      }
+    }
+  }
+  list_4: {
+    parameters: {
+      query?: {
+        locationId?: string
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseMembershipPlanDto']
+        }
+      }
+    }
+  }
+  progress: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ProgressDto'][]
+        }
+      }
+    }
+  }
+  membership: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MembershipDto'][]
+        }
+      }
+    }
+  }
+  family: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MemberDto'][]
+        }
+      }
+    }
+  }
+  rules_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        locationId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BookingRulesDto']
+        }
+      }
+    }
+  }
+  openSlots: {
+    parameters: {
+      query: {
+        locationId: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PrivateSlotDto'][]
+        }
+      }
+    }
+  }
+  mine_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MyBillingDto']
+        }
+      }
+    }
+  }
+  locations: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': {
+            [key: string]: {
+              [key: string]: boolean
+            }
+          }
+        }
+      }
+    }
+  }
+  list_5: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['FeatureSettingView'][]
+        }
+      }
+    }
+  }
+  dashboard: {
+    parameters: {
+      query?: {
+        locationId?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['GymDashboardDto']
+        }
+      }
+    }
+  }
+  figure: {
+    parameters: {
+      query?: {
+        locationId?: string
+        currency?: string
+        previous?: boolean
+      }
+      header?: never
+      path: {
+        key: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DashboardDrilldownDto']
+        }
+      }
+    }
+  }
+  classList: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        sessionId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BookingDto'][]
+        }
+      }
+    }
+  }
+  history: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        memberId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BillingHistoryDto']
+        }
+      }
+    }
+  }
+  readiness: {
+    parameters: {
+      query?: {
+        locationId?: string
+        beltSystemId?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ReadinessDto'][]
+        }
+      }
+    }
+  }
+  member: {
+    parameters: {
+      query?: {
+        locationId?: string
+      }
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MemberBeltsDto']
+        }
+      }
+    }
+  }
+  today: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['KioskToday']
+        }
+      }
+    }
+  }
+  list_6: {
+    parameters: {
+      query?: {
+        locationId?: string
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseAttendanceDto']
+        }
+      }
+    }
+  }
+  log: {
+    parameters: {
+      query?: {
+        locationId?: string
+        page?: number
+        pageSize?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['PagedResponseAccessEventDto']
+        }
+      }
+    }
+  }
+  unpairReader: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  cancel_4: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['BookingDto']
+        }
+      }
+    }
+  }
+  deleteSlot: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
       }
       cookie?: never
     }

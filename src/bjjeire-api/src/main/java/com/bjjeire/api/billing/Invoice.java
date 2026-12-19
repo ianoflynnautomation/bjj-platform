@@ -14,7 +14,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
  * What one payer owes one location for one billing period: a line per member and charge. {@code runKey} is unique, so a
- * period is raised once however many copies of the billing run start (ADR-0033).
+ * period is raised once however many copies of the billing run start (ADR-0033). A front-desk sale's invoice is
+ * {@code draft} until the desk takes the money, may have no payer, and is never charged by the run (slice S9).
  */
 @Getter
 @Setter
@@ -31,6 +32,8 @@ public class Invoice {
     public static final String VOID = "void";
     public static final String REFUNDED = "refunded";
     public static final String PARTIALLY_REFUNDED = "partiallyRefunded";
+    /** The {@code runKey} prefix of a front-desk sale's invoice (slice S9). */
+    public static final String DESK_SALE = "sale|";
 
     @Id
     private String id;
@@ -65,4 +68,9 @@ public class Invoice {
 
     @Builder.Default
     private Long version = 0L;
+
+    /** @return whether this is a front-desk sale's invoice: paid at the desk, never charged by the billing run */
+    public boolean deskSale() {
+        return runKey != null && runKey.startsWith(DESK_SALE);
+    }
 }

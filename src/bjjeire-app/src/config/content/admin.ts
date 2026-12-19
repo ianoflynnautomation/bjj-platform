@@ -28,6 +28,7 @@ export const admin = {
     readiness: 'Readiness',
     billing: 'Billing',
     bookings: 'Bookings',
+    till: 'Till',
   },
   overview: {
     heading: 'What needs doing',

@@ -28,6 +28,10 @@ import com.bjjeire.api.metrics.MetricRollup;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStripeEvent;
 import com.bjjeire.api.organisation.OrganisationLocation;
+import com.bjjeire.api.pos.PosItem;
+import com.bjjeire.api.pos.PosReader;
+import com.bjjeire.api.pos.Sale;
+import com.bjjeire.api.pos.TillDay;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.StripeEvent;
@@ -107,6 +111,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureBeltIndexes();
         ensureBillingIndexes();
         ensureBookingIndexes();
+        ensurePosIndexes();
         ensureMetricIndexes();
     }
 
@@ -163,6 +168,39 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .on("coachId", Sort.Direction.ASC)
                         .on("startsAt", Sort.Direction.ASC)
                         .named("ix_private_slots_coach_starts"));
+    }
+
+    /**
+     * Point of sale (spec 010 slice S9): one till day per location and day, a till day's sales, the sale a reader
+     * payment belongs to, a location's items, and a reader paired once.
+     */
+    private void ensurePosIndexes() {
+        ensure(
+                TillDay.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("day", Sort.Direction.ASC)
+                        .named("ux_till_day_location_day")
+                        .unique());
+        ensure(
+                Sale.ENTITY_NAME,
+                new Index()
+                        .on("tillDayId", Sort.Direction.ASC)
+                        .on("at", Sort.Direction.ASC)
+                        .named("ix_sale_till_day"));
+        ensure(Sale.ENTITY_NAME, new Index().on("paymentId", Sort.Direction.ASC).named("ix_sale_payment"));
+        ensure(
+                PosItem.ENTITY_NAME,
+                new Index()
+                        .on("locationId", Sort.Direction.ASC)
+                        .on("name", Sort.Direction.ASC)
+                        .named("ix_pos_item_location"));
+        ensure(
+                PosReader.ENTITY_NAME,
+                new Index()
+                        .on("processorRef", Sort.Direction.ASC)
+                        .named("ux_pos_reader_ref")
+                        .unique());
     }
 
     /** The rollup key, and the filters the metric catalogue reads (ADR-0034, spec 010 SC-005). */
@@ -572,6 +610,15 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .on("number", Sort.Direction.ASC)
                         .named("ux_order_number")
                         .unique());
+
+        // A desk sale records one order however often its event is delivered (spec 010 slice S9, #9251).
+        ensure(
+                MerchOrder.ENTITY_NAME,
+                new Index()
+                        .on("saleId", Sort.Direction.ASC)
+                        .named("ux_order_sale")
+                        .unique()
+                        .partial(PartialIndexFilter.of(Criteria.where("saleId").exists(true))));
 
         // The organiser's list, newest first, filtered by status (#6018).
         ensure(

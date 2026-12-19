@@ -1,7 +1,7 @@
-# Served surface of the gym overlay. Slices S2, S3, S4, S6 and S7 serve members, plans, the timetable, check-in, access, belts, billing and booking.
+# Served surface of the gym overlay. Slices S2, S3, S4, S6, S7 and S9 serve members, plans, the timetable, check-in, access, belts, billing, booking and the till.
 # Later slices add their routes when they exist (ADR-0002).
 feature: gym
-status: S7
+status: S9
 routes:
   - method: POST
     path: /api/v1/member/admin
@@ -338,6 +338,75 @@ routes:
     path: /api/v1/trial
     auth: public
     flag: Booking
+  - method: GET
+    path: /api/v1/pos/admin/catalogue
+    auth: staff POS_SELL
+    flag: PointOfSale
+    query: [locationId]
+  - method: POST
+    path: /api/v1/pos/admin/sale
+    auth: staff POS_SELL
+    flag: PointOfSale
+  - method: GET
+    path: /api/v1/pos/admin/sale
+    auth: staff POS_SELL
+    flag: PointOfSale
+    query: [locationId, day]
+  - method: GET
+    path: /api/v1/pos/admin/sale/{id}
+    auth: staff POS_SELL
+    flag: PointOfSale
+  - method: POST
+    path: /api/v1/pos/admin/sale/{id}/cash
+    auth: staff POS_SELL
+    flag: PointOfSale
+  - method: POST
+    path: /api/v1/pos/admin/sale/{id}/card
+    auth: staff POS_SELL
+    flag: PointOfSale
+  - method: POST
+    path: /api/v1/pos/admin/sale/{id}/cancel
+    auth: staff POS_SELL
+    flag: PointOfSale
+  - method: POST
+    path: /api/v1/pos/admin/sale/{id}/receipt
+    auth: staff POS_SELL
+    flag: PointOfSale
+  - method: GET
+    path: /api/v1/pos/admin/item
+    auth: staff owner or manager
+    flag: PointOfSale
+    query: [locationId]
+  - method: POST
+    path: /api/v1/pos/admin/item
+    auth: staff owner or manager
+    flag: PointOfSale
+  - method: PUT
+    path: /api/v1/pos/admin/item/{id}
+    auth: staff owner or manager
+    flag: PointOfSale
+  - method: GET
+    path: /api/v1/pos/admin/reader
+    auth: staff owner or manager
+    flag: PointOfSale
+    query: [locationId]
+  - method: POST
+    path: /api/v1/pos/admin/reader
+    auth: staff owner or manager
+    flag: PointOfSale
+  - method: DELETE
+    path: /api/v1/pos/admin/reader/{id}
+    auth: staff owner or manager
+    flag: PointOfSale
+  - method: GET
+    path: /api/v1/pos/admin/till-day
+    auth: staff TILL_CLOSE
+    flag: PointOfSale
+    query: [locationId, day]
+  - method: POST
+    path: /api/v1/pos/admin/till-day/{id}/close
+    auth: staff TILL_CLOSE
+    flag: PointOfSale
 spa_routes:
   - path: /admin/members
     flag: Gym
@@ -373,6 +442,8 @@ spa_routes:
     flag: Booking
   - path: /trial
     flag: Booking
+  - path: /admin/till
+    flag: PointOfSale
 pagination:
   page: 1-based
   pageSize: 1-100, otherwise 20
@@ -415,3 +486,9 @@ invariants:
   - A private slot moves open to booked once (409 urn:bjjeire:slot-taken). A priced lesson is a privateLesson invoice line where Billing is on and the member has a payer (payment invoiced), otherwise payment toPay. The coach and member are mailed. A coach offers and removes only their own slots (403 reason role); a booked slot is not removed (409). Staff cancelling a lesson reopens the slot and voids an uncollected invoice (payment free); a paid one stays paid.
   - A trial needs a name and an email, takes a place, and is mailed. The location's trial limit (default 1) counts the email, in any case, across its trials there (409 urn:bjjeire:trial-limit). After the class the visitor is mailed an offer to join once. A member who joins with that email marks the trial converted.
   - Switching Booking off with future bookings answers 409 urn:bjjeire:feature-off-impact until confirmed; bookings are kept.
+  - Every till route needs PointOfSale on at the location (404 otherwise); a coach is 403. A sale is one desk invoice in the billing ledger (runKey sale|saleId) that the billing run, pay-now and the receipt mail skip. A plan line needs a member and quantity 1 (400); a merch size short of stock is 409 urn:bjjeire:out-of-stock, and the merch is held from then until completion commits it or cancel releases it. A member outside the caller's locations is 403 reason location. POST sale answers 201 with each line's tax and the total.
+  - Cash completes a sale at once. Card answers awaitingReader and completes only from the processor's payment event re-read by id; a failed payment reopens the sale with failureCode. Cancel voids the invoice and cancels the reader first (409 while the reader is still being contacted, when the card was already taken, or when the invoice is already paid). A repeated event changes nothing.
+  - A completed sale with merch publishes StockSold once (stockHandedAt) and adds one MerchOrder with channel POS and saleId (unique). The shop refunds such an order with 409 urn:bjjeire:desk-sale.
+  - A sold plan opens a membership for the member with the id on its sale line, active and billed by hand. A receipt is 409 before the sale completes, and 400 EMAIL_REQUIRED for a walk-in with no email given.
+  - A location's till day opens with its first sale of the Dublin day. Close takes openingFloat, cashCounted and version; expectedCash is openingFloat + cashTotal - cashRefunds and difference is cashCounted - expectedCash. Closing is 409 while a sale is open or awaiting the reader, when already closed, or on a stale version. A sale at a closed till is 409 urn:bjjeire:till-closed; a sale stored as the till closed is withdrawn (cancelled, invoice void) with the same answer.
+  - A reader is paired by its processor id, checked with the processor (400 READER_UNKNOWN); one id pairs once (400 READER_PAIRED).

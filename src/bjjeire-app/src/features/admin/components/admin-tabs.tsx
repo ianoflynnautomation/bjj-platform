@@ -32,6 +32,7 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
   const dashboard = useFeatureFlag('Dashboard')
   const billing = useFeatureFlag('Billing')
   const booking = useFeatureFlag('Booking')
+  const pointOfSale = useFeatureFlag('PointOfSale')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -114,6 +115,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_BOOKINGS,
       end: false,
       shown: booking && mayUse(staff, 'bookings'),
+    },
+    {
+      // The till (spec 010 slice S9): owners, managers and front desk, while Point of sale is on.
+      to: paths.adminTill.getHref(),
+      label: tabs.till,
+      testId: AdminTestIds.TAB_TILL,
+      end: false,
+      shown: pointOfSale && mayUse(staff, 'till'),
     },
     {
       to: paths.adminCompetitions.getHref(),

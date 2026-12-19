@@ -263,3 +263,8 @@ export const AdminBillingPage = lazyWithPreload(
 export const AdminBookingsPage = lazyWithPreload(
   () => import('@/pages/AdminBookingsPage')
 )
+
+/** The front desk's till. Mounted with the other features off; blank while Point of sale is off (spec 010 slice S9). */
+export const AdminTillPage = lazyWithPreload(
+  () => import('@/pages/AdminTillPage')
+)

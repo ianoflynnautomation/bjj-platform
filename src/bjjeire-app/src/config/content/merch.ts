@@ -435,6 +435,8 @@ export const merchAdmin = {
     released:
       'Released: the account was deleted. Kept for accounting; mails carry no account link.',
     tracking: (reference: string): string => `Tracking: ${reference}`,
+    // Spec 010 slice S9: merch sold at the till is handed over there; refund it through the member's billing.
+    soldAtDesk: 'Sold at the front desk',
     refundStatuses: {
       PENDING: 'Refund with Stripe',
       REFUNDED: 'Refund completed',

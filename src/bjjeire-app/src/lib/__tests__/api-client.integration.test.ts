@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { API_BASE_PATH } from '@/config/api-routes'
+import { API_BASE_PATH, API_RESOURCE_ROUTES } from '@/config/api-routes'
 import { server } from '@/testing/msw/server'
 import { testApiUrl } from '@/testing/seed-helpers'
 
@@ -184,6 +184,30 @@ describe('request interceptor: auth', () => {
       )
 
       await api.get(path)
+      expect(authHeader).toBe('Bearer test-token')
+    }
+  )
+
+  // Every admin family answers 401 without the staff token. A family missing from the admin reads breaks its pages'
+  // reads while its writes still work, as Billing's did (spec 010 slice S6, #9213).
+  it.each(
+    Object.entries(API_RESOURCE_ROUTES)
+      .filter(([key]) => key.endsWith('Admin'))
+      .map(([key, route]) => [key, route])
+  )(
+    'given a signed-in organiser, when a read of the admin family %s is sent, then the Bearer token is attached',
+    async (_key, route) => {
+      mockGetAdminToken.mockResolvedValue('test-token')
+
+      let authHeader: string | null = null
+      server.use(
+        http.get(`${BASE}${route}/0123456789abcdef01234567`, ({ request }) => {
+          authHeader = request.headers.get('Authorization')
+          return HttpResponse.json({ ok: true })
+        })
+      )
+
+      await api.get(`${route}/0123456789abcdef01234567`)
       expect(authHeader).toBe('Bearer test-token')
     }
   )

@@ -19,11 +19,24 @@ public final class InvoiceMaths {
      *
      * @param amount the list price in minor units
      * @param discounts in the order they are taken
+     * @param taxRate basis points that replace the kind's rate, such as a point-of-sale item's own; null for the kind's
      */
     public record Charge(
-            String kind, String refId, String memberId, String description, int amount, List<Discount> discounts) {
+            String kind,
+            String refId,
+            String memberId,
+            String description,
+            int amount,
+            List<Discount> discounts,
+            Integer taxRate) {
         public Charge {
             discounts = discounts == null ? List.of() : List.copyOf(discounts);
+        }
+
+        /** A charge taxed at its kind's rate. */
+        public Charge(
+                String kind, String refId, String memberId, String description, int amount, List<Discount> discounts) {
+            this(kind, refId, memberId, description, amount, discounts, null);
         }
     }
 
@@ -36,7 +49,8 @@ public final class InvoiceMaths {
             ratesBasisPoints = ratesBasisPoints == null ? Map.of() : Map.copyOf(ratesBasisPoints);
         }
 
-        int rateFor(String kind) {
+        /** @return the rate for {@code kind} in basis points; 0 when the location sets none */
+        public int rateFor(String kind) {
             Integer rate = ratesBasisPoints.get(kind);
             return rate == null ? 0 : Math.max(0, rate);
         }
@@ -61,7 +75,7 @@ public final class InvoiceMaths {
                 }
                 remaining -= off;
             }
-            int rate = tax.rateFor(charge.kind());
+            int rate = charge.taxRate() != null ? Math.max(0, charge.taxRate()) : tax.rateFor(charge.kind());
             int taxAmount = tax.pricesIncludeTax()
                     ? halfUp((long) remaining * rate, BASIS + (long) rate)
                     : halfUp((long) remaining * rate, BASIS);

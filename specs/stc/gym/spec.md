@@ -1,11 +1,11 @@
 ---
 feature: gym
-ssot: specs/features/gym.md (members, plans, timetable, check-in, access, belts, billing and booking). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
-database: member, payer, membership-plan, membership, class, class-session, payment, invoice, refund, discount, billing-settings, attendance, check-in-point, access-event, member-code, access-settings, belt-system, rank-requirement, curriculum-item, member-rank, promotion, curriculum-sign-off, booking, booking-rules, private-slot (specs/database-contracts/). Later collections stay in data-model.md
-api_package: com.bjjeire.api.member, membership, timetable, attendance, access, belt, billing, booking. Later packages stay in plan.md
-spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access, billing, booking. Member app and till stay planned
-acceptance: bjjeire-tests/specs/features/gym.md (#9210–#9213, #9220, #9221, #9230–#9233, #9235, #9240–#9244, #9260, #9261 planned)
-status: S7 built; later slices planned
+ssot: specs/features/gym.md (members, plans, timetable, check-in, access, belts, billing, booking and the till). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
+database: member, payer, membership-plan, membership, class, class-session, payment, invoice, refund, discount, billing-settings, attendance, check-in-point, access-event, member-code, access-settings, belt-system, rank-requirement, curriculum-item, member-rank, promotion, curriculum-sign-off, booking, booking-rules, private-slot, sale, till-day, pos-item (specs/database-contracts/). Later collections stay in data-model.md
+api_package: com.bjjeire.api.member, membership, timetable, attendance, access, belt, billing, booking, pos. Later packages stay in plan.md
+spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access, billing, booking, pos. Member app stays planned
+acceptance: bjjeire-tests/specs/features/gym.md (#9210–#9213, #9220, #9221, #9230–#9233, #9235, #9240–#9244, #9250, #9252, #9260, #9261 planned)
+status: S9 built; S8 and later slices planned
 ---
 
 # STC: Gym
@@ -21,7 +21,7 @@ location or for chosen ones (ADR-0032, proposed). Agents in each feature work
 as the person and change nothing until that person confirms.
 
 Design record: [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
-The living spec, [specs/features/gym.md](../../features/gym.md), holds slices S2, S3, S4, S6 and S7.
+The living spec, [specs/features/gym.md](../../features/gym.md), holds slices S2, S3, S4, S6, S7 and S9.
 Each later section moves there when its slice ships. The features page (`#9200`–`#9206`) is
 in the platform overlay from slice S1. Insights is in [../insights/](../insights/spec.md).
 
@@ -217,7 +217,7 @@ Given front desk with Point of sale on,
 When they add items (drop-in, class pack, membership, merch product, other item) to a sale,
 Then they see the total with tax and take payment by card in person or record it as cash.
 
-**Owns**: T2 IT (totals with tax; reader payment confirmed only after the re-read event; cash recorded directly). T6 journey with cash.
+**Owns**: T2 IT `PosSaleIT` (totals with tax per line; a reader payment completes only after the event forwarded through the Connect door is read back; a declined card reopens the sale to retry, take cash or cancel; cancelling a sale waiting on the reader cancels the reader first and is 409 once the card was taken; a plan with no member (`MEMBER_REQUIRED`), too much stock (`urn:bjjeire:out-of-stock`) and a member of another location (403 `location`) refused; a coach 403; flag off 404). T1 `StripeProcessorTest` checks the card-present request on the connected account. T4 `pos.integration.test.tsx` for the till. T6 journey with cash.
 
 ### `#9251` — Merch sold at the desk updates stock (P3)
 
@@ -225,7 +225,7 @@ Given a completed sale,
 When it includes merch,
 Then the location's stock drops, and the sale appears with the shop's orders (spec 003, ADR-0016).
 
-**Owns**: T2 IT (`StockSold` applied once). No T6.
+**Owns**: T2 IT `PosStockIT` (merch held from the start and released on cancel; stock taken once though the event is delivered twice and the shop's listener runs twice; one order with channel `POS`, already handed over; the shop's refund refused with `urn:bjjeire:desk-sale`; a cancelled sale takes no stock). T4 `admin-shop-orders.integration.test.tsx` for the order row. No T6.
 
 ### `#9252` — A sale shows in the member's billing (P3)
 
@@ -233,7 +233,7 @@ Given a sale to a member,
 When it is completed,
 Then it shows in their billing history, and the member can be sent a receipt.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT `PosMemberSaleIT` (the sale's invoice and payment in the member's billing history; a sold drop-in opens a membership; a receipt only once paid, to the payer before the member, or to a typed email, and 400 for a walk-in with none). T4 `pos.integration.test.tsx`. T6 journey.
 
 ### `#9253` — Closing the till (P3)
 
@@ -241,7 +241,7 @@ Given the end of a day,
 When a manager closes the till,
 Then they see card and cash totals, refunds and the difference from the cash counted.
 
-**Owns**: T2 IT (closing the till reads that day's sales, refunds and counted cash). T1 is only the arithmetic helper. No T6.
+**Owns**: T2 IT `TillDayIT` (card and cash totals and refunds of that day's sales; the float and counted cash give the expected cash and the difference; closing refused while a sale is open or waiting on the reader, a second time, and for front desk; a sale after closing refused with `urn:bjjeire:till-closed`; a close read before a later sale refused on its version, and a sale stored as the till closed not confirmed). T1 `TillMathsTest` is only the arithmetic. T4 `pos.integration.test.tsx`. No T6.
 
 ### Facility access (slice S3, flag `FacilityAccess`)
 

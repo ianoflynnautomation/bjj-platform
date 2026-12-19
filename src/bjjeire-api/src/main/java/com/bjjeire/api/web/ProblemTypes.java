@@ -137,5 +137,12 @@ public final class ProblemTypes {
     public static final URI TRIAL_LIMIT = URI.create("urn:bjjeire:trial-limit");
     public static final URI SLOT_TAKEN = URI.create("urn:bjjeire:slot-taken");
 
+    /** The location's till is closed for the day: no more sales until tomorrow (spec 010 slice S9, #9253). */
+    public static final URI TILL_CLOSED = URI.create("urn:bjjeire:till-closed");
+    /** A desk sale asks for more of a product size than is on the shelf and not held (#9251). */
+    public static final URI OUT_OF_STOCK = URI.create("urn:bjjeire:out-of-stock");
+    /** A merch order sold at the front desk: its money is the gym ledger's, so the shop does not refund it. */
+    public static final URI DESK_SALE = URI.create("urn:bjjeire:desk-sale");
+
     private ProblemTypes() {}
 }

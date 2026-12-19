@@ -215,27 +215,33 @@ export const AdminOrderList = function AdminOrderList(): JSX.Element {
                   className={cellClass}
                   data-testid={MerchAdminOrderTestIds.ROW_SHOPPER}
                 >
-                  <address className="not-italic">
+                  {order.channel === 'POS' || !order.address ? (
                     <span className="block font-semibold">
-                      {order.address.name}
+                      {copy.soldAtDesk}
                     </span>
-                    <span className="block">{order.email}</span>
-                    {order.address.phone && (
-                      <span className="block">{order.address.phone}</span>
-                    )}
-                    <span className="block text-fg-subtle">
-                      {[
-                        order.address.line1,
-                        order.address.line2,
-                        order.address.town,
-                        order.address.county,
-                        order.address.postcode,
-                        order.address.country,
-                      ]
-                        .filter(Boolean)
-                        .join(', ')}
-                    </span>
-                  </address>
+                  ) : (
+                    <address className="not-italic">
+                      <span className="block font-semibold">
+                        {order.address.name}
+                      </span>
+                      <span className="block">{order.email}</span>
+                      {order.address.phone && (
+                        <span className="block">{order.address.phone}</span>
+                      )}
+                      <span className="block text-fg-subtle">
+                        {[
+                          order.address.line1,
+                          order.address.line2,
+                          order.address.town,
+                          order.address.county,
+                          order.address.postcode,
+                          order.address.country,
+                        ]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </span>
+                    </address>
+                  )}
                 </td>
                 <td className={cellClass}>
                   <Badge
