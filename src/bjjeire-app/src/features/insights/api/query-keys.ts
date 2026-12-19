@@ -13,3 +13,9 @@ export const INSIGHTS_ORGANISATION_KEY = [
   'admin-insights',
   'organisation',
 ] as const
+export const INSIGHTS_MEMBERS_KEY = ['admin-insights', 'members'] as const
+export const INSIGHTS_MEMBER_HEALTH_KEY = [
+  'admin-insights',
+  'member-health',
+] as const
+export const INSIGHTS_LOOK_BACK_KEY = ['admin-insights', 'look-back'] as const

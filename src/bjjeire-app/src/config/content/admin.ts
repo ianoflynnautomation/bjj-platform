@@ -32,6 +32,7 @@ export const admin = {
     reports: 'Reports',
     attendanceAnalytics: 'Attendance patterns',
     forecast: 'Forecast',
+    memberInsights: 'Member insights',
   },
   overview: {
     heading: 'What needs doing',

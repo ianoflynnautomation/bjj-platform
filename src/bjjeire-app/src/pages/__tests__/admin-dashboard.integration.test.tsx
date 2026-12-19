@@ -105,6 +105,37 @@ describe('the today screen', () => {
     expect(revenue).toHaveTextContent('Last month: €3,000.00')
   })
 
+  it('#9280 given Member insights is on, when a coach opens the dashboard, then members drifting shows and leads to the members behind it', async () => {
+    signInAsStaff('COACH')
+    seedDashboard(
+      createGymDashboard({
+        figures: [createDashboardFigure('membersDrifting', 3)],
+      })
+    )
+    seedDashboardFigures({
+      membersDrifting: createDashboardDrilldown('membersDrifting', [
+        createMemberRow({ label: 'Aoife Byrne' }),
+      ]),
+    })
+    const { user } = renderDashboardPage({
+      ...DASHBOARD_ON,
+      MemberInsights: true,
+    })
+
+    const figure = (
+      await screen.findAllByTestId(InsightsTestIds.FIGURE, {}, LAZY_PAGE)
+    )[0]
+    expect(figure).toHaveTextContent(copy.figures.membersDrifting)
+    expect(figure).toHaveTextContent('3')
+    await user.click(
+      screen.getByRole('button', {
+        name: `Show the records behind ${copy.figures.membersDrifting}`,
+      })
+    )
+    const list = await screen.findByTestId(InsightsTestIds.DRILLDOWN)
+    expect(await within(list).findByText('Aoife Byrne')).toBeInTheDocument()
+  })
+
   it('#9281 given a figure, when the owner selects it, then the members behind it are listed and their count is the figure', async () => {
     signInAsStaff('OWNER')
     seedDashboard(createGymDashboard())

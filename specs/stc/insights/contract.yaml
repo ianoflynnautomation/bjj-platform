@@ -1,11 +1,12 @@
 # Served surface of the insights overlay. Slice S5 serves the dashboard; slice S10
-# serves reports and attendance analytics; slice S11 serves the revenue forecast.
+# serves reports and attendance analytics; slice S11 serves the revenue forecast;
+# slice S12 serves member insights and the member's own opt-out.
 # The financial year end it runs to is written at PUT /api/v1/organisation/admin/financial-year-end
 # (specs/stc/platform/contract.yaml).
 # Each later slice adds the routes it actually serves. Do not describe a route
 # here before it exists (ADR-0002, specs/stc/README.md).
 feature: insights
-status: S11
+status: S12
 routes:
   - method: GET
     path: /api/v1/dashboard/admin
@@ -68,6 +69,34 @@ routes:
     flag: RevenueForecasting
     body: ForecastWhatIfCommand {locationIds, pricePercent (-50..100), joinersPercent (-100..200), cancellationsPercent (-100..200), newLocation {opensIn yyyy-MM, joinersPerMonth 1..1000, monthlyPrice, currency}}
     response: ForecastDto with whatIf {changes, totals}
+  - method: GET
+    path: /api/v1/member-insights/admin
+    auth: staff INSIGHTS_VIEW # owner, manager, coach; never the front desk
+    flag: MemberInsights
+    query: [locationId, label (thriving, steady, drifting)]
+    response: MemberInsightsDto {computedOn, locationIds, counts {thriving, steady, drifting, optedOut}, members [{memberId, name, locationId, label, optedOut, reasons [{code, value, usual}], computedOn}]}
+  - method: GET
+    path: /api/v1/member-insights/admin/member/{memberId}
+    auth: staff INSIGHTS_VIEW
+    flag: MemberInsights
+    response: MemberHealthDto {memberId, name, locationId, label, optedOut, reasons, computedOn, history [{on, label}], draft {source template, text}}
+  - method: GET
+    path: /api/v1/member-insights/admin/look-back
+    auth: staff INSIGHTS_VIEW
+    flag: MemberInsights
+    query: [locationId]
+    response: MemberInsightsLookBackDto {from, to, labelledDrifting, cancelled}
+  - method: GET
+    path: /api/v1/me/insights-opt-out
+    auth: account
+    flag: MemberInsights
+    response: InsightsOptOutDto {optOut}
+  - method: PUT
+    path: /api/v1/me/insights-opt-out
+    auth: account
+    flag: MemberInsights
+    body: InsightsOptOutCommand {optOut (required)}
+    response: InsightsOptOutDto {optOut}
 spa_routes:
   - path: /admin/dashboard
     flag: Dashboard
@@ -81,6 +110,12 @@ spa_routes:
   - path: /admin/forecast
     flag: RevenueForecasting
     page: AdminForecastPage # owner and manager; the owner sets the financial year end there
+  - path: /admin/member-insights
+    flag: MemberInsights
+    page: AdminMemberInsightsPage # owner, manager and coach
+  - path: /m/settings
+    flag: MemberInsights
+    page: MemberSettingsPage # the signed-in member's opt-out
 pagination: {}
 filters:
   figureCurrency: currency=EUR (money keys only)
@@ -109,3 +144,10 @@ invariants:
   - A location with no payment or membership start before this month is noHistory, renewals only, and left out of totals.
   - low <= expected <= high. The range comes from a fixed seed, so the same records give the same forecast.
   - A what-if writes nothing: no invoice, membership, plan or kept forecast changes. A plain read keeps one forecast a day per set of locations.
+  - membersDrifting is on the dashboard only for INSIGHTS_VIEW (owner, manager, coach) while MemberInsights is on; its list is 403 reason role for the front desk.
+  - Health labels are worked out nightly by a once-only sweep at each location where MemberInsights is on and Attendance is on there; the list and a member's view cover the same locations. Only members holding a live membership (trial, active, frozen, pastDue, cancelling) are labelled; one who no longer does loses the label and their history gains an unlabelled entry. Under-18s, and a member with no date of birth who has a guardian or whom someone else pays for, get no record. An opted-out member's record holds optedOut only: no label, reasons or history.
+  - A label is never returned by a member route (/api/v1/me/*, including /api/v1/me/insights-opt-out), nor in the staff member record at /api/v1/member/admin. The member insights notice on /join (gym overlay) shows while MemberInsights is on.
+  - The drafted message is returned for a drifting member only. No route sends it.
+  - A run is safe to repeat: the history gains an entry only when the label changes, and keeps 26 weeks plus the entry in force before them.
+  - The look-back counts members whose history gave drifting between 180 and 90 days ago, and of them those with a membership cancelledOn within 90 days of the earliest such day.
+  - Erasing a member removes their health record.

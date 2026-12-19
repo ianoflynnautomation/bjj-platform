@@ -1,5 +1,30 @@
 // Members, plans and the timetable (spec 010 slice S2).
 export const gym = {
+  /** Shown where an adult joins, while Member insights is on (spec 010 FR-086a, #9324). Reviewed against umbrella FR-077. */
+  insightsNotice: {
+    heading: 'How {orgName} uses your attendance',
+    body: 'Staff at {orgName} see a label for each adult member, thriving, steady or drifting, worked out each night from attendance, bookings and payments, so a coach can check in if you seem to be drifting away. You never see the label, it is never used to train AI, and it is never shared outside {orgName}. Members under 18 are never labelled.',
+    optOut:
+      'You can opt out at any time in your settings, and opt back in later.',
+    settingsLink: 'Open my settings',
+  },
+  /** `/m/settings`: the signed-in member's own choices (#9324). */
+  settings: {
+    documentTitle: 'My settings | {orgName}',
+    heading: 'My settings',
+    intro: 'Choices about your membership.',
+    loadFailed: 'Your settings could not be loaded.',
+    notMember: 'You are not a member here yet, so there is nothing to set.',
+    insightsHeading: 'Member insights',
+    insightsBody:
+      'Staff see a label worked out each night from your attendance, bookings and payments, so a coach can check in if you seem to be drifting away. You never see the label.',
+    optOut: 'Leave me out of member insights',
+    optedOut:
+      'You are left out. From the next nightly run, staff see only that you opted out.',
+    optedIn:
+      'You are included. Staff see your label from the next nightly run.',
+    saveFailed: 'Your choice could not be saved. Try again.',
+  },
   members: {
     documentTitle: 'Members | {orgName}',
     signInMessage: 'Sign in with your staff passkey to manage members.',

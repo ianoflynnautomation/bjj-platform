@@ -45,7 +45,8 @@ class StaffPermissionTest {
                 Arguments.of(StaffPermission.POS_SELL, new boolean[] {Y, Y, N, Y}),
                 Arguments.of(StaffPermission.TILL_CLOSE, new boolean[] {Y, Y, N, N}),
                 Arguments.of(StaffPermission.DASHBOARD_VIEW, new boolean[] {Y, Y, Y, Y}),
-                Arguments.of(StaffPermission.REPORT_VIEW, new boolean[] {Y, Y, N, N}));
+                Arguments.of(StaffPermission.REPORT_VIEW, new boolean[] {Y, Y, N, N}),
+                Arguments.of(StaffPermission.INSIGHTS_VIEW, new boolean[] {Y, Y, Y, N}));
     }
 
     private static final StaffRole[] COLUMNS = {

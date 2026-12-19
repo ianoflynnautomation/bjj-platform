@@ -1,11 +1,11 @@
 ---
 feature: insights
-ssot: specs/features/insights.md for the dashboard (slice S5), reports and attendance analytics (slice S10) and the revenue forecast (slice S11); later slices stay in the design record specs/010-gym-management-insights/spec.md
-database: specs/database-contracts/metric-rollup.md (S5, grain and compaction S10), report-schedule.md (S10), forecast.md and organisation-settings.md `financialYearEnd` (S11); the member health labels arrive in S12 (data-model.md)
-api_package: com.bjjeire.api.metrics, com.bjjeire.api.dashboard (S5), com.bjjeire.api.report, com.bjjeire.api.attendanceanalytics (S10), com.bjjeire.api.forecast (S11); planned memberhealth (plan.md § Source Code)
+ssot: specs/features/insights.md for the dashboard (slice S5), reports and attendance analytics (slice S10), the revenue forecast (slice S11) and member insights (slice S12); later slices stay in the design record specs/010-gym-management-insights/spec.md
+database: specs/database-contracts/metric-rollup.md (S5, grain and compaction S10), report-schedule.md (S10), forecast.md and organisation-settings.md `financialYearEnd` (S11); member-health.md and member.md `insightsOptOut` (S12)
+api_package: com.bjjeire.api.metrics, com.bjjeire.api.dashboard (S5), com.bjjeire.api.report, com.bjjeire.api.attendanceanalytics (S10), com.bjjeire.api.forecast (S11), com.bjjeire.api.memberhealth and the opt-out in com.bjjeire.api.member (S12)
 spa: src/bjjeire-app/src/features/insights
-acceptance: bjjeire-tests/specs/features/insights.md (#9280–#9283, #9290, #9291, #9293, #9300, #9301, #9310, #9311 planned)
-status: S11
+acceptance: bjjeire-tests/specs/features/insights.md (#9280–#9283, #9290, #9291, #9293, #9300, #9301, #9310, #9311, #9320, #9321, #9324 planned)
+status: S12
 ---
 
 # STC: Insights
@@ -37,7 +37,7 @@ planned in `bjjeire-tests`. "AI safety" is the umbrella's PR-gating AI test set
 
 Given an owner,
 When they open the dashboard,
-Then they see today's classes with bookings or check-ins, active members, new members and trials this week, and members drifting. Revenue and failed payments appear when Billing is on. As built in S5, members drifting is absent until Member insights (slice S12); the last seven days of check-ins are shown instead.
+Then they see today's classes with bookings or check-ins, active members, new members and trials this week, and members drifting. Revenue and failed payments appear when Billing is on. As built in S5, the last seven days of check-ins are shown too. As built in S12, members drifting shows while Member insights is on, to roles with `INSIGHTS_VIEW` only.
 
 **Owns**: T2 IT (each figure from the metric catalogue). T1 the catalogue's rules and versions. T4 the page shows the figures, today's classes and the seven-day chart it is sent. T6 journey.
 
@@ -167,7 +167,7 @@ Given Member insights is on,
 When a coach or owner opens it,
 Then they see members labelled thriving, steady or drifting, each with the reasons (attendance against their own usual, missed bookings, failed payments, freezes, time since last promotion).
 
-**Owns**: T1 (label rules with their reasons). T6 journey.
+**Owns**: T1 (label rules with their reasons). T2 the nightly run, the list, scope and roles, and the dashboard figure. T4 the page lists members by label with their reasons. T6 journey.
 
 ### `#9321` — A drafted message, sent only by a person (P2)
 
@@ -175,7 +175,7 @@ Given a drifting member,
 When the coach opens them,
 Then they see a drafted personal message that is sent only if a person sends it (umbrella FR-074).
 
-**Owns**: T2 IT (a template draft in S12; AI drafting arrives in S13; nothing sent without a staff action). T6 journey.
+**Owns**: T2 IT (a template draft in S12; AI drafting arrives in S13; nothing sent without a staff action). T4 the member's view shows the draft to copy, with no send. T6 journey.
 
 ### `#9322` — Under-18s are never labelled (P2)
 
@@ -183,7 +183,7 @@ Given a member under 18,
 When health is worked out,
 Then they are left out of labels and drafted messages (umbrella FR-078).
 
-**Owns**: T1 (excluded before scoring). No T6.
+**Owns**: T1 (excluded before scoring; with no date of birth, a guardian or another payer means a child). T2 smoke: the run writes no record for a child, nor for a member joined online by someone else with no date of birth. No T6.
 
 ### `#9323` — How well the labels work (P2)
 
@@ -191,7 +191,7 @@ Given members who were labelled drifting,
 When an owner looks back after 90 days,
 Then they see how many cancelled, so they can judge how well the labels work.
 
-**Owns**: T2 IT. No T6.
+**Owns**: T2 IT. T4 the page shows the count. No T6.
 
 ### `#9324` — Members are told, and can opt out (P2)
 
@@ -201,11 +201,11 @@ Then the organisation's privacy notice tells them that staff see a health label 
 When they opt out in their settings,
 Then they are left out of labels and drafted messages from the next calculation, and staff see only that they opted out.
 
-**Owns**: T2 IT (notice in the join flow; opt-out excludes from the next run; opting back in restores). T6 journey.
+**Owns**: T2 IT (opt-out excludes from the next run; staff see only "opted out"; opting back in restores). T4 the notice on the join page while Member insights is on, and the `/m/settings` opt-out. T6 journey. As built, the notice is SPA copy, so T4 owns it rather than T2.
 
 ## Executable contract
 
-See [contract.yaml](contract.yaml). It describes the routes served so far (slices S5, S10 and S11). Later routes arrive with the slice that serves them.
+See [contract.yaml](contract.yaml). It describes the routes served so far (slices S5, S10, S11 and S12). Later routes arrive with the slice that serves them.
 
 ## Traceability
 

@@ -1,6 +1,6 @@
 # Traceability: insights
 
-Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for the dashboard (slice S5), reports and attendance analytics (slice S10), and the revenue forecast (slice S11):
+Requirement issues are defined in [spec.md](spec.md). Narrative SSOT for the dashboard (slice S5), reports and attendance analytics (slice S10), the revenue forecast (slice S11), and member insights (slice S12):
 [specs/features/insights.md](../../features/insights.md). Later slices stay in
 [specs/010-gym-management-insights/spec.md](../../010-gym-management-insights/spec.md).
 A row's test path stays "—" until that slice writes the failing test.
@@ -53,11 +53,19 @@ Agents `#9330`–`#9333` are traced in the [gym overlay](../gym/traceability.md)
 | `#9312` | T1 (rules) | `src/bjjeire-api/src/test/java/com/bjjeire/api/forecast/ForecastMathsTest.java` (`shouldShowEachWhatIfAgainstTheSameBase`) | `forecast/ForecastMaths.java` |
 | `#9312` | T4 (page) | `src/bjjeire-app/src/pages/__tests__/admin-forecast.integration.test.tsx` | `features/insights/components/forecast-what-if.tsx`, `forecast-view.tsx` |
 | `#9313` | T2 (owner) | — (slice S13) | — (slice S13) |
-| `#9320` | T1 (owner) | — (slice S12) | — (slice S12) |
+| `#9320` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberhealth/HealthRulesTest.java` (`shouldLabelAMemberWhoseAttendanceFellToUnderHalfTheirUsualDrifting`, `shouldLabelTwoRiskSignalsDriftingEvenWithUsualAttendance`, `shouldCountAFreezeAndALongWaitSincePromotionAsRiskSignals`, `shouldLabelSteadyAttendanceAtOrAboveUsualWithAPositiveSignalThriving`, `shouldCountTwoYearsAsAMemberAsAPositiveSignal`, `shouldLabelEveryoneElseSteadyWithTheirAttendanceAsTheReason`, `shouldNotCompareAttendanceForAMemberOfUnderFourWeeks`, `shouldReadTheUsualOverTheWeeksSinceJoiningWhenUnderTwelve`) | `memberhealth/HealthRules.java` |
+| `#9320` | T2 (run, list, roles) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberhealth/MemberInsightsIT.java` (`shouldLabelEachAdultNightlyWithTheReasonsAndLeaveOutChildren`, `shouldShowLabelsOnlyToStaffWithMemberInsightsAtTheirLocationsAndNeverToTheMember`, `shouldStopLabellingAMemberOnceTheyHoldNoLiveMembership`, `shouldLeaveOutLocationsWhereMemberInsightsIsOffAndInactiveMembers`, `shouldRemoveAMembersHealthWhenTheyAreErased`) | `memberhealth/MemberHealthSweep.java` (`unlabelLeavers`), `memberhealth/LiveMembers.java`, `memberhealth/InsightsLocations.java`, `memberhealth/MemberInsightsServiceImpl.java`, `memberhealth/MemberHealthListeners.java`, `config/SecurityConfig.java` (`memberInsightsRules`), `common/StaffPermission.java` (`INSIGHTS_VIEW`) |
+| `#9320` | T4 (page) | `src/bjjeire-app/src/pages/__tests__/admin-member-insights.integration.test.tsx` | `features/insights/components/member-insights-panel.tsx` |
+| `#9280` | T2 (members drifting) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberhealth/MemberInsightsIT.java` (`shouldShowMembersDriftingOnTheDashboardToStaffWhoMaySeeMemberInsights`, `shouldLeaveOutLocationsWhereMemberInsightsIsOffAndInactiveMembers`) | `metrics/Metric.java` (`MEMBERS_DRIFTING`, `onAt`), `metrics/MetricsImpl.java` (`byZone`), `metrics/MetricDefinitions.java`, `dashboard/GymDashboardServiceImpl.java` |
+| `#9280` | T4 (members drifting) | `src/bjjeire-app/src/pages/__tests__/admin-dashboard.integration.test.tsx` | `config/content/insights.ts` (`figures.membersDrifting`) |
 | `#9320` | T6 | `bjjeire-tests/specs/features/insights.md` (planned) | running images |
-| `#9321` | T2 (owner) | — (slice S12) | — (slice S12) |
+| `#9321` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberhealth/MemberInsightsIT.java` (`shouldDraftAMessageForADriftingMemberAndSendNothingWithoutAPerson`) | `memberhealth/MemberInsightsServiceImpl.java` (`draft`) |
+| `#9321` | T4 (page) | `src/bjjeire-app/src/pages/__tests__/admin-member-insights.integration.test.tsx` | `features/insights/components/member-health-detail.tsx` |
 | `#9321` | T6 | `bjjeire-tests/specs/features/insights.md` (planned) | running images |
-| `#9322` | T1 (owner) | — (slice S12) | — (slice S12) |
-| `#9323` | T2 (owner) | — (slice S12) | — (slice S12) |
-| `#9324` | T2 (owner) | — (slice S12) | — (slice S12) |
+| `#9322` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberhealth/HealthRulesTest.java` (`shouldLeaveOutAMemberUnderEighteenBeforeScoring`, `shouldTreatAMemberWithNoDateOfBirthAsAChildUnlessTheyPayForThemselves`) | `memberhealth/HealthRules.java` (`Person.child`) |
+| `#9322` | T2 (smoke) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberhealth/MemberInsightsIT.java` (`shouldLabelEachAdultNightlyWithTheReasonsAndLeaveOutChildren`, `shouldLeaveOutAMemberWithNoDateOfBirthWhomSomeoneElsePaysFor`) | `memberhealth/MemberHealthSweep.java` (`person`, `payers`) |
+| `#9323` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberhealth/MemberInsightsIT.java` (`shouldCountHowManyMembersLabelledDriftingNinetyToOneHundredAndEightyDaysAgoCancelledSince`, `shouldKeepAMembersHistoryWhenTheyMoveToALocationWithMemberInsights`) | `memberhealth/MemberInsightsServiceImpl.java` (`lookBack`, `driftingDay`), `memberhealth/MemberHealthSweep.java` (`history`) |
+| `#9323` | T4 (page) | `src/bjjeire-app/src/pages/__tests__/admin-member-insights.integration.test.tsx` (the look-back count; a member who left and came back) | `features/insights/components/member-insights-look-back.tsx`, `features/insights/utils/member-insights-format.ts` (`labelText`) |
+| `#9324` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberhealth/MemberInsightsIT.java` (`shouldLeaveOutAnOptedOutMemberFromTheNextRunAndRestoreThemWhenTheyOptBackIn`); `src/bjjeire-api/src/test/java/com/bjjeire/api/memberhealth/HealthRulesTest.java` (`shouldLeaveOutAnOptedOutMemberWithNoLabelOrReasons`) | `member/MeInsightsOptOutController.java`, `member/MemberServiceImpl.java`, `memberhealth/MemberHealthSweep.java` |
+| `#9324` | T4 (notice, settings) | `src/bjjeire-app/src/pages/__tests__/billing.integration.test.tsx` (`The member insights notice when joining`), `src/bjjeire-app/src/pages/__tests__/member-settings-page.integration.test.tsx`, `src/bjjeire-app/src/pages/__tests__/admin-member-insights.integration.test.tsx` (opted out) | `features/gym/components/insights-notice.tsx`, `features/gym/components/member-settings-panel.tsx` |
 | `#9324` | T6 | `bjjeire-tests/specs/features/insights.md` (planned) | running images |

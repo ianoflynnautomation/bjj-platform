@@ -103,7 +103,8 @@ Shipped detail for S1. Members and Timetable are rows that follow Gym (`follows:
 | `GET /api/v1/attendance-analytics/admin/*` | `AttendanceAnalytics` | `REPORT_VIEW` | `#9300`, `#9301` |
 | `GET`, `POST /api/v1/forecast/admin` (what-if) | `RevenueForecasting` | owner, manager with `MONEY_FIGURES` | `#9310`–`#9312` |
 | `GET /api/v1/member-insights/admin` | `MemberInsights` | `INSIGHTS_VIEW` (owner, manager, coach) | `#9320`, `#9324` |
-| `PUT /api/v1/me/insights-opt-out` | `MemberInsights` | athlete | FR-086a |
+| `GET /api/v1/member-insights/admin/member/{memberId}`, `/look-back` | `MemberInsights` | `INSIGHTS_VIEW` | As built in S12: one member's reasons, history and drafted message (`#9321`), and the 90-day look-back (`#9323`) |
+| `GET`, `PUT /api/v1/me/insights-opt-out` | `MemberInsights` | athlete | FR-086a. As built in S12, `GET` reads the member's choice for `/m/settings` |
 
 ## Agents (S13)
 

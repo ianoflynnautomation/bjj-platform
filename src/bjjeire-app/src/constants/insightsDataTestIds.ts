@@ -30,4 +30,8 @@ export const InsightsTestIds = {
   FORECAST_NEW_LOCATION: 'insights-forecast-new-location',
   FORECAST_WHAT_IF: 'insights-forecast-what-if',
   FORECAST_YEAR_END: 'insights-forecast-year-end',
+  MEMBER_INSIGHTS: 'insights-member-insights',
+  MEMBER_HEALTH_ROW: 'insights-member-health-row',
+  MEMBER_HEALTH: 'insights-member-health',
+  MEMBER_INSIGHTS_LOOK_BACK: 'insights-member-insights-look-back',
 } as const

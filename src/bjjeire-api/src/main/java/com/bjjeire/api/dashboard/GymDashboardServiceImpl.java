@@ -10,6 +10,7 @@ import com.bjjeire.api.dashboard.GymDashboardDtos.DashboardRowDto;
 import com.bjjeire.api.dashboard.GymDashboardDtos.DashboardTrendPointDto;
 import com.bjjeire.api.dashboard.GymDashboardDtos.GymDashboardDto;
 import com.bjjeire.api.member.Member;
+import com.bjjeire.api.memberhealth.MemberHealth;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.metrics.Metric;
 import com.bjjeire.api.metrics.MetricWindow;
@@ -86,6 +87,17 @@ public class GymDashboardServiceImpl implements GymDashboardService {
         if (seesMoney()) {
             figures.addAll(moneyFigures(scope));
         }
+        if (seesInsights()) {
+            MetricWindow drifting = metrics.today(Metric.MEMBERS_DRIFTING, scope);
+            if (!drifting.isEmpty()) {
+                figures.add(new DashboardFigureDto(
+                        Metric.MEMBERS_DRIFTING.key(),
+                        Metric.MEMBERS_DRIFTING.version(),
+                        metrics.count(Metric.MEMBERS_DRIFTING, drifting),
+                        null,
+                        null));
+            }
+        }
         MetricWindow sessions = metrics.today(Metric.SESSIONS, scope);
         MetricWindow checkIns = metrics.today(Metric.CHECK_INS, scope);
         return new GymDashboardDto(
@@ -99,9 +111,7 @@ public class GymDashboardServiceImpl implements GymDashboardService {
     @Override
     public DashboardDrilldownDto drilldown(String key, String locationId, String currency, boolean previous) {
         Metric metric = Metric.fromKey(key).filter(Metric::today).orElseThrow(ApiProblems::notFound);
-        if (metric.money() && !seesMoney()) {
-            throw ApiProblems.forbiddenRole("Your role does not see money figures.");
-        }
+        requireMaySee(metric);
         MetricWindow window = metrics.today(metric, scope(locationId));
         if (window.isEmpty()) {
             throw ApiProblems.notFound();
@@ -146,6 +156,23 @@ public class GymDashboardServiceImpl implements GymDashboardService {
     private LocalDate today(List<String> scope) {
         ZoneId zone = scope.isEmpty() ? ZoneId.of("Europe/Dublin") : locationGuard.zoneOf(scope.getFirst());
         return LocalDate.now(clock.withZone(zone));
+    }
+
+    /** Money figures need {@code MONEY_FIGURES}; members drifting need {@code INSIGHTS_VIEW}. Else 403 role. */
+    private static void requireMaySee(Metric metric) {
+        if (metric.money() && !seesMoney()) {
+            throw ApiProblems.forbiddenRole("Your role does not see money figures.");
+        }
+        if (metric == Metric.MEMBERS_DRIFTING && !seesInsights()) {
+            throw ApiProblems.forbiddenRole("Your role does not see member insights.");
+        }
+    }
+
+    /** Members drifting are a health label: only roles with {@code INSIGHTS_VIEW} see them (slice S12). */
+    private static boolean seesInsights() {
+        return StaffAccess.current()
+                .map(access -> StaffPermission.INSIGHTS_VIEW.permits(access.role()))
+                .orElse(false);
     }
 
     private static boolean seesMoney() {
@@ -227,6 +254,7 @@ public class GymDashboardServiceImpl implements GymDashboardService {
             case SESSIONS -> sessionRows(window);
             case CHECK_INS -> checkInRows(cast(records, Attendance.class));
             case REVENUE, FAILED_PAYMENTS -> paymentRows(cast(records, Payment.class));
+            case MEMBERS_DRIFTING -> driftingRows(cast(records, MemberHealth.class));
             default -> throw ApiProblems.notFound();
         };
     }
@@ -248,6 +276,28 @@ public class GymDashboardServiceImpl implements GymDashboardService {
                         null,
                         null,
                         null))
+                .toList();
+    }
+
+    private List<DashboardRowDto> driftingRows(List<MemberHealth> drifting) {
+        Map<String, String> names =
+                memberNames(drifting.stream().map(MemberHealth::getMemberId).toList());
+        return drifting.stream()
+                .map(health -> new DashboardRowDto(
+                        health.getMemberId(),
+                        names.get(health.getMemberId()),
+                        health.getLocationId(),
+                        health.getMemberId(),
+                        null,
+                        health.getComputedOn(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null))
+                .sorted(Comparator.comparing(DashboardRowDto::label, Comparator.nullsLast(String::compareTo)))
                 .toList();
     }
 

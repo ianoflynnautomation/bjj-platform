@@ -36,6 +36,7 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
   const reporting = useFeatureFlag('Reporting')
   const attendanceAnalytics = useFeatureFlag('AttendanceAnalytics')
   const forecast = useFeatureFlag('RevenueForecasting')
+  const memberInsights = useFeatureFlag('MemberInsights')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -150,6 +151,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_FORECAST,
       end: false,
       shown: forecast && mayUse(staff, 'forecast'),
+    },
+    {
+      // Member insights (spec 010 slice S12): owners, managers and coaches, while Member insights is on.
+      to: paths.adminMemberInsights.getHref(),
+      label: tabs.memberInsights,
+      testId: AdminTestIds.TAB_MEMBER_INSIGHTS,
+      end: false,
+      shown: memberInsights && mayUse(staff, 'memberInsights'),
     },
     {
       to: paths.adminCompetitions.getHref(),

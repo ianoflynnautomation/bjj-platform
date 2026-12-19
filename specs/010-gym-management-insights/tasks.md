@@ -475,30 +475,30 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T189 [US13] Add `#9320`–`#9324` to `specs/features/insights.md` and the overlay
-- [ ] T190 [P] [US13] Database contract `member-health.md`; `member.md` gains `insightsOptOut`
-- [ ] T191 [P] [US13] Privacy notice copy for the join flow (FR-086a) in `config/content/gym.ts`, reviewed against umbrella FR-077
+- [x] T189 [US13] Add `#9320`–`#9324` to `specs/features/insights.md` and the overlay
+- [x] T190 [P] [US13] Database contract `member-health.md`; `member.md` gains `insightsOptOut` — as built, `reasons` are `{code, value, usual}`; `insightsOptOut` was already on `member.md` from S2, now with its writer
+- [x] T191 [P] [US13] Privacy notice copy for the join flow (FR-086a) in `config/content/gym.ts`, reviewed against umbrella FR-077 — `gym.insightsNotice`, shown on `/join` while MemberInsights is on
 
 ### Phase 2: Tests first
 
-- [ ] T192 [P] [US13] `#9320` T1: label rules — drifting (attendance under 50% of the 12-week baseline, or two or more risk signals), thriving (at or above baseline for 8 weeks plus one positive signal), steady otherwise; reasons kept
-- [ ] T193 [P] [US13] `#9322` T1: members under 18 are excluded before scoring
-- [ ] T194 [P] [US13] `#9324` JUnit IT: the join flow shows the notice; opt-out excludes from the next run; staff see only "opted out"; opt back in restores
-- [ ] T195 [P] [US13] `#9321` JUnit IT: a drifting member's drafted message is a template draft here (AI drafting arrives in S13); nothing is sent without a staff action
-- [ ] T196 [P] [US13] `#9323` JUnit IT: 90-day look-back counts labelled-drifting members who cancelled
-- [ ] T197 [P] [US13] JUnit IT: labels visible only with `INSIGHTS_VIEW`; never in member endpoints
-- [ ] T198 [P] [US13] Vitest integration: `/admin/member-insights`, member detail with reasons, `/m/settings` opt-out
-- [ ] T199 [US13] `#9320`, `#9321`, `#9324` scenarios listed for `bjjeire-tests`
+- [x] T192 [P] [US13] `#9320` T1: label rules — drifting (attendance under 50% of the 12-week baseline, or two or more risk signals), thriving (at or above baseline for 8 weeks plus one positive signal), steady otherwise; reasons kept
+- [x] T193 [P] [US13] `#9322` T1: members under 18 are excluded before scoring
+- [x] T194 [P] [US13] `#9324` JUnit IT: the join flow shows the notice; opt-out excludes from the next run; staff see only "opted out"; opt back in restores — as built, the notice is SPA copy, so it is T4 (`billing.integration.test.tsx`)
+- [x] T195 [P] [US13] `#9321` JUnit IT: a drifting member's drafted message is a template draft here (AI drafting arrives in S13); nothing is sent without a staff action
+- [x] T196 [P] [US13] `#9323` JUnit IT: 90-day look-back counts labelled-drifting members who cancelled
+- [x] T197 [P] [US13] JUnit IT: labels visible only with `INSIGHTS_VIEW`; never in member endpoints
+- [x] T198 [P] [US13] Vitest integration: `/admin/member-insights`, member detail with reasons, `/m/settings` opt-out
+- [x] T199 [US13] `#9320`, `#9321`, `#9324` scenarios listed for `bjjeire-tests`
 
 ### Phase 3: Implementation
 
-- [ ] T200 [US13] `memberhealth/` package: nightly once-only sweep, labels and history, look-back; `INSIGHTS_VIEW` permission; dashboard "members drifting" figure wired (S5 placeholder)
-- [ ] T201 [US13] `member/`: opt-out endpoint; erasure removes health records
-- [ ] T202 [US13] SPA member insights page and opt-out setting
+- [x] T200 [US13] `memberhealth/` package: nightly once-only sweep, labels and history, look-back; `INSIGHTS_VIEW` permission; dashboard "members drifting" figure wired (S5 placeholder)
+- [x] T201 [US13] `member/`: opt-out endpoint; erasure removes health records — the erasure listener lives in `memberhealth/`, on `MemberErased`
+- [x] T202 [US13] SPA member insights page and opt-out setting — `/admin/member-insights`, `/m/settings`; the member detail is on the insights page, not `/admin/members/:id`
 
 ### Phase 4: Verify
 
-- [ ] T203 [US13] Full checks; quickstart S12
+- [ ] T203 [US13] Full checks; quickstart S12 — as built on 2026-12-19: `mvn clean verify` and the SPA lint, typecheck, unit, integration and build are green, with the ux-ui gates on the changed files; generated API types refreshed. The quickstart and QA in a running stack are not done (no local stack up)
 
 ---
 

@@ -60,7 +60,12 @@ public enum StaffPermission {
     /**
      * Reports, their lists, export and schedules, and attendance analytics. Revenue also needs {@link #MONEY_FIGURES}.
      */
-    REPORT_VIEW(StaffRole.OWNER, StaffRole.MANAGER);
+    REPORT_VIEW(StaffRole.OWNER, StaffRole.MANAGER),
+    /**
+     * Member insights: members' health labels with their reasons, the drafted message and the look-back, and the
+     * members drifting figure on the today screen (spec 010 slice S12). Never the front desk, never the member.
+     */
+    INSIGHTS_VIEW(StaffRole.OWNER, StaffRole.MANAGER, StaffRole.COACH);
 
     private final Set<StaffRole> roles;
 

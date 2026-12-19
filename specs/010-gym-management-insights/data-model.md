@@ -130,7 +130,7 @@ Per location: `cancelWindowHours` · `lateRule` (`none`, `useCredit`, `fee`) · 
 `locationId` · `day` (or `month` once compacted) · `metric` (catalogue name) · `dimensions` {plan, item, method, classId, coachId, hour} · `value` · `version`. Unique on (`locationId`, `day`, `metric`, `dimensions`).
 
 ### `memberHealth`
-`memberId` · `label` (`thriving`, `steady`, `drifting`) · `reasons` [{code, detail}] · `computedOn` · `history` [{on, label}] (last 26 weeks, for `#9323`).
+`memberId` · `locationId` · `label` (`thriving`, `steady`, `drifting`) · `optedOut` · `reasons` [{code, value, usual}] (as built in S12; designed as {code, detail}) · `computedOn` · `history` [{on, label}] (last 26 weeks, for `#9323`; as built, `label` may be `unlabelled` from the day a member stopped being labelled). Contract: [member-health.md](../database-contracts/member-health.md).
 
 ### `forecasts`
 `madeOn` · `locationIds` · `throughMonth` · `months` [{month, expected, low, high}] · `inputs` {churnRates, joinRates, historyMonths} · `whatIf` (optional, never persisted beyond the session).

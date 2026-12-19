@@ -81,8 +81,7 @@ public class MetricsImpl implements Metrics {
         Map<String, ZoneId> zones = locationGuard.zones();
         Map<ZoneId, List<String>> byZone = new LinkedHashMap<>();
         for (String locationId : locationIds) {
-            Map<String, Boolean> at = flags.get(locationId);
-            if (at != null && Boolean.TRUE.equals(at.get(metric.flag().wireName()))) {
+            if (metric.onAt(flags.get(locationId))) {
                 byZone.computeIfAbsent(zones.getOrDefault(locationId, FALLBACK_ZONE), zone -> new ArrayList<>())
                         .add(locationId);
             }

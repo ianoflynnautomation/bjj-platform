@@ -28,4 +28,6 @@ export const GymTestIds = {
   PROMOTION_ROW: 'gym-promotion-row',
   PROGRESS: 'gym-progress',
   PROGRESS_SYSTEM: 'gym-progress-system',
+  INSIGHTS_NOTICE: 'gym-insights-notice',
+  SETTINGS: 'gym-settings',
 } as const

@@ -814,7 +814,7 @@ export interface paths {
       cookie?: never
     }
     /** List which features are on */
-    get: operations['get_3']
+    get: operations['get_4']
     put?: never
     post?: never
     delete?: never
@@ -2554,7 +2554,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    get: operations['get_2']
+    get: operations['get_3']
     put?: never
     post?: never
     delete?: never
@@ -2716,7 +2716,7 @@ export interface paths {
       cookie?: never
     }
     /** List the organisation's feature switches */
-    get: operations['list_5']
+    get: operations['list_6']
     put?: never
     post?: never
     delete?: never
@@ -2812,7 +2812,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    get: operations['member']
+    get: operations['member_1']
     put?: never
     post?: never
     delete?: never
@@ -2844,7 +2844,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    get: operations['list_6']
+    get: operations['list_7']
     put?: never
     post?: never
     delete?: never
@@ -3068,6 +3068,90 @@ export interface paths {
      * @description A price change, more or fewer joiners, more or fewer cancellations, or a new location. The answer holds the base forecast and the changed totals beside it. Nothing is saved, and invoices, memberships and plans are untouched, so it is safe to repeat.
      */
     post: operations['whatIf']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/me/insights-opt-out': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read my member insights choice
+     * @description Whether the signed-in member is left out of the health labels staff see. 404 when they are not a member. Never returns a label.
+     */
+    get: operations['get_2']
+    /**
+     * Set my member insights choice
+     * @description Opting out leaves the signed-in member out of health labels and drafted messages from the next nightly run; staff then see only that they opted out. Opting back in includes them again from the next run. Setting the same value again changes nothing.
+     */
+    put: operations['set']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/member-insights/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List members' health labels
+     * @description Each adult member at the caller's locations, labelled thriving, steady or drifting by the last nightly run, with the reasons. Members under 18 are never labelled. A member who opted out shows only that.
+     */
+    get: operations['list_5']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/member-insights/admin/member/{memberId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read one member's health view
+     * @description The label, its reasons and how it changed over 26 weeks. For a drifting member, a drafted message staff may send themselves: nothing is sent from here.
+     */
+    get: operations['member']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/member-insights/admin/look-back': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Look back at members labelled drifting
+     * @description Of the members labelled drifting at any time 90 to 180 days ago, how many had a membership cancelled within 90 days of the first such day.
+     */
+    get: operations['lookBack']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -5595,6 +5679,77 @@ export interface components {
       changes?: components['schemas']['ForecastWhatIfCommand']
       totals?: components['schemas']['ForecastSeriesDto'][]
     }
+    InsightsOptOutCommand: {
+      optOut: boolean
+    }
+    InsightsOptOutDto: {
+      optOut?: boolean
+    }
+    HealthReasonDto: {
+      code?: string
+      /** Format: double */
+      value?: number
+      /** Format: double */
+      usual?: number
+    }
+    MemberHealthRowDto: {
+      memberId?: string
+      name?: string
+      locationId?: string
+      label?: string
+      optedOut?: boolean
+      reasons?: components['schemas']['HealthReasonDto'][]
+      /** Format: date */
+      computedOn?: string
+    }
+    MemberInsightsCountsDto: {
+      /** Format: int32 */
+      thriving?: number
+      /** Format: int32 */
+      steady?: number
+      /** Format: int32 */
+      drifting?: number
+      /** Format: int32 */
+      optedOut?: number
+    }
+    MemberInsightsDto: {
+      /** Format: date */
+      computedOn?: string
+      locationIds?: string[]
+      counts?: components['schemas']['MemberInsightsCountsDto']
+      members?: components['schemas']['MemberHealthRowDto'][]
+    }
+    HealthDraftDto: {
+      source?: string
+      text?: string
+    }
+    HealthHistoryDto: {
+      /** Format: date */
+      on?: string
+      label?: string
+    }
+    MemberHealthDto: {
+      memberId?: string
+      name?: string
+      locationId?: string
+      label?: string
+      optedOut?: boolean
+      reasons?: components['schemas']['HealthReasonDto'][]
+      /** Format: date */
+      computedOn?: string
+      history?: components['schemas']['HealthHistoryDto'][]
+      draft?: components['schemas']['HealthDraftDto']
+    }
+    MemberInsightsLookBackDto: {
+      /** Format: date */
+      from?: string
+      /** Format: date */
+      to?: string
+      /** Format: int32 */
+      labelledDrifting?: number
+      /** Format: int32 */
+      cancelled?: number
+    }
   }
   responses: never
   parameters: never
@@ -7040,7 +7195,7 @@ export interface operations {
       }
     }
   }
-  get_3: {
+  get_4: {
     parameters: {
       query?: never
       header?: never
@@ -10000,7 +10155,7 @@ export interface operations {
       }
     }
   }
-  get_2: {
+  get_3: {
     parameters: {
       query?: never
       header?: never
@@ -10216,7 +10371,7 @@ export interface operations {
       }
     }
   }
-  list_5: {
+  list_6: {
     parameters: {
       query?: never
       header?: never
@@ -10351,7 +10506,7 @@ export interface operations {
       }
     }
   }
-  member: {
+  member_1: {
     parameters: {
       query?: {
         locationId?: string
@@ -10395,7 +10550,7 @@ export interface operations {
       }
     }
   }
-  list_6: {
+  list_7: {
     parameters: {
       query?: {
         locationId?: string
@@ -10767,6 +10922,117 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['ForecastDto']
+        }
+      }
+    }
+  }
+  get_2: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['InsightsOptOutDto']
+        }
+      }
+    }
+  }
+  set: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InsightsOptOutCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['InsightsOptOutDto']
+        }
+      }
+    }
+  }
+  list_5: {
+    parameters: {
+      query?: {
+        locationId?: string
+        label?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MemberInsightsDto']
+        }
+      }
+    }
+  }
+  member: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        memberId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MemberHealthDto']
+        }
+      }
+    }
+  }
+  lookBack: {
+    parameters: {
+      query?: {
+        locationId?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['MemberInsightsLookBackDto']
         }
       }
     }

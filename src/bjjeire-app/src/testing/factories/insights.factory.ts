@@ -18,6 +18,10 @@ import type {
   DashboardRowDto,
   DashboardTrendPointDto,
   GymDashboardDto,
+  MemberHealthDto,
+  MemberHealthRowDto,
+  MemberInsightsDto,
+  MemberInsightsLookBackDto,
 } from '@/types/insights'
 
 const DUBLIN = 'bbbbbbbbbbbbbbbbbbbbbbbb'
@@ -299,6 +303,92 @@ export function createForecast(
         months: createForecastSeries().months,
       },
     ],
+    ...overrides,
+  }
+}
+
+// --- Member insights (slice S12) ---
+
+export function createMemberHealthRow(
+  overrides: Partial<MemberHealthRowDto> = {}
+): MemberHealthRowDto {
+  return {
+    memberId: 'c10000000000000000000001',
+    name: 'Aoife Byrne',
+    locationId: DUBLIN,
+    label: 'drifting',
+    optedOut: false,
+    reasons: [{ code: 'attendanceDown', value: 0, usual: 2 }],
+    computedOn: '2026-05-31',
+    ...overrides,
+  }
+}
+
+export function createMemberInsights(
+  overrides: Partial<MemberInsightsDto> = {}
+): MemberInsightsDto {
+  return {
+    computedOn: '2026-05-31',
+    locationIds: [DUBLIN],
+    counts: { thriving: 1, steady: 0, drifting: 1, optedOut: 1 },
+    members: [
+      createMemberHealthRow(),
+      createMemberHealthRow({
+        memberId: 'c10000000000000000000002',
+        name: 'Brian Daly',
+        label: 'thriving',
+        reasons: [
+          { code: 'attendanceUp', value: 4, usual: 4 },
+          { code: 'promotionReady' },
+          { code: 'streak', value: 8 },
+        ],
+      }),
+      createMemberHealthRow({
+        memberId: 'c10000000000000000000003',
+        name: 'Ciaran Moore',
+        label: null,
+        optedOut: true,
+        reasons: [],
+      }),
+    ],
+    ...overrides,
+  }
+}
+
+export function createMemberHealth(
+  overrides: Partial<MemberHealthDto> = {}
+): MemberHealthDto {
+  return {
+    memberId: 'c10000000000000000000001',
+    name: 'Aoife Byrne',
+    locationId: DUBLIN,
+    label: 'drifting',
+    optedOut: false,
+    reasons: [
+      { code: 'attendanceDown', value: 0, usual: 2 },
+      { code: 'missedBookings', value: 2 },
+    ],
+    computedOn: '2026-05-31',
+    history: [
+      { on: '2026-03-02', label: 'steady' },
+      { on: '2026-05-20', label: 'drifting' },
+    ],
+    draft: {
+      source: 'template',
+      text: "Hi Aoife,\n\nWe've missed you on the mats lately.",
+    },
+    ...overrides,
+  }
+}
+
+export function createMemberInsightsLookBack(
+  overrides: Partial<MemberInsightsLookBackDto> = {}
+): MemberInsightsLookBackDto {
+  return {
+    from: '2025-12-02',
+    to: '2026-03-02',
+    labelledDrifting: 12,
+    cancelled: 5,
     ...overrides,
   }
 }

@@ -63,6 +63,8 @@ const AREAS = {
   // The revenue forecast (spec 010 slice S11): MONEY_FIGURES. The financial year end is the owner's.
   forecast: ['OWNER', 'MANAGER'],
   financialYearEnd: ['OWNER'],
+  // Member insights (spec 010 slice S12): INSIGHTS_VIEW. Never the front desk.
+  memberInsights: ['OWNER', 'MANAGER', 'COACH'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type StaffArea = keyof typeof AREAS

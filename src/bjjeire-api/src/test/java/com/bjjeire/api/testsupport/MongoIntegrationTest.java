@@ -30,6 +30,7 @@ import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.forecast.Forecast;
 import com.bjjeire.api.member.Member;
 import com.bjjeire.api.member.Payer;
+import com.bjjeire.api.memberhealth.MemberHealth;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.membership.MembershipPlan;
 import com.bjjeire.api.metrics.MetricRollup;
@@ -259,7 +260,8 @@ public abstract class MongoIntegrationTest {
                 PosItem.class,
                 PosReader.class,
                 ReportSchedule.class,
-                Forecast.class)) {
+                Forecast.class,
+                MemberHealth.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {

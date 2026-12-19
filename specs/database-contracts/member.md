@@ -23,7 +23,7 @@ One person who trains, including a child (spec 010 slice S2, `#9210`). A child i
 | `payerId` | `payerId` | string \| absent | The payer who pays for this member |
 | `guardianIds` | `guardianIds` | string[] | Member ids of guardians. Either parent in a split family can book |
 | `waiver` | `waiver` | object \| absent | `{version, signedAt, signedBy}` |
-| `insightsOptOut` | `insightsOptOut` | boolean | Default `false` |
+| `insightsOptOut` | `insightsOptOut` | boolean | Default `false`. The member sets it at `PUT /api/v1/me/insights-opt-out` (spec 010 slice S12, FR-086a). The next nightly run leaves them out of labels and drafted messages ([member-health.md](member-health.md)) |
 | `state` | `state` | enum | `active`, `inactive`, `deleted` |
 | `createdAt` | `createdAt` | instant | |
 | `version` | `version` | long | Starts at 0 |

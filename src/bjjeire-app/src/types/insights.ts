@@ -12,6 +12,7 @@ export const DASHBOARD_FIGURE_KEYS = [
   'newTrials',
   'revenue',
   'failedPayments',
+  'membersDrifting',
 ] as const
 
 export type DashboardFigureKey = (typeof DASHBOARD_FIGURE_KEYS)[number]
@@ -334,4 +335,95 @@ export interface ForecastDto {
   totals: ForecastSeriesDto[]
   locations: ForecastLocationDto[]
   whatIf?: ForecastWhatIfDto
+}
+
+// --- Member insights (spec 010 slice S12, `GET /api/v1/member-insights/admin`) ---
+
+export const HEALTH_LABELS = ['drifting', 'thriving', 'steady'] as const
+
+export type HealthLabel = (typeof HEALTH_LABELS)[number]
+
+export type HealthReasonCode =
+  | 'attendanceDown'
+  | 'attendanceUsual'
+  | 'attendanceUp'
+  | 'missedBookings'
+  | 'failedPayments'
+  | 'frozen'
+  | 'noRecentPromotion'
+  | 'promotionReady'
+  | 'streak'
+  | 'longTenure'
+
+export interface HealthReasonDto {
+  code: HealthReasonCode
+  /** Check-ins a week, a count, or weeks. */
+  value?: number | null
+  /** Their usual check-ins a week, or the organisation's usual weeks between promotions. */
+  usual?: number | null
+}
+
+export interface MemberHealthRowDto {
+  memberId: string
+  name: string
+  locationId: string
+  /** Absent when the member opted out. */
+  label?: HealthLabel | null
+  optedOut: boolean
+  reasons: HealthReasonDto[]
+  computedOn: string
+}
+
+export interface MemberInsightsCountsDto {
+  thriving: number
+  steady: number
+  drifting: number
+  optedOut: number
+}
+
+export interface MemberInsightsDto {
+  /** Absent before the first nightly run. */
+  computedOn?: string | null
+  locationIds: string[]
+  counts: MemberInsightsCountsDto
+  members: MemberHealthRowDto[]
+}
+
+/** A history entry may also say the member was no longer labelled from that day. */
+export type HealthHistoryLabel = HealthLabel | 'unlabelled'
+
+export interface HealthHistoryDto {
+  on: string
+  label: HealthHistoryLabel
+}
+
+export interface HealthDraftDto {
+  /** `template` until the member insights agent drafts it (slice S13). */
+  source: string
+  text: string
+}
+
+export interface MemberHealthDto {
+  memberId: string
+  name: string
+  locationId: string
+  label?: HealthLabel | null
+  optedOut: boolean
+  reasons: HealthReasonDto[]
+  computedOn: string
+  history: HealthHistoryDto[]
+  /** A drifting member only. Nothing is sent from the API. */
+  draft?: HealthDraftDto | null
+}
+
+export interface MemberInsightsLookBackDto {
+  from: string
+  to: string
+  labelledDrifting: number
+  cancelled: number
+}
+
+/** `GET`, `PUT /api/v1/me/insights-opt-out`: the member's own choice, never a label. */
+export interface InsightsOptOutDto {
+  optOut: boolean
 }

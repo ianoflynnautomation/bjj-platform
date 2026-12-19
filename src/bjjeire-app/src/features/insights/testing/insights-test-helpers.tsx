@@ -14,6 +14,9 @@ import {
   REPORT_KINDS,
   type ClassFillReportDto,
   type ForecastDto,
+  type MemberHealthDto,
+  type MemberInsightsDto,
+  type MemberInsightsLookBackDto,
   type DashboardDrilldownDto,
   type GymDashboardDto,
   type PeakHoursDto,
@@ -297,4 +300,40 @@ export function renderForecastPage(
   flags: FeatureFlagsMap = FORECAST_ON
 ): ReturnType<typeof renderAdminRoute> {
   return renderAdminRoute(paths.adminForecast.path, flags)
+}
+
+// --- Member insights (slice S12) ---
+
+const MEMBER_INSIGHTS = testApiUrl(API_ROUTES.memberInsightsAdmin)
+
+/** Member insights needs Attendance (spec 010 FR-004). */
+export const MEMBER_INSIGHTS_ON: FeatureFlagsMap = {
+  ...ALL_OFF,
+  Gym: true,
+  Attendance: true,
+  MemberInsights: true,
+}
+
+/** Answers the list, each member's health view by id (404 for any other), and the look-back. */
+export function seedMemberInsights(
+  insights: MemberInsightsDto,
+  byMember: Record<string, MemberHealthDto> = {},
+  lookBack?: MemberInsightsLookBackDto
+): void {
+  server.use(
+    http.get(MEMBER_INSIGHTS, () => HttpResponse.json(insights)),
+    http.get(`${MEMBER_INSIGHTS}/look-back`, () =>
+      lookBack ? HttpResponse.json(lookBack) : problem(404)
+    ),
+    http.get(`${MEMBER_INSIGHTS}/member/:memberId`, ({ params }) => {
+      const health = byMember[String(params.memberId)]
+      return health ? HttpResponse.json(health) : problem(404)
+    })
+  )
+}
+
+export function renderMemberInsightsPage(
+  flags: FeatureFlagsMap = MEMBER_INSIGHTS_ON
+): ReturnType<typeof renderAdminRoute> {
+  return renderAdminRoute(paths.adminMemberInsights.path, flags)
 }

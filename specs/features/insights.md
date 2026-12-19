@@ -1,14 +1,14 @@
 # Feature: Insights
 
-**Status**: Living for the dashboard (spec 010 slice S5, `#9280`–`#9283`), reports (slice S10, `#9290`, `#9291`, `#9293`) attendance analytics (slice S10, `#9300`, `#9301`) and revenue forecasting (slice S11, `#9310`–`#9312`). Member insights and the agents (`#9292`, `#9302`, `#9313`) are not built. Design record: [specs/010-gym-management-insights/](../010-gym-management-insights/spec.md). Decision: [ADR-0034](../../docs/adr/0034-insights-fixed-rules-over-rollups.md) (proposed).
-**Database**: `metricRollups` ([metric-rollup.md](../database-contracts/metric-rollup.md)), `reportSchedules` ([report-schedule.md](../database-contracts/report-schedule.md)), `forecasts` ([forecast.md](../database-contracts/forecast.md)); the financial year end is on `OrganisationSettings` ([organisation-settings.md](../database-contracts/organisation-settings.md)). The dashboard and reports read `members`, `memberships`, `membershipPlans`, `classes`, `classSessions`, `attendance`, `invoices` and `payments` ([gym.md](gym.md)).
-**API**: `GET /api/v1/dashboard/admin`, `GET /api/v1/dashboard/admin/figure/{key}`; `GET /api/v1/report/admin/{report}`, `GET /api/v1/report/admin/{report}/export`, `GET /api/v1/report/admin/drilldown`, `GET`, `POST /api/v1/report/admin/schedule`, `DELETE /api/v1/report/admin/schedule/{id}`; `GET /api/v1/attendance-analytics/admin/peak-hours`, `GET /api/v1/attendance-analytics/admin/classes`; `GET`, `POST /api/v1/forecast/admin`, and `PUT /api/v1/organisation/admin/financial-year-end`. Served surface: [specs/stc/insights/contract.yaml](../stc/insights/contract.yaml).
-**SPA routes**: `/admin/dashboard`, shown while `Dashboard` is on to every staff role. While `Dashboard` is off, `/admin/dashboard` leads to the sales dashboard at `/admin/shop/dashboard` when `Merch` is on ([admin.md](admin.md)), which a coach or the front desk may not open, as before slice S5; otherwise it lands on the default page, as an absent tab does (`#8005`). `/admin/reports` while `Reporting` is on and `/admin/attendance-analytics` while `AttendanceAnalytics` is on, both for an owner or a manager only. `/admin/forecast` while `RevenueForecasting` is on, for an owner or a manager; only the owner sets the financial year end there.
-**Feature flags**: `Dashboard`, `Reporting`, `AttendanceAnalytics` and `RevenueForecasting` each gate their routes: off is 404 ahead of authentication. Each is switched for the whole organisation. Each figure also follows the feature that owns its records, at each location: `Gym` (members, memberships, trials, classes), `Attendance` (check-ins, peak hours, class fill), `Booking` (places booked), `Billing` (revenue, failed payments, the forecast). `RevenueForecasting` needs `Billing` (FR-004).
-**Acceptance**: `bjjeire-tests/specs/features/insights.md` (`#9280`–`#9283`, `#9290`, `#9291`, `#9293`, `#9300`, `#9301`, `#9310`, `#9311` planned)
-**Requirements**: `bjjeire/requirements` · platform epic (`#9280`–`#9283`, `#9290`, `#9291`, `#9293`, `#9300`, `#9301`, `#9310`–`#9312`; provisional ids). Overlay: [specs/stc/insights/](../stc/insights/spec.md)
+**Status**: Living for the dashboard (spec 010 slice S5, `#9280`–`#9283`), reports (slice S10, `#9290`, `#9291`, `#9293`) attendance analytics (slice S10, `#9300`, `#9301`) revenue forecasting (slice S11, `#9310`–`#9312`) and member insights (slice S12, `#9320`–`#9324`). The agents (`#9292`, `#9302`, `#9313`) are not built. Design record: [specs/010-gym-management-insights/](../010-gym-management-insights/spec.md). Decision: [ADR-0034](../../docs/adr/0034-insights-fixed-rules-over-rollups.md) (proposed).
+**Database**: `metricRollups` ([metric-rollup.md](../database-contracts/metric-rollup.md)), `reportSchedules` ([report-schedule.md](../database-contracts/report-schedule.md)), `forecasts` ([forecast.md](../database-contracts/forecast.md)), `memberHealth` ([member-health.md](../database-contracts/member-health.md)); a member's opt-out is `members.insightsOptOut` ([member.md](../database-contracts/member.md)); the financial year end is on `OrganisationSettings` ([organisation-settings.md](../database-contracts/organisation-settings.md)). The dashboard and reports read `members`, `memberships`, `membershipPlans`, `classes`, `classSessions`, `attendance`, `invoices` and `payments` ([gym.md](gym.md)).
+**API**: `GET /api/v1/dashboard/admin`, `GET /api/v1/dashboard/admin/figure/{key}`; `GET /api/v1/report/admin/{report}`, `GET /api/v1/report/admin/{report}/export`, `GET /api/v1/report/admin/drilldown`, `GET`, `POST /api/v1/report/admin/schedule`, `DELETE /api/v1/report/admin/schedule/{id}`; `GET /api/v1/attendance-analytics/admin/peak-hours`, `GET /api/v1/attendance-analytics/admin/classes`; `GET`, `POST /api/v1/forecast/admin`, and `PUT /api/v1/organisation/admin/financial-year-end`; `GET /api/v1/member-insights/admin`, `GET /api/v1/member-insights/admin/member/{memberId}`, `GET /api/v1/member-insights/admin/look-back`, and `GET`, `PUT /api/v1/me/insights-opt-out`. Served surface: [specs/stc/insights/contract.yaml](../stc/insights/contract.yaml).
+**SPA routes**: `/admin/dashboard`, shown while `Dashboard` is on to every staff role. While `Dashboard` is off, `/admin/dashboard` leads to the sales dashboard at `/admin/shop/dashboard` when `Merch` is on ([admin.md](admin.md)), which a coach or the front desk may not open, as before slice S5; otherwise it lands on the default page, as an absent tab does (`#8005`). `/admin/reports` while `Reporting` is on and `/admin/attendance-analytics` while `AttendanceAnalytics` is on, both for an owner or a manager only. `/admin/forecast` while `RevenueForecasting` is on, for an owner or a manager; only the owner sets the financial year end there. `/admin/member-insights` while `MemberInsights` is on, for an owner, a manager or a coach. `/m/settings` while `MemberInsights` is on, for a signed-in member, holds their opt-out. `/join` ([gym.md](gym.md)) shows the member insights notice while `MemberInsights` is on.
+**Feature flags**: `Dashboard`, `Reporting`, `AttendanceAnalytics`, `RevenueForecasting` and `MemberInsights` each gate their routes: off is 404 ahead of authentication. Each is switched for the whole organisation. Each figure also follows the feature that owns its records, at each location: `Gym` (members, memberships, trials, classes), `Attendance` (check-ins, peak hours, class fill), `Booking` (places booked), `Billing` (revenue, failed payments, the forecast). `RevenueForecasting` needs `Billing`, and `MemberInsights` needs `Attendance` (FR-004).
+**Acceptance**: `bjjeire-tests/specs/features/insights.md` (`#9280`–`#9283`, `#9290`, `#9291`, `#9293`, `#9300`, `#9301`, `#9310`, `#9311`, `#9320`, `#9321`, `#9324` planned)
+**Requirements**: `bjjeire/requirements` · platform epic (`#9280`–`#9283`, `#9290`, `#9291`, `#9293`, `#9300`, `#9301`, `#9310`–`#9312`, `#9320`–`#9324`; provisional ids). Overlay: [specs/stc/insights/](../stc/insights/spec.md)
 
-An owner, a manager, a coach or the front desk opens one screen that says where the gym stands today, at the locations they work at. Each figure leads to the records behind it. An owner or a manager also opens reports on revenue, retention and attendance for any period, exports them, has them mailed on a schedule, and sees when members come and which classes fill. They also see where income lands by the financial year end, and try changes against it.
+An owner, a manager, a coach or the front desk opens one screen that says where the gym stands today, at the locations they work at. Each figure leads to the records behind it. An owner or a manager also opens reports on revenue, retention and attendance for any period, exports them, has them mailed on a schedule, and sees when members come and which classes fill. They also see where income lands by the financial year end, and try changes against it. An owner, a manager or a coach sees which members are thriving, steady or drifting, and why.
 
 ## User Story 9 — An owner sees where the gym stands today (P1)
 
@@ -30,8 +30,9 @@ Each figure is a versioned rule in the metric catalogue (ADR-0034). The figure a
 | `newTrials` | Trials this week | Memberships still on trial that started since Monday | `Gym` |
 | `revenue` | Revenue this month | Succeeded payments from the 1st to today, once per currency, with last month's whole total beside it | `Billing` |
 | `failedPayments` | Failed payments this month | Failed payments from the 1st to today | `Billing` |
+| `membersDrifting` | Members drifting | Members labelled drifting by the last nightly run, at their home location (slice S12) | `MemberInsights`, and `Attendance` at the location |
 
-"Today", "since Monday" and "the 1st" are read at midnight where each location is. Members drifting arrive with Member insights (slice S12). Until then no such figure is shown.
+"Today", "since Monday" and "the 1st" are read at midnight where each location is. Members drifting is a health label: only roles with `INSIGHTS_VIEW` (owner, manager, coach) see it. For the front desk it is left out of the dashboard, and its list is 403 `reason` `role`.
 
 ### Who sees what
 
@@ -172,6 +173,51 @@ The forecast is for an owner or a manager (`MONEY_FIGURES`). A coach or the fron
 
 SC-006 is held at T1: 200 simulated gyms with a year of billing each, and the actual revenue of the next three months falls in the range 83 % of the time (the bar is 80 %). With only nine months of history it is about 80 %.
 
+## User Story 13 — Coaches see who's thriving and who's drifting (P2)
+
+1. **`#9320`**: **Given** Member insights is on, **When** a coach or owner opens it, **Then** they see members labelled thriving, steady or drifting, each with the reasons (attendance against their own usual, missed bookings, failed payments, freezes, time since last promotion).
+2. **`#9321`**: **Given** a drifting member, **When** the coach opens them, **Then** they see a drafted personal message that is sent only if a person sends it (umbrella FR-074).
+3. **`#9322`**: **Given** a member under 18, **When** health is worked out, **Then** they are left out of labels and drafted messages (umbrella FR-078).
+4. **`#9324`**: **Given** an adult member, **When** they join, **Then** the organisation's privacy notice tells them that staff see a health label worked out from their attendance, bookings and payments. **When** they opt out in their settings, **Then** they are left out of labels and drafted messages from the next calculation, and staff see only that they opted out.
+5. **`#9323`**: **Given** members who were labelled drifting, **When** an owner looks back after 90 days, **Then** they see how many cancelled, so they can judge how well the labels work.
+
+### The labels
+
+Labels are fixed rules, never AI (ADR-0034, FR-093). A once-only nightly run (04:00 UTC) works them out for each member holding a live membership (trial, active, frozen, past due or cancelling) whose home location has Member insights on and Attendance on there (the labels read its check-ins), on that location's day. A member whose memberships are all cancelled or ended is not labelled (decided 2026-12-19). Weeks count back from today: week 0 is the last seven days.
+
+- A member's **usual** is their check-ins a week over the last 12 weeks, or over the weeks since they joined when fewer. Attendance is compared only once they have been a member for 4 weeks and their usual is above 0. Check-ins at any location count.
+- **Risk signals**: 2 or more no-shows or late cancellations in the last 28 days; a failed payment in the last 28 days, or a membership past due; a frozen membership; more than twice the organisation's usual weeks between promotions since their last promotion. The usual gap is the median between a member's promotions in one belt system over the last three years, read only once there are 5 such gaps.
+- **Positive signals**: ready for their next stripe or belt; a check-in in each of the last 8 weeks; two years a member.
+- **Drifting**: the last 4 weeks are under half their usual, or two or more risk signals.
+- **Thriving**: the last 8 weeks are at or above their usual, no risk signal, and at least one positive signal.
+- **Steady**: everyone else.
+
+Each label keeps its reasons, `{code, value, usual}`: attendance first (`attendanceDown`, `attendanceUsual` or, for a thriving member, `attendanceUp`, with this period's weekly rate and the usual, to one decimal), then the risk signals (`missedBookings`, `failedPayments`, `frozen`, `noRecentPromotion`), then for a thriving member the positive signals (`promotionReady`, `streak`, `longTenure`). A member drifting on risk signals alone shows only those signals.
+
+### Who is left out
+
+- A member under 18 on the location's day is left out before anything is scored, and none of their check-ins, bookings, payments, memberships or ranks is read: no record, no label and no drafted message (FR-078). Only the organisation's usual gap between promotions, a median over all promotions, includes theirs. So is a member with no date of birth who has a guardian, or whom someone else pays for (a parent who joined them online, say), because they may be a child. Only a member with no date of birth who pays for themselves is treated as an adult.
+- A member who opted out keeps a record saying only that. Staff see their name and "opted out", with no label, reasons, history or drafted message.
+- A member who no longer holds a live membership, or moved to a location where Member insights is off, loses their label and gets no drafted message; their history keeps its entries and gains an `unlabelled` entry for that day, so the look-back never reads them as still drifting, and the member's view shows "Not labelled from {date}" if they return. A member who cancels, or whose location loses Member insights (it follows Attendance at each location), leaves the list and their own view at once, before the next run. So does a member who is no longer active. A member who moves to a location where it is on keeps their history too. An erased member's record is removed.
+
+### The list and each member
+
+`GET /api/v1/member-insights/admin` returns, for the locations in scope, the labelled and opted-out members (drifting first, then by name), the day of the last run, and how many carry each label. `label` limits the list to one label; the counts stay whole. Before the first run the list is empty and the page says labels appear after it.
+
+`GET /api/v1/member-insights/admin/member/{memberId}` returns one member's label, reasons and how the label changed over the last 26 weeks. For a drifting member it also returns `draft`: a personal message from a template (`source` `template`; the member insights agent drafts it in slice S13). No route sends it: staff copy it and send it themselves. A child, an unknown or erased member, or a member not yet worked out is 404.
+
+### The look-back
+
+`GET /api/v1/member-insights/admin/look-back` counts the members labelled drifting at any time between 180 and 90 days ago, including those already drifting when that window opened, and of them those with a membership cancelled within 90 days of their first drifting day in the window. Each kept history covers 26 weeks, so the window is always inside it.
+
+### Opting out
+
+`GET`, `PUT /api/v1/me/insights-opt-out` (account token) read and set the signed-in member's `optOut`. It is never a label. A signed-in person who is not a member gets 404; a body without `optOut` is 400. The next nightly run reads it: opting out leaves the member out from then on, and opting back in brings them back. The join page shows the organisation's notice: what staff see, from what, and that members can opt out in their settings, with a link to `/m/settings`.
+
+### Who sees what
+
+Member insights is for an owner, a manager or a coach (`INSIGHTS_VIEW`), at the locations they work at. The front desk gets 403 `reason` `role`. A named location the caller does not work at is 403 `reason` `location`, and a member whose home location they do not work at is 403 `reason` `location`; an unknown or closed location is 404. Labels never appear in a member route: not in `/api/v1/me/*`, and not in the member record.
+
 ## Edge cases
 
 - An organisation of 20,000 members and 200 locations gets its dashboard in under 3 seconds (SC-005).
@@ -183,10 +229,16 @@ SC-006 is held at T1: 200 simulated gyms with a year of billing each, and the ac
 - The forecast is opened in the last month of the financial year: it shows the rest of this month and the whole of the next financial year, marked.
 - A location opened this month: its forecast is shown separately, marked as having no history.
 - A membership past due: its overdue invoice is not forecast again; its schedule continues from its next billing day after today.
+- A member who opts out after a run is still shown with their label until the next run, as the notice says ("from the next calculation").
+- A member who turns 18 is labelled from the first run on or after their birthday.
+- The nightly run is safe to repeat: the history gains an entry only when the label changes.
+- Members drifting on the dashboard counts the last run's labels, while the list shows only members holding a live membership: a member who cancels during the day leaves the list at once and the count at the next run.
 
 ## Out of scope
 
-- Members drifting (slice S12) and the agents (slice S13), including plain-language report questions (`#9292`), timetable suggestions (`#9302`) and why the forecast moved (`#9313`).
+- Sending the drafted message from the app, and AI-drafted messages (slice S13). "Likely to refer friends" is not a signal: nothing records referrals yet.
+- A freeze history: a frozen membership is a risk signal while it is frozen.
+- The agents (slice S13), including plain-language report questions (`#9292`), timetable suggestions (`#9302`) and why the forecast moved (`#9313`).
 - Forecasting discounts, tax added on top of prices, desk sales, private lessons and fees. Renewals use the plan's price at the location.
 - A frozen membership's resume day: a freeze has none, so it brings nothing to the forecast.
 - XLSX files: exports are CSV (research R12).

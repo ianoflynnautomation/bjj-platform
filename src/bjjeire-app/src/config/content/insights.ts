@@ -18,6 +18,7 @@ export const insights = {
       newTrials: 'Trials this week',
       revenue: 'Revenue this month',
       failedPayments: 'Failed payments this month',
+      membersDrifting: 'Members drifting',
     },
     revenueLastMonth: 'Last month: {amount}',
     showRecords: 'Show the records behind {figure}',
@@ -280,6 +281,70 @@ export const insights = {
       failed:
         'The year end could not be saved. Choose a day that month has in every year.',
       conflict: 'The settings were changed elsewhere. Reload and try again.',
+    },
+  },
+  memberInsights: {
+    documentTitle: 'Member insights | {orgName}',
+    heading: 'Member insights',
+    intro:
+      'Who is thriving and who is drifting, from attendance against their own usual, bookings, payments, freezes and promotions. Worked out each night. Members under 18 are never labelled, and members can opt out.',
+    signInMessage: 'Sign in with your staff passkey to see member insights.',
+    loadFailed: 'Member insights could not be loaded.',
+    location: 'Location',
+    allLocations: 'All my locations',
+    computedOn: 'Worked out on {date}.',
+    notYet: 'Not worked out yet. Labels appear after the first nightly run.',
+    filterLabel: 'Show members',
+    filter: '{label} ({count})',
+    all: 'Everyone',
+    empty: 'No members with this label.',
+    tableCaption: 'Members and their health labels',
+    member: 'Member',
+    label: 'Label',
+    reasons: 'Why',
+    show: 'Show {name}',
+    labels: {
+      drifting: 'Drifting',
+      thriving: 'Thriving',
+      steady: 'Steady',
+      optedOut: 'Opted out',
+      unlabelled: 'Not labelled',
+    },
+    reason: {
+      attendanceDown: 'Attending {value} a week, down from a usual {usual}',
+      attendanceUsual: 'Attending {value} a week, about their usual {usual}',
+      attendanceUp:
+        'Attending {value} a week over 8 weeks, at or above their usual {usual}',
+      missedBookings: '{value} missed bookings in the last 4 weeks',
+      failedPayments: '{value} failed or overdue payments',
+      frozen: 'Membership frozen',
+      noRecentPromotion:
+        '{value} weeks since their last promotion, against a usual {usual}',
+      promotionReady: 'Ready for their next stripe or belt',
+      streak: 'Trained every week for {value} weeks',
+      longTenure: 'A member for {value} years',
+    },
+    detail: {
+      close: 'Close',
+      loadFailed: 'This member could not be loaded.',
+      optedOut:
+        'This member opted out of member insights. Nothing else is shown.',
+      reasonsHeading: 'Why',
+      historyHeading: 'Over the last 26 weeks',
+      historyEntry: '{label} from {date}',
+      draftHeading: 'A message you could send',
+      draftLabel: 'Drafted message',
+      draftNote:
+        'Nothing is sent from here. Copy it, change it as you like, and send it yourself.',
+      copy: 'Copy message',
+      copied: 'Copied.',
+      copyFailed: 'Could not copy. Select the text and copy it instead.',
+    },
+    lookBack: {
+      heading: 'How well the labels work',
+      summary:
+        'Of {labelled} members labelled drifting between {from} and {to}, {cancelled} cancelled within 90 days.',
+      none: 'No members were labelled drifting between {from} and {to}.',
     },
   },
 } as const
