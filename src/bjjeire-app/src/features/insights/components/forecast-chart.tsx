@@ -111,26 +111,39 @@ export const ForecastChart = function ForecastChart({
             strokeDasharray="6 4"
           />
         )}
+        {/* A zero-length line with round caps draws a dot the stretched viewBox cannot squash. */}
         {expected.map((point, index) => (
-          <circle
+          <line
             key={months[index]?.month}
-            cx={point.x}
-            cy={point.y}
-            r={1.2}
-            className="fill-accent"
+            x1={point.x}
+            x2={point.x}
+            y1={point.y}
+            y2={point.y}
+            className="stroke-accent"
+            vectorEffect="non-scaling-stroke"
+            strokeWidth={6}
+            strokeLinecap="round"
           >
             <title>
               {`${monthName(months[index]?.month ?? '')}: ${formatAmount(months[index]?.expected ?? 0, currency)}`}
             </title>
-          </circle>
+          </line>
         ))}
       </svg>
       <div
         className="flex text-center text-xs text-fg-subtle"
         aria-hidden="true"
       >
-        {months.map(month => (
-          <span key={month.month} className="min-w-0 flex-1">
+        {/* On a phone, more than six months show every other label so they do not run together. */}
+        {months.map((month, index) => (
+          <span
+            key={month.month}
+            className={
+              months.length > 6 && index % 2 === 1
+                ? 'invisible min-w-0 flex-1 sm:visible'
+                : 'min-w-0 flex-1'
+            }
+          >
             {shortMonth(month.month)}
           </span>
         ))}

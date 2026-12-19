@@ -48,7 +48,7 @@ export const ForecastView = function ForecastView({
   }
   const data = forecast.data
   const whatIf = tryIt.data?.whatIf
-  const nextYearShown = data.totals.some(series =>
+  const nextYearShown = [...data.totals, ...data.locations].some(series =>
     series.months.some(month => month.nextYear)
   )
   const newLocations = data.locations.filter(location => location.noHistory)

@@ -55,9 +55,12 @@ export const ForecastTable = function ForecastTable({
               <th scope="row" className={`${cell} font-medium`}>
                 {monthName(month.month)}
                 {month.nextYear && (
-                  <span className="ml-2 rounded-md bg-muted px-1.5 py-0.5 text-xs text-fg-muted">
-                    {copy.nextYear}
-                  </span>
+                  <>
+                    <span className="sr-only">, </span>
+                    <span className="ml-2 rounded-md bg-muted px-1.5 py-0.5 text-xs text-fg-muted">
+                      {copy.nextYear}
+                    </span>
+                  </>
                 )}
               </th>
               <td className={`${cell} text-right tabular-nums`}>

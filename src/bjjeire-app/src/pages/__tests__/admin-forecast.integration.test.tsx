@@ -271,6 +271,33 @@ describe('revenue forecast', () => {
     ).toHaveTextContent('£2,400.00')
   })
 
+  it('#9310 given only new locations in the last month of the financial year, when the forecast loads, then the next-year note still shows', async () => {
+    signInAsStaff('MANAGER')
+    seedForecast(
+      createForecast({
+        totals: [],
+        locations: [
+          {
+            locationId: 'd5000000000000000000002f',
+            name: 'Cork',
+            currency: 'EUR',
+            noHistory: true,
+            months: [
+              createForecastMonth({ month: '2026-12' }),
+              createForecastMonth({ month: '2027-01', nextYear: true }),
+            ],
+          },
+        ],
+      })
+    )
+
+    renderForecastPage()
+
+    expect(
+      await screen.findByText(copy.nextYearNote, {}, LAZY_PAGE)
+    ).toBeInTheDocument()
+  })
+
   it('#9310 given the owner, when they set the financial year end, then it is saved with the settings version and only the owner is offered it', async () => {
     signInAsStaff('OWNER')
     const saved = seedOrganisationYearEnd()
