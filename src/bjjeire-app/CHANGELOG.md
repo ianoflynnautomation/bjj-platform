@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.18.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.17.0...frontend-v2.18.0) (2026-12-19)
+
+
+### Features
+
+* add gym insights slice 11 ([#405](https://github.com/ianoflynnautomation/bjj-platform/issues/405)) ([4973040](https://github.com/ianoflynnautomation/bjj-platform/commit/49730402b5a099479267cdd8e5f382746bd045ce))
+
 ## [2.17.0](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.16.0...frontend-v2.17.0) (2026-12-19)
 
 
