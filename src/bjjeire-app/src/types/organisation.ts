@@ -66,6 +66,30 @@ export interface OnboardingLinkDto {
   url: string
 }
 
+/** The last day of the financial year; 31 December until the owner sets another (spec 010 slice S11). */
+export interface FinancialYearEnd {
+  month: number
+  day: number
+}
+
+/** What an owner reads at `/organisation/admin`. */
+export interface OrganisationAdminDto {
+  slug: string
+  name: string
+  logoUrl?: string
+  faviconUrl?: string
+  contactEmail: string
+  paymentMode: PaymentMode
+  financialYearEnd: FinancialYearEnd
+  version: number
+}
+
+export interface FinancialYearEndCommand {
+  month: number
+  day: number
+  version: number
+}
+
 export interface SwitchPaymentModeCommand {
   mode: PaymentMode
   confirm: boolean

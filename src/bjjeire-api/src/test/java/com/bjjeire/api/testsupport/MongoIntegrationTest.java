@@ -27,6 +27,7 @@ import com.bjjeire.api.common.StaffRole;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureOffImpactRegistry;
 import com.bjjeire.api.feature.FeatureSetting;
+import com.bjjeire.api.forecast.Forecast;
 import com.bjjeire.api.member.Member;
 import com.bjjeire.api.member.Payer;
 import com.bjjeire.api.membership.Membership;
@@ -257,7 +258,8 @@ public abstract class MongoIntegrationTest {
                 TillDay.class,
                 PosItem.class,
                 PosReader.class,
-                ReportSchedule.class)) {
+                ReportSchedule.class,
+                Forecast.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {

@@ -1,14 +1,14 @@
 # Feature: Insights
 
-**Status**: Living for the dashboard (spec 010 slice S5, `#9280`–`#9283`), reports (slice S10, `#9290`, `#9291`, `#9293`) and attendance analytics (slice S10, `#9300`, `#9301`). Revenue forecasting, member insights and the agents (`#9292`, `#9302`) are not built. Design record: [specs/010-gym-management-insights/](../010-gym-management-insights/spec.md). Decision: [ADR-0034](../../docs/adr/0034-insights-fixed-rules-over-rollups.md) (proposed).
-**Database**: `metricRollups` ([metric-rollup.md](../database-contracts/metric-rollup.md)), `reportSchedules` ([report-schedule.md](../database-contracts/report-schedule.md)). The dashboard and reports read `members`, `memberships`, `membershipPlans`, `classes`, `classSessions`, `attendance`, `invoices` and `payments` ([gym.md](gym.md)).
-**API**: `GET /api/v1/dashboard/admin`, `GET /api/v1/dashboard/admin/figure/{key}`; `GET /api/v1/report/admin/{report}`, `GET /api/v1/report/admin/{report}/export`, `GET /api/v1/report/admin/drilldown`, `GET`, `POST /api/v1/report/admin/schedule`, `DELETE /api/v1/report/admin/schedule/{id}`; `GET /api/v1/attendance-analytics/admin/peak-hours`, `GET /api/v1/attendance-analytics/admin/classes`. Served surface: [specs/stc/insights/contract.yaml](../stc/insights/contract.yaml).
-**SPA routes**: `/admin/dashboard`, shown while `Dashboard` is on to every staff role. While `Dashboard` is off, `/admin/dashboard` leads to the sales dashboard at `/admin/shop/dashboard` when `Merch` is on ([admin.md](admin.md)), which a coach or the front desk may not open, as before slice S5; otherwise it lands on the default page, as an absent tab does (`#8005`). `/admin/reports` while `Reporting` is on and `/admin/attendance-analytics` while `AttendanceAnalytics` is on, both for an owner or a manager only.
-**Feature flags**: `Dashboard`, `Reporting` and `AttendanceAnalytics` each gate their routes: off is 404 ahead of authentication. Each is switched for the whole organisation. Each figure also follows the feature that owns its records, at each location: `Gym` (members, memberships, trials, classes), `Attendance` (check-ins, peak hours, class fill), `Booking` (places booked), `Billing` (revenue, failed payments).
-**Acceptance**: `bjjeire-tests/specs/features/insights.md` (`#9280`–`#9283`, `#9290`, `#9291`, `#9293`, `#9300`, `#9301` planned)
-**Requirements**: `bjjeire/requirements` · platform epic (`#9280`–`#9283`, `#9290`, `#9291`, `#9293`, `#9300`, `#9301`; provisional ids). Overlay: [specs/stc/insights/](../stc/insights/spec.md)
+**Status**: Living for the dashboard (spec 010 slice S5, `#9280`–`#9283`), reports (slice S10, `#9290`, `#9291`, `#9293`) attendance analytics (slice S10, `#9300`, `#9301`) and revenue forecasting (slice S11, `#9310`–`#9312`). Member insights and the agents (`#9292`, `#9302`, `#9313`) are not built. Design record: [specs/010-gym-management-insights/](../010-gym-management-insights/spec.md). Decision: [ADR-0034](../../docs/adr/0034-insights-fixed-rules-over-rollups.md) (proposed).
+**Database**: `metricRollups` ([metric-rollup.md](../database-contracts/metric-rollup.md)), `reportSchedules` ([report-schedule.md](../database-contracts/report-schedule.md)), `forecasts` ([forecast.md](../database-contracts/forecast.md)); the financial year end is on `OrganisationSettings` ([organisation-settings.md](../database-contracts/organisation-settings.md)). The dashboard and reports read `members`, `memberships`, `membershipPlans`, `classes`, `classSessions`, `attendance`, `invoices` and `payments` ([gym.md](gym.md)).
+**API**: `GET /api/v1/dashboard/admin`, `GET /api/v1/dashboard/admin/figure/{key}`; `GET /api/v1/report/admin/{report}`, `GET /api/v1/report/admin/{report}/export`, `GET /api/v1/report/admin/drilldown`, `GET`, `POST /api/v1/report/admin/schedule`, `DELETE /api/v1/report/admin/schedule/{id}`; `GET /api/v1/attendance-analytics/admin/peak-hours`, `GET /api/v1/attendance-analytics/admin/classes`; `GET`, `POST /api/v1/forecast/admin`, and `PUT /api/v1/organisation/admin/financial-year-end`. Served surface: [specs/stc/insights/contract.yaml](../stc/insights/contract.yaml).
+**SPA routes**: `/admin/dashboard`, shown while `Dashboard` is on to every staff role. While `Dashboard` is off, `/admin/dashboard` leads to the sales dashboard at `/admin/shop/dashboard` when `Merch` is on ([admin.md](admin.md)), which a coach or the front desk may not open, as before slice S5; otherwise it lands on the default page, as an absent tab does (`#8005`). `/admin/reports` while `Reporting` is on and `/admin/attendance-analytics` while `AttendanceAnalytics` is on, both for an owner or a manager only. `/admin/forecast` while `RevenueForecasting` is on, for an owner or a manager; only the owner sets the financial year end there.
+**Feature flags**: `Dashboard`, `Reporting`, `AttendanceAnalytics` and `RevenueForecasting` each gate their routes: off is 404 ahead of authentication. Each is switched for the whole organisation. Each figure also follows the feature that owns its records, at each location: `Gym` (members, memberships, trials, classes), `Attendance` (check-ins, peak hours, class fill), `Booking` (places booked), `Billing` (revenue, failed payments, the forecast). `RevenueForecasting` needs `Billing` (FR-004).
+**Acceptance**: `bjjeire-tests/specs/features/insights.md` (`#9280`–`#9283`, `#9290`, `#9291`, `#9293`, `#9300`, `#9301`, `#9310`, `#9311` planned)
+**Requirements**: `bjjeire/requirements` · platform epic (`#9280`–`#9283`, `#9290`, `#9291`, `#9293`, `#9300`, `#9301`, `#9310`–`#9312`; provisional ids). Overlay: [specs/stc/insights/](../stc/insights/spec.md)
 
-An owner, a manager, a coach or the front desk opens one screen that says where the gym stands today, at the locations they work at. Each figure leads to the records behind it. An owner or a manager also opens reports on revenue, retention and attendance for any period, exports them, has them mailed on a schedule, and sees when members come and which classes fill.
+An owner, a manager, a coach or the front desk opens one screen that says where the gym stands today, at the locations they work at. Each figure leads to the records behind it. An owner or a manager also opens reports on revenue, retention and attendance for any period, exports them, has them mailed on a schedule, and sees when members come and which classes fill. They also see where income lands by the financial year end, and try changes against it.
 
 ## User Story 9 — An owner sees where the gym stands today (P1)
 
@@ -122,6 +122,56 @@ Each check-in recounts that day's `checkIns` and `checkInsByHour` at its locatio
 
 Memberships cancelled before slice S10 carry no `cancelledOn`. At startup the API dates each one once: a membership under notice by its last day less the plan's notice, any other by the day of its last audited change, else its last day. A trial cancelled during its trial stays undated, because it is not a cancellation. A finished membership that none of these can date is left out of memberships at the start and of cancellations.
 
+## User Story 12 — An owner sees where income lands by year-end (P3)
+
+1. **`#9310`**: **Given** Revenue forecasting and Billing are on, **When** an owner opens the forecast, **Then** they see expected revenue per month to the organisation's financial year end (31 December unless the owner set another), a low and high range, and what it is based on.
+2. **`#9311`**: **Given** less than three months of billing history, **When** the owner opens the forecast, **Then** they're told the forecast is uncertain and why, and see a forecast from scheduled renewals only.
+3. **`#9312`**: **Given** the forecast, **When** the owner tries a change (price change, more joiners, lower cancellations, a new location), **Then** they see the effect beside the base forecast, and nothing changes in billing.
+
+`#9313` (why the forecast moved) arrives with the agents in slice S13.
+
+### The financial year end
+
+The organisation's financial year ends on a month and day the owner sets with `PUT /api/v1/organisation/admin/financial-year-end` (`month`, `day`, `version`; `ORGANISATION_MANAGE`, so the owner only). Until it is set, it is 31 December. A day the month does not have every year, 29 February included, is 400; a stale version is 409. The owner's settings read, `GET /api/v1/organisation/admin`, carries it as `financialYearEnd` (`month`, `day`). The forecast page offers the owner a form for it.
+
+### The forecast
+
+`GET /api/v1/forecast/admin` (repeatable `locationId`; without it, every open location the caller works at) returns one row per month from this month to the month of the next financial year end on or after today. Today is the first location's day in its own time zone. In the year end's own month, the forecast runs to the end of the next financial year, and each month after this one is marked `nextYear`. Only locations where Billing is on are forecast; with none in scope it is 404.
+
+A location has **history** when it took a succeeded payment, or a membership started there, before this month. The **history months** are the full months from the first succeeded payment's month to last month. Each month's `expected` revenue, in the currency's minor unit, adds three parts:
+
+- **Renewals.** Each running membership (trial, active, cancelling, past due) on a recurring plan is charged its plan's price at its location on its own schedule: from its next billing day, rolled forward past today, every week, month or year, while it has not ended (`endsOn`). Each charge is weighted by the chance the membership is still running: the organisation's monthly cancellation rate for its plan and tenure band (under 3 months, 3 to 11, a year or more), worked out from the last 12 months of memberships at each month's start and the cancellations among them. A plan's band seen fewer than 10 times uses the band over every plan, and a band seen fewer than 10 times uses the rate over every plan. Frozen memberships bring nothing until they resume.
+- **Joiners.** The monthly average of joins over the last 12 months, each bringing the average monthly price of the location's running memberships, and each cancelling at the rates of a new member. With 24 months of history, each calendar month's joiners are weighted by that month's share over the last two years.
+- **Class packs and drop-ins.** Their monthly average revenue over the last 12 months.
+
+This month counts only the part still to come: charges due from today, and the share of the month left for joiners and packs. Desk sales, private lessons and fees are not forecast. Joins, cancellations, memberships at a month's start and revenue are the metric catalogue's own figures, as the reports show them.
+
+The range, `low` and `high`, is the 10th and 90th percentile of 1,000 bootstrap resamples, drawn from a fixed seed so the same records always give the same forecast. Each resample redraws the history months, then draws each forecast month's cancellation rate, joiners and pack revenue from that redraw, with a small kernel's noise added (a smoothed bootstrap, Silverman's width). `low` is never above `expected`, nor `high` below it.
+
+The answer also carries `basis` (memberships renewing, frozen memberships, the monthly cancellation rate in basis points, joiners a month, and the months the averages read), and per currency the joiner value and pack revenue a month. Locations with history are added into one `totals` series per currency; `locations` holds each location's own series.
+
+Each read keeps the forecast as made that day for the same locations (`forecasts`), replacing an earlier one that day, so it can be checked against what came in.
+
+### A short history
+
+Under three history months, the forecast is `uncertain` with the reason `historyShort`: it counts scheduled renewals only, with no cancellations, joiners or packs, and its range is the figure itself. The page says so.
+
+### A location opened this month
+
+A location with no history is shown on its own under `locations` with `noHistory`, from its scheduled renewals only, and is left out of the totals.
+
+### What-ifs
+
+`POST /api/v1/forecast/admin` takes `locationIds` and any of `pricePercent` (-50 to 100: prices from next month), `joinersPercent` (-100 to 200), `cancellationsPercent` (-100 to 200: the cancellation rates) and `newLocation` (`opensIn` `yyyy-MM`, `joinersPerMonth` 1 to 1000, `monthlyPrice` in minor units, `currency`). It returns the base forecast with `whatIf` beside it: the changes and the totals under them. A new location's members join from its opening month at its price and cancel at a new member's rates, in the series of its currency. Nothing is kept: no invoice, membership, plan or forecast changes, so it is safe to repeat. A value out of range is 400.
+
+### Who sees what
+
+The forecast is for an owner or a manager (`MONEY_FIGURES`). A coach or the front desk gets 403 `reason` `role`. A manager sees only their locations: a named location they do not work at is 403 `reason` `location`; an unknown or closed one is 404.
+
+### How well it works
+
+SC-006 is held at T1: 200 simulated gyms with a year of billing each, and the actual revenue of the next three months falls in the range 83 % of the time (the bar is 80 %). With only nine months of history it is about 80 %.
+
 ## Edge cases
 
 - An organisation of 20,000 members and 200 locations gets its dashboard in under 3 seconds (SC-005).
@@ -130,10 +180,15 @@ Memberships cancelled before slice S10 carry no `cancelledOn`. At startup the AP
 - A location in another time zone is read on its own day.
 - A trial that has turned into a membership is no longer counted as a trial.
 - A session with no capacity shows "No limit".
+- The forecast is opened in the last month of the financial year: it shows the rest of this month and the whole of the next financial year, marked.
+- A location opened this month: its forecast is shown separately, marked as having no history.
+- A membership past due: its overdue invoice is not forecast again; its schedule continues from its next billing day after today.
 
 ## Out of scope
 
-- Members drifting (slice S12), forecasts (slice S11) and the agents (slice S13), including plain-language report questions (`#9292`) and timetable suggestions (`#9302`).
+- Members drifting (slice S12) and the agents (slice S13), including plain-language report questions (`#9292`), timetable suggestions (`#9302`) and why the forecast moved (`#9313`).
+- Forecasting discounts, tax added on top of prices, desk sales, private lessons and fees. Renewals use the plan's price at the location.
+- A frozen membership's resume day: a freeze has none, so it brings nothing to the forecast.
 - XLSX files: exports are CSV (research R12).
 - Trends by coach and the attendance analytics drill-down to single check-ins: the class list and the peak-hours cells carry their counts only.
 - Choosing one location on the dashboard. The API takes `locationId`; the dashboard shows every location the caller works at. Reports and attendance analytics have a location picker, listing the open locations the caller works at.

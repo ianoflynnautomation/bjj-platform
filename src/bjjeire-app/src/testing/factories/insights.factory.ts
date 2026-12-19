@@ -1,6 +1,9 @@
 import type {
   ClassFillDto,
   ClassFillReportDto,
+  ForecastDto,
+  ForecastMonthDto,
+  ForecastSeriesDto,
   LocationPeakHoursDto,
   PeakHoursDto,
   ReportDrilldownDto,
@@ -223,6 +226,79 @@ export function createClassFillReport(
     below: 25,
     fills: 80,
     classes,
+    ...overrides,
+  }
+}
+
+// --- Revenue forecast (slice S11) ---
+
+export function createForecastMonth(
+  overrides: Partial<ForecastMonthDto> = {}
+): ForecastMonthDto {
+  return {
+    month: '2026-06',
+    expected: 2_000_000,
+    low: 1_800_000,
+    high: 2_150_000,
+    nextYear: false,
+    ...overrides,
+  }
+}
+
+export function createForecastSeries(
+  overrides: Partial<ForecastSeriesDto> = {}
+): ForecastSeriesDto {
+  return {
+    currency: 'EUR',
+    joinerValue: 6000,
+    packsPerMonth: 150_000,
+    months: [
+      createForecastMonth({
+        month: '2026-05',
+        expected: 120_000,
+        low: 100_000,
+        high: 130_000,
+      }),
+      createForecastMonth(),
+      createForecastMonth({
+        month: '2026-07',
+        expected: 2_050_000,
+        low: 1_750_000,
+        high: 2_300_000,
+      }),
+    ],
+    ...overrides,
+  }
+}
+
+export function createForecast(
+  overrides: Partial<ForecastDto> = {}
+): ForecastDto {
+  return {
+    madeOn: '2026-05-31',
+    financialYearEnd: { month: 7, day: 31 },
+    throughMonth: '2026-07',
+    historyMonths: 14,
+    uncertain: false,
+    reasons: [],
+    locationIds: [DUBLIN],
+    basis: {
+      memberships: 312,
+      frozen: 4,
+      churnRate: 250,
+      joinersPerMonth: 8.5,
+      windowMonths: 12,
+    },
+    totals: [createForecastSeries()],
+    locations: [
+      {
+        locationId: DUBLIN,
+        name: 'Dublin',
+        currency: 'EUR',
+        noHistory: false,
+        months: createForecastSeries().months,
+      },
+    ],
     ...overrides,
   }
 }

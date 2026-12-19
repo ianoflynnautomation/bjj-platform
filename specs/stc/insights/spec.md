@@ -1,11 +1,11 @@
 ---
 feature: insights
-ssot: specs/features/insights.md for the dashboard (slice S5), reports and attendance analytics (slice S10); later slices stay in the design record specs/010-gym-management-insights/spec.md
-database: specs/database-contracts/metric-rollup.md (S5, grain and compaction S10), report-schedule.md (S10); the member health labels arrive in S12 (data-model.md)
-api_package: com.bjjeire.api.metrics, com.bjjeire.api.dashboard (S5), com.bjjeire.api.report, com.bjjeire.api.attendanceanalytics (S10); planned forecast, memberhealth (plan.md § Source Code)
+ssot: specs/features/insights.md for the dashboard (slice S5), reports and attendance analytics (slice S10) and the revenue forecast (slice S11); later slices stay in the design record specs/010-gym-management-insights/spec.md
+database: specs/database-contracts/metric-rollup.md (S5, grain and compaction S10), report-schedule.md (S10), forecast.md and organisation-settings.md `financialYearEnd` (S11); the member health labels arrive in S12 (data-model.md)
+api_package: com.bjjeire.api.metrics, com.bjjeire.api.dashboard (S5), com.bjjeire.api.report, com.bjjeire.api.attendanceanalytics (S10), com.bjjeire.api.forecast (S11); planned memberhealth (plan.md § Source Code)
 spa: src/bjjeire-app/src/features/insights
-acceptance: bjjeire-tests/specs/features/insights.md (#9280–#9283, #9290, #9291, #9293, #9300, #9301 planned)
-status: S10
+acceptance: bjjeire-tests/specs/features/insights.md (#9280–#9283, #9290, #9291, #9293, #9300, #9301, #9310, #9311 planned)
+status: S11
 ---
 
 # STC: Insights
@@ -133,7 +133,7 @@ Given Revenue forecasting and Billing are on,
 When an owner opens the forecast,
 Then they see expected revenue per month to the organisation's financial year end (31 December unless the owner set another), a low and high range, and what it is based on.
 
-**Owns**: T2 IT (runs to `financialYearEnd`; in its last month shows the next year, marked). The projection maths is T1 with a fixed bootstrap seed. T6 journey.
+**Owns**: T2 IT (runs to `financialYearEnd`, set by the owner only; in its last month shows the next year, marked; a location opened this month is shown on its own; owner and manager only, a manager for their locations; off is 404). T1 the projection: survival-weighted schedules, joiners with season, packs, rates by plan and tenure band, and the seeded range holding SC-006. T4 each month's figure, range and basis; next-year months marked; new locations apart; the owner's year-end form; no tab or page for a coach. T6 journey.
 
 ### `#9311` — A short history is flagged (P3)
 
@@ -141,7 +141,7 @@ Given less than three months of billing history,
 When the owner opens the forecast,
 Then they're told the forecast is uncertain and why, and see a forecast from scheduled renewals only.
 
-**Owns**: T2 IT. T6 journey.
+**Owns**: T2 IT. T1 renewals only, with no range. T4 the uncertain notice. T6 journey.
 
 ### `#9312` — What-ifs (P3)
 
@@ -149,7 +149,7 @@ Given the forecast,
 When the owner tries a change (price change, more joiners, lower cancellations, a new location),
 Then they see the effect beside the base forecast, and nothing changes in billing.
 
-**Owns**: T2 IT (invoices and schedules untouched). No T6.
+**Owns**: T2 IT (invoices, memberships, plans and kept forecasts untouched). T1 each change against the same base. T4 the changes sent, and the effect beside the base. No T6.
 
 ### `#9313` — Why the forecast moved (P3, slice S13)
 
@@ -205,7 +205,7 @@ Then they are left out of labels and drafted messages from the next calculation,
 
 ## Executable contract
 
-See [contract.yaml](contract.yaml). It describes the routes served so far (slices S5 and S10). Later routes arrive with the slice that serves them.
+See [contract.yaml](contract.yaml). It describes the routes served so far (slices S5, S10 and S11). Later routes arrive with the slice that serves them.
 
 ## Traceability
 

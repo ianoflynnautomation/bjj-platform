@@ -45,6 +45,9 @@ public class OrganisationSettings {
      */
     private String stripeAccountRequestKey;
 
+    /** The last day of the financial year; absent means 31 December (spec 010 slice S11). */
+    private FinancialYearEnd financialYearEnd;
+
     @Builder.Default
     private Long version = 0L;
 }

@@ -18,6 +18,9 @@ public interface OrganisationService {
 
     Optional<OrganisationAdminDto> update(UpdateOrganisationCommand command);
 
+    /** Sets the financial year end the revenue forecast runs to (spec 010 slice S11). */
+    Optional<OrganisationAdminDto> updateFinancialYearEnd(FinancialYearEndCommand command);
+
     PagedResponse<LocationDto> listLocations(PaginationRequest pagination, String basePath);
 
     LocationDto createLocation(CreateLocationCommand command);

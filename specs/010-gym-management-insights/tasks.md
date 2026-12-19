@@ -287,7 +287,7 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 - [x] T112 [US2] `billing/` package: ledger (invoices, payments, refunds, discounts, settings), the once-only billing run, retries and past due, receipts by `Mailer`; `InvoiceRaised`, `PaymentSucceeded`, `PaymentFailed`
 - [x] T113 [US2] `billing/` `PaymentProcessor` port and `StripeProcessor` adapter on the connected account (customers, SetupIntents with Payment Element methods, off-session PaymentIntents with application fee, refunds, `interpret(event)`); register the new event kinds on `/internal/v1/stripe-events` (hosted Checkout in setup mode instead of the Payment Element; `/internal/v1/stripe-events` needed no change, each `StripeEventHandler` takes its own `bjjeireKind`)
 - [x] T114 [US2] `membership/` join flow (`POST /api/v1/join`, rate-limited public write) using the ledger; manual payments moved into `billing` (no join-specific rate limit: the global `RateLimitFilter` applies)
-- [ ] T115 [US2] `organisation/`: `financialYearEnd` setting; location close checks open invoices — deferred: `financialYearEnd` moves to S11; the location-close check on open invoices is not built
+- [ ] T115 [US2] `organisation/`: `financialYearEnd` setting; location close checks open invoices — `financialYearEnd` built in S11 (`PUT /organisation/admin/financial-year-end`, owner); the location-close check on open invoices is not built
 - [x] T116 [US2] Indexes: invoices `(status, dueOn)`, `(payerId, issuedOn)` (`issuedAt`, not `issuedOn`; plus the run's, the history's and the unique run key)
 - [x] T117 [US2] SPA join flow, billing admin and member billing pages
 - [ ] T118 [P] [US2] Sibling repos: none new beyond spec 007's Stripe secrets; confirm the Connect webhook secret is in terraform (spec 007 open item) — checked 2026-12-18: terraform's `main.key-vault.tf` holds the API secret key and the registration and shop webhook secrets, but no Connect webhook secret for the control plane; still spec 007's open item
@@ -443,27 +443,27 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T177 [US12] Add `#9310`–`#9312` to `specs/features/insights.md` and the overlay (`#9313` planned for S13)
-- [ ] T178 [P] [US12] Database contract `forecast.md`
+- [x] T177 [US12] Add `#9310`–`#9312` to `specs/features/insights.md` and the overlay (`#9313` planned for S13)
+- [x] T178 [P] [US12] Database contract `forecast.md`; `organisation-settings.md` gains `financialYearEnd`
 
 ### Phase 2: Tests first
 
-- [ ] T179 [P] [US12] T1 with a fixed bootstrap seed: projection from schedules × survival by plan and tenure band, plus expected joiners and class-pack averages; P10/P90 range of 1,000 resamples; seeded actuals for months 10–12 fall in range (SC-006)
-- [ ] T180 [P] [US12] `#9310` JUnit IT: forecast runs to the organisation's `financialYearEnd`; in its last month it shows the next financial year, marked
-- [ ] T181 [P] [US12] `#9311` JUnit IT: under 3 months of history — renewals only, uncertain flag and reason
-- [ ] T182 [P] [US12] `#9312` JUnit IT: what-ifs (price, joiners, cancellations, new location) shown beside the base; invoices and schedules untouched
-- [ ] T183 [P] [US12] JUnit IT: a location opened this month is shown separately with no history
-- [ ] T184 [P] [US12] Vitest integration: `/admin/forecast` chart with range band and what-if panel
-- [ ] T185 [US12] `#9310`, `#9311` scenarios listed for `bjjeire-tests`
+- [x] T179 [P] [US12] T1 with a fixed bootstrap seed: projection from schedules × survival by plan and tenure band, plus expected joiners and class-pack averages; P10/P90 range of 1,000 resamples; seeded actuals for months 10–12 fall in range (SC-006) — as built: `ForecastMathsTest`, 200 simulated gyms; after 12 months of billing (SC-006's precondition) the next 3 months land in range 83 %; made at month 9 it is about 80 %. The range is a smoothed bootstrap (Silverman kernel) so 12 history months do not understate it
+- [x] T180 [P] [US12] `#9310` JUnit IT: forecast runs to the organisation's `financialYearEnd`; in its last month it shows the next financial year, marked
+- [x] T181 [P] [US12] `#9311` JUnit IT: under 3 months of history — renewals only, uncertain flag and reason
+- [x] T182 [P] [US12] `#9312` JUnit IT: what-ifs (price, joiners, cancellations, new location) shown beside the base; invoices and schedules untouched
+- [x] T183 [P] [US12] JUnit IT: a location opened this month is shown separately with no history
+- [x] T184 [P] [US12] Vitest integration: `/admin/forecast` chart with range band and what-if panel
+- [x] T185 [US12] `#9310`, `#9311` scenarios listed for `bjjeire-tests`
 
 ### Phase 3: Implementation
 
-- [ ] T186 [US12] `forecast/` package; owner and manager with `MONEY_FIGURES`
-- [ ] T187 [US12] SPA forecast page
+- [x] T186 [US12] `forecast/` package; owner and manager with `MONEY_FIGURES` — a what-if is `POST /api/v1/forecast/admin` and writes nothing; a plain read keeps one forecast a day per location set (`forecasts`)
+- [x] T187 [US12] SPA forecast page — `/admin/forecast`, with the owner's financial year end form
 
 ### Phase 4: Verify
 
-- [ ] T188 [US12] Full checks; quickstart S11
+- [x] T188 [US12] Full checks; quickstart S11 — Maven verify and SPA lint, typecheck, unit, integration and build, plus the ux-ui gates, on 2026-12-19; the quickstart walk-through in a running stack is not done
 
 ---
 

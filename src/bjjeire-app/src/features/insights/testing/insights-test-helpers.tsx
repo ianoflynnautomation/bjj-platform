@@ -13,6 +13,7 @@ import { testApiUrl } from '@/testing/seed-helpers'
 import {
   REPORT_KINDS,
   type ClassFillReportDto,
+  type ForecastDto,
   type DashboardDrilldownDto,
   type GymDashboardDto,
   type PeakHoursDto,
@@ -217,4 +218,83 @@ export function renderAnalyticsPage(
   flags: FeatureFlagsMap = ANALYTICS_ON
 ): ReturnType<typeof renderAdminRoute> {
   return renderAdminRoute(paths.adminAttendanceAnalytics.path, flags)
+}
+
+// --- Revenue forecast (slice S11) ---
+
+const FORECAST = testApiUrl(API_ROUTES.forecastAdmin)
+const ORGANISATION = testApiUrl(API_ROUTES.organisationAdmin)
+
+/** Revenue forecasting needs Billing (spec 010 FR-004). */
+export const FORECAST_ON: FeatureFlagsMap = {
+  ...ALL_OFF,
+  Gym: true,
+  Billing: true,
+  RevenueForecasting: true,
+}
+
+/** Answers the forecast, or a problem status; records each query string. */
+export function seedForecast(
+  forecast: ForecastDto | number
+): URLSearchParams[] {
+  const asked: URLSearchParams[] = []
+  server.use(
+    http.get(FORECAST, ({ request }) => {
+      asked.push(new URL(request.url).searchParams)
+      return typeof forecast === 'number'
+        ? problem(forecast)
+        : HttpResponse.json(forecast)
+    })
+  )
+  return asked
+}
+
+/** Answers a what-if with `answer`; records each body sent. */
+export function seedForecastWhatIf(answer: ForecastDto): unknown[] {
+  const sent: unknown[] = []
+  server.use(
+    http.post(FORECAST, async ({ request }) => {
+      sent.push(await request.json())
+      return HttpResponse.json(answer)
+    })
+  )
+  return sent
+}
+
+/** Answers the organisation settings with the year end, and a save of it; records each body saved. */
+export function seedOrganisationYearEnd(
+  financialYearEnd = { month: 12, day: 31 }
+): unknown[] {
+  const saved: unknown[] = []
+  const settings = {
+    slug: 'bjjeire',
+    name: 'BJJ Éire',
+    contactEmail: 'desk@bjjeire.test',
+    paymentMode: 'CENTRAL',
+    financialYearEnd,
+    version: 3,
+  }
+  server.use(
+    http.get(ORGANISATION, () => HttpResponse.json(settings)),
+    http.put(`${ORGANISATION}/financial-year-end`, async ({ request }) => {
+      const body = (await request.json()) as {
+        month: number
+        day: number
+        version: number
+      }
+      saved.push(body)
+      return HttpResponse.json({
+        ...settings,
+        financialYearEnd: { month: body.month, day: body.day },
+        version: 4,
+      })
+    })
+  )
+  return saved
+}
+
+export function renderForecastPage(
+  flags: FeatureFlagsMap = FORECAST_ON
+): ReturnType<typeof renderAdminRoute> {
+  return renderAdminRoute(paths.adminForecast.path, flags)
 }

@@ -85,8 +85,14 @@ organisation:
   - path: /api/v1/organisation/admin
     methods: [GET, PUT]
     auth: staff OWNER (ORGANISATION_MANAGE). Account tokens do not satisfy it
-    answer: OrganisationAdminDto (slug, name, logoUrl, faviconUrl, contactEmail, paymentMode, version). PUT changes name, logo, favicon and contact email only. Slug and paymentMode stay. A logo or favicon must be https; that check is 400 before a stale version is 409. A missing version is 400
+    answer: OrganisationAdminDto (slug, name, logoUrl, faviconUrl, contactEmail, paymentMode, financialYearEnd {month, day}, version). financialYearEnd is 31 December until set (spec 010 slice S11). PUT changes name, logo, favicon and contact email only. Slug, paymentMode and financialYearEnd stay. A logo or favicon must be https; that check is 400 before a stale version is 409. A missing version is 400
     covers: ["#9110"]
+  - path: /api/v1/organisation/admin/financial-year-end
+    methods: [PUT]
+    auth: staff OWNER (ORGANISATION_MANAGE)
+    body: FinancialYearEndCommand {month 1..12, day 1..31, version}
+    answer: 200 OrganisationAdminDto. A day the month does not have every year (29 February included) is 400 Day FINANCIAL_YEAR_END_INVALID; a stale version is 409. The revenue forecast runs to it (specs/stc/insights/contract.yaml)
+    covers: ["#9310"]
   - path: /api/v1/organisation/admin/location
     methods: [GET, POST]
     auth: GET staff OWNER or MANAGER (LOCATION_VIEW; a manager lists only their locations, #9102); POST OWNER

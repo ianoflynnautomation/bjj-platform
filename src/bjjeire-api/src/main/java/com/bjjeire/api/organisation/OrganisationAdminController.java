@@ -65,6 +65,20 @@ public class OrganisationAdminController {
         return organisationService.update(command).map(ResponseEntity::ok).orElseThrow(ApiProblems::notFound);
     }
 
+    @PutMapping("/financial-year-end")
+    @Operation(
+            summary = "Set the organisation's financial year end",
+            description = "The revenue forecast runs to this day. Until it is set, the year ends on 31 December. A day"
+                    + " the month does not have every year (29 February) is 400. Send the version from the last read;"
+                    + " a stale one is 409.")
+    public ResponseEntity<OrganisationAdminDto> updateFinancialYearEnd(
+            @RequestBody @Valid FinancialYearEndCommand command) {
+        return organisationService
+                .updateFinancialYearEnd(command)
+                .map(ResponseEntity::ok)
+                .orElseThrow(ApiProblems::notFound);
+    }
+
     @GetMapping("/location")
     @Operation(summary = "List the organisation's locations, open and closed")
     public ResponseEntity<PagedResponse<LocationDto>> listLocations(

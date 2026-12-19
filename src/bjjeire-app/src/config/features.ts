@@ -274,6 +274,11 @@ export const AdminAttendanceAnalyticsPage = lazyWithPreload(
   () => import('@/pages/AdminAttendanceAnalyticsPage')
 )
 
+/** The revenue forecast. Mounted with the other features off; blank while Revenue forecasting is off (slice S11). */
+export const AdminForecastPage = lazyWithPreload(
+  () => import('@/pages/AdminForecastPage')
+)
+
 /** The front desk's till. Mounted with the other features off; blank while Point of sale is off (spec 010 slice S9). */
 export const AdminTillPage = lazyWithPreload(
   () => import('@/pages/AdminTillPage')
