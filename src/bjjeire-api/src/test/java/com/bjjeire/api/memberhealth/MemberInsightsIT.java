@@ -374,6 +374,22 @@ class MemberInsightsIT extends MongoIntegrationTest {
     }
 
     @Test
+    @Tag("#9323")
+    void shouldEndEveryLabelWhenMemberInsightsIsSwitchedOffEverywhere() {
+        sweep.sweep();
+        switchOff("MemberInsights");
+
+        sweep.sweep();
+
+        for (String memberId : List.of(falling, thriving, elsewhere)) {
+            MemberHealth health = mongoTemplate.findOne(memberQuery(memberId), MemberHealth.class);
+            assertThat(health.getLabel()).isNull();
+            assertThat(health.getHistory().getLast())
+                    .isEqualTo(new MemberHealth.HistoryEntry(TODAY, HealthRules.UNLABELLED));
+        }
+    }
+
+    @Test
     @Tag("#9322")
     void shouldLeaveOutAMemberWithNoDateOfBirthWhomSomeoneElsePaysFor() {
         // A parent joins online and pays; their teenager has their own email and no date of birth.

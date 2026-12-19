@@ -498,7 +498,7 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 4: Verify
 
-- [ ] T203 [US13] Full checks; quickstart S12 — as built on 2026-12-19: `mvn clean verify` and the SPA lint, typecheck, unit, integration and build are green, with the ux-ui gates on the changed files; generated API types refreshed. The quickstart and QA in a running stack are not done (no local stack up)
+- [ ] T203 [US13] Full checks; quickstart S12 — as built on 2026-12-19: `mvn clean verify` and the SPA lint, typecheck, unit, integration and build are green, with the ux-ui gates on the changed files; generated API types refreshed. QA ran in the local stack on 2026-12-19 (`qa-subagent`): notice, opt-out, roles, empty state, dashboard figure and look-back pass; it found that a coach's page requested the locations list (403), now fixed. Labelled rows were checked only against mocked responses, because the local data had no labels yet. The quickstart is not done
 
 ---
 

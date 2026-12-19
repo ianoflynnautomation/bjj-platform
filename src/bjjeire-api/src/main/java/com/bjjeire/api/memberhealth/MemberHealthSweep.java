@@ -73,10 +73,21 @@ public class MemberHealthSweep {
     public void sweep() {
         Map<String, Map<String, Boolean>> flags = featureFlags.locations();
         List<String> on = List.copyOf(InsightsLocations.of(featureFlags));
+        Map<String, ZoneId> zones = locationGuard.zones();
         if (on.isEmpty()) {
+            // Off everywhere: still end every label, so the look-back never reads one as lasting through the gap.
+            BulkOperations bulk = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, MemberHealth.class);
+            List<MemberHealth> labelled = mongoTemplate.find(
+                    Query.query(new Criteria()
+                            .orOperator(
+                                    Criteria.where("label").exists(true),
+                                    Criteria.where("optedOut").is(true))),
+                    MemberHealth.class);
+            if (unlabelLeavers(bulk, labelled, Set.of(), zones)) {
+                bulk.execute();
+            }
             return;
         }
-        Map<String, ZoneId> zones = locationGuard.zones();
         Map<String, LocalDate> todays = new HashMap<>();
         for (String locationId : on) {
             todays.put(locationId, LocalDate.now(clock.withZone(zones.getOrDefault(locationId, FALLBACK_ZONE))));
@@ -131,7 +142,7 @@ public class MemberHealthSweep {
                     update(member, assessment, kept.get(member.getId()), today));
             writes = true;
         }
-        writes |= unlabelLeavers(bulk, kept.values(), memberIds, todays);
+        writes |= unlabelLeavers(bulk, kept.values(), memberIds, zones);
         if (writes) {
             bulk.execute();
         }
@@ -141,16 +152,16 @@ public class MemberHealthSweep {
      * A member who no longer holds a live membership, is no longer active, or moved to a location where Member insights
      * is off, loses their label and keeps their history, which gains an {@code unlabelled} entry.
      */
-    private static boolean unlabelLeavers(
-            BulkOperations bulk, Collection<MemberHealth> kept, Set<String> memberIds, Map<String, LocalDate> todays) {
+    private boolean unlabelLeavers(
+            BulkOperations bulk, Collection<MemberHealth> kept, Set<String> memberIds, Map<String, ZoneId> zones) {
         boolean writes = false;
         for (MemberHealth health : kept) {
             boolean labelled = health.getLabel() != null || health.isOptedOut();
             if (memberIds.contains(health.getMemberId()) || !labelled) {
                 continue;
             }
-            LocalDate today = todays.getOrDefault(
-                    health.getLocationId(), todays.values().iterator().next());
+            // The day where the member's record was kept.
+            LocalDate today = LocalDate.now(clock.withZone(zones.getOrDefault(health.getLocationId(), FALLBACK_ZONE)));
             Update update = new Update()
                     .unset("label")
                     .set("optedOut", false)

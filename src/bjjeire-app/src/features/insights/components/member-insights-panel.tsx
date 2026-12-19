@@ -5,6 +5,7 @@ import { uiContent } from '@/config/ui-content'
 import { InsightsTestIds } from '@/constants/insightsDataTestIds'
 import { useLocations } from '@/features/organisation/hooks/useLocations'
 import { useStaff } from '@/features/staff/hooks/useStaff'
+import { mayUse } from '@/features/staff/utils/staff-access'
 import { cn } from '@/lib/cn'
 import {
   HEALTH_LABELS,
@@ -154,7 +155,8 @@ const HealthTable = function HealthTable({
 /** Who is thriving and who is drifting, at the locations the staff member works at (#9320 to #9324). */
 export const MemberInsightsPanel = function MemberInsightsPanel(): JSX.Element {
   const staff = useStaff()
-  const locations = useLocations()
+  // Only an owner or a manager may read the locations list; anyone else sees all their locations.
+  const locations = useLocations(mayUse(staff, 'locations'))
   const [locationId, setLocationId] = useState('')
   const [filter, setFilter] = useState<Filter>('drifting')
   const [selected, setSelected] = useState<string | null>(null)

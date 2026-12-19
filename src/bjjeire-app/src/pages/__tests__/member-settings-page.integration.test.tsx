@@ -68,9 +68,8 @@ beforeEach(() => {
   accountMsal.getAllAccounts.mockReturnValue([{ username: 'aoife' }])
 })
 
-// ds-allow-hardcode:start: an issue number, not a colour
+// ds-allow-hardcode:start: issue numbers in test titles, not colours
 describe('Member settings (#9324)', () => {
-  // ds-allow-hardcode:end
   it('#9324 given an adult member, when they opt out of member insights, then their choice is saved and they are told staff see only that from the next run', async () => {
     const saved = seedOptOut({ optOut: false })
     const { user } = renderAdminRoute(paths.memberSettings.path, INSIGHTS_ON)
@@ -107,3 +106,4 @@ describe('Member settings (#9324)', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 })
+// ds-allow-hardcode:end

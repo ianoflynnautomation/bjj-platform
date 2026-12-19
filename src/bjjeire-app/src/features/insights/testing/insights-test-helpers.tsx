@@ -306,6 +306,21 @@ export function renderForecastPage(
 
 const MEMBER_INSIGHTS = testApiUrl(API_ROUTES.memberInsightsAdmin)
 
+/** Records each request for the organisation's locations list, which only an owner or a manager may read. */
+export function trackLocationRequests(): URL[] {
+  const urls: URL[] = []
+  server.use(
+    http.get(
+      `${testApiUrl(API_ROUTES.organisationAdmin)}/location`,
+      ({ request }) => {
+        urls.push(new URL(request.url))
+        return HttpResponse.json({ data: [], pagination: {} })
+      }
+    )
+  )
+  return urls
+}
+
 /** Member insights needs Attendance (spec 010 FR-004). */
 export const MEMBER_INSIGHTS_ON: FeatureFlagsMap = {
   ...ALL_OFF,

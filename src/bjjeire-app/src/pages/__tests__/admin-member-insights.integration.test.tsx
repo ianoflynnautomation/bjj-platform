@@ -7,6 +7,7 @@ import { LAZY_PAGE } from '@/features/admin/testing/admin-test-helpers'
 import {
   renderMemberInsightsPage,
   seedMemberInsights,
+  trackLocationRequests,
 } from '@/features/insights/testing/insights-test-helpers'
 import {
   createMemberHealth,
@@ -137,6 +138,19 @@ describe('member insights', () => {
     const detail = await screen.findByTestId(InsightsTestIds.MEMBER_HEALTH)
     expect(detail).toHaveTextContent('Not labelled from 1 February 2026')
     expect(detail).toHaveTextContent('Drifting from 20 May 2026')
+  })
+
+  it('#9320 given a coach, when they open member insights, then the locations list they may not read is never requested', async () => {
+    signInAsStaff('COACH')
+    seedMemberInsights(createMemberInsights())
+    const locationRequests = trackLocationRequests()
+    renderMemberInsightsPage()
+    await rows()
+
+    expect(locationRequests).toHaveLength(0)
+    expect(
+      screen.getByRole('option', { name: copy.allLocations })
+    ).toBeInTheDocument()
   })
 
   it('#9320 given the front desk, when they open member insights, then the tab is absent and the page is not allowed', async () => {
