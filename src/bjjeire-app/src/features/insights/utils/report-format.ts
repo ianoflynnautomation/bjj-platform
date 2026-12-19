@@ -46,7 +46,9 @@ function partOf(
   table: Record<string, string>,
   key: string
 ): string | undefined {
-  return Object.hasOwn(table, key) ? table[key] : undefined
+  return Object.prototype.hasOwnProperty.call(table, key)
+    ? table[key]
+    : undefined
 }
 
 /** What a row is one part of, in words: a location or plan name, an item, a method, a month. Empty for a total. */

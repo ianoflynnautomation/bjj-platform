@@ -31,6 +31,7 @@ export const admin = {
     till: 'Till',
     reports: 'Reports',
     attendanceAnalytics: 'Attendance patterns',
+    forecast: 'Forecast',
   },
   overview: {
     heading: 'What needs doing',

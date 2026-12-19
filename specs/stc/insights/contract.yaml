@@ -1,9 +1,11 @@
 # Served surface of the insights overlay. Slice S5 serves the dashboard; slice S10
-# serves reports and attendance analytics.
+# serves reports and attendance analytics; slice S11 serves the revenue forecast.
+# The financial year end it runs to is written at PUT /api/v1/organisation/admin/financial-year-end
+# (specs/stc/platform/contract.yaml).
 # Each later slice adds the routes it actually serves. Do not describe a route
 # here before it exists (ADR-0002, specs/stc/README.md).
 feature: insights
-status: S10
+status: S11
 routes:
   - method: GET
     path: /api/v1/dashboard/admin
@@ -54,6 +56,18 @@ routes:
     auth: staff REPORT_VIEW
     flag: AttendanceAnalytics
     query: [from, to, locationId (repeatable), below (default 25), fills (default 80)]
+  - method: GET
+    path: /api/v1/forecast/admin
+    auth: staff MONEY_FIGURES # owner, manager
+    flag: RevenueForecasting
+    query: [locationId (repeatable)]
+    response: ForecastDto {madeOn, financialYearEnd {month, day}, throughMonth, historyMonths, uncertain, reasons [historyShort], locationIds, basis, totals [{currency, joinerValue, packsPerMonth, months [{month, expected, low, high, nextYear}]}], locations [{locationId, name, currency, noHistory, months}]}
+  - method: POST
+    path: /api/v1/forecast/admin # a what-if; nothing is written
+    auth: staff MONEY_FIGURES
+    flag: RevenueForecasting
+    body: ForecastWhatIfCommand {locationIds, pricePercent (-50..100), joinersPercent (-100..200), cancellationsPercent (-100..200), newLocation {opensIn yyyy-MM, joinersPerMonth 1..1000, monthlyPrice, currency}}
+    response: ForecastDto with whatIf {changes, totals}
 spa_routes:
   - path: /admin/dashboard
     flag: Dashboard
@@ -64,6 +78,9 @@ spa_routes:
   - path: /admin/attendance-analytics
     flag: AttendanceAnalytics
     page: AdminAttendanceAnalyticsPage # owner and manager
+  - path: /admin/forecast
+    flag: RevenueForecasting
+    page: AdminForecastPage # owner and manager; the owner sets the financial year end there
 pagination: {}
 filters:
   figureCurrency: currency=EUR (money keys only)
@@ -86,3 +103,9 @@ invariants:
   - A schedule is sent once per period. Each recipient's role and locations are read at send time; a recipient who may not see the report, or reaches none of its locations, gets nothing.
   - Peak hours read checkInsByHour rollups, daily and monthly. Compaction recounts a month from the records and keeps hour and weekday.
   - A class's fill is check-ins against session capacity, else class capacity, else usualSize; without any of them it has no fill and no status.
+  - The forecast runs from this month to the financial year end (31 December until the owner sets another). In the year end's own month it runs to the next year end, and those months are nextYear.
+  - Only locations where Billing is on are forecast; with none in scope the forecast is 404. A coach or the front desk is 403 reason role; a manager naming a location they do not work at is 403 reason location.
+  - Fewer than three history months: uncertain, reasons [historyShort], renewals only, low = expected = high.
+  - A location with no payment or membership start before this month is noHistory, renewals only, and left out of totals.
+  - low <= expected <= high. The range comes from a fixed seed, so the same records give the same forecast.
+  - A what-if writes nothing: no invoice, membership, plan or kept forecast changes. A plain read keeps one forecast a day per set of locations.

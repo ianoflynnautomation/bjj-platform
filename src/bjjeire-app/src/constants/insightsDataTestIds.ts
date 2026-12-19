@@ -1,4 +1,4 @@
-/** The today screen (spec 010 slice S5), reports and attendance analytics (slice S10). */
+/** The today screen (spec 010 slice S5), reports and attendance analytics (slice S10), the forecast (slice S11). */
 export const InsightsTestIds = {
   DASHBOARD: 'insights-dashboard',
   FIGURE: 'insights-figure',
@@ -23,4 +23,11 @@ export const InsightsTestIds = {
   PEAK_BUSIEST: 'insights-peak-busiest',
   CLASS_FILL: 'insights-class-fill',
   CLASS_FILL_ROW: 'insights-class-fill-row',
+  FORECAST: 'insights-forecast',
+  FORECAST_UNCERTAIN: 'insights-forecast-uncertain',
+  FORECAST_ROW: 'insights-forecast-row',
+  FORECAST_BASIS: 'insights-forecast-basis',
+  FORECAST_NEW_LOCATION: 'insights-forecast-new-location',
+  FORECAST_WHAT_IF: 'insights-forecast-what-if',
+  FORECAST_YEAR_END: 'insights-forecast-year-end',
 } as const

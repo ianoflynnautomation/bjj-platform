@@ -259,3 +259,79 @@ export interface AnalyticsQuery {
   to: string
   locationIds: string[]
 }
+
+// --- Revenue forecast (slice S11) ---
+
+/** One month of the forecast, in minor units. */
+export interface ForecastMonthDto {
+  /** `yyyy-MM`. */
+  month: string
+  expected: number
+  low: number
+  high: number
+  /** In the next financial year, shown in the last month of this one. */
+  nextYear: boolean
+}
+
+export interface ForecastSeriesDto {
+  currency: string
+  joinerValue: number
+  packsPerMonth: number
+  months: ForecastMonthDto[]
+}
+
+export interface ForecastLocationDto {
+  locationId: string
+  name?: string
+  currency: string
+  /** No billing before this month: renewals only, and not in the totals. */
+  noHistory: boolean
+  months: ForecastMonthDto[]
+}
+
+export interface ForecastBasisDto {
+  memberships: number
+  frozen: number
+  /** Monthly, in basis points. */
+  churnRate: number
+  joinersPerMonth: number
+  windowMonths: number
+}
+
+export type ForecastReason = 'historyShort'
+
+export interface NewLocationWhatIf {
+  /** `yyyy-MM`. */
+  opensIn: string
+  joinersPerMonth: number
+  /** Minor units. */
+  monthlyPrice: number
+  currency: string
+}
+
+export interface ForecastWhatIfCommand {
+  locationIds?: string[]
+  pricePercent?: number
+  joinersPercent?: number
+  cancellationsPercent?: number
+  newLocation?: NewLocationWhatIf
+}
+
+export interface ForecastWhatIfDto {
+  changes: ForecastWhatIfCommand
+  totals: ForecastSeriesDto[]
+}
+
+export interface ForecastDto {
+  madeOn: string
+  financialYearEnd: { month: number; day: number }
+  throughMonth: string
+  historyMonths: number
+  uncertain: boolean
+  reasons: ForecastReason[]
+  locationIds: string[]
+  basis: ForecastBasisDto
+  totals: ForecastSeriesDto[]
+  locations: ForecastLocationDto[]
+  whatIf?: ForecastWhatIfDto
+}

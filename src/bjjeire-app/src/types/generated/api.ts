@@ -3030,6 +3030,50 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/organisation/admin/financial-year-end': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Set the organisation's financial year end
+     * @description The revenue forecast runs to this day. Until it is set, the year ends on 31 December. A day the month does not have every year (29 February) is 400. Send the version from the last read; a stale one is 409.
+     */
+    put: operations['updateFinancialYearEnd']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/forecast/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Forecast revenue to the financial year end
+     * @description Each month from this one to the organisation's financial year end, with a low and high range and what it is based on. In the year's last month it runs to the end of the next year, marked. Under three months of billing history it is renewals only, and uncertain. A location with no billing before this month is shown on its own. Today's forecast is kept.
+     */
+    get: operations['forecast']
+    put?: never
+    /**
+     * Try changes against the forecast
+     * @description A price change, more or fewer joiners, more or fewer cancellations, or a new location. The answer holds the base forecast and the changed totals beside it. Nothing is saved, and invoices, memberships and plans are untouched, so it is safe to repeat.
+     */
+    post: operations['whatIf']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -3149,6 +3193,7 @@ export interface components {
       contactEmail?: string
       /** @enum {string} */
       paymentMode?: 'CENTRAL' | 'PER_LOCATION'
+      financialYearEnd?: components['schemas']['FinancialYearEnd']
       /** Format: int64 */
       version?: number
     }
@@ -5461,6 +5506,94 @@ export interface components {
       weekStart?: string
       /** Format: int32 */
       fill?: number
+    }
+    FinancialYearEnd: {
+      /** Format: int32 */
+      month?: number
+      /** Format: int32 */
+      day?: number
+    }
+    FinancialYearEndCommand: {
+      /** Format: int32 */
+      month: number
+      /** Format: int32 */
+      day: number
+      /** Format: int64 */
+      version: number
+    }
+    ForecastWhatIfCommand: {
+      locationIds?: string[]
+      /** Format: int32 */
+      pricePercent?: number
+      /** Format: int32 */
+      joinersPercent?: number
+      /** Format: int32 */
+      cancellationsPercent?: number
+      newLocation?: components['schemas']['NewLocationWhatIf']
+    }
+    NewLocationWhatIf: {
+      opensIn: string
+      /** Format: int32 */
+      joinersPerMonth: number
+      /** Format: int32 */
+      monthlyPrice: number
+      currency: string
+    }
+    ForecastBasisDto: {
+      /** Format: int32 */
+      memberships?: number
+      /** Format: int32 */
+      frozen?: number
+      /** Format: int32 */
+      churnRate?: number
+      /** Format: double */
+      joinersPerMonth?: number
+      /** Format: int32 */
+      windowMonths?: number
+    }
+    ForecastDto: {
+      /** Format: date */
+      madeOn?: string
+      financialYearEnd?: components['schemas']['FinancialYearEnd']
+      throughMonth?: string
+      /** Format: int32 */
+      historyMonths?: number
+      uncertain?: boolean
+      reasons?: string[]
+      locationIds?: string[]
+      basis?: components['schemas']['ForecastBasisDto']
+      totals?: components['schemas']['ForecastSeriesDto'][]
+      locations?: components['schemas']['ForecastLocationDto'][]
+      whatIf?: components['schemas']['ForecastWhatIfDto']
+    }
+    ForecastLocationDto: {
+      locationId?: string
+      name?: string
+      currency?: string
+      noHistory?: boolean
+      months?: components['schemas']['ForecastMonthDto'][]
+    }
+    ForecastMonthDto: {
+      month?: string
+      /** Format: int64 */
+      expected?: number
+      /** Format: int64 */
+      low?: number
+      /** Format: int64 */
+      high?: number
+      nextYear?: boolean
+    }
+    ForecastSeriesDto: {
+      currency?: string
+      /** Format: int64 */
+      joinerValue?: number
+      /** Format: int64 */
+      packsPerMonth?: number
+      months?: components['schemas']['ForecastMonthDto'][]
+    }
+    ForecastWhatIfDto: {
+      changes?: components['schemas']['ForecastWhatIfCommand']
+      totals?: components['schemas']['ForecastSeriesDto'][]
     }
   }
   responses: never
@@ -10565,6 +10698,76 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+    }
+  }
+  updateFinancialYearEnd: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FinancialYearEndCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['OrganisationAdminDto']
+        }
+      }
+    }
+  }
+  forecast: {
+    parameters: {
+      query?: {
+        locationId?: string[]
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ForecastDto']
+        }
+      }
+    }
+  }
+  whatIf: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ForecastWhatIfCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['ForecastDto']
+        }
       }
     }
   }

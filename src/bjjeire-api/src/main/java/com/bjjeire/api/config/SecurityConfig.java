@@ -158,6 +158,7 @@ public class SecurityConfig {
                     posRules(authorize);
                     dashboardRules(authorize);
                     reportRules(authorize);
+                    forecastRules(authorize);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
                 })
@@ -344,6 +345,16 @@ public class SecurityConfig {
         authorize
                 .requestMatchers(report, report + "/**", analytics, analytics + "/**")
                 .access(may(StaffPermission.REPORT_VIEW));
+    }
+
+    /**
+     * The revenue forecast and its what-ifs (spec 010 slice S11): an owner or a manager, the roles with
+     * {@code MONEY_FIGURES}. Other locations are refused in the service.
+     */
+    private static void forecastRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize) {
+        String admin = ApiRoutes.FORECAST + "/admin";
+        authorize.requestMatchers(admin, admin + "/**").access(may(StaffPermission.MONEY_FIGURES));
     }
 
     /** An owner or a manager. A coach and the front desk are refused. */

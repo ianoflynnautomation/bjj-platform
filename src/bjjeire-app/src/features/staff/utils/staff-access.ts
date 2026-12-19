@@ -60,6 +60,9 @@ const AREAS = {
   tillSetup: ['OWNER', 'MANAGER'],
   // Reports and attendance analytics (spec 010 slice S10): REPORT_VIEW. Revenue also needs moneyFigures.
   reports: ['OWNER', 'MANAGER'],
+  // The revenue forecast (spec 010 slice S11): MONEY_FIGURES. The financial year end is the owner's.
+  forecast: ['OWNER', 'MANAGER'],
+  financialYearEnd: ['OWNER'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type StaffArea = keyof typeof AREAS

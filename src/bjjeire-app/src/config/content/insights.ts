@@ -1,4 +1,4 @@
-// Insights (spec 010): the today screen (slice S5), reports and attendance analytics (slice S10). specs/features/insights.md.
+// Insights (spec 010): the today screen (slice S5), reports and attendance analytics (slice S10), the revenue forecast (slice S11). specs/features/insights.md.
 export const insights = {
   dashboard: {
     documentTitle: 'Dashboard | {orgName}',
@@ -204,6 +204,82 @@ export const insights = {
       statuses: { fills: 'Fills', under: 'Runs under', between: 'In between' },
       empty: 'No classes ran in this period.',
       unnamed: 'Class',
+    },
+  },
+  // Revenue forecasting (slice S11, #9310 to #9312).
+  forecast: {
+    documentTitle: 'Revenue forecast | {orgName}',
+    heading: 'Revenue forecast',
+    intro:
+      "Where income lands by the financial year end, from your own billing: each membership's schedule, your cancellation rate, expected joiners and class packs.",
+    signInMessage:
+      'Sign in with your staff passkey to see the revenue forecast.',
+    loadFailed: 'The forecast could not be loaded.',
+    notOn:
+      'Nothing to forecast: Billing is off at these locations. Switch it on on the features page.',
+    location: 'Location',
+    allLocations: 'All my locations',
+    runsTo: 'To the financial year end, {date}. Made on {madeOn}.',
+    uncertain:
+      'This forecast is uncertain: there are fewer than three months of billing history, so it counts scheduled renewals only, with no cancellations, joiners or class packs.',
+    nextYear: 'Next financial year',
+    nextYearNote:
+      'This is the last month of the financial year, so the forecast runs to the end of the next one.',
+    chartLabel: 'Expected revenue each month in {currency}, with its range',
+    tableCaption: 'Expected revenue each month in {currency}',
+    whatIfOnlyCaption: 'With your changes in {currency}',
+    month: 'Month',
+    expected: 'Expected',
+    range: 'Range',
+    rangeValue: '{low} to {high}',
+    whatIf: 'With your changes',
+    thisMonthNote: 'This month counts only what is still to come from today.',
+    legendExpected: 'Expected',
+    legendRange: 'Range (10th to 90th percentile)',
+    legendWhatIf: 'With your changes (dashed)',
+    basis: {
+      heading: 'What it is based on',
+      memberships: 'Memberships renewing on their own schedule: {count}',
+      frozen: 'Frozen memberships, counted from when they resume: {count}',
+      churnRate: 'Monthly cancellation rate: {rate}',
+      joiners: 'Members joining a month: {count}',
+      joinerValue: 'What a joiner brings a month: {amount}',
+      packs: 'Class packs and drop-ins a month: {amount}',
+      window: 'Averages and the range read the last {count} months of billing.',
+      excluded: 'Desk sales, private lessons and fees are not forecast.',
+    },
+    noHistory: {
+      heading: 'New locations',
+      intro:
+        'These locations have no billing before this month, so they are shown on their own, from scheduled renewals only, and left out of the totals.',
+      caption: 'Scheduled renewals at {location}',
+    },
+    tryIt: {
+      heading: 'Try a change',
+      intro:
+        'See the effect beside the forecast. Nothing in billing changes: no invoice, membership or price.',
+      price: 'Price change from next month (%)',
+      joiners: 'Change in joiners (%)',
+      cancellations: 'Change in cancellations (%)',
+      addLocation: 'Add a new location',
+      opensIn: 'Opens in',
+      joinersPerMonth: 'Members joining a month',
+      monthlyPrice: 'Monthly price ({currency})',
+      currency: 'Currency',
+      submit: 'Show the effect',
+      clear: 'Clear changes',
+      failed:
+        'The change could not be worked out. Check the values and try again.',
+    },
+    yearEnd: {
+      heading: 'Financial year end',
+      month: 'Month',
+      day: 'Day',
+      save: 'Save year end',
+      saved: 'Saved. The forecast now runs to {date}.',
+      failed:
+        'The year end could not be saved. Choose a day that month has in every year.',
+      conflict: 'The settings were changed elsewhere. Reload and try again.',
     },
   },
 } as const

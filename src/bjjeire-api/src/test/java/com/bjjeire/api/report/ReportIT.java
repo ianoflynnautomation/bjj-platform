@@ -475,6 +475,16 @@ class ReportIT extends MongoIntegrationTest {
     }
 
     @Test
+    @Tag("#9290")
+    void shouldCountAHandPaymentWithNoMembershipAsThePlanNone() {
+        payment("aoife", HERE, 2000, "cash", Payment.SUCCEEDED, "2026-04-22T10:00:00Z", null, null);
+
+        JsonNode byPlan = body(get(REPORT + "/revenue?" + APRIL + "&dimension=plan", OWNER_TOKEN));
+
+        assertThat(revenue(byPlan)).containsEntry("none", 6500L).containsEntry("", 18500L);
+    }
+
+    @Test
     @Tag("#9293")
     void shouldLetAManagerScheduleAReportOnlyToThemselves() {
         String toOthers = """

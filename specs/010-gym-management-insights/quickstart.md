@@ -68,7 +68,7 @@ Seed 12 weeks of attendance and billing. The retention report's figures match a 
 
 ## S11: forecast
 
-Seed 12 months of billing with known rates. A forecast made at month 9 shows months 10–12 with a range containing the seeded actuals (SC-006, T1 with a fixed bootstrap seed). With 2 months of history, the uncertain notice shows (`#9311`). A what-if price change leaves invoices untouched (`#9312`).
+Turn on Billing and Revenue forecasting. Seed 12 months of billing with known rates. `/admin/forecast` shows each month to 31 December with a range and what it is based on (`#9310`). SC-006 itself is T1 (`ForecastMathsTest`, fixed seed): after a year of billing, the next three months land in the range 83 % of the time over 200 simulated gyms. As the owner, set the financial year end to the last day of this month: the forecast runs a year further, and the months after this one are marked next year. With 2 months of history, the uncertain notice shows and the range collapses to the renewals (`#9311`). Try a 10 % price rise and a new location: the changed figures show beside the base, and no invoice, membership or plan changes (`#9312`). As a coach, the Forecast tab is absent and the route is refused.
 
 ## S12: member insights
 

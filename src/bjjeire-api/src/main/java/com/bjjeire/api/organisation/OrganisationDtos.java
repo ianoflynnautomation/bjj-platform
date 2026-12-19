@@ -14,7 +14,10 @@ public final class OrganisationDtos {
     public record OrganisationPublicDto(
             String name, String logoUrl, String faviconUrl, String contactEmail, String currency, int feeBasisPoints) {}
 
-    /** What an owner sees, including the payment mode. */
+    /**
+     * What an owner sees, including the payment mode and the financial year end, which is 31 December until the owner
+     * sets another.
+     */
     public record OrganisationAdminDto(
             String slug,
             String name,
@@ -22,6 +25,7 @@ public final class OrganisationDtos {
             String faviconUrl,
             String contactEmail,
             PaymentMode paymentMode,
+            FinancialYearEnd financialYearEnd,
             Long version) {}
 
     public record LocationDto(

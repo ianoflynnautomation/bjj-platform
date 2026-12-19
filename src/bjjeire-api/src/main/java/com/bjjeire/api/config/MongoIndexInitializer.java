@@ -21,6 +21,7 @@ import com.bjjeire.api.booking.PrivateSlot;
 import com.bjjeire.api.competition.AcademyNames;
 import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.feature.FeatureSetting;
+import com.bjjeire.api.forecast.Forecast;
 import com.bjjeire.api.member.Member;
 import com.bjjeire.api.member.Payer;
 import com.bjjeire.api.membership.Membership;
@@ -113,6 +114,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
         ensureBookingIndexes();
         ensurePosIndexes();
         ensureMetricIndexes();
+        ensureForecastIndexes();
     }
 
     /**
@@ -204,6 +206,17 @@ public class MongoIndexInitializer implements ApplicationRunner {
     }
 
     /** The rollup key, and the filters the metric catalogue reads (ADR-0034, spec 010 SC-005). */
+    private void ensureForecastIndexes() {
+        // Slice S11: one kept forecast a day for each set of locations.
+        ensure(
+                Forecast.ENTITY_NAME,
+                new Index()
+                        .on("madeOn", Sort.Direction.ASC)
+                        .on("locationKey", Sort.Direction.ASC)
+                        .named("ux_forecasts_made_on_locations")
+                        .unique());
+    }
+
     private void ensureMetricIndexes() {
         // Slice S10: the S5 key had no grain, so a compacted month would clash with its first day. Retire it first.
         dropObsolete(MetricRollup.ENTITY_NAME, "ux_metric_rollups_key");

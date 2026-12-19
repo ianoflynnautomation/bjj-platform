@@ -35,6 +35,7 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
   const pointOfSale = useFeatureFlag('PointOfSale')
   const reporting = useFeatureFlag('Reporting')
   const attendanceAnalytics = useFeatureFlag('AttendanceAnalytics')
+  const forecast = useFeatureFlag('RevenueForecasting')
   const staff = useStaff()
   const either = competitions || shop
   const items = [
@@ -141,6 +142,14 @@ export const AdminTabs = function AdminTabs(): JSX.Element {
       testId: AdminTestIds.TAB_ATTENDANCE_ANALYTICS,
       end: false,
       shown: attendanceAnalytics && mayUse(staff, 'reports'),
+    },
+    {
+      // The revenue forecast (spec 010 slice S11): owners and managers, while Revenue forecasting is on.
+      to: paths.adminForecast.getHref(),
+      label: tabs.forecast,
+      testId: AdminTestIds.TAB_FORECAST,
+      end: false,
+      shown: forecast && mayUse(staff, 'forecast'),
     },
     {
       to: paths.adminCompetitions.getHref(),

@@ -188,6 +188,12 @@ export const paths = {
     label: 'Attendance patterns',
     getHref: () => '/admin/attendance-analytics',
   },
+  /** Revenue to the financial year end, with what-ifs (spec 010 slice S11). */
+  adminForecast: {
+    path: '/admin/forecast',
+    label: 'Revenue forecast',
+    getHref: () => '/admin/forecast',
+  },
   memberProgress: {
     path: '/m/progress',
     label: 'My progress',

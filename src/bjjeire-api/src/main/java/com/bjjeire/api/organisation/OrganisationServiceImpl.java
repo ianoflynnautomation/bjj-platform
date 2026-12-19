@@ -101,6 +101,29 @@ public class OrganisationServiceImpl implements OrganisationService {
     }
 
     @Override
+    public Optional<OrganisationAdminDto> updateFinancialYearEnd(FinancialYearEndCommand command) {
+        OrganisationSettings existing = settings();
+        if (existing == null) {
+            return Optional.empty();
+        }
+        if (!FinancialYearEnd.valid(command.month(), command.day())) {
+            throw ApiProblems.validation(
+                    "Day", "Choose a day that month has in every year.", "FINANCIAL_YEAR_END_INVALID");
+        }
+        if (!command.version().equals(existing.getVersion())) {
+            throw changed("This organisation was changed. Reload it and try again.");
+        }
+        OrganisationSettings saved = modifySettings(
+                existing.getVersion(),
+                new Update().set("financialYearEnd", new FinancialYearEnd(command.month(), command.day())));
+        if (saved == null) {
+            throw changed("This organisation was changed. Reload it and try again.");
+        }
+        auditRecorder.record(AuditAction.Update, OrganisationSettings.ENTITY_NAME, saved.getId(), 1);
+        return Optional.of(toAdmin(saved));
+    }
+
+    @Override
     public PagedResponse<LocationDto> listLocations(PaginationRequest pagination, String basePath) {
         // A manager lists only the locations they work at (spec 007 #9102).
         Query query = new Query();
@@ -299,6 +322,7 @@ public class OrganisationServiceImpl implements OrganisationService {
                 settings.getFaviconUrl(),
                 settings.getContactEmail(),
                 settings.getPaymentMode() == null ? PaymentMode.CENTRAL : settings.getPaymentMode(),
+                settings.getFinancialYearEnd() == null ? FinancialYearEnd.DEFAULT : settings.getFinancialYearEnd(),
                 settings.getVersion());
     }
 

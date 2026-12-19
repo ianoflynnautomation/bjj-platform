@@ -173,7 +173,10 @@ public class MetricsImpl implements Metrics {
         for (Payment payment : payments) {
             Invoice invoice = payment.getInvoiceId() == null ? null : invoices.get(payment.getInvoiceId());
             if (invoice == null || invoice.getLines().isEmpty()) {
-                String planId = planOf(memberships.get(payment.getMembershipId()));
+                // A payment may name neither an invoice nor a membership; the immutable map refuses a null key.
+                String planId = payment.getMembershipId() == null
+                        ? RevenuePart.NO_PLAN
+                        : planOf(memberships.get(payment.getMembershipId()));
                 parts.add(part(payment, payment.getAmount(), planId, plans, InvoiceLine.MEMBERSHIP));
                 continue;
             }
