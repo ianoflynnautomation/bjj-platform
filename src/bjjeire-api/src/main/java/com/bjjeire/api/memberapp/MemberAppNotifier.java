@@ -19,11 +19,15 @@ import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
@@ -43,21 +47,25 @@ public class MemberAppNotifier {
     private final FeatureFlagService featureFlags;
     private final ObjectMapper objectMapper;
     private final Clock clock;
+    private final TransactionTemplate claims;
 
-    /** Wires the collaborators. */
+    /** Wires the collaborators. The claim commits on its own, so a duplicate does not abort the listener. */
     public MemberAppNotifier(
             MongoTemplate mongoTemplate,
             WebPushTransport push,
             MemberAppMailSender mail,
             FeatureFlagService featureFlags,
             ObjectMapper objectMapper,
-            Clock clock) {
+            Clock clock,
+            PlatformTransactionManager transactions) {
         this.mongoTemplate = mongoTemplate;
         this.push = push;
         this.mail = mail;
         this.featureFlags = featureFlags;
         this.objectMapper = objectMapper;
         this.clock = clock;
+        this.claims = new TransactionTemplate(transactions);
+        this.claims.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     /** A place was taken (#9272). */
@@ -176,18 +184,32 @@ public class MemberAppNotifier {
         return featureFlags.isEnabled(FeatureFlag.MEMBER_APP, context);
     }
 
-    /** @return false when this notice was already claimed */
+    /**
+     * @return false when this notice was already claimed. The insert commits in its own transaction. A failed write
+     *     aborts only that transaction, so the listener can still mark its event complete.
+     */
     private boolean claim(String kind, String sourceId) {
-        try {
-            mongoTemplate.insert(MemberAppDelivery.builder()
-                    .id(MemberAppDelivery.idFor(kind, sourceId))
-                    .at(clock.instant())
-                    .build());
-            return true;
-        } catch (DataIntegrityViolationException already) {
-            // A duplicate id, or a write conflict when the same event is delivered twice.
+        DataIntegrityViolationException conflict = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                claims.execute(status -> {
+                    mongoTemplate.insert(MemberAppDelivery.builder()
+                            .id(MemberAppDelivery.idFor(kind, sourceId))
+                            .at(clock.instant())
+                            .build());
+                    return null;
+                });
+                return true;
+            } catch (DuplicateKeyException already) {
+                return false;
+            } catch (DataIntegrityViolationException raced) {
+                conflict = raced;
+            }
+        }
+        if (conflict == null) {
             return false;
         }
+        throw conflict;
     }
 
     private boolean emailAllows(String memberId, String kind) {
