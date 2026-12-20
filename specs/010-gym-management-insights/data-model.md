@@ -122,7 +122,13 @@ Per location: `cancelWindowHours` · `lateRule` (`none`, `useCredit`, `fee`) · 
 ## Member app (S8)
 
 ### `pushSubscriptions`
-`memberId` · `endpoint` (unique) · `keys` · `kinds` {booking, waitlist, payment, promotion: bool} · `createdAt` · `lastFailureAt`.
+`memberId` · `endpoint` (unique) · `keys` {p256dh, auth} · `kinds` {booking, waitlist, payment, promotion: bool} · `createdAt` · `lastFailureAt`. Contract: [push-subscription.md](../database-contracts/push-subscription.md).
+
+### `notificationPreferences`
+One document per member. `memberId` (unique) · `booking` · `waitlist` · `payment` · `promotion`. Absent means every kind is on for email. Contract: [notification-preference.md](../database-contracts/notification-preference.md).
+
+### `memberAppDeliveries`
+`id` is `kind:sourceId` (unique) · `at`. A second insert of the same id sends nothing. Contract: [member-app-delivery.md](../database-contracts/member-app-delivery.md).
 
 ## Insights (S5, S10–S12)
 
@@ -153,4 +159,4 @@ checkInPoint 1─* accessEvent *─1 member
 
 ## Events (ids only, idempotent listeners; ADR-0017)
 
-`FeatureSettingChanged`, `MembershipChanged`, `AttendanceRecorded`, `PromotionRecorded`, `PlaceFreed`, `InvoiceRaised`, `PaymentSucceeded`, `PaymentFailed`, `StockSold`, `MemberErased`.
+`FeatureSettingChanged`, `MembershipChanged`, `AttendanceRecorded`, `PromotionRecorded`, `PlaceFreed`, `BookingConfirmed`, `WaitlistPlaceOpened`, `InvoiceRaised`, `PaymentSucceeded`, `PaymentFailed`, `StockSold`, `MemberErased`. The members' app listens to `BookingConfirmed`, `WaitlistPlaceOpened`, `PaymentFailed` and `PromotionRecorded`. It does not listen to `PlaceFreed`.

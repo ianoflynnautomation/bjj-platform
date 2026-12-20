@@ -160,6 +160,7 @@ public class SecurityConfig {
                     reportRules(authorize);
                     forecastRules(authorize);
                     memberInsightsRules(authorize, accountHolder);
+                    memberAppRules(authorize, accountHolder);
                     // Last: anything not named above is the owner's (FR-001a: anything not listed is refused).
                     authorize.anyRequest().hasAuthority(StaffRole.OWNER.authority());
                 })
@@ -221,6 +222,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, admin, admin + "/**")
                 .access(may(StaffPermission.ATTENDANCE_RECORD))
                 .requestMatchers(HttpMethod.POST, ApiRoutes.ME_CHECK_IN)
+                .access(accountHolder)
+                .requestMatchers(HttpMethod.GET, ApiRoutes.ME_CHECK_IN)
                 .access(accountHolder)
                 .requestMatchers(HttpMethod.PUT, accessAdmin + "/settings")
                 .hasAuthority(StaffRole.OWNER.authority())
@@ -371,6 +374,22 @@ public class SecurityConfig {
                 .requestMatchers(admin, admin + "/**")
                 .access(may(StaffPermission.INSIGHTS_VIEW))
                 .requestMatchers(ApiRoutes.ME_INSIGHTS_OPT_OUT)
+                .access(accountHolder);
+    }
+
+    /**
+     * The members' app (spec 010 slice S8). An account holder registers a phone, chooses notification kinds, and reads
+     * the organisations that same athlete can open. Staff tokens are not accepted.
+     */
+    private static void memberAppRules(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry authorize,
+            AuthorizationManager<RequestAuthorizationContext> accountHolder) {
+        authorize
+                .requestMatchers(
+                        ApiRoutes.ME_PUSH,
+                        ApiRoutes.ME_PUSH + "/**",
+                        ApiRoutes.ME_ORGANISATIONS,
+                        ApiRoutes.ME_NOTIFICATION_KINDS)
                 .access(accountHolder);
     }
 

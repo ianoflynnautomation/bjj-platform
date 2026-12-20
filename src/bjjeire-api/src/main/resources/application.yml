@@ -69,6 +69,15 @@ bjj-platform:
   # HMAC secret for member codes. Base64. Required outside 'local'. Key Vault: bjj-api-attendance-code-key.
   attendance:
     code-key: ${BJJPLATFORM_ATTENDANCE_CODEKEY:}
+  # Web Push for the members' app (spec 010 slice S8). The public key is also in /config.json. The private key is a
+  # Key Vault secret and is never written to config or logs. Blank keys mean push is not configured: notices go by email.
+  push:
+    vapid-public-key: ${BJJPLATFORM_PUSH_VAPIDPUBLICKEY:}
+    vapid-private-key: ${BJJPLATFORM_PUSH_VAPIDPRIVATEKEY:}
+    subject: ${BJJPLATFORM_PUSH_VAPIDSUBJECT:}
+  # Athlete–organisation index (ADR-0023). Blank until the control plane is deployed: this API then knows only itself.
+  control-plane:
+    base-url: ${BJJPLATFORM_CONTROLPLANE_BASEURL:}
   # BJJ Éire competition registration (specs/001-tournament-registration, ADR-0012, ADR-0013). The all-zero
   # tenant and the REPLACE_ME keys are placeholders. account-auth is read by SecurityConfig;
   # stripe, mail and registration by the registration package.

@@ -163,12 +163,28 @@ export const featureSubRoutes = [
     Component: lazyWithPreload(() => import('@/pages/MySignUpsPage')),
   },
   {
+    flag: 'MemberApp',
+    path: paths.memberHome.path,
+    Component: lazyWithPreload(() => import('@/pages/MemberHomePage')),
+  },
+  {
+    flag: 'Gym',
+    path: paths.memberTimetable.path,
+    Component: lazyWithPreload(() => import('@/pages/MemberTimetablePage')),
+  },
+  {
+    flag: 'Gym',
+    path: paths.memberMembership.path,
+    Component: lazyWithPreload(() => import('@/pages/MemberMembershipPage')),
+  },
+  {
     flag: 'BeltTracking',
     path: paths.memberProgress.path,
     Component: lazyWithPreload(() => import('@/pages/MemberProgressPage')),
   },
   {
-    flag: 'MemberInsights',
+    // Notifications while Member app is on, the insights opt-out while Member insights is on.
+    flag: ['MemberApp', 'MemberInsights'],
     path: paths.memberSettings.path,
     Component: lazyWithPreload(() => import('@/pages/MemberSettingsPage')),
   },

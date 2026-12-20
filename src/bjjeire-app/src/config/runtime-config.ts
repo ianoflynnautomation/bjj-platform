@@ -1,8 +1,28 @@
 import * as z from 'zod/mini'
 import { applyBranding, type Branding } from '@/config/branding'
 import { env } from '@/config/env'
+import { applyPushConfig } from '@/features/member-app/push-config'
 
 const optionalUrl = z._default(z.union([z.url(), z.literal('')]), '')
+const hexColour = z.string().check(z.regex(/^#[0-9A-Fa-f]{6}$/u))
+
+const appIcon = z.object({
+  src: z.string(),
+  sizes: z._default(z.string(), ''),
+  type: z._default(z.string(), ''),
+  purpose: z._default(z.string(), 'any'),
+})
+
+/** Absent keys keep an older config valid (#9142). A bad colour still rejects the file. */
+const appSchema = z.object({
+  shortName: z._default(z.string().check(z.maxLength(12)), ''),
+  themeColour: z._default(hexColour, '#141517'),
+  icons: z._default(z.array(appIcon), []),
+})
+
+const pushSchema = z.object({
+  vapidPublicKey: z._default(z.string(), ''),
+})
 
 const ConfigSchema = z.object({
   apiUrl: z._default(z.string(), ''),
@@ -26,6 +46,12 @@ const ConfigSchema = z.object({
     ),
     false
   ),
+  app: z._default(appSchema, {
+    shortName: '',
+    themeColour: '#141517',
+    icons: [],
+  }),
+  push: z._default(pushSchema, { vapidPublicKey: '' }),
 })
 
 export type RuntimeConfig = z.infer<typeof ConfigSchema>
@@ -112,4 +138,5 @@ export function applyRuntimeConfig(config: RuntimeConfig): void {
     faviconUrl: config.faviconUrl,
     contactEmail: config.contactEmail,
   })
+  applyPushConfig(config.push.vapidPublicKey)
 }

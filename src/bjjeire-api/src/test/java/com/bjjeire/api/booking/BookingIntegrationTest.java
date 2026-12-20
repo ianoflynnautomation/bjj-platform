@@ -28,7 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Helpers for booking's integration tests. Adds no Spring configuration, so the shared context is reused. Members,
  * classes and sessions are stored directly; bookings go through the API.
  */
-abstract class BookingIntegrationTest extends MongoIntegrationTest {
+public abstract class BookingIntegrationTest extends MongoIntegrationTest {
     protected static final String HERE = OrganisationIds.BOOTSTRAP_LOCATION;
     protected static final String CLASS_ID = "b70000000000000000000001";
     protected static final JsonMapper JSON = JsonMapper.builder().build();

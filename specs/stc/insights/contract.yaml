@@ -114,8 +114,8 @@ spa_routes:
     flag: MemberInsights
     page: AdminMemberInsightsPage # owner, manager and coach
   - path: /m/settings
-    flag: MemberInsights
-    page: MemberSettingsPage # the signed-in member's opt-out
+    flag: [MemberInsights, MemberApp] # either; opt-out while MemberInsights is on; notification kinds while MemberApp is on
+    page: MemberSettingsPage
 pagination: {}
 filters:
   figureCurrency: currency=EUR (money keys only)

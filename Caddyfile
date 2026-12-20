@@ -57,10 +57,19 @@
 		file_server
 	}
 
-	handle /site.webmanifest {
+	handle /manifest.webmanifest {
+		header Cache-Control "no-store"
 		header Content-Type "application/manifest+json"
 		root * /tmp
-		rewrite * /runtime-site.webmanifest
+		rewrite * /runtime-manifest.webmanifest
+		file_server
+	}
+
+	handle /site.webmanifest {
+		header Cache-Control "no-store"
+		header Content-Type "application/manifest+json"
+		root * /tmp
+		rewrite * /runtime-manifest.webmanifest
 		file_server
 	}
 

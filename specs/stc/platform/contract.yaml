@@ -64,7 +64,7 @@ spa_routes:
     page: AdminFeaturesPage   # owner only; opens while Competitions and Merch are off; other staff see no tab
     covers: ["#9200", "#9201", "#9205"]
   - path: /config.json
-    answer: public JSON, Cache-Control no-store, no secret. Keys organisationName, logoUrl, faviconUrl, contactEmail, appUrl, apiUrl (origin in front of /api/v1; empty on the page's own host), and the public athlete, staffIssuer, social, beacon and localSignIn settings. Rendered at container start from APP_* variables. A missing required value or an invalid URL or email stops the container. An absent logo or favicon does not.
+    answer: public JSON, Cache-Control no-store, no secret. Keys organisationName, logoUrl, faviconUrl, contactEmail, appUrl, apiUrl (origin in front of /api/v1; empty on the page's own host), and the public athlete, staffIssuer, social, beacon and localSignIn settings. Optional from spec 010 S8, app.shortName, app.themeColour, app.icons and push.vapidPublicKey. Rendered at container start from APP_* variables. A missing required value or an invalid URL or email stops the container. An absent logo or favicon does not. Omitting app and push stays valid. A theme colour that is not #RRGGBB stops the container.
     covers: ["#9140", "#9141", "#9142"]
   - path: /shop?search|q|page|pageSize|county=…
     redirect: /shop without those parameters (replace); any other query, such as a campaign tag, is kept

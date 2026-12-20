@@ -1,4 +1,4 @@
-# Served surface of the gym overlay. Slices S2, S3, S4, S6, S7 and S9 serve members, plans, the timetable, check-in, access, belts, billing, booking and the till.
+# Served surface of the gym overlay. Slices S2, S3, S4, S6, S7, S8 and S9 serve members, plans, the timetable, check-in, access, belts, billing, booking, the members' app and the till.
 # Later slices add their routes when they exist (ADR-0002).
 feature: gym
 status: S9
@@ -154,6 +154,10 @@ routes:
     auth: staff OWNER or MANAGER
     flag: Attendance
   - method: POST
+    path: /api/v1/me/check-in
+    auth: account
+    flag: Attendance
+  - method: GET
     path: /api/v1/me/check-in
     auth: account
     flag: Attendance
@@ -407,6 +411,34 @@ routes:
     path: /api/v1/pos/admin/till-day/{id}/close
     auth: staff TILL_CLOSE
     flag: PointOfSale
+  - method: GET
+    path: /api/v1/me/push-subscription
+    auth: account
+    flag: MemberApp
+  - method: POST
+    path: /api/v1/me/push-subscription
+    auth: account
+    flag: MemberApp
+  - method: PUT
+    path: /api/v1/me/push-subscription/{id}/kinds
+    auth: account
+    flag: MemberApp
+  - method: DELETE
+    path: /api/v1/me/push-subscription/{id}
+    auth: account
+    flag: MemberApp
+  - method: GET
+    path: /api/v1/me/notification-kinds
+    auth: account
+    flag: MemberApp
+  - method: PUT
+    path: /api/v1/me/notification-kinds
+    auth: account
+    flag: MemberApp
+  - method: GET
+    path: /api/v1/me/organisations
+    auth: account
+    flag: MemberApp
 spa_routes:
   - path: /admin/members
     flag: Gym
@@ -444,6 +476,12 @@ spa_routes:
     flag: Booking
   - path: /admin/till
     flag: PointOfSale
+  - path: /m
+    flag: MemberApp
+  - path: /m/timetable
+    flag: Gym
+  - path: /m/membership
+    flag: Gym
 pagination:
   page: 1-based
   pageSize: 1-100, otherwise 20
@@ -492,3 +530,7 @@ invariants:
   - A sold plan opens a membership for the member with the id on its sale line, active and billed by hand. A receipt is 409 before the sale completes, and 400 EMAIL_REQUIRED for a walk-in with no email given.
   - A location's till day opens with its first sale of the Dublin day. Close takes openingFloat, cashCounted and version; expectedCash is openingFloat + cashTotal - cashRefunds and difference is cashCounted - expectedCash. Closing is 409 while a sale is open or awaiting the reader, when already closed, or on a stale version. A sale at a closed till is 409 urn:bjjeire:till-closed; a sale stored as the till closed is withdrawn (cancelled, invoice void) with the same answer.
   - A reader is paired by its processor id, checked with the processor (400 READER_UNKNOWN); one id pairs once (400 READER_PAIRED).
+  - Member-app routes need an account token and MemberApp on (404 while off, ahead of authentication). A staff token is refused. POST /api/v1/me/push-subscription needs an https endpoint (400 field Endpoint, FIELD_INVALID) and answers 201. The keys are unpadded base64url. The same endpoint again is 409 and does not replace the keys. A second delete is 404. Kinds start all on. An absent notification preference means email carries every kind. Someone who is not a member here is 404 on the subscription and the kinds.
+  - GET /api/v1/me/organisations returns this organisation as current, plus others from the control plane's GET /platform/v1/me/organisations (the athlete's token; each slug is the id) when its address is set. A blank address returns only this organisation. This API does not write that index. It does not need a local member. The index is not stored in this database.
+  - A member-app notice is sent once per kind and source id, and only while MemberApp is on at the location. Push goes to each phone whose kind is on; if none accepts, email is sent when that kind is on and the member has an email. The feature's own mail is still sent. A payment with no member is not notified.
+  - GET /api/v1/me/check-in returns the rotating code and when it expires, while Attendance is on.

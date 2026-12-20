@@ -58,6 +58,12 @@ INSTAGRAM=$(trim "${APP_SOCIAL_INSTAGRAM_URL:-}")
 FACEBOOK=$(trim "${APP_SOCIAL_FACEBOOK_URL:-}")
 GITHUB=$(trim "${APP_GITHUB_URL:-}")
 BEACON=$(trim "${APP_CF_BEACON_TOKEN:-}")
+PUSH=$(trim "${APP_PUSH_VAPID_PUBLIC_KEY:-}")
+THEME=$(trim "${APP_THEME_COLOUR:-}")
+if [ -z "$THEME" ]; then
+  THEME="#141517"
+fi
+printf '%s' "$THEME" | grep -Eq '^#[0-9A-Fa-f]{6}$' || die "APP_THEME_COLOUR is missing or not valid. The site refuses to start until it is set."
 
 require_url "$LOGO" "APP_LOGO_URL"
 require_url "$FAVICON" "APP_FAVICON_URL"
@@ -78,6 +84,31 @@ case "${APP_LOCAL_SIGN_IN:-false}" in
   *) die "APP_LOCAL_SIGN_IN is missing or not valid. The site refuses to start until it is set." ;;
 esac
 
+SHORT=$(trim "${APP_SHORT_NAME:-}")
+if [ -z "$SHORT" ]; then
+  SHORT=$(printf '%s' "$NAME" | awk '{ print substr($0, 1, 12) }')
+else
+  SHORT=$(printf '%s' "$SHORT" | awk '{ print substr($0, 1, 12) }')
+fi
+
+icon_type() {
+  case "$1" in
+    *.svg|*.SVG) printf '%s' 'image/svg+xml' ;;
+    *.webp|*.WEBP) printf '%s' 'image/webp' ;;
+    *.jpg|*.jpeg|*.JPG|*.JPEG) printf '%s' 'image/jpeg' ;;
+    *) printf '%s' 'image/png' ;;
+  esac
+}
+
+if [ -n "$LOGO" ]; then
+  ICON_SRC="$LOGO"
+else
+  ICON_SRC="/favicon.svg"
+fi
+ICON_TYPE=$(icon_type "$ICON_SRC")
+ICON_SRC_JSON=$(json_escape "$ICON_SRC")
+ICONS="[{\"src\":\"${ICON_SRC_JSON}\",\"sizes\":\"192x192\",\"type\":\"${ICON_TYPE}\",\"purpose\":\"any\"},{\"src\":\"${ICON_SRC_JSON}\",\"sizes\":\"512x512\",\"type\":\"${ICON_TYPE}\",\"purpose\":\"any\"},{\"src\":\"${ICON_SRC_JSON}\",\"sizes\":\"512x512\",\"type\":\"${ICON_TYPE}\",\"purpose\":\"maskable\"}]"
+
 cat > /tmp/runtime-config.json <<EOF
 {
   "apiUrl": "$(json_escape "$API")",
@@ -94,20 +125,40 @@ cat > /tmp/runtime-config.json <<EOF
   "socialFacebookUrl": "$(json_escape "$FACEBOOK")",
   "githubUrl": "$(json_escape "$GITHUB")",
   "cfBeaconToken": "$(json_escape "$BEACON")",
-  "localSignIn": "$LOCAL"
+  "localSignIn": "$LOCAL",
+  "app": {
+    "shortName": "$(json_escape "$SHORT")",
+    "themeColour": "$(json_escape "$THEME")",
+    "icons": $ICONS
+  },
+  "push": {
+    "vapidPublicKey": "$(json_escape "$PUSH")"
+  }
 }
 EOF
 
 URL_SED=$(sed_replacement "$URL")
-NAME_SED=$(sed_replacement "$(json_escape "$NAME")")
 if [ -f /srv/sitemap.xml ]; then
   sed "s#https://example.invalid#${URL_SED}#g" /srv/sitemap.xml > /tmp/runtime-sitemap.xml
 fi
 if [ -f /srv/robots.txt ]; then
   sed "s#https://example.invalid#${URL_SED}#g" /srv/robots.txt > /tmp/runtime-robots.txt
 fi
-if [ -f /srv/site.webmanifest ]; then
-  sed "s#__ORGANISATION_NAME__#${NAME_SED}#g" /srv/site.webmanifest > /tmp/runtime-site.webmanifest
-fi
+SHORT_JSON=$(json_escape "$SHORT")
+THEME_JSON=$(json_escape "$THEME")
+NAME_JSON=$(json_escape "$NAME")
+cat > /tmp/runtime-manifest.webmanifest <<EOF
+{
+  "name": "${NAME_JSON}",
+  "short_name": "${SHORT_JSON}",
+  "description": "Your classes, bookings and membership.",
+  "start_url": "/m",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#141517",
+  "theme_color": "${THEME_JSON}",
+  "icons": $ICONS
+}
+EOF
 
 exec "$@"

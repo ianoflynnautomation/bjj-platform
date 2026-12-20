@@ -1,0 +1,17 @@
+{
+  "name": "__ORGANISATION_NAME__",
+  "short_name": "__ORGANISATION_NAME__",
+  "description": "Your classes, bookings and membership.",
+  "start_url": "/m",
+  "display": "standalone",
+  "background_color": "#141517",
+  "theme_color": "#141517",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

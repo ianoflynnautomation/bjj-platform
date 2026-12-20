@@ -75,11 +75,11 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9261` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessRulesTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |
 | `#9261` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9262` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessLogIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/` |
-| `#9270` | T4 (owner) | — (slice S8) | — (slice S8) |
+| `#9270` | T4 (owner) | `src/bjjeire-app/src/pages/__tests__/member-app.integration.test.tsx` | `src/bjjeire-app/src/pages/MemberHomePage.tsx`, `src/bjjeire-app/src/features/member-app/` |
 | `#9270` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
-| `#9271` | T2 (owner) | — (slice S8) | — (slice S8) |
-| `#9272` | T2 (owner) | — (slice S8) | — (slice S8) |
-| `#9273` | T4 (owner) | — (slice S8) | — (slice S8) |
+| `#9271` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberapp/MemberAppIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/memberapp/MemberAppServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/memberapp/ConfiguredAthleteOrganisationIndex.java` |
+| `#9272` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/memberapp/MemberAppIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/memberapp/MemberAppNotifier.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/memberapp/MemberAppListeners.java` |
+| `#9273` | T4 (owner) | `src/bjjeire-app/src/pages/__tests__/member-app.integration.test.tsx` | `src/bjjeire-app/src/features/member-app/components/member-app-nav.tsx`, `src/bjjeire-app/src/config/features.ts` |
 | `#9273` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9330` | AI safety (owner) | — (slice S13) | — (slice S13) |
 | `#9330` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |

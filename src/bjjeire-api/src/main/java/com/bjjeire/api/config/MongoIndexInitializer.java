@@ -24,6 +24,8 @@ import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.forecast.Forecast;
 import com.bjjeire.api.member.Member;
 import com.bjjeire.api.member.Payer;
+import com.bjjeire.api.memberapp.NotificationPreference;
+import com.bjjeire.api.memberapp.PushSubscription;
 import com.bjjeire.api.memberhealth.MemberHealth;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.metrics.MetricRollup;
@@ -410,6 +412,21 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .unique()
                         .partial(PartialIndexFilter.of(
                                 Criteria.where("athleteId").type(JsonSchemaObject.Type.STRING))));
+        ensure(
+                PushSubscription.ENTITY_NAME,
+                new Index()
+                        .on("endpoint", Sort.Direction.ASC)
+                        .named("ux_push_subscriptions_endpoint")
+                        .unique());
+        ensure(
+                PushSubscription.ENTITY_NAME,
+                new Index().on("memberId", Sort.Direction.ASC).named("ix_push_subscriptions_member"));
+        ensure(
+                NotificationPreference.ENTITY_NAME,
+                new Index()
+                        .on("memberId", Sort.Direction.ASC)
+                        .named("ux_notification_preferences_member")
+                        .unique());
         ensure(
                 Membership.ENTITY_NAME,
                 new Index().on("memberId", Sort.Direction.ASC).named("ix_memberships_member"));
