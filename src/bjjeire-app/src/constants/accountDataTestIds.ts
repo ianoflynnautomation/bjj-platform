@@ -41,6 +41,7 @@ export const AccountTabsTestIds = {
   SIGN_UPS: 'account-tab-sign-ups',
   ORDERS: 'account-tab-orders',
   BOOKINGS: 'account-tab-bookings',
+  PHONE: 'account-tab-phone',
 }
 
 export const AccountOrdersTestIds = {

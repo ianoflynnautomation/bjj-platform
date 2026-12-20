@@ -44,6 +44,7 @@
         <shedlock.version>7.12.0</shedlock.version>
         <!-- The WebAuthn4J release spring-security-webauthn is built against; the test authenticator must match it. -->
         <webauthn4j.version>0.31.11.RELEASE</webauthn4j.version>
+        <web-push.version>5.1.1</web-push.version>
     </properties>
 
     <dependencies>
@@ -99,6 +100,12 @@
             <groupId>com.stripe</groupId>
             <artifactId>stripe-java</artifactId>
             <version>${stripe-java.version}</version>
+        </dependency>
+        <!-- Web Push for the members' app (spec 010 slice S8). The private VAPID key never leaves the API. -->
+        <dependency>
+            <groupId>nl.martijndwars</groupId>
+            <artifactId>web-push</artifactId>
+            <version>${web-push.version}</version>
         </dependency>
         <dependency>
             <groupId>io.micrometer</groupId>

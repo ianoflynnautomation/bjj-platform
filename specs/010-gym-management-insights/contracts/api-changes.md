@@ -80,8 +80,14 @@ Shipped detail for S1. Members and Timetable are rows that follow Gym (`follows:
 
 | Route | Auth | Notes |
 |---|---|---|
-| `POST /api/v1/me/push-subscription`, `DELETE …/{id}`, `PUT …/{id}/kinds` | athlete | `#9272` |
-| `GET /manifest.webmanifest` | public | Served by the web image from `/config.json` (see spa-and-config.md) |
+| `GET /api/v1/me/push-subscription` | athlete | The member's phones. As built in S8 |
+| `POST /api/v1/me/push-subscription` | athlete | Body `{ endpoint, keys: { p256dh, auth } }`. The keys are unpadded base64url (the browser subscription's `toJSON()` form). `endpoint` must be `https://` or 400 `Endpoint` / `FIELD_INVALID`. Response `{ id, endpoint, kinds }` 201. The same endpoint again is 409 and does not refresh the keys: the phone deletes, then posts (`#9272`) |
+| `DELETE /api/v1/me/push-subscription/{id}` | athlete | 204. A second delete, or another member's subscription, is 404 |
+| `PUT /api/v1/me/push-subscription/{id}/kinds` | athlete | Body the four booleans `booking`, `waitlist`, `payment`, `promotion`. Each is required. Default on subscribe is all true (`#9272`) |
+| `GET /api/v1/me/notification-kinds`, `PUT /api/v1/me/notification-kinds` | athlete | The email switches for the same four kinds. No document means all on. A kind the member turns off is stored here and on every phone, because a phone-only off would still email (`#9272`). Not a member is 404 |
+| `GET /api/v1/me/organisations` | athlete | `{ athleteId, organisations: [{ id, name, url, logoUrl, current }] }`. The current organisation is this tenant. Others come from the control plane's `GET /platform/v1/me/organisations` (the athlete's bearer token; each `slug` is this response's `id`) when `bjj-platform.control-plane.base-url` is set. A blank URL, or a call with no athlete token, returns only the current organisation. This API does not write the athlete index. Does not require a local member record (`#9271`) |
+| `GET /api/v1/me/check-in` | athlete | `{ code, expiresAt }`. The rotating check-in code (Attendance, 30-second HMAC). The home screen shows it while Attendance is on (`#9270`) |
+| `GET /manifest.webmanifest` | public | Served by the web image. `/site.webmanifest` is the same rendered file. Optional config keys fall back (see spa-and-config.md) |
 
 ## Point of sale (S9) — flag `PointOfSale`
 

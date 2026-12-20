@@ -202,6 +202,26 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
+    public AttendanceDtos.CheckInCode rotatingCode(String athleteId) {
+        Member member = mongoTemplate.findOne(
+                Query.query(
+                        Criteria.where("athleteId").is(athleteId).and("state").ne(Member.DELETED)),
+                Member.class);
+        if (member == null) {
+            throw ApiProblems.notFound();
+        }
+        if (member.getHomeLocationId() != null) {
+            featureGuard.require(FeatureFlag.ATTENDANCE, member.getHomeLocationId());
+        } else if (!featureFlags.isEnabled(FeatureFlag.ATTENDANCE, FeatureFlagContext.anonymous())) {
+            throw ApiProblems.notFound();
+        }
+        Instant now = clock.instant();
+        long window = Math.floorDiv(now.getEpochSecond(), RotatingCodes.WINDOW_SECONDS);
+        Instant expiresAt = Instant.ofEpochSecond((window + 1) * RotatingCodes.WINDOW_SECONDS);
+        return new AttendanceDtos.CheckInCode(RotatingCodes.code(codeKey.bytes(), member.getId(), now), expiresAt);
+    }
+
+    @Override
     public List<CheckInResult> rollCall(RollCallCommand command) {
         ClassSession session = classSession(command.sessionId());
         featureGuard.require(FeatureFlag.ATTENDANCE, session.getLocationId());

@@ -222,6 +222,8 @@ class BookingSettlement {
                         session.getStartsAt(),
                         locationGuard.zoneOf(session.getLocationId())));
             }
+            String movedId = moved.getId();
+            transactions.executeWithoutResult(status -> events.publishEvent(new WaitlistPlaceOpened(movedId)));
             return;
         }
     }

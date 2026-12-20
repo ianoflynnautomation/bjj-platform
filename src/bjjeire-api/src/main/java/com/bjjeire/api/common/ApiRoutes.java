@@ -31,6 +31,11 @@ public final class ApiRoutes {
     public static final String ME_BOOKING = "/api/v1/me/booking";
     public static final String TRIAL = "/api/v1/trial";
     public static final String ME_PUSH = "/api/v1/me/push-subscription";
+    /** The signed-in athlete's organisations (spec 010 slice S8, #9271). The index is not stored here. */
+    public static final String ME_ORGANISATIONS = "/api/v1/me/organisations";
+    /** Email notification kinds, for a phone that has no push subscription (#9272). */
+    public static final String ME_NOTIFICATION_KINDS = "/api/v1/me/notification-kinds";
+
     public static final String POS = "/api/v1/pos";
     public static final String DASHBOARD = "/api/v1/dashboard";
     public static final String REPORT = "/api/v1/report";
@@ -46,7 +51,7 @@ public final class ApiRoutes {
     public static final List<String> BELT_PREFIXES = List.of(BELT, ME_PROGRESS);
     public static final List<String> BILLING_PREFIXES = List.of(JOIN, BILLING, ME_BILLING);
     public static final List<String> BOOKING_PREFIXES = List.of(BOOKING, ME_BOOKING, TRIAL);
-    public static final List<String> MEMBER_APP_PREFIXES = List.of(ME_PUSH);
+    public static final List<String> MEMBER_APP_PREFIXES = List.of(ME_PUSH, ME_ORGANISATIONS, ME_NOTIFICATION_KINDS);
     public static final List<String> POS_PREFIXES = List.of(POS);
     public static final List<String> DASHBOARD_PREFIXES = List.of(DASHBOARD);
     public static final List<String> REPORT_PREFIXES = List.of(REPORT);

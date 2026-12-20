@@ -140,6 +140,24 @@ export const paths = {
     label: 'Welcome',
     getHref: () => '/join/complete',
   },
+  /** The members' phone home: today, the next booking and the check-in code (#9270). */
+  memberHome: {
+    path: '/m',
+    label: 'Today',
+    getHref: () => '/m',
+  },
+  /** Classes at the locations where the member trains (#9270). */
+  memberTimetable: {
+    path: '/m/timetable',
+    label: 'Timetable',
+    getHref: () => '/m/timetable',
+  },
+  /** The signed-in member's plan (#9270). */
+  memberMembership: {
+    path: '/m/membership',
+    label: 'Membership',
+    getHref: () => '/m/membership',
+  },
   /** The signed-in payer's invoices and payment method (#9215). */
   memberBilling: {
     path: '/m/billing',

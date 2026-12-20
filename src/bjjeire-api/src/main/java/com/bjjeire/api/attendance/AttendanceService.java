@@ -2,6 +2,7 @@ package com.bjjeire.api.attendance;
 
 import com.bjjeire.api.attendance.AttendanceDtos.AttendanceDto;
 import com.bjjeire.api.attendance.AttendanceDtos.AttendanceOverrideCommand;
+import com.bjjeire.api.attendance.AttendanceDtos.CheckInCode;
 import com.bjjeire.api.attendance.AttendanceDtos.CheckInCommand;
 import com.bjjeire.api.attendance.AttendanceDtos.CheckInResult;
 import com.bjjeire.api.attendance.AttendanceDtos.KioskPairCommand;
@@ -33,6 +34,9 @@ public interface AttendanceService {
 
     /** The signed-in athlete's own check-in. The code is the rotating one. */
     CheckInResult appCheckIn(String athleteId, CheckInCommand command);
+
+    /** The rotating code the signed-in member's phone shows for this window. */
+    CheckInCode rotatingCode(String athleteId);
 
     /** Marks the named members present at a class. */
     List<CheckInResult> rollCall(RollCallCommand command);

@@ -1,11 +1,11 @@
 ---
 feature: gym
-ssot: specs/features/gym.md (members, plans, timetable, check-in, access, belts, billing, booking and the till). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
-database: member, payer, membership-plan, membership, class, class-session, payment, invoice, refund, discount, billing-settings, attendance, check-in-point, access-event, member-code, access-settings, belt-system, rank-requirement, curriculum-item, member-rank, promotion, curriculum-sign-off, booking, booking-rules, private-slot, sale, till-day, pos-item (specs/database-contracts/). Later collections stay in data-model.md
-api_package: com.bjjeire.api.member, membership, timetable, attendance, access, belt, billing, booking, pos. Later packages stay in plan.md
-spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access, billing, booking, pos. Member app stays planned
-acceptance: bjjeire-tests/specs/features/gym.md (#9210–#9213, #9220, #9221, #9230–#9233, #9235, #9240–#9244, #9250, #9252, #9260, #9261 planned)
-status: S9 built; S8 and later slices planned
+ssot: specs/features/gym.md (members, plans, timetable, check-in, access, belts, billing, booking, the till and the members' app). Later slices stay in the design record specs/010-gym-management-insights/spec.md until they ship
+database: member, payer, membership-plan, membership, class, class-session, payment, invoice, refund, discount, billing-settings, attendance, check-in-point, access-event, member-code, access-settings, belt-system, rank-requirement, curriculum-item, member-rank, promotion, curriculum-sign-off, booking, booking-rules, private-slot, sale, till-day, pos-item, push-subscription, notification-preference, member-app-delivery (specs/database-contracts/). Later collections stay in data-model.md
+api_package: com.bjjeire.api.member, membership, timetable, attendance, access, belt, billing, booking, pos, memberapp. Later packages stay in plan.md
+spa: src/bjjeire-app/src/features/gym, kiosk, attendance, access, billing, booking, pos, member-app
+acceptance: bjjeire-tests/specs/features/gym.md (#9210–#9213, #9220, #9221, #9230–#9233, #9235, #9240–#9244, #9250, #9252, #9260, #9261, #9270, #9273 planned)
+status: S8 and S9 built; S13 planned
 ---
 
 # STC: Gym
@@ -277,7 +277,7 @@ Given a member on a phone,
 When they open the gym's app,
 Then they see the organisation's name and logo, the timetable for their locations, their bookings, their membership and their progress.
 
-**Owns**: T4 SPA integration (`/m` pages with branding from `/config.json`). T6 journey.
+**Owns**: T4 SPA integration (`src/bjjeire-app/src/pages/__tests__/member-app.integration.test.tsx`: `/m` with the organisation name and logo from runtime config, then timetable, bookings, membership and progress). T6 journey.
 
 ### `#9271` — One sign-in, several organisations (P2)
 
@@ -285,7 +285,7 @@ Given a member with memberships at two organisations,
 When they sign in,
 Then they use one platform sign-in and choose the organisation (umbrella FR-061).
 
-**Owns**: T2 IT (one athlete identity at each tenant, ADR-0023). No T6.
+**Owns**: T2 IT `MemberAppIT.shouldUseOneAthleteIdentityAndListBothOrganisations` (one athlete identity at each tenant, ADR-0023). No T6.
 
 ### `#9272` — Notifications on the phone (P2)
 
@@ -293,7 +293,7 @@ Given a member with notifications allowed,
 When a booking is confirmed, a waitlist place opens, a payment fails or a promotion is recorded,
 Then they are notified on the phone.
 
-**Owns**: T2 IT (push, email fallback, per-kind switches). No T6.
+**Owns**: T2 IT `MemberAppIT` (push, email fallback, per-kind switches, one notice only, and silence while MemberApp is off). No T6. The settings page exercise is not an owner.
 
 ### `#9273` — The app hides features that are off (P2)
 
@@ -301,7 +301,7 @@ Given a feature that is off for the organisation,
 When a member opens the app,
 Then that feature does not appear.
 
-**Owns**: T4 SPA integration. T6 journey.
+**Owns**: T4 SPA integration (`src/bjjeire-app/src/pages/__tests__/member-app.integration.test.tsx`: with only MemberApp on, the other links are absent and `/m/bookings` is unavailable). T6 journey.
 
 ### Agents (slice S13; every Gym and Insights feature)
 

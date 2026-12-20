@@ -21,6 +21,7 @@ export const AccountTabs = function AccountTabs(): JSX.Element {
   const signUps = useFeatureFlag('Competitions')
   const orders = useFeatureFlag('Merch')
   const bookings = useFeatureFlag('Booking')
+  const phone = useFeatureFlag('MemberApp')
   const items = [
     {
       to: paths.accountProfile.getHref(),
@@ -50,6 +51,13 @@ export const AccountTabs = function AccountTabs(): JSX.Element {
       label: tabs.bookings,
       testId: AccountTabsTestIds.BOOKINGS,
       shown: bookings,
+      exact: true,
+    },
+    {
+      to: paths.memberHome.getHref(),
+      label: tabs.phone,
+      testId: AccountTabsTestIds.PHONE,
+      shown: phone,
       exact: true,
     },
   ].filter(item => item.shown)

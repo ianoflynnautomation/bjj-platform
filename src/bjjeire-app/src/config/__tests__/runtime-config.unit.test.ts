@@ -82,6 +82,7 @@ describe('loadRuntimeConfig', () => {
     [{ ...valid, logoUrl: 'not-a-url' }, 'logo'],
     [{ ...valid, faviconUrl: 'not-a-url' }, 'favicon'],
     [{ ...valid, appUrl: 'northside' }, 'address'],
+    [{ ...valid, app: { themeColour: 'blue' } }, 'theme'],
   ])(
     'given config with an invalid %s, when it is loaded, then it is invalid',
     async (body, _label) => {
@@ -116,6 +117,8 @@ describe('loadRuntimeConfig', () => {
     expect(loaded.config.logoUrl).toBe('')
     expect(loaded.config.faviconUrl).toBe('')
     expect(loaded.config.localSignIn).toBe(true)
+    expect(loaded.config.app.themeColour).toBe('#141517')
+    expect(loaded.config.push.vapidPublicKey).toBe('')
   })
 })
 

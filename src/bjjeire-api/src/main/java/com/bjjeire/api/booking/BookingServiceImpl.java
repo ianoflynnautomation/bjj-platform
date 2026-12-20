@@ -45,6 +45,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import org.bson.types.ObjectId;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
@@ -53,6 +54,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -73,6 +75,8 @@ public class BookingServiceImpl implements BookingService {
     private final LocationGuard locationGuard;
     private final BookingMailSender mail;
     private final AuditRecorder auditRecorder;
+    private final ApplicationEventPublisher events;
+    private final TransactionOperations transactions;
     private final Clock clock;
 
     /** Wires the collaborators. */
@@ -86,6 +90,8 @@ public class BookingServiceImpl implements BookingService {
             LocationGuard locationGuard,
             BookingMailSender mail,
             AuditRecorder auditRecorder,
+            ApplicationEventPublisher events,
+            TransactionOperations transactions,
             Clock clock) {
         this.mongoTemplate = mongoTemplate;
         this.settlement = settlement;
@@ -96,6 +102,8 @@ public class BookingServiceImpl implements BookingService {
         this.locationGuard = locationGuard;
         this.mail = mail;
         this.auditRecorder = auditRecorder;
+        this.events = events;
+        this.transactions = transactions;
         this.clock = clock;
     }
 
@@ -172,6 +180,7 @@ public class BookingServiceImpl implements BookingService {
                         Update.update("creditMembershipId", credit),
                         Booking.class);
             }
+            confirm(booking.getId());
         }
         return toDto(booking);
     }
@@ -271,7 +280,13 @@ public class BookingServiceImpl implements BookingService {
             mail.send(BookingMail.privateLessonForCoach(
                     coach.getEmail(), coach.getDisplayName(), member.getName(), slot.getStartsAt(), zone));
         }
+        confirm(booking.getId());
         return toDto(booking);
+    }
+
+    /** Tells the members' app after the booking is stored. A trial is not a member and does not call this. */
+    private void confirm(String bookingId) {
+        transactions.executeWithoutResult(status -> events.publishEvent(new BookingConfirmed(bookingId)));
     }
 
     /**

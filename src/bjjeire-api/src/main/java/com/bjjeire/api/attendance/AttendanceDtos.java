@@ -118,6 +118,14 @@ public final class AttendanceDtos {
     /** Why staff are letting a refused member in. */
     public record AttendanceOverrideCommand(@NotBlank String reason) {}
 
+    /**
+     * The rotating code the member's phone shows. It changes when {@code expiresAt} passes.
+     *
+     * @param code the code for the current 30-second window
+     * @param expiresAt when this code stops being the current one
+     */
+    public record CheckInCode(String code, Instant expiresAt) {}
+
     /** One attendance row for the attendance page. */
     public record AttendanceDto(
             String id,

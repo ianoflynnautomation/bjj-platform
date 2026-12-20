@@ -30,6 +30,9 @@ import com.bjjeire.api.feature.FeatureSetting;
 import com.bjjeire.api.forecast.Forecast;
 import com.bjjeire.api.member.Member;
 import com.bjjeire.api.member.Payer;
+import com.bjjeire.api.memberapp.MemberAppDelivery;
+import com.bjjeire.api.memberapp.NotificationPreference;
+import com.bjjeire.api.memberapp.PushSubscription;
 import com.bjjeire.api.memberhealth.MemberHealth;
 import com.bjjeire.api.membership.Membership;
 import com.bjjeire.api.membership.MembershipPlan;
@@ -168,6 +171,12 @@ public abstract class MongoIntegrationTest {
     protected RecordingMailer mailer;
 
     @Autowired
+    protected RecordingPushTransport pushTransport;
+
+    @Autowired
+    protected RecordingAthleteOrganisationIndex athleteOrganisations;
+
+    @Autowired
     protected RecordingStripeConnectGateway connectGateway;
 
     @Autowired
@@ -261,7 +270,10 @@ public abstract class MongoIntegrationTest {
                 PosReader.class,
                 ReportSchedule.class,
                 Forecast.class,
-                MemberHealth.class)) {
+                MemberHealth.class,
+                PushSubscription.class,
+                NotificationPreference.class,
+                MemberAppDelivery.class)) {
             mongoTemplate.remove(new Query(), entityType);
         }
         for (String suffix : List.of(".files", ".chunks")) {
@@ -283,6 +295,8 @@ public abstract class MongoIntegrationTest {
         connectGateway.reset();
         paymentProcessor.reset();
         mailer.reset();
+        pushTransport.reset();
+        athleteOrganisations.reset();
     }
 
     /**
@@ -463,6 +477,18 @@ public abstract class MongoIntegrationTest {
         @Primary
         RecordingMailer recordingMailer() {
             return new RecordingMailer();
+        }
+
+        @Bean
+        @Primary
+        RecordingPushTransport recordingPushTransport() {
+            return new RecordingPushTransport();
+        }
+
+        @Bean
+        @Primary
+        RecordingAthleteOrganisationIndex recordingAthleteOrganisationIndex() {
+            return new RecordingAthleteOrganisationIndex();
         }
 
         /**

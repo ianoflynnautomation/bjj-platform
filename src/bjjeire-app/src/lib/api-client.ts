@@ -117,6 +117,10 @@ function isAccountRoute(url: string | undefined): boolean {
     meBilling,
     meBooking,
     meInsightsOptOut,
+    meCheckIn,
+    mePush,
+    meOrganisations,
+    meNotificationKinds,
   } = API_RESOURCE_ROUTES
   if (isAccountAdminRoute(path)) {
     return false
@@ -131,6 +135,10 @@ function isAccountRoute(url: string | undefined): boolean {
       meBilling,
       meBooking,
       meInsightsOptOut,
+      meCheckIn,
+      mePush,
+      meOrganisations,
+      meNotificationKinds,
     ].some(prefix => path === prefix || path.startsWith(`${prefix}/`)) ||
     (path.startsWith(`${competitions}/`) && path.endsWith('/eligible-division'))
   )

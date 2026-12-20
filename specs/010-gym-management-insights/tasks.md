@@ -340,30 +340,30 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 
 ### Phase 1: Specs & contracts
 
-- [ ] T134 [US8] Add `#9270`–`#9273` to `specs/features/gym.md` and the overlay
-- [ ] T135 [P] [US8] Database contract `push-subscription.md` (`endpoint` unique; `kinds` flags)
-- [ ] T136 [P] [US8] Update the runtime config contract (spec 007 `contracts/spa-and-config.md` successor in `specs/features/platform.md`) with `app.*` and `push.vapidPublicKey`
+- [x] T134 [US8] Add `#9270`–`#9273` to `specs/features/gym.md` and the overlay
+- [x] T135 [P] [US8] Database contract `push-subscription.md` (`endpoint` unique; `kinds` flags)
+- [x] T136 [P] [US8] Update the runtime config contract (spec 007 `contracts/spa-and-config.md` successor in `specs/features/platform.md`) with `app.*` and `push.vapidPublicKey`
 
 ### Phase 2: Tests first
 
-- [ ] T137 [P] [US8] `#9270` Vitest integration: `/m` home, timetable, bookings, membership, progress with the organisation's name and logo from config
-- [ ] T138 [P] [US8] Entry-point test (as spec 007's config script check): `/manifest.webmanifest` is rendered from `/config.json` keys; missing optional keys fall back to defaults
-- [ ] T139 [P] [US8] `#9272` JUnit IT: notifications for booking, waitlist, payment failure and promotion go to push subscriptions, fall back to email when none or when push fails, and respect per-kind switches
-- [ ] T140 [P] [US8] `#9271` JUnit IT: an athlete with memberships at two organisations signs in with one identity at each tenant
-- [ ] T141 [P] [US8] `#9273` Vitest integration: off features are absent from `/m`
-- [ ] T142 [P] [US8] Vitest unit: the service worker caches the shell and member reads; never caches `/admin` API responses
-- [ ] T143 [US8] `#9270`, `#9273` scenarios listed for `bjjeire-tests`
+- [x] T137 [P] [US8] `#9270` Vitest integration: `/m` home, timetable, bookings, membership, progress with the organisation's name and logo from config
+- [x] T138 [P] [US8] Entry-point test (as spec 007's config script check): `/manifest.webmanifest` is rendered from `/config.json` keys; missing optional keys fall back to defaults
+- [x] T139 [P] [US8] `#9272` JUnit IT: notifications for booking, waitlist, payment failure and promotion go to push subscriptions, fall back to email when none or when push fails, and respect per-kind switches
+- [x] T140 [P] [US8] `#9271` JUnit IT: an athlete with memberships at two organisations signs in with one identity at each tenant
+- [x] T141 [P] [US8] `#9273` Vitest integration: off features are absent from `/m`
+- [x] T142 [P] [US8] Vitest unit: the service worker caches the shell and member reads; never caches `/admin` API responses
+- [x] T143 [US8] `#9270`, `#9273` scenarios listed for `bjjeire-tests`
 
 ### Phase 3: Implementation
 
-- [ ] T144 [US8] `memberapp/` package: push subscriptions, a notification sender (Web Push with VAPID; email fallback), listeners for the four events
-- [ ] T145 [US8] SPA `features/member-app/`: `/m` pages, install prompt, notification settings with the "by email" notice, service worker (tooling chosen here and recorded in research R6)
-- [ ] T146 [US8] Web image entrypoint: render `/manifest.webmanifest`; icons derived from the logo
-- [ ] T147 [P] [US8] Sibling repos: VAPID key pair in Key Vault (terraform), ExternalSecret (gitops), chart env (deploy)
+- [x] T144 [US8] `memberapp/` package: push subscriptions, a notification sender (Web Push with VAPID; email fallback), listeners for the four events
+- [x] T145 [US8] SPA `features/member-app/`: `/m` pages, install prompt, notification settings with the "by email" notice, service worker (tooling chosen here and recorded in research R6)
+- [x] T146 [US8] Web image entrypoint: render `/manifest.webmanifest`; icons derived from the logo
+- [x] T147 [P] [US8] Sibling repos: VAPID key pair in Key Vault (terraform), ExternalSecret (gitops), chart env (deploy)
 
 ### Phase 4: Verify
 
-- [ ] T148 [US8] Full checks; quickstart S8 on a phone emulator; `qa-subagent` at phone width
+- [ ] T148 [US8] Full checks; quickstart S8 on a phone emulator; `qa-subagent` at phone width. Maven `verify` and the SPA checks passed on 2026-12-20. Phone-width QA is still open: the local stack was not running, and the API image is built on the host.
 
 ---
 
