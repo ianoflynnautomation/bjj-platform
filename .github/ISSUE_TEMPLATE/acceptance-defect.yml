@@ -1,0 +1,76 @@
+name: Acceptance defect
+description: The app does not do what its spec says, found by an acceptance test or an exploratory session
+title: "fix: "
+labels: ["type/fix"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is public. Leave out secrets, tokens and personal data.
+        One defect per issue. A maintainer adds `agent:ready` once the report is confirmed.
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement
+      description: The requirement issue from the scenario's Covers line.
+      placeholder: "#9270"
+    validations:
+      required: true
+  - type: input
+    id: scenario
+    attributes:
+      label: Scenario
+      description: The scenario title, exactly as in the acceptance spec. Write "none" if no scenario covers it yet.
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: Spec path
+      description: The app spec that states the expected behaviour.
+      placeholder: specs/features/gym.md
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What the spec says should happen.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed
+      description: What happened, how often, and on which environment.
+    validations:
+      required: true
+  - type: input
+    id: app-commit
+    attributes:
+      label: App commit
+      description: The bjj-platform commit that was running. Say so if it had uncommitted changes.
+    validations:
+      required: true
+  - type: input
+    id: test-commit
+    attributes:
+      label: Test commit
+      description: The bjj-platform-tests commit.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduce
+      description: The command that fails, or numbered steps when no test exists.
+      placeholder: 'npx playwright test -c playwright.ui.config.ts --project=chromium-desktop -g "<scenario title>"'
+    validations:
+      required: true
+  - type: textarea
+    id: blocked
+    attributes:
+      label: Blocked scenarios
+      description: Titles that cannot be written or cannot pass until this is fixed, one per line. Write "none" if there are none.
+    validations:
+      required: true

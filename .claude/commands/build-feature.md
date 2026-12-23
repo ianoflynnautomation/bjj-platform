@@ -33,11 +33,11 @@ in this session. Delegate only review and QA, because those need fresh context.
 
 8. If the change needs acceptance coverage, add the scenarios to
    `/workspaces/bjjeire-tests/specs/features/<feature>.md`, which is what that repo's planner
-   and `/cover-feature` read. Follow that file's wording, and that repo's `AGENTS.md` and
+   and `/cover-spec` read. Follow that file's wording, and that repo's `AGENTS.md` and
    `playwright-bdd` skill for titles. Add scenarios only: no tests, and leave existing
    scenarios alone unless the behaviour changed. If the folder is missing, say so and list the
    scenarios instead.
 
 Do not commit, push or merge in either repository unless I ask. Finish with: the requirement-issue
 results, the commands you ran, anything unverified, and the scenarios added to `bjjeire-tests`.
-To automate them, I run `/cover-feature <feature>` in the `bjjeire-tests` dev container.
+To automate them, I run `/cover-spec <feature>` in the `bjjeire-tests` dev container.

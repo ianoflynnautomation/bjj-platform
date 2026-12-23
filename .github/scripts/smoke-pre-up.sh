@@ -7,6 +7,9 @@
 # MongoDB password is passed via env only — the CI compose override rewires
 # the `mongodb_password` secret to an `environment:` source so no file on
 # disk is required.
+#
+# Read-only mode is off: it answers 405 to the local sign-in that staff smoke
+# journeys start with. The stack is thrown away after each shard.
 
 set -euo pipefail
 
@@ -27,8 +30,8 @@ MONGODB_PASSWORD=${MONGODB_PASSWORD}
 CORS_ORIGINS=http://localhost:3000
 CORS_METHODS=GET,HEAD,OPTIONS
 CORS_HEADERS=Content-Type,Accept
-READONLY_MODE_ENABLED=true
-READ_ONLY_MODE_ENABLED=true
+READONLY_MODE_ENABLED=false
+READ_ONLY_MODE_ENABLED=false
 AZURE_AD_TENANT_ID=test-tenant-id
 AZURE_AD_CLIENT_ID=test-client-id
 AZURE_AD_AUDIENCE=api://test-client-id

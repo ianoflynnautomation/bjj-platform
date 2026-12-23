@@ -401,7 +401,7 @@ Build with `/build-feature specs/004-accounts-order-history/spec.md`, one phase 
 
   Sign-up, results and leaderboard scenarios keep their behaviour.
 - [ ] T062 [P] In `/workspaces/bjjeire-tests/specs/features/shop.md`: retire the scenarios that read an order through its emailed link or `X-Order-Key` (`#6011`'s key path), with a note that keeps their ids, and replace them with pointers to `accounts.md`.
-- [ ] T063 List for `/cover-feature accounts` the code that this refactor removes or replaces. It lands with the tests, in one bjjeire-tests pull request:
+- [ ] T063 List for `/cover-spec accounts` the code that this refactor removes or replaces. It lands with the tests, in one bjjeire-tests pull request:
   - `tests/features/competitions/competitions-account.ui`, `competitions-profile.api` and `competitions-competitor-access.api` (moved to `tests/features/accounts/`);
   - `src/ui/pages/competitions/competitor-sign-in.page.ts` and `competitor-profile.page.ts` (become `src/ui/pages/account/*`);
   - `src/api/features/competitions/competitor.service.ts` (becomes `src/api/features/account/account.service.ts`);

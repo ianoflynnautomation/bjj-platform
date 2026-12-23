@@ -15,12 +15,13 @@ conventions a change must follow.
 - `atest_analyze` stays out of both (ADR-0005). `pr-env-validation.yml` is not part of `pr_complete`
 - `.github/path-filters.yml` decides which jobs run. A new module or source path needs an entry there, or its changes go untested
 - `java_api_image` is deliberately narrower than `java_api`: a test-only change runs tests without rebuilding an image
-- Compose `@smoke` runs when the `compose` filter matches or the pull request has the `run-smoke` label
+- Compose `@smoke` runs when the `java_api_image`, `frontend`, `seeder` or `compose` filter matches, or the pull request has the `run-smoke` label
 - Never publish `latest` from `ci-main`. `release.yml` retags the promoted `:main` digest (ADR-0004)
 
 ## Agentic workflows (gh-aw)
 - `spec-review.md` and `schema-drift.md` are the sources. `*.lock.yml` is compiled from them with `gh aw compile`. Never edit a lock file; the edit hook rejects it
 - Each source has a twin in `.github/workflows-aw/`. Edit one, copy it to the other, then compile (see that folder's `README.md`)
+- They run only when the repository variable `AGENTS_CI_ENABLED` is `true`. Keep that `if:` on every agentic workflow; agents run locally by default
 - Commit the `.md` and its `.lock.yml` together. `.github/aw/actions-lock.json` records the pinned actions and container digests
 - Repository instructions for these workflows are in `.github/aw/instructions.md`. Use the `agentic-workflows` skill to create, debug, or upgrade one
 

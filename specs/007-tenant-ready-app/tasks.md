@@ -277,7 +277,7 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 - [ ] T116 Run `spec-verifier` per slice (each `/build-feature` does) and `qa-subagent` for slices 1, 2, 4, 5 and 6 against the local stack
 - [ ] T117 Fix the umbrella `specs/005-bjj-gym-platform/spec.md` wording "operator = BJJ Éire staff" and move its Story 2 ids off `#9010`–`#9015` (or record that 008 does it)
 - [ ] T118 Set this record's status to "Implemented — living spec: `specs/features/platform.md`" once slice 6 ships (status set 2026-12-12); ADR-0021–0026 statuses note which parts applied in 007
-- [ ] T119 Hand `/cover-feature platform` to the `bjjeire-tests` dev container
+- [ ] T119 Hand `/cover-spec platform` to the `bjjeire-tests` dev container
 
 ## Dependencies
 
