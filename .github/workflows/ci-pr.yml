@@ -137,7 +137,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@65154148c72efec2bb09733f3540bdbafc23cd3e # npm download cache
     with:
       job-name: Check Frontend API Compatibility
       working-directory: src/bjjeire-app
@@ -159,7 +159,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@65154148c72efec2bb09733f3540bdbafc23cd3e # npm download cache
     with:
       job-name: Frontend Typecheck
       working-directory: src/bjjeire-app
@@ -177,7 +177,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@65154148c72efec2bb09733f3540bdbafc23cd3e # npm download cache
     with:
       job-name: Frontend Lint
       working-directory: src/bjjeire-app
@@ -197,7 +197,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@65154148c72efec2bb09733f3540bdbafc23cd3e # npm download cache
     with:
       job-name: Frontend Unit Tests
       working-directory: src/bjjeire-app
@@ -222,7 +222,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@65154148c72efec2bb09733f3540bdbafc23cd3e # npm download cache
     with:
       job-name: Frontend Integration Tests
       working-directory: src/bjjeire-app
@@ -249,7 +249,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@65154148c72efec2bb09733f3540bdbafc23cd3e # npm download cache
     with:
       job-name: Frontend Pact
       working-directory: src/bjjeire-app
@@ -271,7 +271,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@65154148c72efec2bb09733f3540bdbafc23cd3e # npm download cache
     with:
       job-name: Frontend Build
       working-directory: src/bjjeire-app
@@ -336,7 +336,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@f69cd6a0c7977cb516ae8f7fe8fbdb1b7c1bc0a1 # npm download cache
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/node-build-test.yml@65154148c72efec2bb09733f3540bdbafc23cd3e # npm download cache
     with:
       job-name: Test Frontend Browser
       working-directory: src/bjjeire-app
