@@ -40,6 +40,7 @@ Shipped detail for S1. Members and Timetable are rows that follow Gym (`follows:
 | `POST /api/v1/attendance/kiosk/sync` | kiosk device token | Batch of queued check-ins |
 | `GET /api/v1/attendance/kiosk/today` | kiosk device token | Today's sessions and valid codes with access windows |
 | `POST /api/v1/attendance/admin/roll-call` | `ATTENDANCE_RECORD` (owner, manager, coach) | |
+| `GET /api/v1/attendance/admin/refusal` | `ATTENDANCE_RECORD` | The last day's refusals staff can still override (`#9221`) |
 | `POST /api/v1/attendance/admin/{id}/override` | `ATTENDANCE_RECORD` | Reason required (`#9221`) |
 | `POST /api/v1/me/check-in` | athlete | Rotating app code verified server-side |
 | `GET /api/v1/access/admin/log` | owner, manager | `#9262` |
@@ -86,7 +87,7 @@ Shipped detail for S1. Members and Timetable are rows that follow Gym (`follows:
 | `PUT /api/v1/me/push-subscription/{id}/kinds` | athlete | Body the four booleans `booking`, `waitlist`, `payment`, `promotion`. Each is required. Default on subscribe is all true (`#9272`) |
 | `GET /api/v1/me/notification-kinds`, `PUT /api/v1/me/notification-kinds` | athlete | The email switches for the same four kinds. No document means all on. A kind the member turns off is stored here and on every phone, because a phone-only off would still email (`#9272`). Not a member is 404 |
 | `GET /api/v1/me/organisations` | athlete | `{ athleteId, organisations: [{ id, name, url, logoUrl, current }] }`. The current organisation is this tenant. Others come from the control plane's `GET /platform/v1/me/organisations` (the athlete's bearer token; each `slug` is this response's `id`) when `bjj-platform.control-plane.base-url` is set. A blank URL, or a call with no athlete token, returns only the current organisation. This API does not write the athlete index. Does not require a local member record (`#9271`) |
-| `GET /api/v1/me/check-in` | athlete | `{ code, expiresAt }`. The rotating check-in code (Attendance, 30-second HMAC). The home screen shows it while Attendance is on (`#9270`) |
+| `GET /api/v1/me/check-in` | athlete | `{ code, expiresAt }`. `code` is `memberId.code`, accepted as is by the tablet and the app. The rotating check-in code (Attendance, 30-second HMAC). The home screen shows it while Attendance is on (`#9270`) |
 | `GET /manifest.webmanifest` | public | Served by the web image. `/site.webmanifest` is the same rendered file. Optional config keys fall back (see spa-and-config.md) |
 
 ## Point of sale (S9) — flag `PointOfSale`

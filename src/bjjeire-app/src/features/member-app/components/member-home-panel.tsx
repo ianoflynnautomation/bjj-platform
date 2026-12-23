@@ -85,7 +85,7 @@ export const MemberHomePanel = function MemberHomePanel(): JSX.Element {
           ) : null}
           {code.isSuccess ? (
             <p
-              className="font-mono text-2xl font-semibold tracking-widest text-fg"
+              className="font-mono text-lg font-semibold break-all text-fg"
               data-testid={GymTestIds.MEMBER_APP_CHECK_IN}
             >
               {code.data.code}

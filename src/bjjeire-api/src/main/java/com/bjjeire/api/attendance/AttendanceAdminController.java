@@ -3,6 +3,7 @@ package com.bjjeire.api.attendance;
 import com.bjjeire.api.attendance.AttendanceDtos.AttendanceDto;
 import com.bjjeire.api.attendance.AttendanceDtos.AttendanceOverrideCommand;
 import com.bjjeire.api.attendance.AttendanceDtos.CheckInResult;
+import com.bjjeire.api.attendance.AttendanceDtos.RefusalDto;
 import com.bjjeire.api.attendance.AttendanceDtos.RollCallCommand;
 import com.bjjeire.api.common.AiTool;
 import com.bjjeire.api.common.ApiRoutes;
@@ -36,6 +37,7 @@ public class AttendanceAdminController {
 
     /**
      * @param locationId optional location
+     * @param memberId optional member, for their history
      * @param page 1-based
      * @param pageSize falls back to 20 outside 1–100
      * @return attendance, newest first
@@ -44,9 +46,17 @@ public class AttendanceAdminController {
     @AiTool(kind = "read", summary = "List attendance, newest first")
     public PagedResponse<AttendanceDto> list(
             @RequestParam(required = false) String locationId,
+            @RequestParam(required = false) @ValidObjectId String memberId,
             @RequestParam(defaultValue = "1") @Min(1) int page,
             @RequestParam(defaultValue = "20") @Min(1) int pageSize) {
-        return attendance.list(new PaginationRequest(page, pageSize), locationId);
+        return attendance.list(new PaginationRequest(page, pageSize), locationId, memberId);
+    }
+
+    /** @return refusals of the last 24 hours that can be overridden, newest first */
+    @GetMapping("/refusal")
+    @AiTool(kind = "read", summary = "List refused check-ins staff can still override")
+    public List<RefusalDto> refusals() {
+        return attendance.refusals();
     }
 
     /**

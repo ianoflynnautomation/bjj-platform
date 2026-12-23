@@ -15,6 +15,9 @@ public final class RotatingCodes {
     public static final int WINDOW_SECONDS = 30;
     public static final int STATIC_LENGTH = 12;
 
+    /** Between the member id and the rotating code. Base64url never contains it. */
+    public static final char SEPARATOR = '.';
+
     private static final String HMAC = "HmacSHA256";
     private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
     private static final Base64.Decoder DECODER = Base64.getUrlDecoder();
@@ -24,6 +27,13 @@ public final class RotatingCodes {
     /** The rotating code for {@code memberId} in the window that contains {@code at}. */
     public static String code(byte[] key, String memberId, Instant at) {
         return ENCODER.encodeToString(hmac(key, rotatingMessage(memberId, window(at))));
+    }
+
+    /**
+     * What the member's phone shows: their id, a dot and the rotating code. A tablet needs the id to check the code.
+     */
+    public static String presentable(byte[] key, String memberId, Instant at) {
+        return memberId + SEPARATOR + code(key, memberId, at);
     }
 
     /** @return true when {@code presented} is the code for {@code at}, or one window either side of it */

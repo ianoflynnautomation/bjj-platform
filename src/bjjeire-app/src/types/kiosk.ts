@@ -72,6 +72,8 @@ export interface AttendanceRowDto {
   memberId: string
   memberName?: string | null
   sessionId?: string | null
+  className?: string | null
+  startsAt?: string | null
   locationId: string
   at: string
   sessionDate: string
@@ -79,6 +81,19 @@ export interface AttendanceRowDto {
   opId: string
   overrideBy?: string | null
   overrideReason?: string | null
+}
+
+/** `GET /api/v1/attendance/admin/refusal`. A refusal staff can still override. */
+export interface RefusalDto {
+  id: string
+  memberId: string
+  memberName?: string | null
+  locationId: string
+  sessionId?: string | null
+  className?: string | null
+  startsAt?: string | null
+  at: string
+  reason: string
 }
 
 export type AttendancePage = PaginatedResponse<AttendanceRowDto>

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { http, HttpResponse } from 'msw'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
 import { paths } from '@/config/paths'
@@ -16,6 +16,12 @@ import { server } from '@/testing/msw/server'
 import { signInAsStaff } from '@/testing/staff-session'
 import { testApiUrl } from '@/testing/seed-helpers'
 import { createGymPage } from '@/testing/factories/gym.factory'
+import {
+  CLASS_AT,
+  createAttendance,
+  createRefusal,
+} from '@/testing/factories/attendance.factory'
+import { formatDublinDateTime } from '@/utils/dublin-time'
 import type { FeatureFlagsMap } from '@/features/feature-flags'
 import type { KioskTodayDto } from '@/types/kiosk'
 import type { UserEvent } from '@testing-library/user-event'
@@ -103,6 +109,104 @@ describe('check-in tablet', () => {
     expect(
       await screen.findByText('Aoife Byrne', {}, LAZY_PAGE)
     ).toBeInTheDocument()
+  })
+
+  // #9220. Each member is listed under the class they attended.
+  it('lists who attended under each class', async () => {
+    signInAsStaff('COACH')
+    server.use(
+      http.get(testApiUrl(API_ROUTES.attendanceAdmin), () =>
+        HttpResponse.json(
+          createGymPage([
+            createAttendance({ id: 'a1', memberName: 'Aoife Byrne' }),
+            createAttendance({
+              id: 'a2',
+              memberName: 'Sean Walsh',
+              sessionId: null,
+              className: null,
+              startsAt: null,
+            }),
+          ])
+        )
+      )
+    )
+    renderAdminRoute(paths.adminAttendance.path, ATTENDANCE_ON)
+
+    const fundamentals = await screen.findByRole(
+      'list',
+      { name: `Fundamentals, ${formatDublinDateTime(CLASS_AT)}` },
+      LAZY_PAGE
+    )
+    expect(within(fundamentals).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(fundamentals).getByText('Aoife Byrne')).toBeInTheDocument()
+    expect(
+      within(
+        screen.getByRole('list', { name: copy.attendance.noClass })
+      ).getByText('Sean Walsh')
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId(KioskTestIds.REFUSALS)).not.toBeInTheDocument()
+  })
+
+  // #9221. The front desk lets a refused member in, and a reason is required.
+  it('lets the front desk override a refusal with a reason', async () => {
+    signInAsStaff('FRONT_DESK')
+    const sent: unknown[] = []
+    server.use(
+      http.get(testApiUrl(API_ROUTES.attendanceAdmin), () =>
+        HttpResponse.json(
+          createGymPage(
+            sent.length === 0
+              ? []
+              : [
+                  createAttendance({
+                    method: 'frontDesk',
+                    overrideReason: 'Paid at the desk',
+                  }),
+                ]
+          )
+        )
+      ),
+      http.get(testApiUrl(`${API_ROUTES.attendanceAdmin}/refusal`), () =>
+        HttpResponse.json(sent.length === 0 ? [createRefusal()] : [])
+      ),
+      http.post(
+        testApiUrl(
+          `${API_ROUTES.attendanceAdmin}/${createRefusal().id}/override`
+        ),
+        async ({ request }) => {
+          sent.push(await request.json())
+          return HttpResponse.json({ outcome: 'overridden', opId: 'op' })
+        }
+      )
+    )
+    const { user } = renderAdminRoute(paths.adminAttendance.path, ACCESS_ON)
+    const refusals = copy.attendance.refusals
+
+    expect(
+      await screen.findByTestId(KioskTestIds.REFUSAL_ROW, {}, LAZY_PAGE)
+    ).toHaveTextContent(copy.reasons.notCovered)
+    await user.click(
+      screen.getByRole('button', { name: refusals.openLabel('Aoife Byrne') })
+    )
+    await user.click(screen.getByTestId(KioskTestIds.OVERRIDE_SUBMIT))
+    expect(screen.getByRole('alert')).toHaveTextContent(refusals.reasonRequired)
+    expect(sent).toHaveLength(0)
+
+    await user.type(screen.getByLabelText(refusals.reason), 'Paid at the desk')
+    await user.click(screen.getByTestId(KioskTestIds.OVERRIDE_SUBMIT))
+
+    expect(
+      await screen.findByText(refusals.done('Aoife Byrne'))
+    ).toBeInTheDocument()
+    expect(sent).toEqual([{ reason: 'Paid at the desk' }])
+    expect(
+      await screen.findByTestId(KioskTestIds.ATTENDANCE_ROW)
+    ).toHaveTextContent('Paid at the desk')
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId(KioskTestIds.REFUSAL_ROW)
+      ).not.toBeInTheDocument()
+    )
   })
 
   it('lists the access log for an owner while Facility Access is on', async () => {

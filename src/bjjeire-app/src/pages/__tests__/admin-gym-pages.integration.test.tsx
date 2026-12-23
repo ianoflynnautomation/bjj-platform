@@ -22,6 +22,12 @@ import {
   createMembershipPlan,
   createTimetableClass,
 } from '@/testing/factories/gym.factory'
+import {
+  CLASS_AT,
+  createAttendance,
+} from '@/testing/factories/attendance.factory'
+import { formatDublinDateTime } from '@/utils/dublin-time'
+import { KioskTestIds } from '@/constants/kioskDataTestIds'
 import type { FeatureFlagsMap } from '@/features/feature-flags'
 import type { RecordPaymentCommand } from '@/types/gym'
 
@@ -281,6 +287,39 @@ describe('admin gym pages', () => {
     expect(
       await screen.findByTestId(GymTestIds.PAYMENT_FORM, {}, LAZY_PAGE)
     ).toBeInTheDocument()
+  })
+
+  // #9220. The member's page shows each class once.
+  it('given Attendance is on, when a coach opens the member, then their attendance names the class', async () => {
+    signInAsStaff('COACH')
+    seedMember(false)
+    server.use(
+      http.get(testApiUrl(API_ROUTES.attendanceAdmin), ({ request }) =>
+        HttpResponse.json(
+          createGymPage(
+            new URL(request.url).searchParams.get('memberId') === aoife.id
+              ? [createAttendance()]
+              : []
+          )
+        )
+      )
+    )
+
+    renderAdminRoute(paths.adminMember.getHref(aoife.id), {
+      ...GYM_ON,
+      Attendance: true,
+    })
+
+    const history = await screen.findByTestId(
+      KioskTestIds.MEMBER_ATTENDANCE,
+      {},
+      LAZY_PAGE
+    )
+    const rows = await within(history).findAllByRole('listitem')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toHaveTextContent(
+      `Fundamentals, ${formatDublinDateTime(CLASS_AT)}`
+    )
   })
 
   it('given Billing is off, when an owner records cash, then the payment is sent with no card secret', async () => {
