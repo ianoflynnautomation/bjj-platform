@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.20.1](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.20.0...api-v2.20.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* failing acceptance tests issues ([#430](https://github.com/ianoflynnautomation/bjj-platform/issues/430)) ([19ca994](https://github.com/ianoflynnautomation/bjj-platform/commit/19ca994a270abdd6b53552fed92a5a3934f863a8))
+
 ## [2.20.0](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.19.0...api-v2.20.0) (2026-12-20)
 
 
