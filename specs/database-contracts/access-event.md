@@ -31,3 +31,5 @@ One attempt to enter (spec 010 slice S3, `#9260`, `#9261`, `#9262`). Written whi
 `ux_access_events_op` unique on `opId`.
 
 `ix_access_events_location_at` on (`locationId`, `at` descending).
+
+`ix_access_events_at` on `at` descending, for an owner's refusals of the last day across every location.

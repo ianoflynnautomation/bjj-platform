@@ -24,8 +24,10 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9215` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingHistoryIT.java`, `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingLedgerIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingAdminController.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/MeBillingController.java` |
 | `#9215` | T4 | `src/bjjeire-app/src/pages/__tests__/billing.integration.test.tsx` | `src/bjjeire-app/src/features/billing/components/billing-history-panel.tsx`, `src/bjjeire-app/src/features/billing/components/my-billing-panel.tsx` |
 | `#9220` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/attendance/CheckInIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/attendance/` |
+| `#9220` | T4 | `src/bjjeire-app/src/pages/__tests__/kiosk-page.integration.test.tsx`, `src/bjjeire-app/src/pages/__tests__/admin-gym-pages.integration.test.tsx` | `src/bjjeire-app/src/features/attendance/` |
 | `#9220` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9221` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/attendance/CheckInIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/attendance/` |
+| `#9221` | T4 | `src/bjjeire-app/src/pages/__tests__/kiosk-page.integration.test.tsx` | `src/bjjeire-app/src/features/attendance/components/refusals-section.tsx` |
 | `#9221` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9222` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/booking/NoShowIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingSettlement.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/booking/BookingSweep.java` |
 | `#9223` | T4 (owner) | `src/bjjeire-app/src/pages/__tests__/kiosk-page.integration.test.tsx` | `src/bjjeire-app/src/features/kiosk/` |
@@ -71,8 +73,10 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9253` | T1 | `src/bjjeire-api/src/test/java/com/bjjeire/api/pos/TillMathsTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/pos/TillMaths.java` |
 | `#9253` | T4 | `src/bjjeire-app/src/pages/__tests__/pos.integration.test.tsx` | `src/bjjeire-app/src/features/pos/components/close-till.tsx` |
 | `#9260` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessRulesTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |
+| `#9260` | T2 | `src/bjjeire-api/src/test/java/com/bjjeire/api/attendance/CheckInIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/attendance/` |
 | `#9260` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9261` | T1 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessRulesTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |
+| `#9261` | T2 | `src/bjjeire-api/src/test/java/com/bjjeire/api/attendance/CheckInIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/attendance/` |
 | `#9261` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9262` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/access/AccessLogIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/access/` |
 | `#9270` | T4 (owner) | `src/bjjeire-app/src/pages/__tests__/member-app.integration.test.tsx` | `src/bjjeire-app/src/pages/MemberHomePage.tsx`, `src/bjjeire-app/src/features/member-app/` |

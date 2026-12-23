@@ -60,6 +60,7 @@ const APP_ONLY: FeatureFlagsMap = { ...ALL_OFF, MemberApp: true }
 const copy = uiContent.memberApp
 const SESSION_AT = '2026-05-31T18:00:00Z'
 const NEXT_AT = '2027-01-06T18:00:00Z'
+const CODE_LIFE_MS = 30_000
 const CHECK_IN = testApiUrl(API_ROUTES.meCheckIn)
 const MEMBERSHIPS = testApiUrl(API_ROUTES.meMembership)
 const TIMETABLE = testApiUrl(API_ROUTES.timetable)
@@ -102,6 +103,20 @@ function seedMemberApp(): { authorization: string | null } {
   return seen
 }
 
+/** A new code on every read, each good for one window. */
+function seedRotatingCode(): void {
+  let reads = 0
+  server.use(
+    http.get(CHECK_IN, () => {
+      reads += 1
+      return HttpResponse.json({
+        code: `code-${reads}`,
+        expiresAt: new Date(Date.now() + CODE_LIFE_MS).toISOString(),
+      })
+    })
+  )
+}
+
 beforeEach(() => {
   accountMsal.getAllAccounts.mockReturnValue([{ username: 'aoife' }])
   applyBranding({
@@ -113,6 +128,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   resetBranding()
 })
 
@@ -214,6 +230,35 @@ describe('Members app (#9273)', () => {
     expect(
       screen.queryByTestId(GymTestIds.MEMBER_APP_NEXT)
     ).not.toBeInTheDocument()
+  })
+
+  it('#9270 given the phone home stays open, when the code expires, then the next code is shown', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    seedMemberApp()
+    seedRotatingCode()
+    renderAdminRoute(paths.memberHome.path, APP_ON, { productionCache: true })
+    expect(
+      await screen.findByTestId(GymTestIds.MEMBER_APP_CHECK_IN, {}, LAZY_PAGE)
+    ).toHaveTextContent('code-1')
+
+    await vi.advanceTimersByTimeAsync(CODE_LIFE_MS)
+    expect(await screen.findByText('code-2')).toBeInTheDocument()
+
+    await vi.advanceTimersByTimeAsync(CODE_LIFE_MS)
+    expect(await screen.findByText('code-3')).toBeInTheDocument()
+  })
+
+  it('#9270 given the phone was locked, when the member looks at the phone home again, then a new code is shown', async () => {
+    seedMemberApp()
+    seedRotatingCode()
+    renderAdminRoute(paths.memberHome.path, APP_ON, { productionCache: true })
+    expect(
+      await screen.findByTestId(GymTestIds.MEMBER_APP_CHECK_IN, {}, LAZY_PAGE)
+    ).toHaveTextContent('code-1')
+
+    window.dispatchEvent(new Event('visibilitychange'))
+
+    expect(await screen.findByText('code-2')).toBeInTheDocument()
   })
 
   it('#9273 given Booking is off, when the member opens bookings, then the page is not there', async () => {

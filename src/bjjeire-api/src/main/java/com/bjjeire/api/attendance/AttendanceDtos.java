@@ -18,7 +18,7 @@ public final class AttendanceDtos {
      * One check-in. {@code sessionId} is omitted for an entry that is not a class. {@code at} is the tablet's time when
      * it was offline.
      *
-     * @param code a static code, or a rotating code
+     * @param code a static code, or the rotating code as the member's phone shows it
      * @param sessionId the class occurrence, when this is a class
      * @param opId the caller's id for this attempt; repeating it changes nothing
      * @param at when the member was checked in
@@ -121,17 +121,43 @@ public final class AttendanceDtos {
     /**
      * The rotating code the member's phone shows. It changes when {@code expiresAt} passes.
      *
-     * @param code the code for the current 30-second window
+     * @param code the member id, a dot and the code for the current 30-second window. A tablet and the app take it as
+     *     is
      * @param expiresAt when this code stops being the current one
      */
     public record CheckInCode(String code, Instant expiresAt) {}
 
-    /** One attendance row for the attendance page. */
+    /**
+     * A refusal staff can still override. It leaves out unknown codes, and members let in since.
+     *
+     * @param id the access event to override
+     * @param className the class, when the attempt named one
+     * @param startsAt when that class starts
+     */
+    public record RefusalDto(
+            String id,
+            String memberId,
+            String memberName,
+            String locationId,
+            String sessionId,
+            String className,
+            Instant startsAt,
+            Instant at,
+            String reason) {}
+
+    /**
+     * One attendance row for the attendance page and a member's history.
+     *
+     * @param className the class, omitted for an entry that is not a class
+     * @param startsAt when that class starts
+     */
     public record AttendanceDto(
             String id,
             String memberId,
             String memberName,
             String sessionId,
+            String className,
+            Instant startsAt,
             String locationId,
             Instant at,
             LocalDate sessionDate,

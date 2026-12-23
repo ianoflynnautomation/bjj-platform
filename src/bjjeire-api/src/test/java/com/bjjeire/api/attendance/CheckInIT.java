@@ -11,6 +11,7 @@ import com.bjjeire.api.membership.MembershipPlan;
 import com.bjjeire.api.organisation.OrganisationIds;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import com.bjjeire.api.timetable.ClassSession;
+import com.bjjeire.api.timetable.TimetableClass;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
@@ -36,6 +37,7 @@ class CheckInIT extends MongoIntegrationTest {
     private static final String MEMBER = "c10000000000000000000001";
     private static final String PLAN = "c10000000000000000000011";
     private static final String SESSION = "c10000000000000000000021";
+    private static final String CLASS = "c10000000000000000000099";
     private static final byte[] CODE_KEY = "test-attendance-code-key-32bytes".getBytes(StandardCharsets.UTF_8);
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -188,6 +190,145 @@ class CheckInIT extends MongoIntegrationTest {
         assertThat(response.getBody()).contains("\"field\":\"At\"");
     }
 
+    @Test
+    @Tag("#9260")
+    void shouldLetAMemberInAtTheTabletWithTheCodeTheirPhoneShows() {
+        accessOn();
+        openMember(true);
+        String token = pair().path("deviceToken").asString();
+        String shown = body(get(ApiRoutes.ME_CHECK_IN, accountToken("aoife-athlete")))
+                .path("code")
+                .asString();
+
+        JsonNode atTablet = body(checkIn(token, shown, SESSION, "op-phone"));
+        assertThat(atTablet.path("outcome").asString()).isEqualTo("allowed");
+        assertThat(atTablet.path("memberName").asString()).isEqualTo("Aoife Byrne");
+
+        JsonNode inApp =
+                body(post(ApiRoutes.ME_CHECK_IN, checkInJson(shown, SESSION, "op-app"), accountToken("aoife-athlete")));
+        assertThat(inApp.path("outcome").asString()).isEqualTo("allowed");
+        assertThat(attendances()).isEqualTo(1);
+    }
+
+    @Test
+    @Tag("#9261")
+    void shouldRefuseThePhoneCodeForTheHoursAndNotAsAnUnknownCode() {
+        accessOn();
+        openMember(false);
+        String token = pair().path("deviceToken").asString();
+        String shown = body(get(ApiRoutes.ME_CHECK_IN, accountToken("aoife-athlete")))
+                .path("code")
+                .asString();
+
+        assertThat(reason(token, shown, "op-phone-hours")).isEqualTo("outsideHours");
+    }
+
+    @Test
+    @Tag("#9220")
+    void shouldNameTheClassOnAnAttendanceAndListOneMembersHistory() {
+        accessOn();
+        openMember(true);
+        mongoTemplate.insert(TimetableClass.builder()
+                .id(CLASS)
+                .locationId(HERE)
+                .name("Fundamentals")
+                .build());
+        String token = pair().path("deviceToken").asString();
+        String code = codeFor(token, MEMBER);
+        body(checkIn(token, code, SESSION, "op-one"));
+        body(checkIn(token, code, SESSION, "op-two"));
+
+        JsonNode history = body(get(ApiRoutes.ATTENDANCE + "/admin?memberId=" + MEMBER, COACH_TOKEN));
+        assertThat(history.path("data").size()).isEqualTo(1);
+        JsonNode row = history.path("data").get(0);
+        assertThat(row.path("className").asString()).isEqualTo("Fundamentals");
+        assertThat(java.time.Instant.parse(row.path("startsAt").asString()))
+                .isEqualTo(FIXED_NOW.plus(Duration.ofHours(18)));
+
+        JsonNode other = body(get(ApiRoutes.ATTENDANCE + "/admin?memberId=c10000000000000000000002", COACH_TOKEN));
+        assertThat(other.path("data").size()).isZero();
+        assertThat(get(ApiRoutes.ATTENDANCE + "/admin?memberId=nope", COACH_TOKEN)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @Tag("#9221")
+    void shouldListARefusalToTheFrontDeskUntilTheMemberIsLetIn() {
+        accessOn();
+        openMember(false);
+        mongoTemplate.insert(TimetableClass.builder()
+                .id(CLASS)
+                .locationId(HERE)
+                .name("Fundamentals")
+                .build());
+        String token = pair().path("deviceToken").asString();
+        String code = codeFor(token, MEMBER);
+        body(checkIn(token, code, SESSION, "op-first"));
+        String latest = body(checkIn(token, code, SESSION, "op-second"))
+                .path("accessEventId")
+                .asString();
+        body(checkIn(token, "not-a-real-code", SESSION, "op-unknown"));
+
+        JsonNode refusals = body(get(ApiRoutes.ATTENDANCE + "/admin/refusal", FRONT_DESK_TOKEN));
+        assertThat(refusals.size()).isEqualTo(1);
+        assertThat(refusals.get(0).path("id").asString()).isEqualTo(latest);
+        assertThat(refusals.get(0).path("memberName").asString()).isEqualTo("Aoife Byrne");
+        assertThat(refusals.get(0).path("className").asString()).isEqualTo("Fundamentals");
+        assertThat(refusals.get(0).path("reason").asString()).isEqualTo("outsideHours");
+
+        body(post(
+                ApiRoutes.ATTENDANCE + "/admin/" + latest + "/override",
+                "{\"reason\":\"Paid at the desk\"}",
+                FRONT_DESK_TOKEN));
+        assertThat(body(get(ApiRoutes.ATTENDANCE + "/admin/refusal", FRONT_DESK_TOKEN))
+                        .size())
+                .isZero();
+        JsonNode list = body(get(ApiRoutes.ATTENDANCE + "/admin", FRONT_DESK_TOKEN));
+        assertThat(list.path("data").get(0).path("className").asString()).isEqualTo("Fundamentals");
+        assertThat(list.path("data").get(0).path("overrideReason").asString()).isEqualTo("Paid at the desk");
+    }
+
+    @Test
+    @Tag("#9221")
+    void shouldNotListARefusalOnceFacilityAccessIsOffOrADayHasPassed() {
+        accessOn();
+        mongoTemplate.insert(AccessEvent.builder()
+                .id("c10000000000000000000061")
+                .memberId(MEMBER)
+                .locationId(HERE)
+                .at(FIXED_NOW.minus(Duration.ofHours(25)))
+                .outcome(AccessEvent.REFUSED)
+                .reason(AccessEvent.FROZEN)
+                .opId("op-yesterday")
+                .build());
+        assertThat(body(get(ApiRoutes.ATTENDANCE + "/admin/refusal", OWNER_TOKEN))
+                        .size())
+                .isZero();
+
+        mongoTemplate.insert(AccessEvent.builder()
+                .id("c10000000000000000000062")
+                .memberId(MEMBER)
+                .locationId(HERE)
+                .at(FIXED_NOW)
+                .outcome(AccessEvent.REFUSED)
+                .reason(AccessEvent.FROZEN)
+                .opId("op-today")
+                .build());
+        assertThat(body(get(ApiRoutes.ATTENDANCE + "/admin/refusal", OWNER_TOKEN))
+                        .size())
+                .isEqualTo(1);
+        assertThat(put(
+                                ApiRoutes.FEATURE_ADMIN + "/FacilityAccess",
+                                "{\"scope\":\"off\",\"version\":1,\"confirmImpact\":true}",
+                                OWNER_TOKEN)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        assertThat(body(get(ApiRoutes.ATTENDANCE + "/admin/refusal", OWNER_TOKEN))
+                        .size())
+                .isZero();
+    }
+
     private static boolean absent(JsonNode node, String field) {
         JsonNode value = node.path(field);
         return value.isNull() || value.isMissingNode();
@@ -240,7 +381,7 @@ class CheckInIT extends MongoIntegrationTest {
         mongoTemplate.insert(ClassSession.builder()
                 .id(SESSION)
                 .locationId(HERE)
-                .classId("c10000000000000000000099")
+                .classId(CLASS)
                 .startsAt(FIXED_NOW.plus(Duration.ofHours(18)))
                 .endsAt(FIXED_NOW.plus(Duration.ofHours(19)))
                 .state(ClassSession.SCHEDULED)

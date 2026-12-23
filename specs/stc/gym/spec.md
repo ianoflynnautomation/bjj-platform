@@ -91,7 +91,7 @@ Given a class on the timetable,
 When a member checks in by tablet, code or app, or a coach marks them on the roll,
 Then one attendance is recorded for that member and class, however many times they check in.
 
-**Owns**: T2 IT `CheckInIT` (four methods, one record, repeated `opId` is a no-op, and the tablet token can only check in). T6 journey. The rotating-code window is T1 `RotatingCodesTest` and does not own this issue.
+**Owns**: T2 IT `CheckInIT` (four methods, one record, repeated `opId` is a no-op, the class named on each row, one member's history, and the tablet token can only check in). T4 `kiosk-page.integration.test.tsx` and `admin-gym-pages.integration.test.tsx`. T6 journey. The rotating-code window is T1 `RotatingCodesTest` and does not own this issue.
 
 ### `#9221` — Refused check-in and staff override (P1)
 
@@ -99,7 +99,7 @@ Given a member whose membership does not cover this location or class, or is pas
 When they check in,
 Then they are refused with the reason, and staff can override with a recorded reason (umbrella FR-047).
 
-**Owns**: T2 IT `CheckInIT` (each refusal reason; override needs a reason). T6 journey.
+**Owns**: T2 IT `CheckInIT` (each refusal reason; override needs a reason; the refusals staff can still override). T4 `kiosk-page.integration.test.tsx`. T6 journey.
 
 ### `#9222` — No-shows (P1)
 
@@ -251,7 +251,7 @@ Given a member with an active membership covering this location and time,
 When they show their code at the tablet or check in in the app,
 Then they are let in and the entry is logged.
 
-**Owns**: T1 `AccessRulesTest` (access-window evaluation in the location's time zone). T6 journey.
+**Owns**: T1 `AccessRulesTest` (access-window evaluation in the location's time zone). T2 `CheckInIT` (the tablet accepts the code the phone shows). T6 journey.
 
 ### `#9261` — Refused entry (P3)
 
@@ -259,7 +259,7 @@ Given a member who is past due under a refusing policy, frozen, cancelled, or ou
 When they try to enter,
 Then they are refused, and staff see why.
 
-**Owns**: T1 `AccessRulesTest` (same evaluation, each refusal reason). T6 journey.
+**Owns**: T1 `AccessRulesTest` (same evaluation, each refusal reason). T2 `CheckInIT` (the phone's code is refused for the hours). T6 journey.
 
 ### `#9262` — The access log (P3)
 
