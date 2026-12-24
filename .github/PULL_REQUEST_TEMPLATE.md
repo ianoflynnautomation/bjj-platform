@@ -67,7 +67,7 @@ mvn clean verify
 
 ## Acceptance coverage (`bjjeire-tests`)
 
-<!-- Scenarios added to /workspaces/bjjeire-tests/specs/features/<feature>.md for /cover-feature, one line each,
+<!-- Scenarios added to /workspaces/bjjeire-tests/specs/features/<feature>.md for /cover-spec, one line each,
      with the flags or seed they need. Or: none needed, because <lower tier owns it>. -->
 
 ## UI

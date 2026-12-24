@@ -364,7 +364,7 @@ Supporting tests with no requirement issue (ADR-0012, ADR-0013):
 
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
-| `#9160` | T6 acceptance (owner) | `bjjeire-tests/specs/features/competitions.md` (scenario; `/cover-feature` writes the test) | competition pages, sign-up and admin, unchanged for visitors |
+| `#9160` | T6 acceptance (owner) | `bjjeire-tests/specs/features/competitions.md` (scenario; `/cover-spec` writes the test) | competition pages, sign-up and admin, unchanged for visitors |
 | `#9161` | T2 IT (owner) | `web/RetiredCompetitionRouteIT.java` | no mapping for `/api/v1/bjjeire-competition`; `ApiRoutes.COMPETITION` is `/api/v1/competition` |
 | `#9162` | T2 IT (owner) | `web/FeatureFlagIT.java` (`shouldNameTheCompetitionsSwitchForTheModuleAndLeaveMerchUnchanged`) | `web/FeatureFlag.COMPETITIONS`, `application.yml` `FEATURE_COMPETITIONS` |
 | `#9162` | T3 SPA | `features/feature-flags/__tests__/feature-flag-resolve.unit.test.ts` | `features/feature-flags/definitions.ts`, `resolve.ts` (`sanitize`) |

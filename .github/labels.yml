@@ -47,7 +47,22 @@
   description: "Opt in to a Flux preview environment for this pull request"
 - name: "run-smoke"
   color: "fbca04"
-  description: "Force Compose @smoke on the PR even when compose paths did not change"
+  description: "Force Compose @smoke on the PR even when no app or compose path changed"
+
+# Agent handoff. One at a time on an issue. Who sets each and when: AGENTS.md, "Agent handoff".
+- name: "agent:ready"
+  color: "0e8a16"
+  description: "Approved by a maintainer: an agent may start this issue"
+- name: "agent:working"
+  color: "fbca04"
+  description: "An agent is working on this issue"
+- name: "agent:verifying"
+  color: "1d76db"
+  description: "The fix is ready; the blocked acceptance scenarios are being run"
+- name: "agent:needs-human"
+  color: "d73a4a"
+  description: "An agent stopped and a maintainer has to decide"
+
 - name: "community-submission"
   color: "c5def5"
   description: "Opened from a community issue"

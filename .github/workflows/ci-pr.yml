@@ -357,6 +357,9 @@ jobs:
     needs: detect_changes
     if: |
       contains(fromJSON(needs.detect_changes.outputs.changes), 'compose') ||
+      contains(fromJSON(needs.detect_changes.outputs.changes), 'java_api_image') ||
+      contains(fromJSON(needs.detect_changes.outputs.changes), 'frontend') ||
+      contains(fromJSON(needs.detect_changes.outputs.changes), 'seeder') ||
       contains(github.event.pull_request.labels.*.name, 'run-smoke')
     permissions:
       contents: read
@@ -382,8 +385,8 @@ jobs:
         api
         chromium-desktop
       project-shard-overrides: |
-        api=2
-        chromium-desktop=2
+        api=1
+        chromium-desktop=1
       config-map: |
         api=playwright.api.config.ts
       default-config: playwright.ui.config.ts

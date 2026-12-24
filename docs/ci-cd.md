@@ -89,14 +89,15 @@ of matched filters. Almost every downstream job is `if:`-gated on
 | `java_api` | `src/bjjeire-api/**` | Java build & test, OpenAPI contract generation |
 | `java_api_image` | `src/bjjeire-api/src/main/**`, `pom.xml`, `Dockerfile` | API image build — deliberately narrower than `java_api`, so a test-only change does not rebuild the image |
 | `seeder` | `seeder.Dockerfile`, `api/seeder/**`, `seeder/data/**` | Seeder image |
-| `compose` | compose files, `smoke-pre-up.sh`, all three Dockerfiles, `Caddyfile` | Compose smoke tests |
+| `compose` | compose files, `smoke-pre-up.sh`, all three Dockerfiles, `Caddyfile` | Compose smoke tests, which also run for `java_api_image`, `frontend` and `seeder` |
 
 **Consequences to know:**
 
 - A docs-only change matches nothing and skips almost the whole pipeline. Both
   workflows also `paths-ignore` `**.md` and `docs/**`, so they may not run at all.
 - Editing only `src/bjjeire-api/src/test/**` matches `java_api` but **not**
-  `java_api_image` — tests run, no image is built. That is intended.
+  `java_api_image` — tests run, no image is built and `compose_smoke` is skipped.
+  That is intended.
 - `compose_smoke` can be forced on any PR with the **`run-smoke`** label, which
   is the escape hatch when a change affects runtime wiring the filters miss.
 
@@ -142,7 +143,7 @@ sequenceDiagram
         PR->>SPA: Typecheck, lint, Vitest, vite build, and browser tests when frontend matches
         SPA-->>PR: Return frontend results
     and
-        PR->>Smoke: Seed and run @smoke when compose matches, or the run-smoke label is set
+        PR->>Smoke: Seed and run @smoke when an app, seeder or compose filter matches, or run-smoke is set
         Smoke-->>PR: Return smoke results
     end
 
@@ -178,7 +179,7 @@ flowchart TD
     FP --> VPP[verify_pact_provider]
     DC --> FB["frontend_build<br>if: frontend"]
     DC --> TFB["test_frontend_browser<br>if: frontend"]
-    DC --> CS["compose_smoke<br>if: compose OR label run-smoke"]
+    DC --> CS["compose_smoke<br>if: java_api_image OR frontend OR seeder<br>OR compose OR label run-smoke"]
 
     GOC --> COB[check_openapi_breaking]
     GOC --> CFAC[check_frontend_api_compat]
@@ -232,7 +233,7 @@ flowchart TD
 | `verify_pact_provider` | after `frontend_pact` succeeds | Starts the Pact Broker, publishes the pact, then `mvn verify -Ppact-provider`. |
 | `frontend_build` | `frontend` | `vite build`. `SERVICES_API_HTTPS_0` is set because the Vite config reads it. |
 | `test_frontend_browser` | `frontend` | Vitest browser-mode in the Playwright container. Uploads traces/screenshots **only on failure**. |
-| `compose_smoke` | `compose` or label | Brings up the full stack via Compose, seeds it, and runs `@smoke` from `bjj-platform-tests` across `api` and `chromium-desktop`, 2 shards each. `fail-on-flaky: true`. |
+| `compose_smoke` | `java_api_image`, `frontend`, `seeder`, `compose` or label | Brings up the full stack via Compose, seeds it, and runs `@smoke` from `bjj-platform-tests` (`main`) in `api` and `chromium-desktop`, one shard each. `fail-on-flaky: true`. A project with no `@smoke` test fails the job, so each needs at least one. |
 | `atest_analyze` | after smoke | Flake scoring — see below. |
 | `package_*_reports` | `always()` | Normalise Surefire/Failsafe, Vitest JUnit, and Playwright JSON into report bundles. |
 | `audit_report` | `always()` | Executive PDF + step summary. `fail-on-test-failure: true`. |
@@ -460,12 +461,13 @@ PR reports keep 14 days; main reports keep 90.
 | Variable | Used by |
 |---|---|
 | `ACCEPTANCE_AKS_ENABLED` | Feature-flags `acceptance_ephemeral` |
+| `AGENTS_CI_ENABLED` | Turns on the agentic workflows `spec-review` and `schema-drift`. Unset means off. Set by hand |
 | `PR_ENV_ENABLED` | Feature-flags opt-in `deploy-preview` environments |
 | `AKS_RESOURCE_GROUP`, `AKS_CLUSTER_NAME`, `AKS_CLUSTER_DOMAIN`, `AKS_ROOT_DOMAIN` | Ephemeral acceptance target |
 | `ATEST_HISTORY_ACCOUNT` | Flake history storage account |
 | `ATEST_VERSION` | Pins the aplaytest image tag; falls back to `main` |
 
-These are written by the Terraform stack, not set by hand — see
+The others are written by the Terraform stack, not set by hand — see
 `bjj-platform-terraform-azurerm-aks`.
 
 **Secrets**
