@@ -93,6 +93,7 @@ export const billing = {
     } as Record<string, string>,
     attemptOutcome: {
       pending: 'Processing',
+      succeeded: 'Paid',
       failed: 'Failed',
       actionRequired: 'Needs your confirmation',
     } as Record<string, string>,

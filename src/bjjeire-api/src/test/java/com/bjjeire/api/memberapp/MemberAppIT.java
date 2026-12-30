@@ -2,6 +2,8 @@ package com.bjjeire.api.memberapp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bjjeire.api.belt.BeltRank;
+import com.bjjeire.api.belt.BeltSystem;
 import com.bjjeire.api.belt.Promotion;
 import com.bjjeire.api.belt.PromotionRecorded;
 import com.bjjeire.api.billing.Payment;
@@ -11,6 +13,7 @@ import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.common.MailMessage;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.List;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -98,6 +101,35 @@ class MemberAppIT extends BookingIntegrationTest {
         publish(new PromotionRecorded(promotionId));
         assertThat(pushTransport.await(1).getFirst().payload()).contains("\"kind\":\"promotion\"");
         assertThat(memberAppMail()).isEmpty();
+    }
+
+    @Test
+    @Tag("#9272")
+    void shouldNameTheRankAndStripeInThePromotionNotice() {
+        appOn();
+        String memberId = member("Aoife Byrne", "aoife");
+        String systemId = new ObjectId().toHexString();
+        mongoTemplate.insert(BeltSystem.builder()
+                .id(systemId)
+                .name("Adult belts")
+                .ranks(List.of(new BeltRank("white", "White", "#ffffff", 4, 1)))
+                .build());
+        String promotionId = new ObjectId().toHexString();
+        mongoTemplate.insert(Promotion.builder()
+                .id(promotionId)
+                .memberId(memberId)
+                .beltSystemId(systemId)
+                .locationId(HERE)
+                .fromRank("white")
+                .toRank("white")
+                .toStripes(1)
+                .on(LocalDate.of(2026, 6, 1))
+                .source(Promotion.COACH)
+                .build());
+
+        publish(new PromotionRecorded(promotionId));
+
+        assertThat(mailer.awaitSent(1).getFirst().body()).startsWith("Your promotion to White, 1 stripe was recorded.");
     }
 
     @Test

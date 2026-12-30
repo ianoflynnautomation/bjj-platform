@@ -9,6 +9,8 @@ import com.bjjeire.api.testsupport.MongoIntegrationTest;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -125,9 +127,39 @@ class PaymentSettingsIT extends MongoIntegrationTest {
         assertThat(refused.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
         assertThat(body(refused).at("/type").asString()).isEqualTo("urn:bjjeire:payment-unavailable");
         assertThat(settings().getPendingStripeAccountId()).isNull();
+        // The answer may have been lost after Stripe created the account: the retry must reuse the key.
+        String key = settings().getStripeAccountRequestKey();
+        assertThat(key).isNotNull();
+        connectGateway.failAll(false);
+        send(HttpMethod.POST, PAYMENTS + "/onboarding", "{}", OWNER_TOKEN);
+        assertThat(connectGateway.created().getFirst().idempotencyKey()).isEqualTo(key);
+        connectGateway.failAll(true);
         // A pending payee whose state cannot be read stays pending; the page still loads.
         assertThat(send(HttpMethod.GET, PAYMENTS, null, OWNER_TOKEN).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{ \"locationId\": \"" + HERE + "\" }"})
+    @Tag("#9120")
+    void shouldSayStripeRefusedAndLetTheNextTryStartAfresh(String payee) {
+        connectGateway.refuseAccounts(true);
+
+        ResponseEntity<String> refused = send(HttpMethod.POST, PAYMENTS + "/onboarding", payee, OWNER_TOKEN);
+
+        assertThat(refused.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
+        assertThat(body(refused).at("/type").asString()).isEqualTo("urn:bjjeire:payment-setup-refused");
+        assertThat(body(refused).at("/detail").asString())
+                .contains("Stripe refused")
+                .doesNotContain("could not be reached")
+                .doesNotContain("(test)");
+
+        // Stripe replays a refusal for its key, so once the cause is fixed only a new key can succeed.
+        connectGateway.refuseAccounts(false);
+        ResponseEntity<String> retried = send(HttpMethod.POST, PAYMENTS + "/onboarding", payee, OWNER_TOKEN);
+
+        assertThat(retried.getStatusCode()).as(retried.getBody()).isEqualTo(HttpStatus.OK);
+        assertThat(connectGateway.created()).hasSize(1);
     }
 
     @Test

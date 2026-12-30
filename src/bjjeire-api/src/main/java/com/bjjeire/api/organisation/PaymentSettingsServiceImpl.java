@@ -99,7 +99,7 @@ public class PaymentSettingsServiceImpl implements PaymentSettingsService {
             if (pending == null) {
                 // One key per payee: two clicks, or a retry after a lost answer, create one account.
                 String key = requestKey(settings, location);
-                pending = connectGateway.createAccount(countryOf(location), settings.getContactEmail(), key);
+                pending = createAccount(settings, location, key);
                 Update update = new Update().set(PENDING_STRIPE_ACCOUNT_ID, pending);
                 if (location == null) {
                     mongoTemplate.updateFirst(byId(OrganisationIds.SETTINGS), update, OrganisationSettings.class);
@@ -114,6 +114,12 @@ public class PaymentSettingsServiceImpl implements PaymentSettingsService {
             return new OnboardingLinkDto(url);
         } catch (ConnectGatewayException failed) {
             log.error("Stripe onboarding could not be started: {}", failed.getMessage());
+            if (failed.refused()) {
+                throw ApiProblems.badGateway(
+                        ProblemTypes.PAYMENT_SETUP_REFUSED,
+                        "Stripe refused the request, so the account is not connected. The platform's Stripe setup needs"
+                                + " attention before you can connect it.");
+            }
             throw ApiProblems.badGateway(
                     ProblemTypes.PAYMENT_UNAVAILABLE, "Stripe could not be reached. Nothing was changed; try again.");
         }
@@ -250,6 +256,26 @@ public class PaymentSettingsServiceImpl implements PaymentSettingsService {
 
     private OrganisationSettings settings() {
         return mongoTemplate.findById(OrganisationIds.SETTINGS, OrganisationSettings.class);
+    }
+
+    /**
+     * Creates the payee's account. Stripe replays a refusal for its key, so a refused key is dropped for the next try.
+     */
+    private String createAccount(OrganisationSettings settings, OrganisationLocation location, String key) {
+        try {
+            return connectGateway.createAccount(countryOf(location), settings.getContactEmail(), key);
+        } catch (ConnectGatewayException failed) {
+            if (failed.refused()) {
+                mongoTemplate.updateFirst(
+                        Query.query(Criteria.where("_id")
+                                .is(location == null ? OrganisationIds.SETTINGS : location.getId())
+                                .and(STRIPE_ACCOUNT_REQUEST_KEY)
+                                .is(key)),
+                        new Update().unset(STRIPE_ACCOUNT_REQUEST_KEY),
+                        location == null ? OrganisationSettings.class : OrganisationLocation.class);
+            }
+            throw failed;
+        }
     }
 
     /**

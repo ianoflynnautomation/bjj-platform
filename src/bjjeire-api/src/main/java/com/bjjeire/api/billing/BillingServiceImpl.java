@@ -580,7 +580,7 @@ public class BillingServiceImpl implements BillingService {
                 invoice.getTotal(),
                 invoice.getRefunded(),
                 invoice.getCurrency(),
-                List.copyOf(invoice.getAttempts()),
+                invoice.attemptsShown(),
                 invoice.getNextAttemptOn());
     }
 

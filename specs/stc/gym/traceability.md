@@ -17,6 +17,7 @@ A row's test path stays "—" until that slice writes the failing test.
 | `#9212` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9213` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingDiscountIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingServiceImpl.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingLedger.java` |
 | `#9213` | T1 | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/InvoiceMathsTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/InvoiceMaths.java` |
+| `#9213` | T1 | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingMailTest.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingMail.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/Invoice.java` |
 | `#9213` | T4 | `src/bjjeire-app/src/pages/__tests__/billing.integration.test.tsx` | `src/bjjeire-app/src/features/billing/components/discounts-panel.tsx` |
 | `#9213` | T6 | `bjjeire-tests/specs/features/gym.md` (planned) | running images |
 | `#9214` | T2 (owner) | `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingRunIT.java`, `src/bjjeire-api/src/test/java/com/bjjeire/api/billing/BillingPayNowIT.java` | `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingRun.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/billing/BillingLedger.java`, `src/bjjeire-api/src/main/java/com/bjjeire/api/access/AccessRules.java` |
