@@ -63,9 +63,9 @@ Then each child is a member with their own attendance and belts, the parent rece
 
 Given an owner creates a discount (a percentage or an amount, for some periods or for good),
 When a member joins with it or staff apply it,
-Then the charge reflects it and the receipt shows it.
+Then the charge reflects it and the receipt shows it. The receipt and the billing page list the membership at its price before the discount, then the discount, so the lines add up to the total.
 
-**Owns**: T2 IT `BillingDiscountIT` (a code at joining for two periods; an amount applied by staff for good). T1 `InvoiceMathsTest` covers the rounding, stacking and tax arithmetic. T4 `billing.integration.test.tsx` covers the code on `/join` and adding a discount on `/admin/billing`. T6 journey.
+**Owns**: T2 IT `BillingDiscountIT` (a code at joining for two periods; an amount applied by staff for good). T1 `InvoiceMathsTest` covers the rounding, stacking and tax arithmetic, and `BillingMailTest` the receipt's lines. T4 `billing.integration.test.tsx` covers the code on `/join` and adding a discount on `/admin/billing`. T6 journey.
 
 ### `#9214` — A failed renewal becomes past due (P1)
 
@@ -79,7 +79,7 @@ Then the member is past due, the member and the owner are told, and access follo
 
 Given Billing is on,
 When an owner opens a member's billing,
-Then they see every invoice, payment, refund, discount and failed attempt, and can refund under their role (umbrella FR-022, spec 007 roles).
+Then they see every invoice, payment, refund, discount and failed attempt, and can refund under their role (umbrella FR-022, spec 007 roles). Once an invoice is paid, the charge attempt that paid it reads as paid, not as processing.
 
 **Owns**: T2 IT `BillingHistoryIT` (history, `REFUND`, `MONEY_FIGURES`). `BillingLedgerIT` covers hand payments in the same history. T4 `billing.integration.test.tsx` covers the member page's history and refund, and `/m/billing`. No T6.
 
@@ -291,7 +291,7 @@ Then they use one platform sign-in and choose the organisation (umbrella FR-061)
 
 Given a member with notifications allowed,
 When a booking is confirmed, a waitlist place opens, a payment fails or a promotion is recorded,
-Then they are notified on the phone.
+Then they are notified on the phone. A promotion notice names the rank as the app does, with its stripes: "Your promotion to White, 1 stripe was recorded."
 
 **Owns**: T2 IT `MemberAppIT` (push, email fallback, per-kind switches, one notice only, and silence while MemberApp is off). No T6. The settings page exercise is not an owner.
 

@@ -8,7 +8,9 @@ import java.util.Map;
 final class BillingMail {
     private BillingMail() {}
 
-    /** One receipt per paid invoice, to the payer: every line, every discount, the tax in it and the total. */
+    /**
+     * One receipt per paid invoice, to the payer: every line before discounts, every discount, the tax and the total.
+     */
     static MailMessage receipt(String to, String payerName, Invoice invoice, Map<String, String> memberNames) {
         StringBuilder body = new StringBuilder();
         body.append("Hello ").append(name(payerName)).append(",\n\n");
@@ -22,7 +24,7 @@ final class BillingMail {
                 body.append(" (").append(member).append(')');
             }
             body.append(": ")
-                    .append(money(line.amount(), invoice.getCurrency()))
+                    .append(money(invoice.amountBeforeDiscounts(line), invoice.getCurrency()))
                     .append('\n');
         }
         for (AppliedDiscount discount : invoice.getDiscounts()) {
@@ -32,7 +34,9 @@ final class BillingMail {
                     .append('\n');
         }
         if (invoice.getTaxTotal() > 0) {
-            body.append("Tax: ")
+            int net = invoice.getLines().stream().mapToInt(InvoiceLine::amount).sum();
+            // Tax already inside the prices must not read as one more thing to add up.
+            body.append(net == invoice.getTotal() ? "Tax included: " : "Tax: ")
                     .append(money(invoice.getTaxTotal(), invoice.getCurrency()))
                     .append('\n');
         }

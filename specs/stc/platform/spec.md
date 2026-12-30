@@ -432,9 +432,9 @@ Then it starts and binds the configured organisation, which the start-up setting
 
 Given an owner,
 When they open the payments settings and connect the central account or a location's account,
-Then Stripe onboarding opens, the account shows as waiting until Stripe reports charges enabled, and then as connected. The platform fee (0% for now) is shown before anything is sold. A manager, coach or front desk is refused (`reason` `role`). Stripe being unreachable is 502 and stores nothing.
+Then Stripe onboarding opens, the account shows as waiting until Stripe reports charges enabled, and then as connected. The platform fee (0% for now) is shown before anything is sold. A manager, coach or front desk is refused (`reason` `role`). Stripe being unreachable is 502 `payment-unavailable` and stores no account; a retry reuses the stored request key. Stripe answering with a refusal is 502 `payment-setup-refused`: the owner is told that Stripe refused and that the platform's Stripe setup needs attention, not to try again. The refused request key is dropped, because Stripe replays a refusal for its key, so the next try can succeed once the cause is fixed.
 
-**Owns**: T2 `organisation/PaymentSettingsIT` (`#9120` cases) and `organisation/ConnectEventIT.shouldConnectAPendingAccountWhenStripeReportsChargesEnabled`; T4 `pages/__tests__/admin-payments-page.integration.test.tsx` for the page.
+**Owns**: T1 `organisation/StripeConnectGatewayImplTest` (the Accounts v2 request, and which answers are refusals); T2 `organisation/PaymentSettingsIT` (`#9120` cases) and `organisation/ConnectEventIT.shouldConnectAPendingAccountWhenStripeReportsChargesEnabled`; T4 `pages/__tests__/admin-payments-page.integration.test.tsx` for the page.
 
 ### `#9121` — A sign-up is paid into the organisation's account and confirmed only by Stripe (P1)
 

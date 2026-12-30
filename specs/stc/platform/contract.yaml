@@ -119,7 +119,7 @@ organisation:
     methods: [POST]
     auth: staff OWNER
     request: "{ locationId? }: absent or null for the central account"
-    answer: 200 OnboardingLinkDto { url } on https://connect.stripe.com; Stripe returns the owner to /admin/payments. Creates the payee's Stripe account once (idempotency key connect-account-<slug>-<organisation|locationId>-<uuid>, stored on the payee before the first create) and stores it as pending. Unknown location 404; already connected 409 urn:bjjeire:conflict; Stripe unreachable 502 urn:bjjeire:payment-unavailable, no account stored (the request key stays, so a retry reuses it)
+    answer: 200 OnboardingLinkDto { url } on https://connect.stripe.com; Stripe returns the owner to /admin/payments. Creates the payee's Stripe account once (idempotency key connect-account-<slug>-<organisation|locationId>-<uuid>, stored on the payee before the first create) and stores it as pending. Unknown location 404; already connected 409 urn:bjjeire:conflict; Stripe unreachable 502 urn:bjjeire:payment-unavailable, no account stored (the request key stays, so a retry reuses it); Stripe refusing 502 urn:bjjeire:payment-setup-refused, no account stored (a refused create drops the request key, so the next try uses a new one)
     covers: ["#9120"]
   - path: /api/v1/organisation/admin/payments/mode
     methods: [PUT]

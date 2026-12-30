@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { createPublicPlan } from '@/testing/factories/billing.factory'
-import { parseRetryDays } from '../billing-format'
+import {
+  createInvoice,
+  createPublicPlan,
+} from '@/testing/factories/billing.factory'
+import { amountBeforeDiscounts, parseRetryDays } from '../billing-format'
 import { joinPrice } from '../join-plan'
 
 const DUBLIN = 'bbbbbbbbbbbbbbbbbbbbbbbb'
@@ -26,6 +29,19 @@ describe('parseRetryDays (T108)', () => {
     '2, 2',
   ])('refuses %j', text => {
     expect(parseRetryDays(text)).toBeNull()
+  })
+})
+
+// ds-allow-hardcode:start: an issue number, not a colour
+describe('amountBeforeDiscounts (#9213)', () => {
+  // ds-allow-hardcode:end
+  it('adds a discount back to the membership line it came off, not to the sign-up fee beside it', () => {
+    const [membership] = createInvoice().lines
+    const signUpFee = { ...membership, kind: 'signUpFee', amount: 2000 }
+    const invoice = createInvoice({ lines: [membership, signUpFee] })
+
+    expect(amountBeforeDiscounts(invoice, membership)).toBe(7900)
+    expect(amountBeforeDiscounts(invoice, signUpFee)).toBe(2000)
   })
 })
 

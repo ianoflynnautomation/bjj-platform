@@ -24,11 +24,19 @@ public class RecordingStripeConnectGateway implements StripeConnectGateway {
     private final List<String> fetches = new CopyOnWriteArrayList<>();
     private final AtomicInteger sequence = new AtomicInteger();
     private final AtomicBoolean unreachable = new AtomicBoolean();
+    private final AtomicBoolean refusing = new AtomicBoolean();
+    private final Set<String> refusedKeys = ConcurrentHashMap.newKeySet();
 
     @Override
     public String createAccount(String country, String email, String idempotencyKey) {
         failIfUnreachable();
-        // Like Stripe: the same idempotency key answers with the first account.
+        // Like Stripe: a key replays its first answer, whether that was a refusal or an account.
+        if (refusing.get()) {
+            refusedKeys.add(idempotencyKey);
+        }
+        if (refusedKeys.contains(idempotencyKey)) {
+            throw new ConnectGatewayException("Stripe refused the account (test)", null, false, true);
+        }
         return accountsByKey.computeIfAbsent(idempotencyKey, key -> {
             String id = "acct_test" + sequence.incrementAndGet();
             created.add(new CreatedAccount(id, country, email, key));
@@ -54,7 +62,7 @@ public class RecordingStripeConnectGateway implements StripeConnectGateway {
         fetches.add(account + "/" + eventId);
         String event = events.get(account + "/" + eventId);
         if (event == null) {
-            throw new ConnectGatewayException("No such event: " + eventId + " (test)", null, true);
+            throw new ConnectGatewayException("No such event: " + eventId + " (test)", null, true, true);
         }
         return event;
     }
@@ -73,6 +81,11 @@ public class RecordingStripeConnectGateway implements StripeConnectGateway {
         unreachable.set(fail);
     }
 
+    /** Stripe answers, and refuses every new account. */
+    public void refuseAccounts(boolean refuse) {
+        refusing.set(refuse);
+    }
+
     public List<CreatedAccount> created() {
         return List.copyOf(created);
     }
@@ -84,7 +97,7 @@ public class RecordingStripeConnectGateway implements StripeConnectGateway {
 
     private void failIfUnreachable() {
         if (unreachable.get()) {
-            throw new ConnectGatewayException("Stripe is unreachable (test)", null, false);
+            throw new ConnectGatewayException("Stripe is unreachable (test)", null, false, false);
         }
     }
 
@@ -95,5 +108,7 @@ public class RecordingStripeConnectGateway implements StripeConnectGateway {
         events.clear();
         fetches.clear();
         unreachable.set(false);
+        refusing.set(false);
+        refusedKeys.clear();
     }
 }

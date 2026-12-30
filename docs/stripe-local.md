@@ -28,6 +28,12 @@ Use a Stripe **sandbox** (or test mode) key, never a live one. A restricted
 `rk_test_…` key with Checkout and refund permissions is enough. Keep it in `.env`
 only.
 
+To connect a payment account on `/admin/payments`, the sandbox must also have
+signed up for **Connect** in the Stripe dashboard. Until it has, Stripe refuses and
+the page says the platform's Stripe setup needs attention; the API log has Stripe's
+reason. The app creates accounts through Accounts v2, so the dashboard's Accounts v1
+support setting can stay off.
+
 ### With Docker Compose (recommended)
 
 The local override has two Stripe CLI services in the `stripe` profile. They

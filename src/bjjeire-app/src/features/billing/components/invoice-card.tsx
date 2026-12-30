@@ -2,6 +2,7 @@ import type { JSX, ReactNode } from 'react'
 import { uiContent } from '@/config/ui-content'
 import type { InvoiceDto } from '@/types/billing'
 import {
+  amountBeforeDiscounts,
   formatAmount,
   formatDay,
   invoiceStatusLabel,
@@ -43,7 +44,7 @@ export const InvoiceCard = function InvoiceCard({
             className="flex justify-between gap-4 text-sm text-fg"
           >
             <span>{line.description}</span>
-            <span>{money(line.amount)}</span>
+            <span>{money(amountBeforeDiscounts(invoice, line))}</span>
           </li>
         ))}
       </ul>

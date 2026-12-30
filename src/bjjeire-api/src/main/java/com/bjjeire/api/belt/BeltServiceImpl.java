@@ -785,21 +785,16 @@ public class BeltServiceImpl implements BeltService {
         if (member.getEmail() == null || member.getEmail().isBlank()) {
             return;
         }
-        String rank = rankOf(system, promotion.getToRank()).map(BeltRank::name).orElse(promotion.getToRank());
-        String stripes = switch (promotion.getToStripes()) {
-            case 0 -> "";
-            case 1 -> ", 1 stripe";
-            default -> ", " + promotion.getToStripes() + " stripes";
-        };
+        String rank = system.rankLabel(promotion.getToRank(), promotion.getToStripes());
         String first = member.getName() == null ? "" : " " + member.getName().split(" ")[0];
         if (promotion.getSupersedes() != null) {
             String body = "Hello" + first + ".\n\nYour promotion in " + system.getName() + " has been corrected. On "
-                    + MAIL_DATE.format(promotion.getOn()) + " you were promoted to " + rank + stripes + ".\n";
+                    + MAIL_DATE.format(promotion.getOn()) + " you were promoted to " + rank + ".\n";
             mailSender.send(new MailMessage(member.getEmail(), "Your promotion was corrected", body));
             return;
         }
         String body = "Congratulations" + first + ".\n\nOn " + MAIL_DATE.format(promotion.getOn())
-                + " you were promoted to " + rank + stripes + " in " + system.getName() + ".\n";
+                + " you were promoted to " + rank + " in " + system.getName() + ".\n";
         mailSender.send(new MailMessage(member.getEmail(), "You have been promoted", body));
     }
 

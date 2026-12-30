@@ -42,7 +42,9 @@ class BillingDiscountIT extends BillingIntegrationTest {
         assertThat(paymentProcessor.charges().getLast().amount()).isEqualTo(7110);
         confirmLastCharge();
         MailMessage receipt = mailer.awaitSent(1).getFirst();
-        assertThat(receipt.body()).contains("Spring offer").contains("-7.90").contains("71.10");
+        assertThat(receipt.body())
+                .as("the lines add up to the total")
+                .contains(" for Roisin Nolan: 79.00 EUR\nSpring offer: -7.90 EUR\nTotal paid: 71.10 EUR\n");
 
         runOn("2026-06-30");
         assertThat(paymentProcessor.charges().getLast().amount())

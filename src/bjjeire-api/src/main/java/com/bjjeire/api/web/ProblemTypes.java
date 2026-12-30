@@ -49,6 +49,8 @@ public final class ProblemTypes {
     public static final URI PAYMENT_RECEIVED = URI.create("urn:bjjeire:payment-received");
     /** The payment provider could not be reached; nothing was charged. */
     public static final URI PAYMENT_UNAVAILABLE = URI.create("urn:bjjeire:payment-unavailable");
+    /** Stripe answered and refused to open a payment account's onboarding; trying again does not help (#9120). */
+    public static final URI PAYMENT_SETUP_REFUSED = URI.create("urn:bjjeire:payment-setup-refused");
 
     /** A medal names someone who is not a confirmed competitor in that division. */
     public static final URI NOT_IN_DIVISION = URI.create("urn:bjjeire:not-in-division");

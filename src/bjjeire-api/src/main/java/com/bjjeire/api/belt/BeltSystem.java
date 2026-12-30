@@ -47,4 +47,20 @@ public class BeltSystem {
     public boolean usedAt(String locationId) {
         return locationIds != null && locationIds.contains(locationId);
     }
+
+    /**
+     * A rank as a member reads it, such as {@code White, 1 stripe}; the key when this system no longer has the rank.
+     */
+    public String rankLabel(String key, int stripes) {
+        String rank = ranks.stream()
+                .filter(candidate -> candidate.key().equals(key))
+                .map(BeltRank::name)
+                .findFirst()
+                .orElse(key);
+        return switch (stripes) {
+            case 0 -> rank;
+            case 1 -> rank + ", 1 stripe";
+            default -> rank + ", " + stripes + " stripes";
+        };
+    }
 }

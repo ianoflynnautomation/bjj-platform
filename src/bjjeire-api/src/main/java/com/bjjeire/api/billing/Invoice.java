@@ -73,4 +73,26 @@ public class Invoice {
     public boolean deskSale() {
         return runKey != null && runKey.startsWith(DESK_SALE);
     }
+
+    /** @return the line's price before its discounts; only a membership line takes any */
+    int amountBeforeDiscounts(InvoiceLine line) {
+        if (!InvoiceLine.MEMBERSHIP.equals(line.kind())) {
+            return line.amount();
+        }
+        return line.amount()
+                + discounts.stream()
+                        .filter(discount -> line.refId().equals(discount.refId()))
+                        .mapToInt(AppliedDiscount::amount)
+                        .sum();
+    }
+
+    /** @return the attempts as a reader sees them: once the invoice is paid, the one still pending is what paid it */
+    List<ChargeAttempt> attemptsShown() {
+        boolean paid = PAID.equals(status) || PARTIALLY_REFUNDED.equals(status) || REFUNDED.equals(status);
+        return attempts.stream()
+                .map(attempt -> paid && ChargeAttempt.PENDING.equals(attempt.outcome())
+                        ? new ChargeAttempt(attempt.at(), attempt.paymentId(), ChargeAttempt.SUCCEEDED, null)
+                        : attempt)
+                .toList();
+    }
 }

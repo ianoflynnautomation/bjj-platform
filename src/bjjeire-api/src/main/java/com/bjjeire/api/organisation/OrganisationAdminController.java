@@ -145,7 +145,8 @@ public class OrganisationAdminController {
                     "Without locationId, the organisation's central account; with it, that location's own. Returns"
                             + " Stripe's single-use onboarding address, which comes back to /admin/payments. Creates the"
                             + " Stripe account once and reuses it, so it is safe to retry. An account already connected is 409."
-                            + " Stripe unreachable is 502 payment-unavailable.")
+                            + " Stripe unreachable is 502 payment-unavailable; Stripe refusing is 502"
+                            + " payment-setup-refused.")
     public ResponseEntity<OnboardingLinkDto> startPaymentOnboarding(
             @RequestBody(required = false) @Valid OnboardingCommand command) {
         return ResponseEntity.ok(paymentSettingsService.startOnboarding(command));

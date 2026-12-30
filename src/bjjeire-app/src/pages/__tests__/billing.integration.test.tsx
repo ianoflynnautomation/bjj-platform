@@ -460,6 +460,8 @@ describe('Billing history and refunds (#9215)', () => {
     const invoice = within(history).getByTestId(BillingTestIds.INVOICE)
     expect(invoice).toHaveTextContent('Loyalty')
     expect(invoice).toHaveTextContent('expired_card')
+    expect(invoice).toHaveTextContent('€79.00')
+    expect(invoice).toHaveTextContent('1 Jul 2026: Paid')
     expect(
       within(history).getByTestId(BillingTestIds.PAYMENT_ROW)
     ).toHaveTextContent('Card')

@@ -10,57 +10,76 @@ import com.stripe.model.Account;
 import com.stripe.model.AccountLink;
 import com.stripe.model.Event;
 import com.stripe.net.RequestOptions;
-import com.stripe.param.AccountCreateParams;
 import com.stripe.param.AccountLinkCreateParams;
 import com.stripe.param.AccountRetrieveParams;
 import com.stripe.param.EventRetrieveParams;
+import com.stripe.param.v2.core.AccountCreateParams;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * Stripe Connect through the official SDK (research R10). New accounts are created with controller properties equal to
- * a Standard account's, which is what Stripe recommends now that account types are deprecated for new integrations, and
- * are onboarded through an Account Link. OAuth is not used.
+ * Stripe Connect through the official SDK (research R10). New accounts are created through Accounts v2, because Stripe
+ * refuses {@code POST /v1/accounts} to platforms that signed up for Connect recently, with settings equal to a Standard
+ * account's. Everything else stays on v1, which accepts and reports v2 accounts: the Account Link, the
+ * {@code charges_enabled} read and the {@code account.updated} event. OAuth is not used.
  */
 @Component
 public class StripeConnectGatewayImpl implements StripeConnectGateway {
     private final StripeClient client;
     private final boolean configured;
 
+    @Autowired
     public StripeConnectGatewayImpl(BjjEireProperties properties) {
         String key = properties.stripe().secretKey();
         this.configured = StripeSecrets.isConfigured(key);
         this.client = new StripeClient(configured ? key : "sk_unconfigured");
     }
 
+    /** For tests: a client that talks to a stand-in for Stripe. */
+    StripeConnectGatewayImpl(StripeClient client) {
+        this.configured = true;
+        this.client = client;
+    }
+
     @Override
     public String createAccount(String country, String email, String idempotencyKey) {
         requireConfigured();
         AccountCreateParams.Builder params = AccountCreateParams.builder()
-                .setCountry(country)
-                .setController(AccountCreateParams.Controller.builder()
-                        .setStripeDashboard(AccountCreateParams.Controller.StripeDashboard.builder()
-                                .setType(AccountCreateParams.Controller.StripeDashboard.Type.FULL)
+                .setIdentity(AccountCreateParams.Identity.builder()
+                        .setCountry(country)
+                        .build())
+                .setDashboard(AccountCreateParams.Dashboard.FULL)
+                .setDefaults(AccountCreateParams.Defaults.builder()
+                        .setResponsibilities(AccountCreateParams.Defaults.Responsibilities.builder()
+                                .setFeesCollector(AccountCreateParams.Defaults.Responsibilities.FeesCollector.STRIPE)
+                                .setLossesCollector(
+                                        AccountCreateParams.Defaults.Responsibilities.LossesCollector.STRIPE)
                                 .build())
-                        .setFees(AccountCreateParams.Controller.Fees.builder()
-                                .setPayer(AccountCreateParams.Controller.Fees.Payer.ACCOUNT)
+                        .build())
+                .setConfiguration(AccountCreateParams.Configuration.builder()
+                        .setMerchant(AccountCreateParams.Configuration.Merchant.builder()
+                                .setCapabilities(AccountCreateParams.Configuration.Merchant.Capabilities.builder()
+                                        .setCardPayments(
+                                                AccountCreateParams.Configuration.Merchant.Capabilities.CardPayments
+                                                        .builder()
+                                                        .setRequested(true)
+                                                        .build())
+                                        .build())
                                 .build())
-                        .setLosses(AccountCreateParams.Controller.Losses.builder()
-                                .setPayments(AccountCreateParams.Controller.Losses.Payments.STRIPE)
-                                .build())
-                        .setRequirementCollection(AccountCreateParams.Controller.RequirementCollection.STRIPE)
                         .build());
         if (email != null && !email.isBlank()) {
-            params.setEmail(email);
+            params.setContactEmail(email);
         }
         try {
-            Account account = client.v1()
+            return client.v2()
+                    .core()
                     .accounts()
                     .create(
                             params.build(),
                             RequestOptions.builder()
                                     .setIdempotencyKey(idempotencyKey)
-                                    .build());
-            return account.getId();
+                                    .build())
+                    .getId();
         } catch (StripeException failed) {
             throw failure("Stripe refused the connected account", failed);
         }
@@ -116,14 +135,20 @@ public class StripeConnectGatewayImpl implements StripeConnectGateway {
     private void requireConfigured() {
         if (!configured) {
             throw new ConnectGatewayException(
-                    "Stripe is not configured: STRIPE_SECRET_KEY is blank or a placeholder", null, false);
+                    "Stripe is not configured: STRIPE_SECRET_KEY is blank or a placeholder", null, false, false);
         }
+    }
+
+    /** A 4xx, except a clash with a request still running (409) and rate limiting (429), which are worth retrying. */
+    private static boolean refused(Integer status) {
+        return status != null && status >= 400 && status < 500 && status != 409 && status != 429;
     }
 
     private static ConnectGatewayException failure(String what, StripeException failed) {
         boolean notFound = failed instanceof InvalidRequestException invalid
                 && ("resource_missing".equals(invalid.getCode())
                         || Integer.valueOf(404).equals(invalid.getStatusCode()));
-        return new ConnectGatewayException(what + ": " + failed.getMessage(), failed, notFound);
+        return new ConnectGatewayException(
+                what + ": " + failed.getMessage(), failed, notFound, refused(failed.getStatusCode()));
     }
 }
