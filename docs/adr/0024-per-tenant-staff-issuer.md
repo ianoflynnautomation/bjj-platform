@@ -1,6 +1,7 @@
 # ADR-0024: A per-tenant staff issuer with passkeys and one-time links; location-scoped roles; Entra for operators only
 
-- **Status:** Accepted (2026-12-04, #330); applies as sub-record 007 ships
+- **Status:** Accepted (2026-12-04, #330); applied by spec 007 slices 4 and 5
+- **Applied in spec 007 (2026-12-30):** the staff issuer, passkeys and one-time links, the four roles, locations, and local sign-in as its development mode (`#9101`–`#9107`, `#9110`–`#9113`). Two differences until the control plane exists: the organisation's owner creates a support grant in the tenant and the operator signs in with a mailed link, not Entra; and the first owner comes from `bjj-platform.bootstrap.owner-email`, not from provisioning. Every staff sign-in lasts 12 hours (a support session ends with its grant); there is no separate competition-day device.
 - **Date:** 2026-12-04
 - **Applies to:** new staff identity code in the tenant API (`StaffLogin`, `StaffCredential`, the token endpoint and keys), `config.SecurityConfig`, a shared location guard in `common`, the `Location` and `OrganisationSettings` documents, the SPA's organiser sign-in; [specs/005-bjj-gym-platform/](../../specs/005-bjj-gym-platform/spec.md) research R5, R6, FR-022, FR-025. Supersedes [ADR-0014](0014-local-organiser-sign-in.md)'s scope (local sign-in becomes the staff issuer's development mode). Amends constitution principle V (amendment 1.5.0).
 

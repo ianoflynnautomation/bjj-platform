@@ -283,6 +283,8 @@ export const merchAdmin = {
     description: 'Description',
     price: 'Price (€)',
     priceHint: 'Including VAT, between €1 and €1,000.',
+    priceInCurrency: 'Price ({currency})',
+    priceHintInCurrency: 'Including VAT, between 1 and 1,000 {currency}.',
     sizesLegend: 'Sizes and stock',
     sizesHint: 'Tick each size the product comes in and set its stock.',
     sizeOffered: (size: string): string => `Sold in ${size}`,
@@ -297,7 +299,7 @@ export const merchAdmin = {
     slugInvalid:
       'Use 3 to 60 lowercase letters, digits and hyphens, not “admin” or “photo”.',
     descriptionRequired: 'Enter a description of up to 2,000 characters.',
-    priceInvalid: 'Enter a price between €1.00 and €1,000.00.',
+    priceInvalid: 'Enter a price between 1.00 and 1,000.00.',
     sizesRequired: 'Choose at least one size.',
     stockInvalid: 'Stock must be a whole number of 0 or more.',
   },

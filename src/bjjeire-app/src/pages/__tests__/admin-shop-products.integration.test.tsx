@@ -2,6 +2,8 @@ import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
 import { signInAsStaff } from '@/testing/staff-session'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, it, expect, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { API_ROUTES } from '@/config/api-routes'
 import { uiContent } from '@/config/ui-content'
 import { MerchAdminTestIds } from '@/constants/merchDataTestIds'
 import {
@@ -22,6 +24,12 @@ import {
   createAdminProduct,
   photoHash,
 } from '@/testing/factories/product.factory'
+import {
+  createLocation,
+  createPaginatedLocations,
+} from '@/testing/factories/location.factory'
+import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 import type { AdminProductDto } from '@/types/products'
 
 const signIn = uiContent.staff.signIn
@@ -287,6 +295,52 @@ describe('AdminShopProductPage', () => {
 
     await waitFor(() => expect(updated.calls).toHaveLength(1))
     expect(updated.calls[0]).toMatchObject({ priceCents: 5000, version: 3 })
+  })
+
+  // #9102, FR-004: a refusal says why, and there is nothing to retry.
+  it('given a product at another location, when a manager opens it, then the page says it is not their location', async () => {
+    signInAsStaff('MANAGER')
+    seedProductProblem('get', `/${ID}`, 403, {
+      type: 'urn:bjjeire:forbidden',
+      reason: 'location',
+    })
+    renderAdminShopProductPage(ID)
+
+    expect(
+      await screen.findByText(uiContent.staff.notYourLocation.message)
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /retry|try again/i })
+    ).not.toBeInTheDocument()
+  })
+
+  // #9113: the price is in the currency of the location the product is sold from.
+  it('given a product sold at a location in dollars, when the organiser enters a bad price, then the label, hint and error are in dollars', async () => {
+    signedIn()
+    const newYork = createLocation({
+      id: 'c'.repeat(24),
+      name: 'New York Open',
+      currency: 'USD',
+    })
+    server.use(
+      http.get(testApiUrl(`${API_ROUTES.organisationAdmin}/location`), () =>
+        HttpResponse.json(createPaginatedLocations([newYork]))
+      )
+    )
+    seedAdminProduct(draft({ locationId: newYork.id, currency: 'USD' }))
+    const { user } = renderAdminShopProductPage(ID)
+
+    const price = await screen.findByLabelText('Price (USD)')
+    expect(
+      screen.getByText('Including VAT, between 1 and 1,000 USD.')
+    ).toBeInTheDocument()
+    await user.clear(price)
+    await user.click(screen.getByRole('button', { name: copy.form.save }))
+
+    expect(
+      await screen.findByText(copy.validation.priceInvalid)
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/€/)).not.toBeInTheDocument()
   })
 
   // #6015, #6016

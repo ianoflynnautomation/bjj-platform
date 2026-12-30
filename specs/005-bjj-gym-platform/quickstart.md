@@ -38,7 +38,7 @@ Expected:
 ## 3. Two tenants isolated (007/008, SC-002)
 
 ```bash
-mvn -pl src/bjjeire-api verify -Dgroups='#9014'    # (planned) T2: tenant A's credentials can't open org_b
+mvn -pl src/bjjeire-api verify -Dgroups='#9177'    # (planned) T2: tenant A's credentials can't open org_b
 ```
 
 On a dev cluster with two test organisations, `org-a` and `org-b` **(planned)**:

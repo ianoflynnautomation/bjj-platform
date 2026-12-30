@@ -111,6 +111,29 @@ describe('admin area by staff role', () => {
     }
   )
 
+  // #9106, #9205: the API refuses the feature switches under support access.
+  it('given an operator under support access, when the admin area opens, then the Features tab is not offered', async () => {
+    signInAsStaff('OWNER', { support: true })
+    seedOrderSummary(createOrderAdminSummary())
+    seedCompetitionSummary(createCompetitionAdminSummary())
+
+    renderAdminRoute(paths.admin.path)
+
+    const names = await tabNames()
+    expect(names).toContain(tabs.staff)
+    expect(names).not.toContain(tabs.features)
+  })
+
+  it('given an operator under support access, when they open the features page, then it says it is not allowed', async () => {
+    signInAsStaff('OWNER', { support: true })
+
+    renderAdminRoute(paths.adminFeatures.path)
+
+    expect(
+      await screen.findByTestId(AdminTestIds.NOT_ALLOWED, {}, LAZY_PAGE)
+    ).toBeInTheDocument()
+  })
+
   it('given a coach, when the overview opens, then no money figure is asked for and the tabs are pointed to', async () => {
     signInAsStaff('COACH')
     const shop = seedOrderSummary(createOrderAdminSummary())

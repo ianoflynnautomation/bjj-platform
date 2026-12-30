@@ -35,10 +35,20 @@ import com.bjjeire.api.registration.CompetitionRegistration;
 import com.bjjeire.api.registration.Payment;
 import com.bjjeire.api.registration.PaymentStatus;
 import com.bjjeire.api.registration.RegistrationStatus;
+import com.bjjeire.api.staff.StaffLink;
+import com.bjjeire.api.staff.StaffLinkPurpose;
+import com.bjjeire.api.staff.SupportGrant;
 import com.bjjeire.api.testsupport.MongoIntegrationTest;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HexFormat;
 import java.util.List;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.HttpRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -67,6 +77,12 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
     private static final String SIGN_UP_OTHER_DIVISION_ID = "0123456789abcdef0123eeee";
     private static final String SIGN_UP_REGISTRATION_ID = "0123456789abcdef0123bbbb";
 
+    /** The one-time link token the staff sign-in interaction redeems. */
+    private static final String STAFF_LINK_TOKEN = "pact-sign-in-link";
+
+    /** The bearer value a pact carries where the SPA sends a staff token. */
+    private static final String PACT_STAFF_AUTHORIZATION = "Bearer staff-token";
+
     @LocalServerPort
     private int port;
 
@@ -79,8 +95,20 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
 
     @TestTemplate
     @ExtendWith(PactVerificationSpringProvider.class)
-    void verifyConsumerInteraction(PactVerificationContext context) {
+    void verifyConsumerInteraction(PactVerificationContext context, HttpRequest request) {
+        sendTheOwnersToken(request);
         context.verifyInteraction();
+    }
+
+    /**
+     * A staff token is signed with the organisation's own key and lasts 15 minutes (ADR-0024), so the pact names a
+     * placeholder and the request carries the owner's real token.
+     */
+    private static void sendTheOwnersToken(HttpRequest request) {
+        var authorization = request.getFirstHeader(HttpHeaders.AUTHORIZATION);
+        if (authorization != null && PACT_STAFF_AUTHORIZATION.equals(authorization.getValue())) {
+            request.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + OWNER_TOKEN);
+        }
     }
 
     @State("confirmed sign-ups name academies")
@@ -361,6 +389,41 @@ class PactProviderVerificationIT extends MongoIntegrationTest {
                         .paymentIntentId(status == RegistrationStatus.CONFIRMED ? "pi_test_pact" : null)
                         .build())
                 .createdOnUtc(FIXED_NOW)
+                .build());
+    }
+
+    @State("the organisation has staff")
+    void theOrganisationHasStaff() {
+        // Every test starts with one active login per role (MongoIntegrationTest).
+    }
+
+    @State("the organisation has a location")
+    void theOrganisationHasALocation() {
+        // Every test starts with the organisation and its bootstrap location, at version 0 (MongoIntegrationTest).
+    }
+
+    @State("the owner was mailed a sign-in link")
+    void theOwnerWasMailedASignInLink() throws NoSuchAlgorithmException {
+        // Only the token's hash is stored (specs/database-contracts/staff-link.md).
+        byte[] hash = MessageDigest.getInstance("SHA-256").digest(STAFF_LINK_TOKEN.getBytes(StandardCharsets.UTF_8));
+        mongoTemplate.insert(StaffLink.builder()
+                .purpose(StaffLinkPurpose.SIGN_IN)
+                .staffLoginId(OWNER_LOGIN_ID)
+                .tokenHash(HexFormat.of().formatHex(hash))
+                .expiresAt(FIXED_NOW.plus(StaffLinkPurpose.SIGN_IN.lifetime()))
+                .createdAt(FIXED_NOW)
+                .build());
+    }
+
+    @State("the owner gave support access")
+    void theOwnerGaveSupportAccess() {
+        mongoTemplate.insert(SupportGrant.builder()
+                .operatorEmail("operator@platform.test")
+                .reason("Stripe setup")
+                .grantedBy(OWNER_LOGIN_ID)
+                .startsAt(FIXED_NOW)
+                .endsAt(FIXED_NOW.plus(Duration.ofHours(2)))
+                .createdAt(FIXED_NOW)
                 .build());
     }
 

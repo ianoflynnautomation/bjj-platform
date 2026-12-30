@@ -227,6 +227,32 @@ class StaffManagementIT extends StaffIntegrationTest {
                 .isEqualTo(StaffRole.OWNER);
     }
 
+    /**
+     * What the organisation uses is the owner's own decision (ADR-0032), so support access cannot read or change it.
+     */
+    @Test
+    @Tag("#9106")
+    @Tag("#9205")
+    void shouldRefuseAnOperatorTheFeatureSwitches() {
+        assertThat(get(ApiRoutes.FEATURE_ADMIN, OWNER_TOKEN).getStatusCode()).isEqualTo(HttpStatus.OK);
+        grant("operator@platform.example", 1, OWNER_TOKEN);
+        String operator = accessToken(redeem(linkTokenMailedTo("operator@platform.example")));
+
+        assertThat(get(ApiRoutes.FEATURE_ADMIN, operator).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(restTemplate
+                        .exchange(
+                                ApiRoutes.FEATURE_ADMIN + "/Booking",
+                                HttpMethod.PUT,
+                                jsonEntity("{}", operator),
+                                String.class)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(restTemplate
+                        .postForEntity(ApiRoutes.FEATURE_ADMIN + "/preset", jsonEntity("{}", operator), String.class)
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
     @Test
     @Tag("#9106")
     void shouldEndSupportAccessOnItsOwnAtItsEndTime() {

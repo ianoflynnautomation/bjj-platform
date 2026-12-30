@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.organisation.OrganisationIds;
 import com.bjjeire.api.testsupport.SoftwarePasskey;
+import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -61,7 +62,31 @@ class StaffSignInIT extends StaffIntegrationTest {
     }
 
     @Test
-    void shouldRefuseAnInvitationOlderThanSevenDays() {
+    @Tag("#9101")
+    void shouldLetAnInvitationLastSevenDaysASignInLinkFifteenMinutesAndASignInTwelveHours() {
+        invite(NEW_PERSON, "COACH", AT_BOOTSTRAP, OWNER_TOKEN);
+        assertThat(mongoTemplate.findAll(StaffLink.class))
+                .singleElement()
+                .satisfies(link -> assertThat(link.getExpiresAt()).isEqualTo(FIXED_NOW.plus(Duration.ofDays(7))));
+
+        redeem(linkTokenMailedTo(NEW_PERSON));
+        assertThat(mongoTemplate.findAll(StaffSession.class))
+                .singleElement()
+                .satisfies(
+                        session -> assertThat(session.getExpiresAt()).isEqualTo(FIXED_NOW.plus(Duration.ofHours(12))));
+
+        restTemplate.postForEntity(
+                ApiRoutes.STAFF_SESSION + "/link",
+                jsonEntity("{ \"email\": \"" + NEW_PERSON + "\" }", null),
+                Void.class);
+        assertThat(mongoTemplate.findAll(StaffLink.class))
+                .filteredOn(link -> link.getPurpose() == StaffLinkPurpose.SIGN_IN)
+                .singleElement()
+                .satisfies(link -> assertThat(link.getExpiresAt()).isEqualTo(FIXED_NOW.plus(Duration.ofMinutes(15))));
+    }
+
+    @Test
+    void shouldRefuseAnExpiredInvitation() {
         invite(NEW_PERSON, "COACH", AT_BOOTSTRAP, OWNER_TOKEN);
         String link = linkTokenMailedTo(NEW_PERSON);
         mongoTemplate.updateMulti(

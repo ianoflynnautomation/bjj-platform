@@ -153,10 +153,10 @@ export function seedUploadPhoto(id: string, sha256: string): Captured<null> {
 
 /** A refused write: `method` is the route's method and `path` what follows the product id. */
 export function seedProductProblem(
-  method: 'post' | 'put',
+  method: 'get' | 'post' | 'put',
   path: string,
   status: number,
-  problem: { type: string; detail: string }
+  problem: { type: string; detail?: string; reason?: string }
 ): void {
   server.use(
     http[method](`${PRODUCTS_ADMIN_API}${path}`, () =>

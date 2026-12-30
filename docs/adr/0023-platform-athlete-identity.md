@@ -1,6 +1,7 @@
 # ADR-0023: A platform-wide athlete identity; the athlete–organisation index in the control plane
 
-- **Status:** Accepted (2026-12-04, #330); applies as sub-record 007 ships
+- **Status:** Accepted (2026-12-04, #330); applied in part by spec 007
+- **Applied in spec 007 (2026-12-30):** the existing account issuer is kept as the athlete sign-in, and an athlete token maps to `ROLE_ACCOUNT` and nothing else (`#9131`, `#9133`). Still open: the `api://bjjeire-athlete` audience, which stays a setting (`ACCOUNT_AUDIENCE`) until an athlete app registration with that URI exists in the External ID tenant (terraform takes it as `competitor_api_audience`; the registrations in that repo are the workforce ones), and the control plane's athlete index.
 - **Date:** 2026-12-04
 - **Applies to:** the `account` package (the account becomes the athlete account), `config.SecurityConfig` and `config.IssuerAwareAuthoritiesConverter` in the tenant API, the control plane's athlete index (ADR-0021), the platform athlete app registration in `bjj-platform-terraform-azurerm-aks`; [specs/005-bjj-gym-platform/](../../specs/005-bjj-gym-platform/spec.md) research R4, FR-060, FR-061. Extends [ADR-0012](0012-competitor-identity-second-issuer.md) and [ADR-0019](0019-one-account-orders-read-through-it.md).
 

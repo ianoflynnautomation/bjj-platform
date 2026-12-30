@@ -22,6 +22,7 @@ import { HostingLocationField } from '@/features/organisation/components/hosting
 import { useLocations } from '@/features/organisation/hooks/useLocations'
 import {
   chosenLocationId,
+  currencyFor,
   zoneFor,
 } from '@/features/organisation/utils/hosting-location'
 import { registrationZoneLabel } from '@/features/competitions/utils/competition-format'
@@ -32,6 +33,8 @@ interface CompetitionFormProps {
   initialValues: CompetitionFormValues
   initialDivisions: readonly DivisionDto[]
   existingVenue?: CompetitionVenueDto | null
+  /** The saved competition's currency, for a closed one, or when its location is not loaded. */
+  existingCurrency?: string
   readOnly?: boolean
   submitLabel: string
   savingLabel: string
@@ -49,6 +52,7 @@ export const CompetitionForm = function CompetitionForm({
   initialValues,
   initialDivisions,
   existingVenue,
+  existingCurrency,
   readOnly = false,
   submitLabel,
   savingLabel,
@@ -68,6 +72,11 @@ export const CompetitionForm = function CompetitionForm({
   const locations = useLocations().data?.data ?? []
   const locationId = chosenLocationId(values.locationId, locations)
   const zone = zoneFor(locationId, locations)
+  // Saving takes the location's currency. A closed record keeps the one it was charged in.
+  const currency =
+    readOnly && existingCurrency
+      ? existingCurrency
+      : currencyFor(locationId, locations, existingCurrency)
   const zoneLabel = registrationZoneLabel(zone)
   const irish = zoneLabel === uiContent.competition.details.timeZoneNote
 
@@ -165,7 +174,13 @@ export const CompetitionForm = function CompetitionForm({
             {field('name', form.name)}
             {field('slug', form.slug, { hint: form.slugHint })}
             {field('date', form.date, { type: 'date' })}
-            {field('entryFee', form.entryFee, { inputMode: 'decimal' })}
+            {field(
+              'entryFee',
+              currency === 'EUR'
+                ? form.entryFee
+                : form.entryFeeInCurrency.replace('{currency}', currency),
+              { inputMode: 'decimal' }
+            )}
             {field('venueName', form.venueName)}
             {field('venueAddress', form.venueAddress)}
             {field(

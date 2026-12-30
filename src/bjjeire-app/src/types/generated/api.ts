@@ -376,7 +376,7 @@ export interface paths {
     put?: never
     /**
      * Add a location
-     * @description The name is unique for this organisation, ignoring case. A country that is not an ISO 3166-1 alpha-2 code, a time zone that is not an IANA id, or a currency that is not ISO 4217 is 400. The same name again is 409. Not safe to retry: a second create with a new name inserts again.
+     * @description The name is unique for this organisation, ignoring case. A country that is not an ISO 3166-1 alpha-2 code, a time zone that is not an IANA id, or a currency that is not ISO 4217 with two decimal places is 400. The same name again is 409. Not safe to retry: a second create with a new name inserts again.
      */
     post: operations['createLocation']
     delete?: never

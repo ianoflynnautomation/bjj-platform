@@ -1,6 +1,7 @@
 # ADR-0025: Stripe Connect Standard with direct charges and an application fee; Connect events routed by the control plane, fetched by the tenant
 
-- **Status:** Accepted (2026-12-04, #330); applies as sub-record 007 ships
+- **Status:** Accepted (2026-12-04, #330); applied by spec 007 slice 6
+- **Applied in spec 007 (2026-12-30):** direct charges, the fee rule (0% for now), metadata, refunds on the receiving account, and re-reading every event from Stripe (`#9120`–`#9125`, `#9051`). Two differences: accounts are created through Stripe's Accounts v2 API with an Account Link, not linked by OAuth ([research R10](../../specs/007-tenant-ready-app/research.md)); and until the control plane exists the tenant API hosts the Connect webhook (`/api/v1/stripe/connect-webhook`) and holds its secret.
 - **Date:** 2026-12-04
 - **Applies to:** the tenant's `registration` and `order` payment code (`common.StripeMetadata`, the Checkout and refund calls, the `StripeEvent` dedupe store), a new tenant route `POST /internal/v1/stripe-events`, the control plane's `POST /platform/v1/stripe/connect-webhook` (ADR-0021); [specs/005-bjj-gym-platform/](../../specs/005-bjj-gym-platform/spec.md) research R7, FR-021. Extends [ADR-0013](0013-stripe-hosted-checkout-and-webhooks.md) and [ADR-0016](0016-bjjeire-merch-guest-checkout.md).
 

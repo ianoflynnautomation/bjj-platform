@@ -91,9 +91,9 @@ public class OrganisationAdminController {
     @Operation(
             summary = "Add a location",
             description = "The name is unique for this organisation, ignoring case. A country that is not an ISO"
-                    + " 3166-1 alpha-2 code, a time zone that is not an IANA id, or a currency that is not ISO 4217 is"
-                    + " 400. The same name again is 409. Not safe to retry: a second create with a new name inserts"
-                    + " again.")
+                    + " 3166-1 alpha-2 code, a time zone that is not an IANA id, or a currency that is not ISO 4217"
+                    + " with two decimal places is 400. The same name again is 409. Not safe to retry: a second"
+                    + " create with a new name inserts again.")
     public ResponseEntity<LocationDto> createLocation(@RequestBody @Valid CreateLocationCommand command) {
         LocationDto created = organisationService.createLocation(command);
         return ResponseEntity.created(URI.create(LOCATIONS + "/" + created.id()))

@@ -25,6 +25,8 @@ interface LocationFormProps {
   version?: number | null
   isSaving: boolean
   error?: string | null
+  /** Fields the API refused, shown until the owner edits them. */
+  refused?: LocationFormErrors
   onCreate: (command: CreateLocationCommand) => void
   onUpdate: (command: UpdateLocationCommand) => void
   onCancelEdit?: () => void
@@ -35,6 +37,7 @@ export const LocationForm = function LocationForm({
   version = null,
   isSaving,
   error,
+  refused = {},
   onCreate,
   onUpdate,
   onCancelEdit,
@@ -42,11 +45,14 @@ export const LocationForm = function LocationForm({
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState<LocationFormErrors>({})
   const [submitted, setSubmitted] = useState(false)
+  const [editedSince, setEditedSince] = useState<FieldName[]>([])
   const editing = version !== null
   const copy = editing ? change : add
 
-  function update(next: LocationFormValues): void {
+  function update(name: FieldName, value: string): void {
+    const next = { ...values, [name]: value }
     setValues(next)
+    setEditedSince(current => [...current, name])
     if (submitted) {
       setErrors(validateLocationForm(next))
     }
@@ -60,6 +66,7 @@ export const LocationForm = function LocationForm({
     if (Object.keys(found).length > 0) {
       return
     }
+    setEditedSince([])
     if (version === null) {
       onCreate(toCreateLocationCommand(values))
       return
@@ -76,8 +83,10 @@ export const LocationForm = function LocationForm({
       id={`location-${name}`}
       label={label}
       value={values[name]}
-      onChange={value => update({ ...values, [name]: value })}
-      error={errors[name]}
+      onChange={value => update(name, value)}
+      error={
+        errors[name] ?? (editedSince.includes(name) ? undefined : refused[name])
+      }
       {...extra}
     />
   )

@@ -239,7 +239,12 @@ describe('AdminCompetitionsPage', () => {
     await user.type(screen.getByLabelText(form.slug), 'bjjeire')
     await user.type(screen.getByLabelText(form.date), '2026-06-15')
     await user.type(screen.getByLabelText(form.venueName), 'National Arena')
-    await user.type(screen.getByLabelText(form.entryFee), '25')
+    await user.type(
+      screen.getByLabelText(
+        form.entryFeeInCurrency.replace('{currency}', 'USD')
+      ),
+      '25'
+    )
     await user.type(screen.getByLabelText(opens), '2026-06-01T08:00')
     await user.type(screen.getByLabelText(closes), '2026-06-15T23:00')
     await user.click(screen.getByRole('checkbox', { name: 'Gi' }))

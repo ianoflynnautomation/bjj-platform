@@ -51,12 +51,18 @@ export const organisation = {
   },
   validation: {
     nameRequired: 'Enter a name of up to 80 characters.',
-    streetRequired: 'Enter the street.',
-    postcodeRequired: 'Enter the postcode.',
-    cityRequired: 'Enter the city.',
+    streetRequired: 'Enter a street of up to 120 characters.',
+    postcodeRequired: 'Enter a postcode of up to 16 characters.',
+    cityRequired: 'Enter a city of up to 80 characters.',
+    regionTooLong: 'Enter a region of up to 80 characters, or leave it empty.',
     countryInvalid: 'Enter the two-letter country code.',
     timeZoneRequired: 'Enter the time zone.',
     currencyInvalid: 'Enter the three-letter currency code.',
+    countryUnknown: 'That is not a country code. Enter one such as IE or US.',
+    timeZoneUnknown:
+      'That time zone is not known. Enter one such as Europe/Dublin.',
+    currencyUnsupported:
+      'Enter a currency with two decimal places, such as EUR, GBP or USD.',
   },
   errors: {
     generic: 'That did not save. Try again.',

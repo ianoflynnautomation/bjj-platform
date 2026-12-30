@@ -63,6 +63,11 @@ class LocationIT extends MongoIntegrationTest {
         assertField(locationJson("Bad Country Name", "Ireland", "Europe/Dublin", "EUR"), "Address.Country");
         assertField(locationJson("Bad Zone", "IE", "Not/AZone", "EUR"), "TimeZone");
         assertField(locationJson("Bad Currency", "IE", "Europe/Dublin", "EURO"), "Currency");
+        // Money is stored in hundredths, so a currency without two decimals would be charged a wrong amount.
+        assertField(locationJson("No Decimals", "JP", "Asia/Tokyo", "JPY"), "Currency");
+        // ISO gives the ariary two decimals; Stripe charges it without any.
+        assertField(locationJson("Ariary", "MG", "Indian/Antananarivo", "MGA"), "Currency");
+        assertField(locationJson("Three Decimals", "KW", "Asia/Kuwait", "KWD"), "Currency");
 
         ResponseEntity<String> anonymous = restTemplate.postForEntity(
                 LOCATIONS, jsonEntity(locationJson("Open", "IE", "Europe/Dublin", "EUR"), null), String.class);

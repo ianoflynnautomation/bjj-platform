@@ -1,4 +1,4 @@
-# Served surface of the platform overlay (specs/features/platform.md, spec 006, spec 007 slices 4 and 5).
+# Served surface of the platform overlay (specs/features/platform.md, spec 006, spec 007 slices 4 to 6).
 feature: platform
 routes:
   - path: /api/v1/gym, /api/v1/bjjevent, /api/v1/store, and everything under them
@@ -73,7 +73,7 @@ indexing:
   sitemap: [/, /competitions, /shop]
   caddy_x_robots_tag_noindex: [/directory-closed, /gyms*, /events*, /stores*]
 cache:
-  getOrCreate: [CompetitionServiceImpl, ResultServiceImpl, AcademySuggestionServiceImpl, ProductServiceImpl]
+  getOrCreate: [CompetitionServiceImpl, ResultServiceImpl, AcademySuggestionServiceImpl, ProductServiceImpl, MembershipPlanServiceImpl, TimetableServiceImpl]
   covers: ["#9151"]
   notes: Sign-ups, orders, stock held, accounts and the public competitor list are read from MongoDB. Writes may still evict a public region.
 organisation:
@@ -97,7 +97,7 @@ organisation:
     methods: [GET, POST]
     auth: GET staff OWNER or MANAGER (LOCATION_VIEW; a manager lists only their locations, #9102); POST OWNER
     query: page (1-based), pageSize (1-100, default 20). A pageSize outside that range is 400
-    answer: GET PagedResponse of LocationDto, by name. POST 201 LocationDto and Location /api/v1/organisation/admin/location/{id}. Country, time zone and currency are validated (400 Address.Country, TimeZone, Currency). A duplicate name, ignoring case, is 409 urn:bjjeire:conflict
+    answer: GET PagedResponse of LocationDto, by name. POST 201 LocationDto and Location /api/v1/organisation/admin/location/{id}. Country, time zone and currency are validated (400 Address.Country, TimeZone, Currency; the currency must have two decimal places). A duplicate name, ignoring case, is 409 urn:bjjeire:conflict
     covers: ["#9110"]
   - path: /api/v1/organisation/admin/location/{id}
     methods: [PUT]
@@ -230,7 +230,7 @@ staff:
     - path: /api/v1/staff/admin/support-grant
       methods: [GET, POST]
       auth: staff OWNER's own login; 403 under support access
-      answer: GET PagedResponse of SupportGrantDto, newest first. POST { operatorEmail, reason, hours 1-8 } 201 and a support link mailed. The operator then acts as an owner, except support grants and staff-login changes, until endsAt
+      answer: GET PagedResponse of SupportGrantDto, newest first. POST { operatorEmail, reason, hours 1-8 } 201 and a support link mailed. The operator then acts as an owner, except support grants, staff-login changes and the feature switches, until endsAt
       covers: ["#9106"]
     - path: /api/v1/staff/admin/support-grant/{id}/end, /api/v1/staff/admin/support-grant/{id}/action
       methods: [POST, GET]
