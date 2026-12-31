@@ -241,7 +241,7 @@ jobs:
           user: ${{ github.actor }}
           err-ignore: contracts/openapi-accepted-breaks.txt
       - name: Publish OpenAPI contract to GHCR
-        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/oci-push-artifact@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/oci-push-artifact@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           file: ${{ env.OPENAPI_ARTIFACT_PATH }}
           image: ghcr.io/${{ github.repository_owner }}/bjj-platform-openapi-contract
@@ -254,7 +254,7 @@ jobs:
           password: ${{ github.token }}
           summary-title: Published OpenAPI contract
       - name: Publish Pact contract to GHCR
-        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/oci-push-artifact@a9bc3cb4b8ea83909408c94409b9de360160b96b  # v1.8.0
+        uses: ianoflynnautomation/bjj-platform-ci-templates/actions/oci-push-artifact@c6b3e1c261b62f0eb11868f8df2830002020380b  # v1.9.0
         with:
           file: ${{ env.PACT_ARTIFACT_PATH }}
           image: ghcr.io/${{ github.repository_owner }}/bjj-platform-web-pacts
