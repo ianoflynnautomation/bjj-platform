@@ -161,6 +161,7 @@ staff:
   # minutes. A Microsoft work token, and the retired local organiser issuer, are 401 on every route (#9132).
   # A request applies the login's current role and locations, read through a 30-second per-copy cache (#9105).
   refresh_cookie: bjj_staff_refresh; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/staff/session; a 12-hour sign-in, rotated on every refresh, and a reused value ends the sign-in
+  signed_in_cookie: bjj_staff_signed_in=1; readable by scripts; Secure; SameSite=Strict; Path=/; set and cleared with the refresh cookie, same life. No secret, never read by the API; the header's Admin link reads it (#8002)
   authorization:
     role_refusal: 403 urn:bjjeire:forbidden with reason "role" (#9103)
     location_refusal: 403 urn:bjjeire:forbidden with reason "location", from the feature service once the record is found (#9102)

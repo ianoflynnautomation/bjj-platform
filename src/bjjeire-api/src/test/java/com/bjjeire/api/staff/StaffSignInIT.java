@@ -7,6 +7,7 @@ import com.bjjeire.api.organisation.OrganisationIds;
 import com.bjjeire.api.testsupport.SoftwarePasskey;
 import java.time.Duration;
 import java.util.List;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -31,6 +32,13 @@ class StaffSignInIT extends StaffIntegrationTest {
         assertThat(body(firstSignIn).at("/staff/passkeys").isEmpty()).isTrue();
         assertThat(firstSignIn.getHeaders().getFirst("Set-Cookie"))
                 .contains("HttpOnly", "Secure", "SameSite=Strict", "Path=" + ApiRoutes.STAFF_SESSION);
+        // #8002: the marker the site's header reads. Readable by scripts, so it must not carry the token.
+        assertThat(firstSignIn.getHeaders().get("Set-Cookie"))
+                .hasSize(2)
+                .element(1, InstanceOfAssertFactories.STRING)
+                .startsWith("bjj_staff_signed_in=1;")
+                .contains("Path=/;", "Secure", "SameSite=Strict")
+                .doesNotContain("HttpOnly");
         StaffLogin activated =
                 mongoTemplate.findOne(Query.query(Criteria.where("email").is(NEW_PERSON)), StaffLogin.class);
         assertThat(activated.getState()).isEqualTo(StaffLoginState.ACTIVE);
@@ -179,7 +187,9 @@ class StaffSignInIT extends StaffIntegrationTest {
         ResponseEntity<String> signedOut = signOut(cookie);
 
         assertThat(signedOut.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        assertThat(signedOut.getHeaders().getFirst("Set-Cookie")).contains("Max-Age=0");
+        assertThat(signedOut.getHeaders().get("Set-Cookie"))
+                .hasSize(2)
+                .allSatisfy(cleared -> assertThat(cleared).contains("Max-Age=0"));
         assertThat(refresh(cookie).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 }
