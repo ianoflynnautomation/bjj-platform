@@ -110,6 +110,41 @@ class OrderAdminIT extends OrderIntegrationTest {
                 .contains(harp.getName() + " M x2");
     }
 
+    /** Merch sold at the gym's till is listed with the orders but has no email or address (spec 010 slice S9). */
+    @Test
+    @Tag("#6018")
+    void shouldExportAFrontDeskSaleWithBlankDeliveryColumns() {
+        Product harp = product("harp", 4500, stock(SizeId.M, 5));
+        MerchOrder online = confirmedOrder("aoife@example.test", harp, SizeId.M, 1);
+        MerchOrder deskSale = confirmedOrder("desk@example.test", harp, SizeId.M, 1);
+        deskSale.setChannel(OrderChannel.POS);
+        deskSale.setStatus(OrderStatus.DISPATCHED);
+        deskSale.setEmail(null);
+        deskSale.setAddress(null);
+        mongoTemplate.save(deskSale);
+
+        ResponseEntity<String> csv = adminGet("?format=csv");
+
+        assertThat(csv.getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<String> rows = csv.getBody().lines().skip(1).toList();
+        assertThat(rows).hasSize(2).anyMatch(row -> row.contains(online.getNumber()));
+        assertThat(rows)
+                .filteredOn(row -> row.contains(deskSale.getNumber()))
+                .singleElement()
+                .satisfies(row -> {
+                    String[] cells = row.split(",", -1);
+                    assertThat(cells).hasSize(OrderCsv.COLUMNS.size());
+                    assertThat(cells[OrderCsv.COLUMNS.indexOf("totalCents")])
+                            .isEqualTo(String.valueOf(deskSale.getTotalCents()));
+                    for (String column : List.of(
+                            "name", "email", "phone", "line1", "line2", "town", "county", "postcode", "country")) {
+                        assertThat(cells[OrderCsv.COLUMNS.indexOf(column)])
+                                .as(column)
+                                .isEmpty();
+                    }
+                });
+    }
+
     @Test
     @Tag("#6019")
     void shouldMarkAConfirmedOrderDispatchedWithItsTrackingAndMailTheShopper() {

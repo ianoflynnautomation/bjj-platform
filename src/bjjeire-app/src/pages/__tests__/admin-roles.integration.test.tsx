@@ -15,6 +15,7 @@ import {
   renderAdminRoute,
   seedCompetitionSummary,
   seedOrderSummary,
+  seedSignUpsAwaitingPayment,
 } from '@/features/admin/testing/admin-test-helpers'
 import {
   seedAdminCompetition,
@@ -231,6 +232,94 @@ describe('admin area by staff role', () => {
     ).not.toBeInTheDocument()
     expect(
       screen.queryByTestId(CompetitionAdminSignUpsTestIds.ROW_CANCEL)
+    ).not.toBeInTheDocument()
+  })
+
+  // #9107
+  it('given a coach, when sign-ups arrive with no profile or amount, then the row shows the division and payment status and no price', async () => {
+    signInAsStaff('COACH')
+    seedAdminCompetition(
+      createCompetition({ id: 'coach-competition', status: 'PUBLISHED' })
+    )
+    seedAdminRegistrations('coach-competition', [
+      createAdminRegistration({
+        email: undefined,
+        phone: undefined,
+        dateOfBirth: undefined,
+        gender: undefined,
+        belt: undefined,
+        amountCents: undefined,
+        applicationFeeCents: undefined,
+      }),
+    ])
+
+    renderAdminRoute(paths.adminCompetition.getHref('coach-competition'))
+
+    const status = await screen.findByTestId(
+      CompetitionAdminSignUpsTestIds.ROW_STATUS,
+      {},
+      LAZY_PAGE
+    )
+    expect(status).toHaveTextContent(
+      uiContent.competitionAdmin.signUps.payments.PAID
+    )
+    expect(status.textContent).not.toMatch(/€|NaN|free|·/i)
+  })
+
+  // #9107
+  it('given a coach, when sign-ups awaiting payment arrive with no amounts, then the list has no entry fee column', async () => {
+    signInAsStaff('COACH')
+    seedSignUpsAwaitingPayment([
+      createAdminRegistration({
+        displayName: 'Ciaran Byrne',
+        amountCents: undefined,
+        status: 'AWAITING_PAYMENT',
+      }),
+    ])
+
+    renderAdminRoute(paths.adminSignUpsAwaitingPayment.path)
+
+    expect(
+      await screen.findByTestId(
+        AdminTestIds.AWAITING_PAYMENT_ROW,
+        {},
+        LAZY_PAGE
+      )
+    ).toHaveTextContent('Ciaran Byrne')
+    expect(
+      screen.queryByRole('columnheader', {
+        name: uiContent.admin.awaitingPayment.amountColumn,
+      })
+    ).not.toBeInTheDocument()
+  })
+
+  // #9107
+  it('given front desk, when orders arrive with no amounts, then the list shows items and delivery with no total column', async () => {
+    signInAsStaff('FRONT_DESK')
+    const order = createAdminOrder({ status: 'CONFIRMED' })
+    seedAdminOrders([
+      {
+        ...order,
+        itemsCents: undefined,
+        deliveryCents: undefined,
+        totalCents: undefined,
+        email: undefined,
+      },
+    ])
+
+    renderAdminRoute(paths.adminShop.path)
+
+    const row = await screen.findByTestId(
+      MerchAdminOrderTestIds.ROW,
+      {},
+      LAZY_PAGE
+    )
+    expect(row).toHaveTextContent(order.lines[0].productName)
+    expect(row.textContent).not.toMatch(/€|NaN/)
+    expect(
+      screen.queryByRole('columnheader', {
+        name: uiContent.merchAdmin.orders.totalColumn,
+      })
     ).not.toBeInTheDocument()
   })
 

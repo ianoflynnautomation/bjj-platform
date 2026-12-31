@@ -38,7 +38,7 @@
 ### Session 2026-12-04 (from sub-record 007)
 
 - Q: Is BJJ Éire the platform's operator? → A: No. It is an ordinary organisation, the first one, and follows the same rules and the same platform fee rule (0% for now) as every other. The operator is whoever runs the platform. This replaces the earlier wording here that called operators "BJJ Éire staff".
-- Story 2's requirement ids moved from `#9010`–`#9015` to `#9173`–`#9178` (2026-12-30), because spec 006 shipped `#9010`–`#9015` with other meanings. In order: `#9010` → `#9173`, `#9011` → `#9174`, `#9012` → `#9175`, `#9013` → `#9176`, `#9014` → `#9177`, `#9015` → `#9178`. Nothing had been built on the old ids.
+- Story 2's requirement ids moved from `#9010`–`#9015` to `#9173`–`#9178` (2026-12-30), because spec 006 shipped `#9010`–`#9015` with other meanings. In order: `#9010` → `#9173`, `#9011` → `#9174`, `#9012` → `#9175`, `#9013` → `#9176`, `#9014` → `#9177`, `#9015` → `#9178`. Nothing had been built on the old ids. Accepted by the owner on 2026-12-30 as a one-off exception to the rule that an issue is never renumbered.
 
 ## User Scenarios & Testing _(mandatory)_
 

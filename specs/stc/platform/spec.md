@@ -283,9 +283,9 @@ Then lists hold only their locations' records, and a record elsewhere is 403 wit
 
 Given a coach or a front-desk login,
 When they read sign-ups or orders, or their CSV,
-Then no email, phone or date of birth is present, and front desk sees an order's delivery name, address and items only.
+Then no email, phone, date of birth, profile gender or belt is present, nor any amount, platform fee or Stripe account, and front desk sees an order's delivery name, address and items only. The division, the profile mismatch flag and the payment and refund status stay.
 
-**Owns**: T2 `staff/StaffScopeIT` (`#9107` cases). The SPA shows what the API returns.
+**Owns**: T2 `staff/StaffScopeIT` (`#9107` cases). T4 smoke `pages/__tests__/admin-roles.integration.test.tsx`: the lists read well with those fields absent.
 
 ### `#9103` — A role is refused what it does not allow (P1)
 
@@ -456,7 +456,7 @@ Then the payment is taken on the selling location's account (or the central one)
 
 Given a paid sign-up or order,
 When staff with the right role refund it,
-Then the refund is created on the account stored with the payment, carrying `orgSlug` and `locationId`, whatever the payment mode is now. A payment taken before any account was connected is refunded from the platform account. The application fee follows Stripe's default for the account (it is not returned).
+Then the refund is created on the account stored with the payment, carrying `orgSlug` and `locationId`, whatever the payment mode is now. A payment taken before any account was connected is refunded from the platform account. The application fee follows Stripe's default for the account (it is not returned; ADR-0025 records the decision to return it before a rate above 0%).
 
 **Owns**: T2 `registration/ConnectedSignUpIT` and `order/ConnectedOrderIT` (`#9122` cases); T1 refund metadata in both gateway tests.
 
@@ -472,7 +472,7 @@ Then a sign-up or an order there is refused with 409 `urn:bjjeire:payment-accoun
 
 Given an owner, a location manager and a coach,
 When each opens the sales figures,
-Then the owner sees every account's figures, the manager only their locations', and the coach and front desk none (`reason` `role`). The admin sign-up and order data (API rows) name the account paid into and the fee taken.
+Then the owner sees every account's figures, the manager only their locations', and the coach and front desk none (`reason` `role`). For owner and manager, the admin sign-up and order data (API rows) name the account paid into and the fee taken.
 
 **Owns**: T2 `staff/StaffScopeIT.shouldShowSalesFiguresByAccountToOwnerAndManagerOnly`.
 

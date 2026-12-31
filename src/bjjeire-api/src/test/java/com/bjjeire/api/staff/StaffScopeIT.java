@@ -16,6 +16,8 @@ import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderLine;
 import com.bjjeire.api.order.OrderPayment;
 import com.bjjeire.api.order.OrderPaymentStatus;
+import com.bjjeire.api.order.OrderRefund;
+import com.bjjeire.api.order.OrderRefundStatus;
 import com.bjjeire.api.order.OrderStatus;
 import com.bjjeire.api.organisation.OrganisationIds;
 import com.bjjeire.api.product.Product;
@@ -24,6 +26,8 @@ import com.bjjeire.api.product.ProductSize;
 import com.bjjeire.api.product.ProductStatus;
 import com.bjjeire.api.product.SizeId;
 import com.bjjeire.api.registration.CompetitionRegistration;
+import com.bjjeire.api.registration.Payment;
+import com.bjjeire.api.registration.PaymentStatus;
 import com.bjjeire.api.registration.RegistrationStatus;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -31,6 +35,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -303,6 +309,93 @@ class StaffScopeIT extends StaffIntegrationTest {
         JsonNode owners = body(get(ApiRoutes.ORDER + "/admin", OWNER_TOKEN)).at("/data/0");
         assertThat(owners.at("/email").asString()).isEqualTo("shopper@example.test");
         assertThat(owners.at("/address/phone").asString()).isEqualTo("+353 1 000 0000");
+    }
+
+    /**
+     * The division already names the gender and belt it is for, so the profile's own stay out, and money is not the
+     * coach's or front desk's to see (FR-001b). The mismatch flag and the payment's status still tell them to ask.
+     */
+    @Test
+    @Tag("#9107")
+    void shouldHideTheProfileAndTheMoneyOfASignUpFromCoachAndFrontDesk() {
+        mongoTemplate.updateMulti(
+                new Query(),
+                Update.update(
+                                "payment",
+                                Payment.builder()
+                                        .status(PaymentStatus.PAID)
+                                        .amountCents(2511)
+                                        .stripeAccount("acct_here")
+                                        .applicationFeeCents(25)
+                                        .build())
+                        .set("profileMismatch", true),
+                CompetitionRegistration.class);
+        String list = ApiRoutes.COMPETITION + "/" + competitionHere.getId() + "/registration";
+        List<String> hidden = List.of("gender", "belt", "amountCents", "stripeAccount", "applicationFeeCents");
+
+        for (String token : List.of(COACH_TOKEN, FRONT_DESK_TOKEN)) {
+            for (String path : List.of(list, ApiRoutes.COMPETITION + "/admin/registration")) {
+                JsonNode row = body(get(path, token)).at("/data/0");
+                assertThat(hidden).as(path).noneMatch(row::has);
+                assertThat(row.at("/profileMismatch").asBoolean()).isTrue();
+                assertThat(row.at("/paymentStatus").asString()).isEqualTo("PAID");
+            }
+            assertThat(get(list + "?format=csv", token).getBody())
+                    .contains("Aoife Byrne")
+                    .doesNotContain("FEMALE", "BLUE", "2511");
+        }
+        for (String token : List.of(OWNER_TOKEN, MANAGER_TOKEN)) {
+            JsonNode row = body(get(list, token)).at("/data/0");
+            assertThat(hidden).allMatch(row::has);
+            assertThat(row.at("/amountCents").asInt()).isEqualTo(2511);
+            assertThat(get(list + "?format=csv", token).getBody()).contains("FEMALE", "BLUE", "2511");
+        }
+    }
+
+    @Test
+    @Tag("#9107")
+    void shouldHideAnOrdersMoneyFromFrontDesk() {
+        mongoTemplate.updateMulti(
+                new Query(),
+                new Update()
+                        .set("payment.stripeAccount", "acct_here")
+                        .set("payment.applicationFeeCents", 51)
+                        .set(
+                                "refund",
+                                OrderRefund.builder()
+                                        .status(OrderRefundStatus.PENDING)
+                                        .amountCents(5150)
+                                        .failureReason("Refund of 5150 on acct_here refused")
+                                        .build()),
+                MerchOrder.class);
+        List<String> hidden =
+                List.of("itemsCents", "deliveryCents", "totalCents", "stripeAccount", "applicationFeeCents");
+
+        JsonNode order = body(get(ApiRoutes.ORDER + "/admin", FRONT_DESK_TOKEN)).at("/data/0");
+        assertThat(hidden).noneMatch(order::has);
+        assertThat(order.at("/lines/0").has("unitPriceCents")).isFalse();
+        assertThat(order.at("/lines/0").has("lineCents")).isFalse();
+        assertThat(order.at("/lines/0/quantity").asInt()).isEqualTo(1);
+        assertThat(order.at("/refund").has("amountCents")).isFalse();
+        assertThat(order.at("/refund").has("failureReason"))
+                .as("Stripe's own words can name the account or the amount")
+                .isFalse();
+        assertThat(order.at("/refund/status").asString()).isEqualTo("PENDING");
+        assertThat(order.at("/paymentStatus").asString()).isEqualTo("PAID");
+        assertThat(get(ApiRoutes.ORDER + "/admin?format=csv", FRONT_DESK_TOKEN).getBody())
+                .contains("Harp Rashguard")
+                .doesNotContain("4500", "650", "5150");
+
+        JsonNode managers = body(get(ApiRoutes.ORDER + "/admin", MANAGER_TOKEN)).at("/data/0");
+        assertThat(hidden).allMatch(managers::has);
+        assertThat(managers.at("/lines/0/unitPriceCents").asInt()).isEqualTo(4500);
+        assertThat(managers.at("/refund/amountCents").asInt()).isEqualTo(5150);
+        assertThat(managers.at("/refund/failureReason").asString()).contains("acct_here");
+
+        ResponseEntity<String> dispatched = send(
+                HttpMethod.POST, ApiRoutes.ORDER + "/admin/" + orderHere.getId() + "/dispatch", "{}", FRONT_DESK_TOKEN);
+        assertThat(dispatched.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(hidden).as("the dispatch response").noneMatch(body(dispatched)::has);
     }
 
     private List<String> ids(ResponseEntity<String> response) {

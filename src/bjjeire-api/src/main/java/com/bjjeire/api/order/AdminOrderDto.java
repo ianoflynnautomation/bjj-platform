@@ -6,6 +6,8 @@ import java.util.List;
 /**
  * An order as the organiser sees it to fulfil it (#6018, FR-018): what was bought, what was paid, the shopper's contact
  * and delivery details, and where the payment, refund and dispatch stand. Never the account id or the client address.
+ * For front desk the email, phone, every amount, the Stripe account and the platform fee are null (spec 007 FR-001b,
+ * #9107).
  *
  * @param paymentUnconfirmed Stripe reports the payment but no webhook confirmed it; resolve it by hand
  * @param refund set once a refund was asked for; {@code FAILED} means Stripe could not complete it (#6021)
@@ -24,9 +26,9 @@ public record AdminOrderDto(
         Instant createdAt,
         Instant paidAt,
         List<OrderLineDto> lines,
-        int itemsCents,
-        int deliveryCents,
-        int totalCents,
+        Integer itemsCents,
+        Integer deliveryCents,
+        Integer totalCents,
         String currency,
         String email,
         DeliveryAddressDto address,
@@ -36,5 +38,5 @@ public record AdminOrderDto(
         OrderDispatchDto dispatch,
         Instant releasedAt,
         String stripeAccount,
-        int applicationFeeCents,
+        Integer applicationFeeCents,
         OrderChannel channel) {}

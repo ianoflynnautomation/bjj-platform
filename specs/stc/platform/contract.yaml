@@ -166,7 +166,7 @@ staff:
     location_refusal: 403 urn:bjjeire:forbidden with reason "location", from the feature service once the record is found (#9102)
     unnamed_routes: staff OWNER only
     permissions: common.StaffPermission is the table (FR-001a); SecurityConfig maps each admin route family to one
-    personal_details: coach and front desk get no email, phone or dateOfBirth on AdminRegistrationDto or its CSV; front desk gets AdminOrderDto with no email and no address.phone, the delivery name, address and items kept (#9107)
+    personal_details: coach and front desk get no email, phone, dateOfBirth, gender, belt, amountCents, stripeAccount or applicationFeeCents on AdminRegistrationDto (blank in its CSV); front desk gets AdminOrderDto with no email, address.phone, itemsCents, deliveryCents, totalCents, stripeAccount, applicationFeeCents, refund.amountCents, refund.failureReason or line prices, the delivery name, address and items kept (#9107)
     covers: ["#9102", "#9103", "#9107"]
   routes:
     - path: /api/v1/staff/session/link

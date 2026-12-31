@@ -17,7 +17,7 @@ No `createdAt` or `createdBy`. A location write is recorded in `AuditLog` with e
 | `id` | `_id` | ObjectId string | assigned on create. The bootstrap location is `bbbbbbbbbbbbbbbbbbbbbbbb` |
 | `name` | `name` | string | 1–80, stored trimmed. Unique per organisation, ignoring case (`ux_location_name`) |
 | `address` | `address` | `LocationAddress` | `street` (1–120), `postcode` (1–16), `city` (1–80), `region` (≤ 80, a blank stored as null), `country` |
-| `address.country` | `address.country` | string | ISO 3166-1 alpha-2, required, stored upper case. A code that is not a country is 400 `Address.Country`. There is no street-level geocode: the country code is the check that the address is in its country |
+| `address.country` | `address.country` | string | ISO 3166-1 alpha-2, required, stored upper case. A code that is not a country is 400 `Address.Country`. The street and postcode are not checked against it (owner's decision, 2026-12-30) |
 | `coordinates` | `coordinates` | GeoJSON Point \| null | `[longitude, latitude]` when sent. Optional |
 | `timeZone` | `timeZone` | string | a valid IANA `ZoneId`. Anything else is 400 `TimeZone` |
 | `currency` | `currency` | string | ISO 4217 with two decimal places, stored upper case (amounts are hundredths, so JPY and KWD are refused, and so is MGA, which Stripe charges without decimals; a location stored before 2026-12-30 is not re-checked at start-up, and its next edit must choose a supported currency). Anything else is 400 `Currency`. EUR at launch for the BJJ Éire location |
