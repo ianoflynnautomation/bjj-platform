@@ -22,6 +22,7 @@ import { ProductStatusActions } from '@/features/merch-admin/components/product-
 import { StockGrid } from '@/features/merch-admin/components/stock-grid'
 import { problemMessage } from '@/features/merch-admin/utils/problem-message'
 import { productFormFrom } from '@/features/merch-admin/utils/product-form'
+import { refusedForLocation } from '@/features/staff/utils/refusal'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { AdminProductDto } from '@/types/products'
 
@@ -93,6 +94,7 @@ const ProductEditor = function ProductEditor({
       <ProductForm
         key={detailsSignature(product)}
         initialValues={productFormFrom(product)}
+        existingCurrency={product.currency}
         held={Object.fromEntries(
           product.sizes.map(size => [size.id, size.held])
         )}
@@ -142,6 +144,13 @@ const AdminShopProduct = function AdminShopProduct(): JSX.Element {
   }
   if (isLoading) {
     return <LoadingState />
+  }
+  if (refusedForLocation(error)) {
+    return (
+      <p role="status" className="text-sm text-fg-muted">
+        {uiContent.staff.notYourLocation.message}
+      </p>
+    )
   }
   const notFound = isAxiosError(error) && error.response?.status === 404
   return (

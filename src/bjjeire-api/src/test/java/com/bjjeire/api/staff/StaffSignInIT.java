@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bjjeire.api.common.ApiRoutes;
 import com.bjjeire.api.organisation.OrganisationIds;
 import com.bjjeire.api.testsupport.SoftwarePasskey;
+import java.time.Duration;
 import java.util.List;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -30,6 +32,13 @@ class StaffSignInIT extends StaffIntegrationTest {
         assertThat(body(firstSignIn).at("/staff/passkeys").isEmpty()).isTrue();
         assertThat(firstSignIn.getHeaders().getFirst("Set-Cookie"))
                 .contains("HttpOnly", "Secure", "SameSite=Strict", "Path=" + ApiRoutes.STAFF_SESSION);
+        // #8002: the marker the site's header reads. Readable by scripts, so it must not carry the token.
+        assertThat(firstSignIn.getHeaders().get("Set-Cookie"))
+                .hasSize(2)
+                .element(1, InstanceOfAssertFactories.STRING)
+                .startsWith("bjj_staff_signed_in=1;")
+                .contains("Path=/;", "Secure", "SameSite=Strict")
+                .doesNotContain("HttpOnly");
         StaffLogin activated =
                 mongoTemplate.findOne(Query.query(Criteria.where("email").is(NEW_PERSON)), StaffLogin.class);
         assertThat(activated.getState()).isEqualTo(StaffLoginState.ACTIVE);
@@ -61,7 +70,31 @@ class StaffSignInIT extends StaffIntegrationTest {
     }
 
     @Test
-    void shouldRefuseAnInvitationOlderThanSevenDays() {
+    @Tag("#9101")
+    void shouldLetAnInvitationLastSevenDaysASignInLinkFifteenMinutesAndASignInTwelveHours() {
+        invite(NEW_PERSON, "COACH", AT_BOOTSTRAP, OWNER_TOKEN);
+        assertThat(mongoTemplate.findAll(StaffLink.class))
+                .singleElement()
+                .satisfies(link -> assertThat(link.getExpiresAt()).isEqualTo(FIXED_NOW.plus(Duration.ofDays(7))));
+
+        redeem(linkTokenMailedTo(NEW_PERSON));
+        assertThat(mongoTemplate.findAll(StaffSession.class))
+                .singleElement()
+                .satisfies(
+                        session -> assertThat(session.getExpiresAt()).isEqualTo(FIXED_NOW.plus(Duration.ofHours(12))));
+
+        restTemplate.postForEntity(
+                ApiRoutes.STAFF_SESSION + "/link",
+                jsonEntity("{ \"email\": \"" + NEW_PERSON + "\" }", null),
+                Void.class);
+        assertThat(mongoTemplate.findAll(StaffLink.class))
+                .filteredOn(link -> link.getPurpose() == StaffLinkPurpose.SIGN_IN)
+                .singleElement()
+                .satisfies(link -> assertThat(link.getExpiresAt()).isEqualTo(FIXED_NOW.plus(Duration.ofMinutes(15))));
+    }
+
+    @Test
+    void shouldRefuseAnExpiredInvitation() {
         invite(NEW_PERSON, "COACH", AT_BOOTSTRAP, OWNER_TOKEN);
         String link = linkTokenMailedTo(NEW_PERSON);
         mongoTemplate.updateMulti(
@@ -154,7 +187,9 @@ class StaffSignInIT extends StaffIntegrationTest {
         ResponseEntity<String> signedOut = signOut(cookie);
 
         assertThat(signedOut.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        assertThat(signedOut.getHeaders().getFirst("Set-Cookie")).contains("Max-Age=0");
+        assertThat(signedOut.getHeaders().get("Set-Cookie"))
+                .hasSize(2)
+                .allSatisfy(cleared -> assertThat(cleared).contains("Max-Age=0"));
         assertThat(refresh(cookie).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 }

@@ -18,6 +18,13 @@ import type {
 /** Refresh this long before the access token ends, so no request carries a token about to expire. */
 const REFRESH_MARGIN_MS = 60_000
 
+/**
+ * The API sets this readable cookie beside the HttpOnly refresh cookie, with the same life. It holds no secret and
+ * opens nothing: it only says that this browser holds a staff sign-in, so the header can tell after a reload.
+ */
+export const STAFF_SIGNED_IN_COOKIE = 'bjj_staff_signed_in'
+const UNAUTHORIZED = 401
+
 let session: StaffSessionDto | null = null
 let refreshing: Promise<StaffSessionDto | null> | null = null
 const sessionListeners = new Set<() => void>()
@@ -72,7 +79,12 @@ async function sessionFrom(
 /** Exchanges the refresh cookie for a new session, once at a time. Null when there is no sign-in to continue. */
 function refresh(): Promise<StaffSessionDto | null> {
   refreshing ??= post(`${API_ROUTES.staffSession}/refresh`)
-    .then(sessionFrom)
+    .then(response => {
+      if (response.status === UNAUTHORIZED) {
+        dropSignedInMarker()
+      }
+      return sessionFrom(response)
+    })
     .catch((error: unknown) => {
       logger.debug('No staff session to continue', error)
       return null
@@ -84,6 +96,17 @@ function refresh(): Promise<StaffSessionDto | null> {
   return refreshing
 }
 
+function hasSignedInMarker(): boolean {
+  return document.cookie
+    .split('; ')
+    .some(cookie => cookie.startsWith(`${STAFF_SIGNED_IN_COOKIE}=`))
+}
+
+/** The server no longer knows the sign-in (expired, or the login was removed), so the marker is wrong. */
+function dropSignedInMarker(): void {
+  document.cookie = `${STAFF_SIGNED_IN_COOKIE}=; Max-Age=0; Path=/; Secure; SameSite=Strict`
+}
+
 /** Calls `listener` whenever a staff member signs in or out. Returns the unsubscribe. */
 export function subscribeToAdminSession(listener: () => void): () => void {
   sessionListeners.add(listener)
@@ -92,9 +115,18 @@ export function subscribeToAdminSession(listener: () => void): () => void {
   }
 }
 
-/** Whether a staff member is signed in, as far as this page knows, without asking the API (#8002). */
+/** Whether this page holds a staff session, without asking the API. False after a reload until it is continued. */
 export function isAdminSignedIn(): boolean {
   return session !== null
+}
+
+/**
+ * Whether this browser holds a staff sign-in, without asking the API (#8002). True after a reload, before the session is
+ * continued. It never refreshes: a refresh cookie works once, so doing that on every page would let two tabs loading
+ * together, or a page left mid-refresh, end the sign-in.
+ */
+export function holdsStaffSignIn(): boolean {
+  return session !== null || hasSignedInMarker()
 }
 
 /** The signed-in staff member as the last sign-in or refresh described them; null when signed out. */

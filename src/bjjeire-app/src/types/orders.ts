@@ -118,12 +118,20 @@ export type OrderPaymentStatus = 'PENDING' | 'PAID' | 'FAILED'
 /** The organiser's view of a refund (#6020, #6021). FAILED means Stripe could not complete it. */
 export interface AdminOrderRefundDto {
   status: OrderRefundStatus
-  amountCents: number
+  /** Absent for front desk (#9107). */
+  amountCents?: number | null
   attempts: number
   requestedAt?: string | null
   completedAt?: string | null
   failureReason?: string | null
 }
+
+/** A line of an order in the admin list. The prices are absent for front desk (#9107). */
+export type AdminOrderLineDto = Omit<
+  OrderLineDto,
+  'unitPriceCents' | 'lineCents'
+> &
+  Partial<Pick<OrderLineDto, 'unitPriceCents' | 'lineCents'>>
 
 /** An order as the organiser fulfils it (#6018). Never the guest's access key. */
 export interface AdminOrderDto {
@@ -132,10 +140,11 @@ export interface AdminOrderDto {
   status: OrderStatus
   createdAt: string
   paidAt?: string | null
-  lines: OrderLineDto[]
-  itemsCents: number
-  deliveryCents: number
-  totalCents: number
+  lines: AdminOrderLineDto[]
+  /** The amounts are absent for front desk (#9107). */
+  itemsCents?: number | null
+  deliveryCents?: number | null
+  totalCents?: number | null
   currency: string
   /** Absent for a merch sale at the front desk (`channel` `POS`). */
   email?: string | null
@@ -151,7 +160,7 @@ export interface AdminOrderDto {
   /** The connected Stripe account it was paid into; absent for the platform's own account (spec 007 slice 6). */
   stripeAccount?: string | null
   /** The platform fee taken on the payment, in cents; 0 while the rate is 0%. */
-  applicationFeeCents?: number
+  applicationFeeCents?: number | null
   /** `POS` for merch sold at the front desk (spec 010 slice S9): handed over, refunded through the gym's billing. */
   channel?: OrderChannel
 }

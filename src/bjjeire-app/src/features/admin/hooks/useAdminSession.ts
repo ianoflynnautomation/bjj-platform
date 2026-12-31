@@ -1,5 +1,9 @@
 import { createContext, use, useSyncExternalStore } from 'react'
-import { isAdminSignedIn, subscribeToAdminSession } from '@/lib/staff-auth'
+import {
+  holdsStaffSignIn,
+  isAdminSignedIn,
+  subscribeToAdminSession,
+} from '@/lib/staff-auth'
 
 export interface AdminSession {
   /** Ends the staff sign-in; every admin page then asks for the sign-in again (#8004). */
@@ -17,7 +21,12 @@ export function useAdminSession(): AdminSession {
   return session
 }
 
-/** Whether a staff member is signed in in this browser, kept current as they sign in and out (#8002). */
+/** Whether this page holds a staff session, kept current as they sign in and out. */
 export function useAdminSignedIn(): boolean {
   return useSyncExternalStore(subscribeToAdminSession, isAdminSignedIn)
+}
+
+/** Whether this browser holds a staff sign-in, also after a reload: what the header's Admin link shows on (#8002). */
+export function useStaffSignInHeld(): boolean {
+  return useSyncExternalStore(subscribeToAdminSession, holdsStaffSignIn)
 }

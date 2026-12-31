@@ -16,10 +16,10 @@ Planned surface of `bjjeire-platform` (R1). None of it exists yet. Each sub-reco
 
 | Method & path | Kind | Purpose | Spec |
 |---|---|---|---|
-| `GET /platform/v1/plans` | Public | Plans with modules and monthly price | #9010 |
-| `GET /platform/v1/slugs/{slug}/availability` | Public | `{ available: bool, reason? }` | #9013 |
-| `POST /platform/v1/signups` | Prospective owner | `{ orgName, slug, region: eu\|us, planId, ownerEmail, ownerName }` → `{ signupId, checkoutUrl }`. Reserves the slug for 30 minutes | #9011, #9013, #9015 |
-| `GET /platform/v1/signups/{signupId}` | Public (unguessable id) | Progress: `{ state, steps[], orgUrl? }` | #9012 |
+| `GET /platform/v1/plans` | Public | Plans with modules and monthly price | #9173 |
+| `GET /platform/v1/slugs/{slug}/availability` | Public | `{ available: bool, reason? }` | #9176 |
+| `POST /platform/v1/signups` | Prospective owner | `{ orgName, slug, region: eu\|us, planId, ownerEmail, ownerName }` → `{ signupId, checkoutUrl }`. Reserves the slug for 30 minutes | #9174, #9176, #9178 |
+| `GET /platform/v1/signups/{signupId}` | Public (unguessable id) | Progress: `{ state, steps[], orgUrl? }` | #9175 |
 | `POST /platform/v1/stripe/billing-webhook` | Stripe | Platform subscription events: start provisioning when checkout completes, `past_due`, and paid | FR-018 |
 
 ## Catalogue (008)
@@ -54,7 +54,7 @@ Planned surface of `bjjeire-platform` (R1). None of it exists yet. Each sub-reco
 | `POST /platform/v1/operator/organisations/{slug}/resume` | Operator | | |
 | `POST /platform/v1/operator/organisations/{slug}/close` | Operator, or tenant service (owner-initiated) | Starts `closing` | #9023 |
 | `POST /platform/v1/operator/organisations/{slug}/break-glass` | Operator | A time-boxed support grant. Audited | R5 |
-| `GET /platform/v1/operator/provisioning-runs?slug` | Operator | | #9012 |
+| `GET /platform/v1/operator/provisioning-runs?slug` | Operator | | #9175 |
 | `GET /platform/v1/operator/ai-usage?month&region` | Operator | AI cost per organisation against its allowance. Pulled from each tenant's `GET /internal/v1/ai-usage` | FR-079, SC-015 |
 
 ## Control plane → tenant (internal, R7, R11, R13)

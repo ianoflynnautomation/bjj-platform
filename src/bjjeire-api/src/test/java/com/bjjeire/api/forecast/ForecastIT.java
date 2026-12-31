@@ -249,6 +249,13 @@ class ForecastIT extends MongoIntegrationTest {
         assertThat(mongoTemplate.count(new Query(), Invoice.class)).isZero();
         assertThat(mongoTemplate.count(new Query(), Forecast.class)).isZero();
 
+        ResponseEntity<String> yen = post(
+                FORECAST,
+                "{\"newLocation\":{\"opensIn\":\"2026-09\",\"joinersPerMonth\":2,\"monthlyPrice\":4000,"
+                        + "\"currency\":\"JPY\"}}",
+                OWNER_TOKEN);
+        assertThat(yen.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
         ResponseEntity<String> tooMuch = post(FORECAST, "{\"pricePercent\":500}", OWNER_TOKEN);
         assertThat(tooMuch.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }

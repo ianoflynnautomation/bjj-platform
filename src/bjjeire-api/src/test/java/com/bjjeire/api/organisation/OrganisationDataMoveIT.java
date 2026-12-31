@@ -1,6 +1,7 @@
 package com.bjjeire.api.organisation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -10,6 +11,8 @@ import com.bjjeire.api.competition.Competition;
 import com.bjjeire.api.competition.CompetitionStatus;
 import com.bjjeire.api.competition.CompetitionTestData;
 import com.bjjeire.api.competition.DivisionResult;
+import com.bjjeire.api.config.BjjEireProperties;
+import com.bjjeire.api.config.BootstrapProperties;
 import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.order.OrderStatus;
 import com.bjjeire.api.product.Product;
@@ -30,6 +33,23 @@ import org.springframework.data.mongodb.core.query.Query;
 class OrganisationDataMoveIT extends MongoIntegrationTest {
     @Autowired
     private OrganisationDataMove move;
+
+    @Autowired
+    private BjjEireProperties properties;
+
+    /** The first location follows the same currency rule as one an owner adds: two decimal places (#9110). */
+    @Test
+    @Tag("#9110")
+    void shouldRefuseToStartWithAFirstLocationInACurrencyWithoutTwoDecimals() {
+        mongoTemplate.remove(new Query(), OrganisationLocation.class);
+        BootstrapProperties yen =
+                new BootstrapProperties(new BootstrapProperties.Location("", "", "", "", "", "", "", "JPY"), "");
+
+        assertThatThrownBy(() -> new OrganisationDataMove(mongoTemplate, properties, yen).move())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("bjj-platform.bootstrap.location.currency");
+        assertThat(mongoTemplate.count(new Query(), OrganisationLocation.class)).isZero();
+    }
 
     @Test
     @Tag("#9130")

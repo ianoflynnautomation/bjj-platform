@@ -23,7 +23,7 @@ vi.mock('@/config/env', async importOriginal => {
 
 vi.mock('@/lib/staff-auth', async importOriginal => ({
   ...(await importOriginal<typeof AdminAuthModule>()),
-  isAdminSignedIn: (): boolean => true,
+  holdsStaffSignIn: (): boolean => true,
 }))
 
 const EVERY_FLAG = resolveFlags([

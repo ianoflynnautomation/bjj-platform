@@ -35,12 +35,16 @@ final class OrderCsv {
 
     private static final String LINE_END = "\r\n";
 
+    /** A sale at the front desk has no delivery address: its columns stay blank. */
+    private static final DeliveryAddressDto NO_ADDRESS =
+            new DeliveryAddressDto(null, null, null, null, null, null, null, null);
+
     private OrderCsv() {}
 
     static String write(List<AdminOrderDto> rows) {
         StringBuilder csv = new StringBuilder(String.join(",", COLUMNS)).append(LINE_END);
         for (AdminOrderDto row : rows) {
-            DeliveryAddressDto address = row.address();
+            DeliveryAddressDto address = row.address() == null ? NO_ADDRESS : row.address();
             csv.append(Stream.of(
                                     row.number(),
                                     row.createdAt(),

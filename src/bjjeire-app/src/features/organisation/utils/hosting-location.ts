@@ -32,3 +32,14 @@ export function zoneFor(
     IRISH_TIME_ZONE
   )
 }
+
+/** The currency prices at `locationId` are in: the location's, else the record's own, else euro. */
+export function currencyFor(
+  locationId: string,
+  locations: readonly { id: string; currency: string }[],
+  recorded = 'EUR'
+): string {
+  return (
+    locations.find(location => location.id === locationId)?.currency ?? recorded
+  )
+}

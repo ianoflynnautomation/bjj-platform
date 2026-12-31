@@ -74,5 +74,9 @@ export function mayUse(staff: StaffMeDto | null, area: StaffArea): boolean {
   if (staff === null) {
     return false
   }
+  // Support access acts as an owner, except that the API refuses it the feature switches (#9106, #9205).
+  if (staff.support && area === 'features') {
+    return false
+  }
   return (AREAS[area] as readonly StaffRole[]).includes(staff.role)
 }

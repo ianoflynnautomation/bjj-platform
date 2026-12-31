@@ -7,7 +7,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * One row of the organiser's sign-up list (FR-006). Admin only: these fields never appear in a public response.
+ * One row of the organiser's sign-up list (FR-006). Admin only: these fields never appear in a public response. For a
+ * coach or front desk the email, phone, date of birth, gender, belt, amount, Stripe account and platform fee are null
+ * (spec 007 FR-001b, #9107).
  *
  * @param competitionId the competition the sign-up is for, so a list across competitions can link to each (#8003)
  * @param competitionName that competition's name, so a list across competitions names each row without a second request
@@ -41,7 +43,7 @@ public record AdminRegistrationDto(
         String affiliationKey,
         DivisionDto division,
         RegistrationStatus status,
-        int amountCents,
+        Integer amountCents,
         PaymentStatus paymentStatus,
         RefundStatus refundStatus,
         boolean paymentUnconfirmed,
@@ -49,4 +51,4 @@ public record AdminRegistrationDto(
         Instant createdAt,
         String currency,
         String stripeAccount,
-        int applicationFeeCents) {}
+        Integer applicationFeeCents) {}

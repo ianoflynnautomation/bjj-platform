@@ -29,7 +29,10 @@ public enum StaffRole {
         return this == OWNER;
     }
 
-    /** Whether this role may see athletes' email, phone, date of birth and addresses (FR-001b). */
+    /**
+     * Whether this role may see athletes' personal details, and what a sign-up or an order took in money and into which
+     * account (FR-001b).
+     */
     public boolean seesPersonalDetails() {
         return this == OWNER || this == MANAGER;
     }

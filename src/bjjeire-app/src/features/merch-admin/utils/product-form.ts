@@ -25,7 +25,7 @@ export interface ProductFormValues {
   slug: string
   kind: ProductKind
   description: string
-  /** Euro as the organiser types it, such as `45` or `45.50`. */
+  /** The amount as the organiser types it, such as `45` or `45.50`. */
   price: string
   locationId: string
   sizes: Record<SizeId, SizeFormValue>

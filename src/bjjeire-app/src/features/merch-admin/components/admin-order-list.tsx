@@ -123,6 +123,8 @@ export const AdminOrderList = function AdminOrderList(): JSX.Element {
   }
 
   const orders = list.data ?? []
+  // Front desk is sent no amounts, so it gets no total column (#9107).
+  const showsTotals = orders.some(order => typeof order.totalCents === 'number')
   let body: JSX.Element
   if (list.isLoading) {
     body = <LoadingState />
@@ -158,9 +160,11 @@ export const AdminOrderList = function AdminOrderList(): JSX.Element {
               <th scope="col" className={headClass}>
                 {copy.itemsColumn}
               </th>
-              <th scope="col" className={headClass}>
-                {copy.totalColumn}
-              </th>
+              {showsTotals && (
+                <th scope="col" className={headClass}>
+                  {copy.totalColumn}
+                </th>
+              )}
               <th scope="col" className={headClass}>
                 {copy.shopperColumn}
               </th>
@@ -199,18 +203,22 @@ export const AdminOrderList = function AdminOrderList(): JSX.Element {
                     ))}
                   </ul>
                 </td>
-                <td className={cellClass}>
-                  <span className="block font-semibold">
-                    {formatPrice(order.totalCents, order.currency)}
-                  </span>
-                  {order.deliveryCents > 0 && (
-                    <span className="block text-fg-subtle">
-                      {copy.delivery(
-                        formatPrice(order.deliveryCents, order.currency)
-                      )}
+                {showsTotals && (
+                  <td className={cellClass}>
+                    <span className="block font-semibold">
+                      {typeof order.totalCents === 'number' &&
+                        formatPrice(order.totalCents, order.currency)}
                     </span>
-                  )}
-                </td>
+                    {typeof order.deliveryCents === 'number' &&
+                      order.deliveryCents > 0 && (
+                        <span className="block text-fg-subtle">
+                          {copy.delivery(
+                            formatPrice(order.deliveryCents, order.currency)
+                          )}
+                        </span>
+                      )}
+                  </td>
+                )}
                 <td
                   className={cellClass}
                   data-testid={MerchAdminOrderTestIds.ROW_SHOPPER}

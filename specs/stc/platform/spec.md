@@ -10,7 +10,7 @@ status: living
 
 # STC: Platform
 
-**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4; `#9101`–`#9107` and `#9131`–`#9133` for spec 007 slice 5; spec 009 `#9180`–`#9188`; User Story 14 (themes) `#9190`–`#9199`; spec 010 slice S1 `#9200`–`#9206`. Provisional until the issues exist. The range continues for spec 005's later sub-records)
+**Requirements**: `bjjeire/requirements` · platform epic (`#9001`–`#9016` for sub-record 006; `#9110`–`#9113`, `#9130` and `#9050` for spec 007 slice 4; `#9101`–`#9107` and `#9131`–`#9133` for spec 007 slice 5; `#9120`–`#9125` and `#9051` for spec 007 slice 6; spec 009 `#9180`–`#9188`; User Story 14 (themes) `#9190`–`#9199`; spec 010 slice S1 `#9200`–`#9206`. Provisional until the issues exist. The range continues for spec 005's later sub-records)
 
 ## User intent
 
@@ -111,7 +111,7 @@ Then it's readable, and it links to Competitions and Shop only while each is on.
 
 Given the list of switches `GET /api/v1/featureflag` publishes,
 When a program reads it,
-Then it lists `Competitions` and `Merch` only, and none of `BjjEvents`, `Gyms`, `Stores`, `GymsMap` or `EventsMap`. Spec 007 slice 1 names the competitions switch `Competitions` (`#9162`).
+Then it lists `Competitions`, `Merch` and the Gym and Insights switches of spec 010, and none of `BjjEvents`, `Gyms`, `Stores`, `GymsMap` or `EventsMap`. Spec 007 slice 1 names the competitions switch `Competitions` (`#9162`).
 
 **Owns**: T2 `FeatureFlagIT`. T1 `FeatureFlagServiceTest` (a stale key in configuration is not served).
 
@@ -215,7 +215,7 @@ Then the structured log line carries `tenant`, the metrics-port Prometheus scrap
 
 Given an owner,
 When they add a location with a name, address, country, time zone and currency,
-Then it is listed and can be chosen when creating a competition or a product. The country is a real ISO 3166-1 alpha-2 code. A bad country, time zone or currency is 400. The same name again, ignoring case, is 409.
+Then it is listed and can be chosen when creating a competition or a product. The country is a real ISO 3166-1 alpha-2 code. A bad country, time zone or currency is 400, and so is a currency without exactly two decimal places (JPY, KWD) or one Stripe charges without decimals (MGA). The form names each refused field. The same name again, ignoring case, is 409.
 
 **Owns**: T2 `LocationIT`. T4 smoke: the locations page. T6 smoke.
 
@@ -239,7 +239,7 @@ Then new competitions and products there are refused, and the past records stay.
 
 Given an owner creating a competition,
 When they choose the hosting location,
-Then the competition stores that location and uses its time zone and currency. A product does the same. A missing location is 400. A closed location is 409 `urn:bjjeire:location-closed`.
+Then the competition stores that location and uses its time zone and currency, which the fee label names; a finished or cancelled competition keeps the currency it was charged in. A product does the same with its price label. A missing location is 400. A closed location is 409 `urn:bjjeire:location-closed`.
 
 **Owns**: T2 `CompetitionLocationIT`. T4 smoke: the competition form and the product form. T6 smoke.
 
@@ -269,7 +269,7 @@ Given an owner,
 When they invite a person by email with a name, a role and, unless owner, at least one open location,
 Then the person is mailed a link that works once within 7 days; redeeming it signs them in and activates the login, the site offers to register a passkey, and from then on they sign in with it. A sign-in link request is always 202 and mails only an active login.
 
-**Owns**: T2 `staff/StaffSignInIT` (the WebAuthn4J test authenticator registers and signs in; links work once; 7-day expiry; another site's passkey answer and an unknown passkey are 401; refresh rotation and reuse end the sign-in). The SPA's sign-in page, link page and passkey registration are T4 `pages/__tests__/staff-sign-in.integration.test.tsx` with WebAuthn faked, and `lib/__tests__/staff-auth.integration.test.ts` for the session. T6 drives a real passkey in Chromium's virtual authenticator.
+**Owns**: T2 `staff/StaffSignInIT` (the WebAuthn4J test authenticator registers and signs in; links work once; link lifetimes of 7 days and 15 minutes, sign-ins of 12 hours; another site's passkey answer and an unknown passkey are 401; refresh rotation and reuse end the sign-in). The SPA's sign-in page, link page and passkey registration are T4 `pages/__tests__/staff-sign-in.integration.test.tsx` with WebAuthn faked, and `lib/__tests__/staff-auth.integration.test.ts` for the session. T6 drives a real passkey in Chromium's virtual authenticator.
 
 ### `#9102` — A staff member sees only their locations (P1)
 
@@ -277,15 +277,15 @@ Given a staff member scoped to some locations,
 When they list or open any record,
 Then lists hold only their locations' records, and a record elsewhere is 403 with `reason` `location`.
 
-**Owns**: T2 `staff/StaffScopeIT` (lists, refusals with reason `location`, work at their own location).
+**Owns**: T2 `staff/StaffScopeIT` (lists, refusals with reason `location`, work at their own location). A competition or product elsewhere, opened by its address, is T4 `pages/__tests__/admin-competition-page.integration.test.tsx` and `pages/__tests__/admin-shop-products.integration.test.tsx`.
 
 ### `#9107` — Coaches and front desk see no personal details (P1)
 
 Given a coach or a front-desk login,
 When they read sign-ups or orders, or their CSV,
-Then no email, phone or date of birth is present, and front desk sees an order's delivery name, address and items only.
+Then no email, phone, date of birth, profile gender or belt is present, nor any amount, platform fee or Stripe account, and front desk sees an order's delivery name, address and items only. The division, the profile mismatch flag and the payment and refund status stay.
 
-**Owns**: T2 `staff/StaffScopeIT` (`#9107` cases). The SPA shows what the API returns.
+**Owns**: T2 `staff/StaffScopeIT` (`#9107` cases). T4 smoke `pages/__tests__/admin-roles.integration.test.tsx`: the lists read well with those fields absent.
 
 ### `#9103` — A role is refused what it does not allow (P1)
 
@@ -315,9 +315,9 @@ Then the call follows the change (at once on the copy that made it, within 30 se
 
 Given an owner grants an operator support access for 1 to 8 hours,
 When the operator acts,
-Then they act as an owner except for support grants and changes to staff logins (so no standing login outlives the grant), every request is recorded with the grant id, and the grant ends at its end time or when the owner ends it, after which the operator is 401.
+Then they act as an owner except for support grants, changes to staff logins and the feature switches (so no standing login outlives the grant), every request is recorded with the grant id, and the grant ends at its end time or when the owner ends it, after which the operator is 401.
 
-**Owns**: T2 `staff/StaffManagementIT` (`#9106` cases, including `shouldRefuseAnOperatorEveryChangeToStaffLogins`). The owner's support panel and the operator's read-only staff list is T4 `pages/__tests__/admin-staff.integration.test.tsx`.
+**Owns**: T2 `staff/StaffManagementIT` (`#9106` cases, including `shouldRefuseAnOperatorEveryChangeToStaffLogins` and `shouldRefuseAnOperatorTheFeatureSwitches`). The owner's support panel and the operator's read-only staff list is T4 `pages/__tests__/admin-staff.integration.test.tsx`; the missing Features tab is T4 `pages/__tests__/admin-roles.integration.test.tsx`.
 
 ### `#9131` — Athletes sign in to the same account after the move (P1)
 
@@ -456,7 +456,7 @@ Then the payment is taken on the selling location's account (or the central one)
 
 Given a paid sign-up or order,
 When staff with the right role refund it,
-Then the refund is created on the account stored with the payment, carrying `orgSlug` and `locationId`, whatever the payment mode is now. A payment taken before any account was connected is refunded from the platform account. The application fee follows Stripe's default for the account (it is not returned).
+Then the refund is created on the account stored with the payment, carrying `orgSlug` and `locationId`, whatever the payment mode is now. A payment taken before any account was connected is refunded from the platform account. The application fee follows Stripe's default for the account (it is not returned; ADR-0025 records the decision to return it before a rate above 0%).
 
 **Owns**: T2 `registration/ConnectedSignUpIT` and `order/ConnectedOrderIT` (`#9122` cases); T1 refund metadata in both gateway tests.
 
@@ -472,7 +472,7 @@ Then a sign-up or an order there is refused with 409 `urn:bjjeire:payment-accoun
 
 Given an owner, a location manager and a coach,
 When each opens the sales figures,
-Then the owner sees every account's figures, the manager only their locations', and the coach and front desk none (`reason` `role`). The admin sign-up and order data (API rows) name the account paid into and the fee taken.
+Then the owner sees every account's figures, the manager only their locations', and the coach and front desk none (`reason` `role`). For owner and manager, the admin sign-up and order data (API rows) name the account paid into and the fee taken.
 
 **Owns**: T2 `staff/StaffScopeIT.shouldShowSalesFiguresByAccountToOwnerAndManagerOnly`.
 
@@ -564,9 +564,9 @@ Then competition cards show the organisation's logo when set and otherwise a neu
 
 Given the design review of 2026-12-12,
 When a visitor uses the site,
-Then the page's main action leads, Competitions and Shop show four cards a row on a laptop and wider, list headers have one title and description, back links are one component, a division group names a shared age once, the footer is left aligned, account titles precede the tabs, and the basket is in the phone header.
+Then the page's main action leads, Competitions and Shop show four cards a row on a laptop and wider, list headers have one title and description, back links are one component, a division group names a shared age once, the footer is left aligned, account titles precede the tabs, the basket is in the phone header, and a finished competition does not scroll sideways on a phone.
 
-**Owns**: T3 `list-page-header`, `back-link` and `division-groups` unit tests, the navigation unit test (basket in the bar); T5 `navigation-basket.browser.test.tsx` (the bar still fits at 320px). Visual review: the design critic and QA; there are no screenshot baselines.
+**Owns**: T3 `list-page-header`, `back-link` and `division-groups` unit tests, the navigation unit test (basket in the bar); T5 `navigation-basket.browser.test.tsx` (the bar still fits at 320px) and `competition-leaderboard.browser.test.tsx` (the ranking tables scroll inside themselves). Visual review: the design critic and QA; there are no screenshot baselines.
 
 ### `#9200` — The owner sees every Gym and Insights feature (P1)
 
@@ -610,11 +610,11 @@ Then the answer is 409 `urn:bjjeire:feature-off-impact` with that impact. Confir
 
 ### `#9205` — Only the owner switches features (P1)
 
-Given a manager, coach or front-desk login,
+Given a manager, coach or front-desk login, or an operator under support access,
 When they open `/api/v1/feature/admin` or `/admin/features`,
 Then the call is 403 `urn:bjjeire:forbidden` and the features tab is not in their menu.
 
-**Owns**: T6 (planned). The refusal is proved by T2 `FeatureAdminIT.shouldRefuseAnyoneWhoIsNotTheOwner`. The menu is T4 `admin-features-page.integration.test.tsx`.
+**Owns**: T6 (planned). The refusal is proved by T2 `FeatureAdminIT.shouldRefuseAnyoneWhoIsNotTheOwner`. The menu is T4 `admin-features-page.integration.test.tsx`. The operator is T2 `StaffManagementIT.shouldRefuseAnOperatorTheFeatureSwitches` and T4 `admin-roles.integration.test.tsx`.
 
 ### `#9206` — A feature can be on at one location (P1)
 

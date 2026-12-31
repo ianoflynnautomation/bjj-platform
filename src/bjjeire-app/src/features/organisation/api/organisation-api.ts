@@ -12,9 +12,21 @@ import type {
 
 const locations = `${API_RESOURCE_ROUTES.organisationAdmin}/location`
 
-/** Every location, open and closed. One page is the API maximum. */
-export const getLocations = (): Promise<PaginatedResponse<LocationDto>> =>
-  api.get(locations, { params: { page: 1, pageSize: 100 } })
+const locationPage = (page: number): Promise<PaginatedResponse<LocationDto>> =>
+  api.get(locations, { params: { page, pageSize: 100 } })
+
+/** Every location, open and closed: 100 is the API's page maximum, so later pages are read too. */
+export async function getLocations(): Promise<PaginatedResponse<LocationDto>> {
+  const first = await locationPage(1)
+  const data = [...first.data]
+  let { pagination } = first
+  while (pagination.hasNextPage) {
+    const next = await locationPage(pagination.currentPage + 1)
+    data.push(...next.data)
+    pagination = next.pagination
+  }
+  return { data, pagination }
+}
 
 export const createLocation = (
   command: CreateLocationCommand

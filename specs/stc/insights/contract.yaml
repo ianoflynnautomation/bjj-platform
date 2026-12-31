@@ -67,7 +67,7 @@ routes:
     path: /api/v1/forecast/admin # a what-if; nothing is written
     auth: staff MONEY_FIGURES
     flag: RevenueForecasting
-    body: ForecastWhatIfCommand {locationIds, pricePercent (-50..100), joinersPercent (-100..200), cancellationsPercent (-100..200), newLocation {opensIn yyyy-MM, joinersPerMonth 1..1000, monthlyPrice, currency}}
+    body: ForecastWhatIfCommand {locationIds, pricePercent (-50..100), joinersPercent (-100..200), cancellationsPercent (-100..200), newLocation {opensIn yyyy-MM, joinersPerMonth 1..1000, monthlyPrice, currency (two decimal places, as a location's)}}
     response: ForecastDto with whatIf {changes, totals}
   - method: GET
     path: /api/v1/member-insights/admin

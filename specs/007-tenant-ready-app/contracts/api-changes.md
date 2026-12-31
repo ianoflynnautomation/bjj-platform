@@ -48,10 +48,10 @@ Competition and product commands gain a required `locationId`; their DTOs return
 | Route family | Owner | Manager (own locations) | Coach (own locations) | Front desk (own locations) |
 |---|---|---|---|---|
 | `/api/v1/competition/admin/**`, create, edit, publish, cancel, finish | ✓ | ✓ | read only | — |
-| `/api/v1/competition/{id}/registration/**` (list, CSV, move, cancel) | ✓ | ✓ | list only, personal details blanked | list only, personal details blanked |
+| `/api/v1/competition/{id}/registration/**` (list, CSV, move, cancel) | ✓ | ✓ | list only, personal details, amounts and Stripe account blanked | list only, personal details, amounts and Stripe account blanked |
 | `/api/v1/competition/{id}/division/{id}/result`, `team-merge` | ✓ | ✓ | ✓ | — |
 | `/api/v1/product/admin/**` | ✓ | ✓ | — | — |
-| `/api/v1/order/admin/**` list, detail | ✓ | ✓ | — | ✓, contact details blanked except delivery name and address |
+| `/api/v1/order/admin/**` list, detail | ✓ | ✓ | — | ✓, contact details blanked except delivery name and address; amounts and Stripe account blanked |
 | `/api/v1/order/admin/{id}/dispatch` | ✓ | ✓ | — | ✓ |
 | `/api/v1/order/admin/{id}/refund`, competition refunds | ✓ | ✓ | — | — |
 | `/api/v1/order/admin/summary`, `/dashboard`, competition summary (money figures) | ✓ | own locations | — | — |

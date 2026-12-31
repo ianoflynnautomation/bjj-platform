@@ -29,6 +29,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import type { CompetitionCommand, CompetitionDto } from '@/types/competitions'
 import { useStaff } from '@/features/staff/hooks/useStaff'
 import { mayUse } from '@/features/staff/utils/staff-access'
+import { refusedForLocation } from '@/features/staff/utils/refusal'
 
 const copy = uiContent.competitionAdmin
 const { statuses } = uiContent.competition
@@ -162,6 +163,7 @@ const CompetitionEditor = function CompetitionEditor({
           initialValues={toFormValues(competition)}
           initialDivisions={competition.divisions}
           existingVenue={competition.venue}
+          existingCurrency={competition.currency}
           readOnly={readOnly}
           submitLabel={copy.edit.submit}
           savingLabel={copy.edit.saving}
@@ -206,6 +208,13 @@ const AdminCompetition = function AdminCompetition(): JSX.Element {
     return (
       <p role="status" className="text-sm text-fg-muted">
         {copy.edit.notFound}
+      </p>
+    )
+  }
+  if (refusedForLocation(error)) {
+    return (
+      <p role="status" className="text-sm text-fg-muted">
+        {uiContent.staff.notYourLocation.message}
       </p>
     )
   }

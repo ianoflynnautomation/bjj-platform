@@ -21,7 +21,7 @@ spa_routes:
 frame:
   component: features/admin/components/admin-frame.tsx   # organiser sign-in gate, tab bar, sign-out round every admin page
   sign_in: a staff login's (the organisation's staff issuer, or local sign-in under the local profile; spec 007 slice 5); an account holder's never opens it
-  header_link: navigation "Admin" link to /admin, only while an organiser is signed in in this browser and the area exists (#8002)
+  header_link: navigation "Admin" link to /admin, only while an organiser is signed in in this browser and the area exists (#8002); after a reload it reads the bjj_staff_signed_in cookie and requests nothing
 pointers:
   feature_spec: specs/features/admin.md
   ui_strings_file: src/bjjeire-app/src/config/content/admin.ts

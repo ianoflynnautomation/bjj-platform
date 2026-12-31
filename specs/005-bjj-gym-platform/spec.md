@@ -10,8 +10,8 @@
 
 ## Terms
 
-- **Platform**: the hosted product this spec describes. BJJ Éire is its operator.
-- **Operator**: BJJ Éire staff who run the platform. They approve, suspend and support organisations. Today's single "organiser" becomes an operator and the owner of the first organisation.
+- **Platform**: the hosted product this spec describes. BJJ Éire is an organisation on it, not its operator (clarified 2026-12-04).
+- **Operator**: the people who run the platform itself. They approve, suspend and support organisations. They are not staff of any organisation, and reach one only through a time-limited, recorded support grant from its owner. Today's single "organiser" becomes the owner of the first organisation, BJJ Éire.
 - **Organisation (tenant)**: one customer of the platform. Usually a gym chain with many gyms in many countries (for example, 10th Planet or Carlson Gracie); a single gym is an organisation with one location. It has its own environment, data, staff, members, competitions and merch.
 - **Location**: one gym of an organisation, at one address in one country. Timetables, check-in and front-desk staff belong to a location.
 - **Environment**: the hosted copy of the application that serves one organisation, with that organisation's features switched on or off.
@@ -29,11 +29,16 @@
 ### Session 2026-12-03
 
 - Q: Which modules do the first paying gyms get at launch? → A: All three: Competitions, Merch and Memberships. The project is still in development, so the product offering and its quality matter more than launch speed.
-- Q: Do owners, staff and athletes share one platform sign-in, with a role in each organisation? → A: No. Each organisation manages its own staff logins inside its own environment. Athletes keep the one platform-wide sign-in (FR-061), and any member can enter any competition on the platform. Microsoft Entra stays for BJJ Éire operators only. The platform targets large gym chains with many gyms in many countries (for example, 10th Planet, Carlson Gracie). A membership covers one gym, or is shared across several of the chain's gyms. Each organisation also has a super-user role for its chain owners. One or more people can hold it, and it sees and manages every feature at every location.
+- Q: Do owners, staff and athletes share one platform sign-in, with a role in each organisation? → A: No. Each organisation manages its own staff logins inside its own environment. Athletes keep the one platform-wide sign-in (FR-061), and any member can enter any competition on the platform. Microsoft Entra stays for the platform's operators only. The platform targets large gym chains with many gyms in many countries (for example, 10th Planet, Carlson Gracie). A membership covers one gym, or is shared across several of the chain's gyms. Each organisation also has a super-user role for its chain owners. One or more people can hold it, and it sees and manages every feature at every location.
 - Q: Does payment go into one account for the whole chain, or into each gym's own account? → A: The chain chooses. It has either one central payment account, or one account per gym. A membership shared across gyms is paid to the gym where the member joined.
 - Q: Where is each chain's data stored? → A: The chain picks a region at sign-up, EU or US to start. Its environment and data stay in that region. More regions can be added later.
 - Owner request (2026-12-03, after planning): the platform must be AI-native. Five AI features are part of launch (Story 8): import from another system, staff assistant, members at risk, competition set-up from a description, and translation. Further features come after launch (Story 9). The "don't build" list is in Out of Scope.
 - Q: Must staff be able to keep recording at a venue when the internet drops? → A: Yes. Check-in, weigh-in, brackets and match results keep working offline on the staff device, and sync without duplicates when the connection returns.
+
+### Session 2026-12-04 (from sub-record 007)
+
+- Q: Is BJJ Éire the platform's operator? → A: No. It is an ordinary organisation, the first one, and follows the same rules and the same platform fee rule (0% for now) as every other. The operator is whoever runs the platform. This replaces the earlier wording here that called operators "BJJ Éire staff".
+- Story 2's requirement ids moved from `#9010`–`#9015` to `#9173`–`#9178` (2026-12-30), because spec 006 shipped `#9010`–`#9015` with other meanings. In order: `#9010` → `#9173`, `#9011` → `#9174`, `#9012` → `#9175`, `#9013` → `#9176`, `#9014` → `#9177`, `#9015` → `#9178`. Nothing had been built on the old ids. Accepted by the owner on 2026-12-30 as a one-off exception to the rule that an issue is never renumbered.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -67,12 +72,12 @@ A gym owner visits the platform's public site, picks a plan, enters the gym's de
 
 **Acceptance Scenarios**:
 
-1. **`#9010`**: **Given** a visitor on the platform site, **When** they compare plans, **Then** each plan shows its modules and monthly price
-2. **`#9015`**: **Given** a gym owner signing up, **When** they pick the EU or US region, **Then** their environment is created in that region, and the operator console shows the region
-3. **`#9011`**: **Given** a gym owner completes sign-up and payment, **When** onboarding finishes, **Then** the owner gets an email with the gym's own address and a sign-in link, and the environment serves only the modules on their plan
-4. **`#9012`**: **Given** sign-up is still in progress, **When** the owner checks progress, **Then** they see the current step. If set-up fails, the payment is not taken (or is refunded) and the operator is alerted
-5. **`#9013`**: **Given** a gym address already in use, **When** a new owner asks for it, **Then** they're asked to choose another before paying
-6. **`#9014`**: **Given** two organisations, **When** a signed-in owner or member of one uses any page or API of their environment, **Then** they never see, change or count anything belonging to the other
+1. **`#9173`**: **Given** a visitor on the platform site, **When** they compare plans, **Then** each plan shows its modules and monthly price
+2. **`#9178`**: **Given** a gym owner signing up, **When** they pick the EU or US region, **Then** their environment is created in that region, and the operator console shows the region
+3. **`#9174`**: **Given** a gym owner completes sign-up and payment, **When** onboarding finishes, **Then** the owner gets an email with the gym's own address and a sign-in link, and the environment serves only the modules on their plan
+4. **`#9175`**: **Given** sign-up is still in progress, **When** the owner checks progress, **Then** they see the current step. If set-up fails, the payment is not taken (or is refunded) and the operator is alerted
+5. **`#9176`**: **Given** a gym address already in use, **When** a new owner asks for it, **Then** they're asked to choose another before paying
+6. **`#9177`**: **Given** two organisations, **When** a signed-in owner or member of one uses any page or API of their environment, **Then** they never see, change or count anything belonging to the other
 
 ---
 
@@ -273,7 +278,7 @@ Once launch is stable, further AI features are added:
 - **FR-019**: An owner MUST be able to export all their organisation's data in a common format at any time, and before closure.
 - **FR-020**: A new release of the application MUST be able to reach every organisation's environment, rolled out in stages, with a way to stop and roll back.
 - **FR-021**: Money from competition sign-ups, merch and memberships MUST be paid to the organisation that earns it, not pooled with other organisations. Each organisation connects its own payment account. When it sets up, it chooses either one central account for the whole organisation, or one account per location. With accounts per location, each sale (a competition sign-up, a merch order, a membership payment) is paid to the location that made it. A membership shared across locations is paid to the location where the member joined, and an organisation's competition to the location the owner names when creating it. Payouts, refunds and disputes belong to whichever account received the payment. Owners see every account's figures. Location managers see only their own location's. The platform takes a small fee on each payment, shown to the owner before they sign up (Q3, answered 2026-12-03). The platform never holds an organisation's money.
-- **FR-022**: Owners MUST be able to invite staff and give each one a role (owner, manager, coach, front desk) for the whole organisation or for chosen locations. The owner role is the organisation's super user. It always covers every location and every module switched on for the organisation, and can't be limited to some of them. An organisation MUST always have at least one owner, so the last owner can't be removed or demoted. Owners can add and remove other owners. A staff member MUST NOT act outside their role or their locations. Staff logins belong to the organisation and live in its own environment. The organisation creates, resets and removes them, and they give no access to any other organisation. A staff login is separate from the platform-wide athlete sign-in (FR-061), so a coach who also competes has both. BJJ Éire operators keep their separate operator sign-in.
+- **FR-022**: Owners MUST be able to invite staff and give each one a role (owner, manager, coach, front desk) for the whole organisation or for chosen locations. The owner role is the organisation's super user. It always covers every location and every module switched on for the organisation, and can't be limited to some of them. An organisation MUST always have at least one owner, so the last owner can't be removed or demoted. Owners can add and remove other owners. A staff member MUST NOT act outside their role or their locations. Staff logins belong to the organisation and live in its own environment. The organisation creates, resets and removes them, and they give no access to any other organisation. A staff login is separate from the platform-wide athlete sign-in (FR-061), so a coach who also competes has both. The platform's operators keep their separate operator sign-in.
 - **FR-025**: An organisation MUST be able to add, change and close locations, each in its own country and time zone. Closing a location MUST NOT remove its members' history.
 - **FR-023**: BJJ Éire MUST be the first organisation on the platform, with its competitions, accounts, sign-ups and orders moved over without loss.
 - **FR-024**: Sign-up MUST stay closed to outside gyms until all three modules (Competitions, Merch, Memberships) and the launch AI features (Story 8) meet this spec's success criteria. From launch, every plan MUST be able to offer any of the three. Retiring the directory (Story 1) and moving BJJ Éire into the platform (FR-023) can ship before launch.
@@ -366,8 +371,8 @@ Its `playwright-test-planner` reads this section and turns the listed requiremen
 scenarios. Those issues are GitLab issues in `bjjeire/requirements`. CI stays on GitHub.
 
 - **Acceptance spec**: `bjjeire-tests/specs/features/platform.md` (new), and the existing `competitions.md`, `shop.md` and `accounts.md`. The retired features' acceptance specs (`gyms.md`, `events.md`, the directory parts of `competitions.md` and `shop.md`) are withdrawn, keeping their issue ids with a note.
-- **T6 (bjjeire-tests)**: `#9001`–`#9003`, `#9005`, `#9010`, `#9011`, `#9014`, `#9015`, `#9030`–`#9032`, `#9035`, `#9036`, `#9037`, `#9040`, `#9041`, `#9044`, `#9050`, `#9051`, `#9060`, `#9070`, `#9072`, `#9074`–`#9078`.
-- **Lower tiers only**: `#9004` (T2: route behaviour and contract), `#9012`, `#9013`, `#9020`–`#9024` (T2 plus an operator run-book check: they need a real or faked provisioning back end), `#9033`, `#9034` (T1: bracket and weight rules), `#9042`, `#9043` (T2: billing rules against the payment provider's test mode), `#9045`, `#9046`, `#9061` (T3/T4), `#9071`, `#9073` (T2: permission and audit rules, plus the AI test set run in CI), `#9080`–`#9082` (specified in their own records after launch).
+- **T6 (bjjeire-tests)**: `#9001`–`#9003`, `#9005`, `#9173`, `#9174`, `#9177`, `#9178`, `#9030`–`#9032`, `#9035`, `#9036`, `#9037`, `#9040`, `#9041`, `#9044`, `#9050`, `#9051`, `#9060`, `#9070`, `#9072`, `#9074`–`#9078`.
+- **Lower tiers only**: `#9004` (T2: route behaviour and contract), `#9175`, `#9176`, `#9020`–`#9024` (T2 plus an operator run-book check: they need a real or faked provisioning back end), `#9033`, `#9034` (T1: bracket and weight rules), `#9042`, `#9043` (T2: billing rules against the payment provider's test mode), `#9045`, `#9046`, `#9061` (T3/T4), `#9071`, `#9073` (T2: permission and audit rules, plus the AI test set run in CI), `#9080`–`#9082` (specified in their own records after launch).
 
 ## Out of Scope
 
@@ -385,7 +390,7 @@ scenarios. Those issues are GitLab issues in `bjjeire/requirements`. CI stays on
 ## Assumptions
 
 - "Remove Irish gyms, events and shops" also retires the directory of other organisers' competitions, because those organisers will host on the platform instead. BJJ Éire's own competitions and merch stay.
-- BJJ Éire is the operator and also the first organisation, so its site keeps working while the platform is built around it.
+- BJJ Éire is the first organisation, with no special standing, and its site keeps working while the platform is built around it. It is not the operator (clarified 2026-12-04, spec 007).
 - Card payments keep using today's payment provider (ADR-0013, ADR-0016), now with a payment account per organisation.
 - Plans start with three modules (Competitions, Merch, Memberships). Plan names and prices are a business decision made outside this spec.
 - Organisations are chains with gyms in many countries, so several countries, currencies and time zones are supported from launch. The interface is in English at launch; other languages come later. An organisation's own content can be translated by AI from launch (FR-076).

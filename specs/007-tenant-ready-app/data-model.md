@@ -27,7 +27,7 @@ New documents live in the organisation's own database (ADR-0022). Each new colle
 | `address` | street, postcode, city, region, `country` (ISO 3166-1 alpha-2) | country required |
 | `coordinates` | GeoJSON Point `[lng, lat]` \| null | |
 | `timeZone` | IANA zone id | valid `ZoneId` |
-| `currency` | ISO 4217 | EUR at launch for BJJ Éire |
+| `currency` | ISO 4217, two decimal places | EUR at launch for BJJ Éire |
 | `state` | `OPEN` \| `CLOSED` | closing refused while a competition is still to come or a paid order is unsent (FR-009) |
 | `stripeAccountId` | string \| null | `PER_LOCATION` mode's payee (FR-015) |
 | `closedAt` | instant \| null | |

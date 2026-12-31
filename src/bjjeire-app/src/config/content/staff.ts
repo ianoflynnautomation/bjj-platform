@@ -49,6 +49,10 @@ export const staff = {
       'Your staff role does not allow this page. Ask an owner if you need it.',
     back: 'Back to admin',
   },
+  notYourLocation: {
+    message:
+      'This belongs to a location you do not work at. Ask an owner if you need it.',
+  },
   overview: {
     roleNote: 'Use the tabs above for the parts your role looks after.',
   },

@@ -22,6 +22,20 @@ export type LocationFormErrors = Partial<
   Record<keyof LocationFormValues, string>
 >
 
+/** The API's limits (`LocationCommands`). */
+const MAX = {
+  name: 80,
+  street: 120,
+  postcode: 16,
+  city: 80,
+  region: 80,
+} as const
+
+function missingOrLong(value: string, max: number): boolean {
+  const length = value.trim().length
+  return length === 0 || length > max
+}
+
 const COUNTRY = /^[A-Za-z]{2}$/u
 const CURRENCY = /^[A-Za-z]{3}$/u
 
@@ -54,19 +68,21 @@ export function locationFormFrom(location: LocationDto): LocationFormValues {
 export function validateLocationForm(
   values: LocationFormValues
 ): LocationFormErrors {
-  const name = values.name.trim()
   const errors: LocationFormErrors = {}
-  if (name === '' || name.length > 80) {
+  if (missingOrLong(values.name, MAX.name)) {
     errors.name = validation.nameRequired
   }
-  if (values.street.trim() === '') {
+  if (missingOrLong(values.street, MAX.street)) {
     errors.street = validation.streetRequired
   }
-  if (values.postcode.trim() === '') {
+  if (missingOrLong(values.postcode, MAX.postcode)) {
     errors.postcode = validation.postcodeRequired
   }
-  if (values.city.trim() === '') {
+  if (missingOrLong(values.city, MAX.city)) {
     errors.city = validation.cityRequired
+  }
+  if (values.region.trim().length > MAX.region) {
+    errors.region = validation.regionTooLong
   }
   if (!COUNTRY.test(values.country.trim())) {
     errors.country = validation.countryInvalid
