@@ -44,7 +44,7 @@
         <shedlock.version>7.12.0</shedlock.version>
         <!-- The WebAuthn4J release spring-security-webauthn is built against; the test authenticator must match it. -->
         <webauthn4j.version>0.31.11.RELEASE</webauthn4j.version>
-        <web-push.version>5.1.1</web-push.version>
+        <web-push.version>5.1.2</web-push.version>
     </properties>
 
     <dependencies>
