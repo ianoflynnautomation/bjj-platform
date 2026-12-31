@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import { uiContent } from '@/config/ui-content'
+import type { InvoiceDto, InvoiceLineDto } from '@/types/billing'
 
 const copy = uiContent.billing
 
@@ -19,6 +20,19 @@ export function formatDay(day: string): string {
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(`${day}T00:00:00Z`))
+}
+
+/** A line's price before its discounts, which are listed under the lines. Only a membership line takes any. */
+export function amountBeforeDiscounts(
+  invoice: InvoiceDto,
+  line: InvoiceLineDto
+): number {
+  if (line.kind !== 'membership') {
+    return line.amount
+  }
+  return invoice.discounts
+    .filter(discount => discount.refId === line.refId)
+    .reduce((sum, discount) => sum + discount.amount, line.amount)
 }
 
 /** A payment method's name, or the raw value when it is one this page does not know. */

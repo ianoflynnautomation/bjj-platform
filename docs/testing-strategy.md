@@ -130,7 +130,7 @@ ADOPT WHEN, not during an ordinary feature:
 | SPA page or API client | `npm run test:integration` |
 | Visible focus or Tab order | `npm run test:browser` |
 | Wire shape | `check_openapi_breaking`, `check_frontend_api_compat`, `npm run test:pact` |
-| Compose, Caddy, or Dockerfiles | `compose_smoke`, or the `run-smoke` label |
+| API, SPA, seeder, Compose, Caddy, or Dockerfiles | `compose_smoke` runs on the pull request. The `run-smoke` label forces it |
 
 A behaviour change is done when the feature spec and the overlay match, the failing test went green at the owning tier, the traceability row exists, and the command above was run. A wire change also updates the database contract, the SPA types, Pact, and the `bjjeire-tests` Zod schemas.
 

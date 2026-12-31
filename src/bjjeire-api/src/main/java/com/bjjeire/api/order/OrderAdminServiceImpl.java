@@ -114,8 +114,8 @@ public class OrderAdminServiceImpl implements OrderAdminService {
     }
 
     /**
-     * The order as the caller may see it: front desk gets the delivery name, address and items but no email or phone
-     * (spec 007 FR-001b, #9107). The CSV is written from the same view.
+     * The order as the caller may see it: front desk gets the delivery name, address and items but no email, phone or
+     * money (spec 007 FR-001b, #9107). The CSV is written from the same view.
      */
     private AdminOrderDto view(MerchOrder order) {
         AdminOrderDto dto = toDto(order);
@@ -139,21 +139,41 @@ public class OrderAdminServiceImpl implements OrderAdminService {
                 dto.status(),
                 dto.createdAt(),
                 dto.paidAt(),
-                dto.lines(),
-                dto.itemsCents(),
-                dto.deliveryCents(),
-                dto.totalCents(),
+                dto.lines().stream().map(OrderAdminServiceImpl::withoutPrices).toList(),
+                null,
+                null,
+                null,
                 dto.currency(),
                 null,
                 address,
                 dto.paymentStatus(),
                 dto.paymentUnconfirmed(),
-                dto.refund(),
+                withoutAmount(dto.refund()),
                 dto.dispatch(),
                 dto.releasedAt(),
-                dto.stripeAccount(),
-                dto.applicationFeeCents(),
+                null,
+                null,
                 dto.channel());
+    }
+
+    private static OrderLineDto withoutPrices(OrderLineDto line) {
+        return new OrderLineDto(
+                line.productId(),
+                line.productName(),
+                line.kind(),
+                line.sizeId(),
+                line.quantity(),
+                null,
+                null,
+                line.photo());
+    }
+
+    /** Stripe's own failure message goes too: it can name the amount or the account. */
+    private static AdminOrderRefundDto withoutAmount(AdminOrderRefundDto refund) {
+        return refund == null
+                ? null
+                : new AdminOrderRefundDto(
+                        refund.status(), null, refund.attempts(), refund.requestedAt(), refund.completedAt(), null);
     }
 
     // ---- Dispatch -------------------------------------------------------------------------------------------------

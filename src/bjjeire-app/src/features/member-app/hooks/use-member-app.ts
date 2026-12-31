@@ -89,11 +89,31 @@ export function useOrganisations(): UseQueryResult<AthleteOrganisations> {
   })
 }
 
+// The bounds keep a phone with a wrong clock from polling constantly or showing an expired code.
+const CODE_REFRESH_MIN_MS = 5_000
+const CODE_REFRESH_MAX_MS = 30_000
+
+function untilNextCode(code: CheckInCode | undefined): number | false {
+  if (code === undefined) {
+    return false
+  }
+  const left = new Date(code.expiresAt).getTime() - Date.now()
+  if (Number.isNaN(left)) {
+    return CODE_REFRESH_MAX_MS
+  }
+  return Math.min(Math.max(left, CODE_REFRESH_MIN_MS), CODE_REFRESH_MAX_MS)
+}
+
+/** The rotating code, read again as it expires and when the member looks at the page again. Never cached. */
 export function useCheckInCode(enabled: boolean): UseQueryResult<CheckInCode> {
   return useQuery({
     queryKey: CHECK_IN_CODE_KEY,
     queryFn: getCheckInCode,
     enabled,
+    staleTime: 0,
+    gcTime: 0,
+    refetchInterval: query => untilNextCode(query.state.data),
+    refetchOnWindowFocus: 'always',
     retry: false,
   })
 }

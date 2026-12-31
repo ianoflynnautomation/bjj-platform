@@ -8,6 +8,9 @@ defaults where they conflict.
 - Engine is Claude Code (`engine: claude`). Authenticate with repository
   secret `ANTHROPIC_API_KEY` (or Anthropic WIF). Do not add Copilot or Codex
   secrets to these workflows unless the engine is changed again.
+- Off by default. Each workflow has `if: vars.AGENTS_CI_ENABLED == 'true'`, so it
+  runs only when that repository variable is `true`. Agents normally run locally,
+  in the dev containers, with no API key.
 - Agent jobs stay read-only. GitHub writes go through `safe-outputs` only.
 - Never `contents: write` on the agent job. Never auto-merge.
 

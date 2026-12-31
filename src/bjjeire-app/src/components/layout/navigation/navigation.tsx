@@ -14,7 +14,7 @@ import { paths } from '@/config/paths'
 import { NavigationTestIds } from '@/constants/commonDataTestIds'
 import { AccountNavTestIds } from '@/constants/accountDataTestIds'
 import { AdminTestIds } from '@/constants/adminDataTestIds'
-import { useAdminSignedIn } from '@/features/admin/hooks/useAdminSession'
+import { useStaffSignInHeld } from '@/features/admin/hooks/useAdminSession'
 import {
   isRequirementEnabled,
   useFeatureFlagClient,
@@ -38,7 +38,7 @@ const Navigation = function Navigation(): JSX.Element {
   const { organisationName, logoUrl } = branding()
   const showAccount = isRequirementEnabled(flags, ['Competitions', 'Merch'])
   // #8002: the admin area's only entry, for the organiser signed in in this browser, while the area exists.
-  const organiserSignedIn = useAdminSignedIn()
+  const organiserSignedIn = useStaffSignInHeld()
   const showAdmin = showAccount && organiserSignedIn
   // #6026: no basket while merch is switched off.
   const showBasket = flags.isEnabled('Merch')

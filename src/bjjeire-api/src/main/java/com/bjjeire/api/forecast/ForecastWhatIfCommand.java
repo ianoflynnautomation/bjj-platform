@@ -31,7 +31,7 @@ public record ForecastWhatIfCommand(
      * @param opensIn its first month, {@code yyyy-MM}
      * @param joinersPerMonth members it adds each month, 1 to 1000
      * @param monthlyPrice what each pays a month, in minor units
-     * @param currency ISO 4217
+     * @param currency ISO 4217 with two decimal places, as a location's
      */
     public record NewLocationWhatIf(
             @NotBlank @Pattern(regexp = "\\d{4}-(0[1-9]|1[0-2])")

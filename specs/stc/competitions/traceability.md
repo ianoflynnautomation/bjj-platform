@@ -364,7 +364,7 @@ Supporting tests with no requirement issue (ADR-0012, ADR-0013):
 
 | Issue | Layer | Test path | Implementation path |
 |---|---|---|---|
-| `#9160` | T6 acceptance (owner) | `bjjeire-tests/specs/features/competitions.md` (scenario; `/cover-feature` writes the test) | competition pages, sign-up and admin, unchanged for visitors |
+| `#9160` | T6 acceptance (owner) | The existing journeys, unchanged by the rename: `bjjeire-tests/tests/features/competitions/competitions-detail.ui.acceptance.spec.ts` (page), `bjjeire-tests/tests/features/competitions/competitions-sign-up.ui.acceptance.spec.ts` (sign-up), `bjjeire-tests/tests/features/platform/platform-staff-first-owner.ui.acceptance.spec.ts` (admin). Submitting a sign-up, the organiser's list and sign-up management are T4: `pages/__tests__/sign-up-page.integration.test.tsx`, `admin-competitions-page.integration.test.tsx`, `admin-competition-sign-ups.integration.test.tsx`. The single scenario in `bjjeire-tests/specs/features/competitions.md` is planned | competition pages, sign-up and admin, unchanged for visitors |
 | `#9161` | T2 IT (owner) | `web/RetiredCompetitionRouteIT.java` | no mapping for `/api/v1/bjjeire-competition`; `ApiRoutes.COMPETITION` is `/api/v1/competition` |
 | `#9162` | T2 IT (owner) | `web/FeatureFlagIT.java` (`shouldNameTheCompetitionsSwitchForTheModuleAndLeaveMerchUnchanged`) | `web/FeatureFlag.COMPETITIONS`, `application.yml` `FEATURE_COMPETITIONS` |
 | `#9162` | T3 SPA | `features/feature-flags/__tests__/feature-flag-resolve.unit.test.ts` | `features/feature-flags/definitions.ts`, `resolve.ts` (`sanitize`) |

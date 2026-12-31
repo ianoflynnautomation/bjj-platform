@@ -102,7 +102,8 @@ const Ranking = function Ranking({
   testId: string
 }): JSX.Element {
   return (
-    <div data-testid={testId}>
+    // min-w-0 lets the table scroll inside its grid cell instead of widening the page on a phone.
+    <div className="min-w-0" data-testid={testId}>
       <h3 id={headingId} className="mb-2 text-base font-semibold text-fg">
         {heading}
       </h3>

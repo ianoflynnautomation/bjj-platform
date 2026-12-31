@@ -5,7 +5,11 @@ import { NavigationTestIds } from '@/constants/commonDataTestIds'
 import { AccountNavTestIds } from '@/constants/accountDataTestIds'
 import { AdminTestIds } from '@/constants/adminDataTestIds'
 import { LOCAL_ACCOUNT_SESSION_KEY } from '@/lib/account-auth'
-import { signInLocally, signOutAdmin } from '@/lib/staff-auth'
+import {
+  signInLocally,
+  signOutAdmin,
+  STAFF_SIGNED_IN_COOKIE,
+} from '@/lib/staff-auth'
 import { BasketTestIds } from '@/constants/merchDataTestIds'
 import { paths } from '@/config/paths'
 import { uiContent } from '@/config/ui-content'
@@ -92,6 +96,21 @@ describe('Navigation', () => {
       expect(
         screen.queryByTestId(AdminTestIds.HEADER_LINK)
       ).not.toBeInTheDocument()
+    })
+
+    // #8002: a reload empties the page's memory; the marker cookie outlives it, and nothing is asked of the API.
+    it('given a sign-in from before a reload, when the nav renders, then there is an Admin link and no request is made', () => {
+      document.cookie = `${STAFF_SIGNED_IN_COOKIE}=1; Path=/`
+      vi.mocked(fetch).mockClear()
+
+      renderWithProviders(<Navigation />, { featureFlags })
+
+      expect(screen.getByTestId(AdminTestIds.HEADER_LINK)).toHaveAttribute(
+        'href',
+        paths.admin.getHref()
+      )
+      expect(fetch).not.toHaveBeenCalled()
+      document.cookie = `${STAFF_SIGNED_IN_COOKIE}=; Max-Age=0; Path=/`
     })
 
     // #8002: an account holder's sign-in is not the organiser's.

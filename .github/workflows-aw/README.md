@@ -12,6 +12,8 @@ Compiled output is `../workflows/<name>.lock.yml` (linguist-generated). Do not h
 
 Engine is Claude Code (`engine: claude`). Set repository secret `ANTHROPIC_API_KEY` (Claude OAuth tokens are not supported).
 
+Off by default: both workflows run only when the repository variable `AGENTS_CI_ENABLED` is `true`.
+
 | Workflow | Trigger | Effect |
 |---|---|---|
 | [spec-review.md](./spec-review.md) | Pull request (code, specs, seeder) | Comment: does the change match the living spec? |

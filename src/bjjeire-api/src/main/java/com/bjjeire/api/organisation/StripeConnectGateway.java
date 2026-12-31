@@ -48,10 +48,17 @@ public interface StripeConnectGateway {
         private static final long serialVersionUID = 1L;
 
         private final boolean notFound;
+        private final boolean refused;
 
-        public ConnectGatewayException(String message, Throwable cause, boolean notFound) {
+        public ConnectGatewayException(String message, Throwable cause, boolean notFound, boolean refused) {
             super(message, cause);
             this.notFound = notFound;
+            this.refused = refused;
+        }
+
+        /** Stripe answered and refused the request: the same request fails again until its cause is fixed. */
+        public boolean refused() {
+            return refused;
         }
 
         /** Stripe answered that the object does not exist: retrying will not help. */

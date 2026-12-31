@@ -547,7 +547,7 @@ Defaults for business rules not set by the owner are in research.md § Deferred.
 - [ ] T222 Update the umbrella `specs/005-bjj-gym-platform/spec.md`: Story 5 and FR-040–FR-047 point here; Out of Scope's "native mobile apps" and "point-of-sale hardware" lines reworded to match this record's answers (installable web app; Stripe readers only)
 - [ ] T223 Set this record's status as slices ship ("S1–S5 built — living specs `specs/features/gym.md`, `insights.md`"); ADR-0032–0034 statuses
 - [ ] T224 Launch gate check (FR-095): SC-001 to SC-011 measured and recorded in the record's status before sign-up opens
-- [ ] T225 Hand `/cover-feature gym` and `/cover-feature insights` to the `bjjeire-tests` dev container
+- [ ] T225 Hand `/cover-spec gym` and `/cover-spec insights` to the `bjjeire-tests` dev container
 
 ## Dependencies
 

@@ -10,7 +10,6 @@ import com.bjjeire.api.order.MerchOrder;
 import com.bjjeire.api.product.Product;
 import com.bjjeire.api.registration.CompetitionRegistration;
 import java.time.ZoneId;
-import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
@@ -223,11 +222,10 @@ public class OrganisationDataMove implements ApplicationRunner {
     }
 
     private static void requireCurrency(String currency) {
-        try {
-            Currency.getInstance(currency);
-        } catch (IllegalArgumentException rejected) {
+        if (!ValidCurrency.Validator.supports(currency)) {
             throw new IllegalStateException(
-                    "bjj-platform.bootstrap.location.currency is not an ISO 4217 code: " + currency, rejected);
+                    "bjj-platform.bootstrap.location.currency is not an ISO 4217 code with two decimal places: "
+                            + currency);
         }
     }
 

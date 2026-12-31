@@ -24,11 +24,13 @@ const {
   currentStaff,
   getAdminToken,
   hasAdminSession,
+  holdsStaffSignIn,
   isAdminSignedIn,
   redeemSignInLink,
   requestSignInLink,
   signInLocally,
   signOutAdmin,
+  STAFF_SIGNED_IN_COOKIE,
 } = await import('@/lib/staff-auth')
 
 const SESSION = API_ROUTES.staffSession
@@ -73,6 +75,39 @@ describe('staff session (#9101)', () => {
 
     await expect(getAdminToken()).rejects.toThrow('The staff sign-in ended')
     expect(isAdminSignedIn()).toBe(false)
+  })
+
+  // #8002: the header reads the marker; the admin gate still needs the session itself.
+  it('given a reloaded page with the marker cookie, when nothing has checked the session, then a sign-in is held but not yet continued', () => {
+    document.cookie = `${STAFF_SIGNED_IN_COOKIE}=1; Path=/`
+
+    expect(holdsStaffSignIn()).toBe(true)
+    expect(isAdminSignedIn()).toBe(false)
+
+    document.cookie = `${STAFF_SIGNED_IN_COOKIE}=; Max-Age=0; Path=/`
+  })
+
+  it('given the marker of a sign-in the server has ended, when the session is checked, then the marker goes too', async () => {
+    document.cookie = `${STAFF_SIGNED_IN_COOKIE}=1; Path=/`
+    signOutOfStaff()
+
+    expect(await hasAdminSession()).toBe(false)
+
+    expect(holdsStaffSignIn()).toBe(false)
+  })
+
+  it('given the server cannot answer, when the session is checked, then the marker stays', async () => {
+    document.cookie = `${STAFF_SIGNED_IN_COOKIE}=1; Path=/`
+    server.use(
+      http.post(testApiUrl(`${SESSION}/refresh`), () =>
+        HttpResponse.json(null, { status: 503 })
+      )
+    )
+
+    expect(await hasAdminSession()).toBe(false)
+
+    expect(holdsStaffSignIn()).toBe(true)
+    document.cookie = `${STAFF_SIGNED_IN_COOKIE}=; Max-Age=0; Path=/`
   })
 
   it('given an emailed link, when it is redeemed, then the staff member is signed in', async () => {

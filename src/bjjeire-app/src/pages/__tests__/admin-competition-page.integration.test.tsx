@@ -2,6 +2,8 @@ import { signInAsStaff, signOutOfStaff } from '@/testing/staff-session'
 import { STAFF_TOKEN } from '@/testing/factories/staff.factory'
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { API_ROUTES } from '@/config/api-routes'
 import { uiContent } from '@/config/ui-content'
 import { CompetitionAdminTestIds } from '@/constants/competitionDataTestIds'
 import {
@@ -11,11 +13,18 @@ import {
 import {
   renderAdminCompetitionPage,
   seedAdminCompetition,
+  seedAdminCompetitionElsewhere,
   seedAdminCompetitionMissing,
   seedPublish,
   seedUpdate,
   seedUpdateProblem,
 } from '@/features/competition-admin/testing/competition-admin-test-helpers'
+import {
+  createLocation,
+  createPaginatedLocations,
+} from '@/testing/factories/location.factory'
+import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 import type { CompetitionDto } from '@/types/competitions'
 
 const signIn = uiContent.staff.signIn
@@ -62,6 +71,83 @@ describe('AdminCompetitionPage', () => {
     expect(
       await screen.findByRole('heading', { name: signIn.heading })
     ).toBeInTheDocument()
+  })
+
+  // #9113: the fee is in the hosting location's currency.
+  it('given a competition at a location in dollars, when the page opens, then the fee is labelled in dollars', async () => {
+    const newYork = createLocation({
+      id: 'c'.repeat(24),
+      name: 'New York Open',
+      timeZone: 'America/New_York',
+      currency: 'USD',
+    })
+    server.use(
+      http.get(testApiUrl(`${API_ROUTES.organisationAdmin}/location`), () =>
+        HttpResponse.json(createPaginatedLocations([newYork]))
+      )
+    )
+    seedAdminCompetition(draft({ locationId: newYork.id }))
+    renderAdminCompetitionPage(ID)
+
+    expect(
+      await screen.findByLabelText(
+        form.entryFeeInCurrency.replace('{currency}', 'USD')
+      )
+    ).toBeInTheDocument()
+    expect(screen.queryByLabelText(form.entryFee)).not.toBeInTheDocument()
+  })
+
+  // #9113: a fee in dollars is never labelled as euro, even before the locations load.
+  it('given the locations cannot be read, when a competition in dollars opens, then the fee is still labelled in dollars', async () => {
+    server.use(
+      http.get(testApiUrl(`${API_ROUTES.organisationAdmin}/location`), () =>
+        HttpResponse.json({ status: 500 }, { status: 500 })
+      )
+    )
+    seedAdminCompetition(draft({ currency: 'USD' }))
+    renderAdminCompetitionPage(ID)
+
+    expect(
+      await screen.findByLabelText(
+        form.entryFeeInCurrency.replace('{currency}', 'USD')
+      )
+    ).toBeInTheDocument()
+  })
+
+  // #9113: the location has moved to euro since; what was charged has not.
+  it('given a finished competition that charged dollars, when its location now uses euro, then the fee is still labelled in dollars', async () => {
+    const location = createLocation({ id: 'c'.repeat(24), currency: 'EUR' })
+    server.use(
+      http.get(testApiUrl(`${API_ROUTES.organisationAdmin}/location`), () =>
+        HttpResponse.json(createPaginatedLocations([location]))
+      )
+    )
+    seedAdminCompetition(
+      draft({ status: 'FINISHED', locationId: location.id, currency: 'USD' })
+    )
+    renderAdminCompetitionPage(ID)
+    await screen.findByRole('option', { name: location.name })
+
+    expect(
+      screen.getByLabelText(
+        form.entryFeeInCurrency.replace('{currency}', 'USD')
+      )
+    ).toBeInTheDocument()
+  })
+
+  // #9102, FR-004: a refusal says why, and there is nothing to retry.
+  it('given a competition at another location, when a coach opens it, then the page says it is not their location', async () => {
+    signInAsStaff('COACH')
+    seedAdminCompetitionElsewhere(ID)
+    renderAdminCompetitionPage(ID)
+
+    expect(
+      await screen.findByText(uiContent.staff.notYourLocation.message)
+    ).toBeInTheDocument()
+    expect(screen.queryByText(edit.loadFailed)).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /retry|try again/i })
+    ).not.toBeInTheDocument()
   })
 
   it('given a draft, when the page opens, then the form shows its saved details in euro and Irish time', async () => {

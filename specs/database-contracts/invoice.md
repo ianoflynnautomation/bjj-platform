@@ -27,7 +27,7 @@ What a payer owes for one billing period at one location, with a line per member
 | `issuedAt` | `issuedAt` | instant | |
 | `dueOn` | `dueOn` | date | The period's start |
 | `status` | `status` | enum | `draft`, `open`, `paid`, `pastDue`, `void`, `refunded`, `partiallyRefunded`. A desk sale's invoice stays `draft` until the desk takes the money (then `paid`) or the sale is cancelled (`void`); the billing run, pay-now and the receipt mail never touch it |
-| `attempts` | `attempts` | object[] | `{at, paymentId, outcome, failureCode}`; `outcome` is `pending`, `failed` or `actionRequired` |
+| `attempts` | `attempts` | object[] | `{at, paymentId, outcome, failureCode}`; `outcome` is `pending`, `failed` or `actionRequired`. A paid invoice keeps its last attempt `pending` here; the API serves it as `succeeded` |
 | `nextAttemptOn` | `nextAttemptOn` | date \| absent | When the run charges it next. Absent while a payment is pending (including one on the hosted page), once paid or past due, and while the payer has no saved payment method: such an invoice waits, with no attempt, until one is saved. The run claims an invoice by unsetting it |
 | `version` | `version` | long | Starts at 0 |
 

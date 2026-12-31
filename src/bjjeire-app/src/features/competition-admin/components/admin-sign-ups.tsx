@@ -161,9 +161,14 @@ export const AdminSignUps = function AdminSignUps({
                 >
                   <span className="font-semibold">{statuses[row.status]}</span>
                   <span className="block text-fg-subtle">
-                    {formatEntryFee(row.amountCents, competition.currency)}
-                    {row.paymentStatus &&
-                      ` · ${copy.payments[row.paymentStatus]}`}
+                    {[
+                      // A coach and front desk are sent no amount (#9107).
+                      typeof row.amountCents === 'number' &&
+                        formatEntryFee(row.amountCents, competition.currency),
+                      row.paymentStatus && copy.payments[row.paymentStatus],
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                   {row.refundStatus && (
                     <span className="block text-fg-subtle">

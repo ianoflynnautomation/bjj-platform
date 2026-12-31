@@ -140,7 +140,11 @@ routes:
     path: /api/v1/attendance/admin
     auth: staff ATTENDANCE_RECORD
     flag: Attendance
-    query: [page, pageSize]
+    query: [page, pageSize, locationId, memberId]
+  - method: GET
+    path: /api/v1/attendance/admin/refusal
+    auth: staff ATTENDANCE_RECORD
+    flag: Attendance
   - method: POST
     path: /api/v1/attendance/admin/roll-call
     auth: staff ATTENDANCE_RECORD
@@ -496,6 +500,8 @@ invariants:
   - GET /api/v1/timetable/admin/session requires locationId and returns a list.
   - Session booked is a counter taken in one atomic update while the session is scheduled and below its capacity, and given back when a booked place is cancelled.
   - One attendance per member and session. The same opId again writes nothing.
+  - GET /api/v1/me/check-in returns the code as memberId.code. The kiosk check-in and POST /api/v1/me/check-in accept it unchanged.
+  - GET /api/v1/attendance/admin/refusal lists, for the last 24 hours, a member's latest attempt at a location and class when it was refused and FacilityAccess and Attendance are on there. Unknown codes are left out.
   - A check-in answers 200 with outcome allowed, refused or overridden. A missing override reason is 400. A check-in time more than a day ago, or more than 30 seconds ahead, is 400 field At.
   - The kiosk token can call only /api/v1/attendance/kiosk except pair. A revoked token is 401. Pair is 201 and returns the token once.
   - Access events are written only while FacilityAccess is on at the location. Switching it off does not delete them.

@@ -63,9 +63,9 @@ Then each child is a member with their own attendance and belts, the parent rece
 
 Given an owner creates a discount (a percentage or an amount, for some periods or for good),
 When a member joins with it or staff apply it,
-Then the charge reflects it and the receipt shows it.
+Then the charge reflects it and the receipt shows it. The receipt and the billing page list the membership at its price before the discount, then the discount, so the lines add up to the total.
 
-**Owns**: T2 IT `BillingDiscountIT` (a code at joining for two periods; an amount applied by staff for good). T1 `InvoiceMathsTest` covers the rounding, stacking and tax arithmetic. T4 `billing.integration.test.tsx` covers the code on `/join` and adding a discount on `/admin/billing`. T6 journey.
+**Owns**: T2 IT `BillingDiscountIT` (a code at joining for two periods; an amount applied by staff for good). T1 `InvoiceMathsTest` covers the rounding, stacking and tax arithmetic, and `BillingMailTest` the receipt's lines. T4 `billing.integration.test.tsx` covers the code on `/join` and adding a discount on `/admin/billing`. T6 journey.
 
 ### `#9214` — A failed renewal becomes past due (P1)
 
@@ -79,7 +79,7 @@ Then the member is past due, the member and the owner are told, and access follo
 
 Given Billing is on,
 When an owner opens a member's billing,
-Then they see every invoice, payment, refund, discount and failed attempt, and can refund under their role (umbrella FR-022, spec 007 roles).
+Then they see every invoice, payment, refund, discount and failed attempt, and can refund under their role (umbrella FR-022, spec 007 roles). Once an invoice is paid, the charge attempt that paid it reads as paid, not as processing.
 
 **Owns**: T2 IT `BillingHistoryIT` (history, `REFUND`, `MONEY_FIGURES`). `BillingLedgerIT` covers hand payments in the same history. T4 `billing.integration.test.tsx` covers the member page's history and refund, and `/m/billing`. No T6.
 
@@ -91,7 +91,7 @@ Given a class on the timetable,
 When a member checks in by tablet, code or app, or a coach marks them on the roll,
 Then one attendance is recorded for that member and class, however many times they check in.
 
-**Owns**: T2 IT `CheckInIT` (four methods, one record, repeated `opId` is a no-op, and the tablet token can only check in). T6 journey. The rotating-code window is T1 `RotatingCodesTest` and does not own this issue.
+**Owns**: T2 IT `CheckInIT` (four methods, one record, repeated `opId` is a no-op, the class named on each row, one member's history, and the tablet token can only check in). T4 `kiosk-page.integration.test.tsx` and `admin-gym-pages.integration.test.tsx`. T6 journey. The rotating-code window is T1 `RotatingCodesTest` and does not own this issue.
 
 ### `#9221` — Refused check-in and staff override (P1)
 
@@ -99,7 +99,7 @@ Given a member whose membership does not cover this location or class, or is pas
 When they check in,
 Then they are refused with the reason, and staff can override with a recorded reason (umbrella FR-047).
 
-**Owns**: T2 IT `CheckInIT` (each refusal reason; override needs a reason). T6 journey.
+**Owns**: T2 IT `CheckInIT` (each refusal reason; override needs a reason; the refusals staff can still override). T4 `kiosk-page.integration.test.tsx`. T6 journey.
 
 ### `#9222` — No-shows (P1)
 
@@ -251,7 +251,7 @@ Given a member with an active membership covering this location and time,
 When they show their code at the tablet or check in in the app,
 Then they are let in and the entry is logged.
 
-**Owns**: T1 `AccessRulesTest` (access-window evaluation in the location's time zone). T6 journey.
+**Owns**: T1 `AccessRulesTest` (access-window evaluation in the location's time zone). T2 `CheckInIT` (the tablet accepts the code the phone shows). T6 journey.
 
 ### `#9261` — Refused entry (P3)
 
@@ -259,7 +259,7 @@ Given a member who is past due under a refusing policy, frozen, cancelled, or ou
 When they try to enter,
 Then they are refused, and staff see why.
 
-**Owns**: T1 `AccessRulesTest` (same evaluation, each refusal reason). T6 journey.
+**Owns**: T1 `AccessRulesTest` (same evaluation, each refusal reason). T2 `CheckInIT` (the phone's code is refused for the hours). T6 journey.
 
 ### `#9262` — The access log (P3)
 
@@ -291,7 +291,7 @@ Then they use one platform sign-in and choose the organisation (umbrella FR-061)
 
 Given a member with notifications allowed,
 When a booking is confirmed, a waitlist place opens, a payment fails or a promotion is recorded,
-Then they are notified on the phone.
+Then they are notified on the phone. A promotion notice names the rank as the app does, with its stripes: "Your promotion to White, 1 stripe was recorded."
 
 **Owns**: T2 IT `MemberAppIT` (push, email fallback, per-kind switches, one notice only, and silence while MemberApp is off). No T6. The settings page exercise is not an owner.
 

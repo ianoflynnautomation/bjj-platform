@@ -69,6 +69,18 @@ export function seedAdminCompetitionMissing(id: string): void {
   )
 }
 
+/** The API's refusal of a competition at a location the staff member does not work at (#9102). */
+export function seedAdminCompetitionElsewhere(id: string): void {
+  server.use(
+    http.get(`${COMPETITIONS_ADMIN_API}/${id}`, () =>
+      HttpResponse.json(
+        { type: 'urn:bjjeire:forbidden', status: 403, reason: 'location' },
+        { status: 403 }
+      )
+    )
+  )
+}
+
 export function seedCreate(
   respond: (command: CompetitionCommand) => CompetitionDto
 ): Captured<CompetitionCommand> {

@@ -492,6 +492,9 @@ public class MongoIndexInitializer implements ApplicationRunner {
                         .on("at", Sort.Direction.DESC)
                         .named("ix_access_events_location_at"));
         ensure(
+                AccessEvent.ENTITY_NAME,
+                new Index().on("at", Sort.Direction.DESC).named("ix_access_events_at"));
+        ensure(
                 CheckInPoint.ENTITY_NAME,
                 new Index()
                         .on("tokenId", Sort.Direction.ASC)

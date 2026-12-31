@@ -11,6 +11,13 @@ export const KioskTestIds = {
   PAIR_SUBMIT: 'kiosk-pair-submit',
   ATTENDANCE: 'admin-attendance',
   ATTENDANCE_ROW: 'admin-attendance-row',
+  ATTENDANCE_CLASS: 'admin-attendance-class',
+  REFUSALS: 'admin-refusals',
+  REFUSAL_ROW: 'admin-refusal-row',
+  OVERRIDE_OPEN: 'admin-override-open',
+  OVERRIDE_SUBMIT: 'admin-override-submit',
+  MEMBER_ATTENDANCE: 'admin-member-attendance',
+  MEMBER_ATTENDANCE_ROW: 'admin-member-attendance-row',
   ACCESS_LOG: 'admin-access-log',
   ACCESS_ROW: 'admin-access-row',
 } as const

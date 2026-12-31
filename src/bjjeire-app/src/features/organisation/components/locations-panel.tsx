@@ -11,8 +11,12 @@ import {
 } from '../api/organisation-api'
 import { LOCATIONS_KEY } from '../api/query-keys'
 import { useLocations } from '../hooks/useLocations'
-import { emptyLocationForm, locationFormFrom } from '../utils/location-form'
-import { problemMessage } from '../utils/problem-message'
+import {
+  emptyLocationForm,
+  locationFormFrom,
+  type LocationFormErrors,
+} from '../utils/location-form'
+import { locationFieldErrors, problemMessage } from '../utils/problem-message'
 import { LocationForm } from './location-form'
 import { useStaff } from '@/features/staff/hooks/useStaff'
 import { mayUse } from '@/features/staff/utils/staff-access'
@@ -31,13 +35,22 @@ export const LocationsPanel = function LocationsPanel(): JSX.Element {
   const manage = mayUse(useStaff(), 'locationsManage')
   const [editing, setEditing] = useState<LocationDto | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [refused, setRefused] = useState<LocationFormErrors>({})
   const [notice, setNotice] = useState<string | null>(null)
   const [formKey, setFormKey] = useState(0)
+
+  /** A refused field is named beside that field; anything else is one message under the form. */
+  function refuse(failure: unknown): void {
+    const fields = locationFieldErrors(failure)
+    setRefused(fields)
+    setError(Object.keys(fields).length > 0 ? null : problemMessage(failure))
+  }
 
   function saved(): void {
     void queryClient.invalidateQueries({ queryKey: LOCATIONS_KEY })
     setEditing(null)
     setError(null)
+    setRefused({})
     setFormKey(current => current + 1)
   }
 
@@ -47,7 +60,7 @@ export const LocationsPanel = function LocationsPanel(): JSX.Element {
       setNotice(null)
       saved()
     },
-    onError: failure => setError(problemMessage(failure)),
+    onError: refuse,
   })
   const update = useMutation({
     mutationFn: (location: {
@@ -58,7 +71,7 @@ export const LocationsPanel = function LocationsPanel(): JSX.Element {
       setNotice(copy.change.saved)
       saved()
     },
-    onError: failure => setError(problemMessage(failure)),
+    onError: refuse,
   })
   const close = useMutation({
     mutationFn: (location: LocationDto) =>
@@ -128,6 +141,7 @@ export const LocationsPanel = function LocationsPanel(): JSX.Element {
                     onClick={() => {
                       setEditing(location)
                       setError(null)
+                      setRefused({})
                       setNotice(null)
                       setFormKey(current => current + 1)
                     }}
@@ -172,19 +186,23 @@ export const LocationsPanel = function LocationsPanel(): JSX.Element {
           version={editing?.version ?? null}
           isSaving={saving}
           error={error}
+          refused={refused}
           onCreate={command => {
             setError(null)
+            setRefused({})
             create.mutate(command)
           }}
           onUpdate={command => {
             if (editing) {
               setError(null)
+              setRefused({})
               update.mutate({ id: editing.id, command })
             }
           }}
           onCancelEdit={() => {
             setEditing(null)
             setError(null)
+            setRefused({})
             setFormKey(current => current + 1)
           }}
         />

@@ -49,7 +49,6 @@ export const OrderRowActions = function OrderRowActions({
   })
 
   const busy = dispatch.isPending || refund.isPending
-  const amount = formatPrice(order.totalCents, order.currency)
   // Front desk dispatches but cannot refund (FR-001a, #9103).
   const mayRefund = mayUse(useStaff(), 'refunds')
   const refundFailed = mayRefund && order.refund?.status === 'FAILED'
@@ -61,6 +60,8 @@ export const OrderRowActions = function OrderRowActions({
 
   function askRefund(): void {
     const dispatched = order.status === 'DISPATCHED'
+    // Whoever may refund is sent the total (#9107).
+    const amount = formatPrice(order.totalCents ?? 0, order.currency)
     const warning = dispatched
       ? copy.refundDispatchedConfirm(order.number, amount)
       : copy.refundConfirm(order.number, amount)

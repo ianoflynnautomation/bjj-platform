@@ -1,5 +1,6 @@
 package com.bjjeire.api.memberapp;
 
+import com.bjjeire.api.belt.BeltSystem;
 import com.bjjeire.api.belt.Promotion;
 import com.bjjeire.api.belt.PromotionRecorded;
 import com.bjjeire.api.billing.Payment;
@@ -121,14 +122,25 @@ public class MemberAppNotifier {
         if (promotion == null || promotion.getMemberId() == null) {
             return;
         }
-        String rank = promotion.getToRank() == null ? "your next rank" : promotion.getToRank();
         tell(
                 "promotion",
                 promotion.getId(),
                 promotion.getMemberId(),
                 promotion.getLocationId(),
                 "Your promotion was recorded",
-                "Your promotion to " + rank + " was recorded.");
+                "Your promotion to " + rankName(promotion) + " was recorded.");
+    }
+
+    private String rankName(Promotion promotion) {
+        if (promotion.getToRank() == null) {
+            return "your next rank";
+        }
+        BeltSystem system = promotion.getBeltSystemId() == null
+                ? null
+                : mongoTemplate.findById(promotion.getBeltSystemId(), BeltSystem.class);
+        return system == null
+                ? promotion.getToRank()
+                : system.rankLabel(promotion.getToRank(), promotion.getToStripes());
     }
 
     private void tell(String kind, String sourceId, String memberId, String locationId, String subject, String body) {

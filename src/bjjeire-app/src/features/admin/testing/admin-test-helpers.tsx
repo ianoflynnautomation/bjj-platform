@@ -83,13 +83,18 @@ export function seedSignUpsAwaitingPayment(
 /** Renders the real routes, so tabs, links and flag redirects behave as in the app. */
 export function renderAdminRoute(
   route: string,
-  featureFlags: FeatureFlagsMap = BOTH_ON
+  featureFlags: FeatureFlagsMap = BOTH_ON,
+  options: { productionCache?: boolean } = {}
 ): ReturnType<typeof renderWithProviders> {
   return renderWithProviders(
     <Suspense fallback={null}>
       <AppRoutes />
       <RouterProbe />
     </Suspense>,
-    { initialRoutes: [route], featureFlags }
+    {
+      initialRoutes: [route],
+      featureFlags,
+      productionCache: options.productionCache,
+    }
   )
 }

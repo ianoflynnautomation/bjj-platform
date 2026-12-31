@@ -91,9 +91,9 @@ public class OrganisationAdminController {
     @Operation(
             summary = "Add a location",
             description = "The name is unique for this organisation, ignoring case. A country that is not an ISO"
-                    + " 3166-1 alpha-2 code, a time zone that is not an IANA id, or a currency that is not ISO 4217 is"
-                    + " 400. The same name again is 409. Not safe to retry: a second create with a new name inserts"
-                    + " again.")
+                    + " 3166-1 alpha-2 code, a time zone that is not an IANA id, or a currency that is not ISO 4217"
+                    + " with two decimal places is 400. The same name again is 409. Not safe to retry: a second"
+                    + " create with a new name inserts again.")
     public ResponseEntity<LocationDto> createLocation(@RequestBody @Valid CreateLocationCommand command) {
         LocationDto created = organisationService.createLocation(command);
         return ResponseEntity.created(URI.create(LOCATIONS + "/" + created.id()))
@@ -145,7 +145,8 @@ public class OrganisationAdminController {
                     "Without locationId, the organisation's central account; with it, that location's own. Returns"
                             + " Stripe's single-use onboarding address, which comes back to /admin/payments. Creates the"
                             + " Stripe account once and reuses it, so it is safe to retry. An account already connected is 409."
-                            + " Stripe unreachable is 502 payment-unavailable.")
+                            + " Stripe unreachable is 502 payment-unavailable; Stripe refusing is 502"
+                            + " payment-setup-refused.")
     public ResponseEntity<OnboardingLinkDto> startPaymentOnboarding(
             @RequestBody(required = false) @Valid OnboardingCommand command) {
         return ResponseEntity.ok(paymentSettingsService.startOnboarding(command));

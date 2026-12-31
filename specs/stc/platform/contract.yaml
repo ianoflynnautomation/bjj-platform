@@ -1,4 +1,4 @@
-# Served surface of the platform overlay (specs/features/platform.md, spec 006, spec 007 slices 4 and 5).
+# Served surface of the platform overlay (specs/features/platform.md, spec 006, spec 007 slices 4 to 6).
 feature: platform
 routes:
   - path: /api/v1/gym, /api/v1/bjjevent, /api/v1/store, and everything under them
@@ -73,7 +73,7 @@ indexing:
   sitemap: [/, /competitions, /shop]
   caddy_x_robots_tag_noindex: [/directory-closed, /gyms*, /events*, /stores*]
 cache:
-  getOrCreate: [CompetitionServiceImpl, ResultServiceImpl, AcademySuggestionServiceImpl, ProductServiceImpl]
+  getOrCreate: [CompetitionServiceImpl, ResultServiceImpl, AcademySuggestionServiceImpl, ProductServiceImpl, MembershipPlanServiceImpl, TimetableServiceImpl]
   covers: ["#9151"]
   notes: Sign-ups, orders, stock held, accounts and the public competitor list are read from MongoDB. Writes may still evict a public region.
 organisation:
@@ -97,7 +97,7 @@ organisation:
     methods: [GET, POST]
     auth: GET staff OWNER or MANAGER (LOCATION_VIEW; a manager lists only their locations, #9102); POST OWNER
     query: page (1-based), pageSize (1-100, default 20). A pageSize outside that range is 400
-    answer: GET PagedResponse of LocationDto, by name. POST 201 LocationDto and Location /api/v1/organisation/admin/location/{id}. Country, time zone and currency are validated (400 Address.Country, TimeZone, Currency). A duplicate name, ignoring case, is 409 urn:bjjeire:conflict
+    answer: GET PagedResponse of LocationDto, by name. POST 201 LocationDto and Location /api/v1/organisation/admin/location/{id}. Country, time zone and currency are validated (400 Address.Country, TimeZone, Currency; the currency must have two decimal places). A duplicate name, ignoring case, is 409 urn:bjjeire:conflict
     covers: ["#9110"]
   - path: /api/v1/organisation/admin/location/{id}
     methods: [PUT]
@@ -119,7 +119,7 @@ organisation:
     methods: [POST]
     auth: staff OWNER
     request: "{ locationId? }: absent or null for the central account"
-    answer: 200 OnboardingLinkDto { url } on https://connect.stripe.com; Stripe returns the owner to /admin/payments. Creates the payee's Stripe account once (idempotency key connect-account-<slug>-<organisation|locationId>-<uuid>, stored on the payee before the first create) and stores it as pending. Unknown location 404; already connected 409 urn:bjjeire:conflict; Stripe unreachable 502 urn:bjjeire:payment-unavailable, no account stored (the request key stays, so a retry reuses it)
+    answer: 200 OnboardingLinkDto { url } on https://connect.stripe.com; Stripe returns the owner to /admin/payments. Creates the payee's Stripe account once (idempotency key connect-account-<slug>-<organisation|locationId>-<uuid>, stored on the payee before the first create) and stores it as pending. Unknown location 404; already connected 409 urn:bjjeire:conflict; Stripe unreachable 502 urn:bjjeire:payment-unavailable, no account stored (the request key stays, so a retry reuses it); Stripe refusing 502 urn:bjjeire:payment-setup-refused, no account stored (a refused create drops the request key, so the next try uses a new one)
     covers: ["#9120"]
   - path: /api/v1/organisation/admin/payments/mode
     methods: [PUT]
@@ -161,12 +161,13 @@ staff:
   # minutes. A Microsoft work token, and the retired local organiser issuer, are 401 on every route (#9132).
   # A request applies the login's current role and locations, read through a 30-second per-copy cache (#9105).
   refresh_cookie: bjj_staff_refresh; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/staff/session; a 12-hour sign-in, rotated on every refresh, and a reused value ends the sign-in
+  signed_in_cookie: bjj_staff_signed_in=1; readable by scripts; Secure; SameSite=Strict; Path=/; set and cleared with the refresh cookie, same life. No secret, never read by the API; the header's Admin link reads it (#8002)
   authorization:
     role_refusal: 403 urn:bjjeire:forbidden with reason "role" (#9103)
     location_refusal: 403 urn:bjjeire:forbidden with reason "location", from the feature service once the record is found (#9102)
     unnamed_routes: staff OWNER only
     permissions: common.StaffPermission is the table (FR-001a); SecurityConfig maps each admin route family to one
-    personal_details: coach and front desk get no email, phone or dateOfBirth on AdminRegistrationDto or its CSV; front desk gets AdminOrderDto with no email and no address.phone, the delivery name, address and items kept (#9107)
+    personal_details: coach and front desk get no email, phone, dateOfBirth, gender, belt, amountCents, stripeAccount or applicationFeeCents on AdminRegistrationDto (blank in its CSV); front desk gets AdminOrderDto with no email, address.phone, itemsCents, deliveryCents, totalCents, stripeAccount, applicationFeeCents, refund.amountCents, refund.failureReason or line prices, the delivery name, address and items kept (#9107)
     covers: ["#9102", "#9103", "#9107"]
   routes:
     - path: /api/v1/staff/session/link
@@ -230,7 +231,7 @@ staff:
     - path: /api/v1/staff/admin/support-grant
       methods: [GET, POST]
       auth: staff OWNER's own login; 403 under support access
-      answer: GET PagedResponse of SupportGrantDto, newest first. POST { operatorEmail, reason, hours 1-8 } 201 and a support link mailed. The operator then acts as an owner, except support grants and staff-login changes, until endsAt
+      answer: GET PagedResponse of SupportGrantDto, newest first. POST { operatorEmail, reason, hours 1-8 } 201 and a support link mailed. The operator then acts as an owner, except support grants, staff-login changes and the feature switches, until endsAt
       covers: ["#9106"]
     - path: /api/v1/staff/admin/support-grant/{id}/end, /api/v1/staff/admin/support-grant/{id}/action
       methods: [POST, GET]

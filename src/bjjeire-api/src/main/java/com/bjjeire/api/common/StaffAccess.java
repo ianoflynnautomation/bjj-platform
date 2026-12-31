@@ -36,7 +36,7 @@ public record StaffAccess(
         return supportGrantId != null;
     }
 
-    /** Whether the caller may see athletes' email, phone, date of birth and addresses (FR-001b). */
+    /** Whether the caller may see athletes' personal details and the money of a sign-up or an order (FR-001b). */
     public boolean seesPersonalDetails() {
         return role.seesPersonalDetails();
     }

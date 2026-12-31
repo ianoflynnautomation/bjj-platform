@@ -7,7 +7,10 @@ import { MerchAdminTestIds } from '@/constants/merchDataTestIds'
 import { HostingLocationTestIds } from '@/constants/organisationDataTestIds'
 import { HostingLocationField } from '@/features/organisation/components/hosting-location-field'
 import { useLocations } from '@/features/organisation/hooks/useLocations'
-import { chosenLocationId } from '@/features/organisation/utils/hosting-location'
+import {
+  chosenLocationId,
+  currencyFor,
+} from '@/features/organisation/utils/hosting-location'
 import {
   PRODUCT_KINDS,
   SIZE_IDS,
@@ -29,6 +32,8 @@ type TextField = 'name' | 'slug' | 'description' | 'price'
 
 interface ProductFormProps {
   initialValues: ProductFormValues
+  /** The saved product's currency, for when its location is not loaded. */
+  existingCurrency?: string
   /** Held in checkouts per size; a size with holds shows how many. */
   held?: Partial<Record<SizeId, number>>
   submitLabel: string
@@ -41,6 +46,7 @@ interface ProductFormProps {
 /** A product's details and the sizes it comes in, with the stock of each (#6013). */
 export const ProductForm = function ProductForm({
   initialValues,
+  existingCurrency,
   held = {},
   submitLabel,
   savingLabel,
@@ -53,6 +59,10 @@ export const ProductForm = function ProductForm({
   const [submitted, setSubmitted] = useState(false)
   const locations = useLocations().data?.data ?? []
   const locationId = chosenLocationId(values.locationId, locations)
+  const currency = currencyFor(locationId, locations, existingCurrency)
+  const euro = currency === 'EUR'
+  const inCurrency = (text: string): string =>
+    text.replace('{currency}', currency)
 
   function ready(next: ProductFormValues): ProductFormValues {
     return { ...next, locationId: chosenLocationId(next.locationId, locations) }
@@ -135,10 +145,16 @@ export const ProductForm = function ProductForm({
             }))}
             placeholder={form.kind}
           />
-          {field('price', form.price, {
-            hint: form.priceHint,
-            inputMode: 'decimal',
-          })}
+          {field(
+            'price',
+            euro ? form.price : inCurrency(form.priceInCurrency),
+            {
+              hint: euro
+                ? form.priceHint
+                : inCurrency(form.priceHintInCurrency),
+              inputMode: 'decimal',
+            }
+          )}
           {field('description', form.description, {
             multiline: true,
             className: 'md:col-span-2',

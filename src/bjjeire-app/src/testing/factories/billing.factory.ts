@@ -89,6 +89,11 @@ export function createInvoice(overrides: Partial<InvoiceDto> = {}): InvoiceDto {
         outcome: 'failed',
         failureCode: 'expired_card',
       },
+      {
+        at: '2026-07-01T06:00:00Z',
+        paymentId: 'c70000000000000000000002',
+        outcome: 'succeeded',
+      },
     ],
     ...overrides,
   }

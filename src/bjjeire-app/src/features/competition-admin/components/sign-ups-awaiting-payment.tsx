@@ -57,6 +57,8 @@ export const SignUpsAwaitingPayment =
         </p>
       )
     }
+    // A coach and front desk are sent no amounts, so they get no fee column (#9107).
+    const showsAmounts = rows.some(row => typeof row.amountCents === 'number')
     return (
       <div className="space-y-4">
         <div className="overflow-x-auto rounded-xl bg-surface-solid ring-1 ring-hairline">
@@ -76,9 +78,11 @@ export const SignUpsAwaitingPayment =
                 <th scope="col" className={headClass}>
                   {copy.divisionColumn}
                 </th>
-                <th scope="col" className={headClass}>
-                  {copy.amountColumn}
-                </th>
+                {showsAmounts && (
+                  <th scope="col" className={headClass}>
+                    {copy.amountColumn}
+                  </th>
+                )}
                 <th scope="col" className={headClass}>
                   {copy.startedColumn}
                 </th>
@@ -114,9 +118,12 @@ export const SignUpsAwaitingPayment =
                   <td className={cellClass}>
                     {row.division ? divisionLabel(row.division) : ''}
                   </td>
-                  <td className={cellClass}>
-                    {formatEntryFee(row.amountCents, row.currency)}
-                  </td>
+                  {showsAmounts && (
+                    <td className={cellClass}>
+                      {typeof row.amountCents === 'number' &&
+                        formatEntryFee(row.amountCents, row.currency)}
+                    </td>
+                  )}
                   <td className={cellClass}>
                     {row.createdAt ? formatDate(row.createdAt) : ''}
                   </td>

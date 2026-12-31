@@ -43,4 +43,4 @@ spec edit must follow.
 - A claim in an ADR about another repository (`bjjeire-gitops`, `bjjeire-terraform-azurerm-aks`) must be checked there first
 
 ## Acceptance coverage
-- Visitor-observable scenarios get a planned block in `/workspaces/bjjeire-tests/specs/features/<feature>.md`, in that file's wording. Scenarios only; that repository writes the tests (`/cover-feature`)
+- Visitor-observable scenarios get a planned block in `/workspaces/bjjeire-tests/specs/features/<feature>.md`, in that file's wording. Scenarios only; that repository writes the tests (`/cover-spec`)

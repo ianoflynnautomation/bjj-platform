@@ -4,9 +4,9 @@ import LoadingState from '@/components/ui/state/loading-state'
 import { uiContent } from '@/config/ui-content'
 import { KioskTestIds } from '@/constants/kioskDataTestIds'
 import { useAccessLog } from '../hooks/use-access-log'
+import { refusalReason } from '../utils/refusal-reason'
 
 const copy = uiContent.kiosk.accessLog
-const reasons = uiContent.kiosk.reasons
 
 export const AccessLogPanel = function AccessLogPanel(): JSX.Element {
   const log = useAccessLog()
@@ -42,7 +42,7 @@ export const AccessLogPanel = function AccessLogPanel(): JSX.Element {
               <span className="text-fg-muted">
                 {' '}
                 {outcomeLabel(row.outcome)}
-                {row.reason ? ` (${reasonLabel(row.reason)})` : ''}
+                {row.reason ? ` (${refusalReason(row.reason)})` : ''}
               </span>
             </li>
           ))}
@@ -63,26 +63,4 @@ function outcomeLabel(outcome: string): string {
     return copy.outcomes.overridden
   }
   return outcome
-}
-
-function reasonLabel(reason: string): string {
-  if (reason === 'notCovered') {
-    return reasons.notCovered
-  }
-  if (reason === 'outsideHours') {
-    return reasons.outsideHours
-  }
-  if (reason === 'pastDue') {
-    return reasons.pastDue
-  }
-  if (reason === 'frozen') {
-    return reasons.frozen
-  }
-  if (reason === 'cancelled') {
-    return reasons.cancelled
-  }
-  if (reason === 'unknownCode') {
-    return reasons.unknownCode
-  }
-  return reason
 }

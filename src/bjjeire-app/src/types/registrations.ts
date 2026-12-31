@@ -102,7 +102,8 @@ export interface AdminRegistrationDto {
   affiliationKey?: string | null
   division?: DivisionDto | null
   status: RegistrationStatus
-  amountCents: number
+  /** Absent for a coach or front desk, as are the contact details, gender and belt (#9107). */
+  amountCents?: number | null
   /** The currency the fee was charged in. A list across competitions cannot take it from one competition (#9113). */
   currency: string
   paymentStatus?: PaymentStatus | null
@@ -114,7 +115,7 @@ export interface AdminRegistrationDto {
   /** The connected Stripe account it was paid into; absent for the platform's own account (spec 007 slice 6). */
   stripeAccount?: string | null
   /** The platform fee taken on the payment, in cents; 0 while the rate is 0%. */
-  applicationFeeCents?: number
+  applicationFeeCents?: number | null
 }
 
 /** What BJJ Éire competitions have waiting for the organiser (#8003). */

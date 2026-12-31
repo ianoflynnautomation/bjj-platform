@@ -8,6 +8,7 @@ import com.bjjeire.api.attendance.AttendanceDtos.CheckInResult;
 import com.bjjeire.api.attendance.AttendanceDtos.KioskPairCommand;
 import com.bjjeire.api.attendance.AttendanceDtos.KioskPairResult;
 import com.bjjeire.api.attendance.AttendanceDtos.KioskToday;
+import com.bjjeire.api.attendance.AttendanceDtos.RefusalDto;
 import com.bjjeire.api.attendance.AttendanceDtos.RollCallCommand;
 import com.bjjeire.api.attendance.AttendanceDtos.SyncCheckInsCommand;
 import com.bjjeire.api.attendance.AttendanceDtos.SyncCheckInsResult;
@@ -44,6 +45,9 @@ public interface AttendanceService {
     /** Lets a refused member in. The refusal stays in the access log. */
     CheckInResult override(String accessEventId, AttendanceOverrideCommand command);
 
-    /** Attendance at the locations the caller works at, newest first. */
-    PagedResponse<AttendanceDto> list(PaginationRequest page, String locationId);
+    /** Refusals of the last 24 hours the caller can still override, newest first. */
+    List<RefusalDto> refusals();
+
+    /** Attendance at the locations the caller works at, newest first. {@code memberId} narrows it to one member. */
+    PagedResponse<AttendanceDto> list(PaginationRequest page, String locationId, String memberId);
 }

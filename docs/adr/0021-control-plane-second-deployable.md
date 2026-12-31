@@ -1,6 +1,7 @@
 # ADR-0021: A control plane as a second deployable
 
-- **Status:** Accepted (2026-12-04, #330); applies as sub-record 007 ships
+- **Status:** Accepted (2026-12-04, #330); the control plane itself is not built yet
+- **Applied in spec 007 (2026-12-30):** only the tenant's side of one internal route, `POST /internal/v1/stripe-events`, which refuses every call until a platform service token is set. `src/bjjeire-platform`, its image and the operator console wait for the control-plane sub-record.
 - **Date:** 2026-12-04
 - **Applies to:** a new Maven module `src/bjjeire-platform`, its image `bjj-platform-control-plane`, its OpenAPI artifact, the internal route family `/internal/v1/*` on the tenant API; [specs/005-bjj-gym-platform/](../../specs/005-bjj-gym-platform/spec.md) research R1, R7, R8, R11, R13. Amends constitution principle II (amendment 1.5.0).
 

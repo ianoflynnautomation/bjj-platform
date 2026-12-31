@@ -178,7 +178,7 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 ### Phase 4: Verify
 
-- [ ] T065 [US2] `mvn -pl src/bjjeire-api verify` passed (Failsafe 518, 0 failures, 1 skipped). SPA lint, typecheck, unit and integration tests passed. Quickstart mongosh counts against the running Compose stack were not run: the API image is built outside this container. `OrganisationDataMoveIT` covers the counts.
+- [ ] T065 [US2] `mvn -pl src/bjjeire-api verify` passed (Failsafe 518, 0 failures, 1 skipped). SPA lint, typecheck, unit and integration tests passed. Quickstart mongosh counts against the running Compose stack were not run: the API image is built outside this container. `OrganisationDataMoveIT` covers the counts. **2026-12-30:** counts on the running stack were only partly checked: 98 competitions and 349 products, none without `locationId`. Orders and sign-ups do not show the field in the API, and no count from before the move exists. Left open.
 
 ---
 
@@ -191,7 +191,7 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 - [x] T066 [US1] Add `#9101`–`#9107`, `#9131`–`#9133` to `specs/features/platform.md`, `specs/stc/platform/spec.md` and `traceability.md`
 - [x] T067 [P] [US1] New `specs/database-contracts/staff-login.md` (role `OWNER` | `MANAGER` | `COACH` | `FRONT_DESK`; `locationIds` "empty for `OWNER` (every location); at least one otherwise"; `email` lower-cased unique `ux_staff_email`; `securityVersion` "+1 on role, location or state change"; invariant "at least one `ACTIVE` `OWNER`"), plus `staff-credential.md`, `staff-link.md` (invite 7 days, sign-in 15 minutes, single use, TTL), `staff-session.md`, `staff-ceremony.md` (5 minutes), `support-grant.md` ("`endsAt` at most `startsAt` + 8 hours")
-- [ ] T068 [P] [US1] (open: no route was removed from the OpenAPI document, so no accepted break; staff Pact interactions not yet written) Add the workforce-token removal and new staff routes to `contracts/openapi-accepted-breaks.txt` where the gate flags them; Pact interactions for the staff session and admin routes
+- [x] T068 [P] [US1] (no route was removed from the OpenAPI document, so no accepted break; staff and settings Pact interactions added 2026-12-30: `staff.pact.test.ts`, `organisation.pact.test.ts`) Add the workforce-token removal and new staff routes to `contracts/openapi-accepted-breaks.txt` where the gate flags them; Pact interactions for the staff session and admin routes
 - [x] T069 [P] [US1] Seeder test dataset `seeder/data-test/staff-logins/`: one owner, one manager, one coach, one front desk, scoped to the two seeded locations
 - [x] T070 [P] [US1] Update ADR-0014's local sign-in scope note: local sign-in becomes the staff issuer's development mode (ADR-0024)
 
@@ -226,7 +226,7 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 ### Phase 4: Verify
 
 - [x] T093 [US1] `mvn -pl src/bjjeire-api verify`; SPA lint, typecheck, test, integration, build; quickstart slice 5
-- [ ] T094 [US1] OpenAPI and Pact gates show only the recorded breaks
+- [x] T094 [US1] OpenAPI and Pact gates show only the recorded breaks (2026-12-30: CI's breaking gate passed on `main` at e02856f9 and published the contract, so this record's lines left `contracts/openapi-accepted-breaks.txt`; provider verification 33 of 33 locally)
 
 **Checkpoint**: release as `feat!:` (workforce tokens no longer accepted).
 
@@ -268,16 +268,16 @@ Six slices, each one pull request built with `/build-feature specs/007-tenant-re
 
 ### Phase 4: Verify
 
-- [ ] T115 [US3] `mvn -pl src/bjjeire-api verify`; SPA checks (both done 2026-12-12); quickstart slice 6 with the Stripe CLI and test keys (not run: needs the owner's Stripe test keys)
+- [ ] T115 [US3] `mvn -pl src/bjjeire-api verify`; SPA checks (both done 2026-12-12); quickstart slice 6 with the Stripe CLI and test keys (not run: needs the owner's Stripe test keys) **2026-12-30:** the slice 6 flow ran live through the site in Stripe test mode: a sign-up and an order each confirmed only after payment, and both were refunded. Not checked: the refund on the Stripe dashboard, and `perLocation` with a second connected account. Left open.
 
 ---
 
 ## Final: Polish & cross-cutting
 
-- [ ] T116 Run `spec-verifier` per slice (each `/build-feature` does) and `qa-subagent` for slices 1, 2, 4, 5 and 6 against the local stack
-- [ ] T117 Fix the umbrella `specs/005-bjj-gym-platform/spec.md` wording "operator = BJJ Éire staff" and move its Story 2 ids off `#9010`–`#9015` (or record that 008 does it)
-- [ ] T118 Set this record's status to "Implemented — living spec: `specs/features/platform.md`" once slice 6 ships (status set 2026-12-12); ADR-0021–0026 statuses note which parts applied in 007
-- [ ] T119 Hand `/cover-feature platform` to the `bjjeire-tests` dev container
+- [x] T116 Run `spec-verifier` per slice (each `/build-feature` does) and `qa-subagent` for slices 1, 2, 4, 5 and 6 against the local stack **Done 2026-12-30:** QA of slices 1, 2, 4, 5 and 6 found seven bugs, all fixed with a failing test first: a currency without two decimals was charged 100 times its price (`#9110`), refused location fields were not named (`#9110`), only 100 locations were loaded (`#9110`), the fee label always said euro (`#9113`), a competition at another location showed a generic error (`#9102`), a support operator was offered the Features tab (`#9106`), and a finished competition scrolled sideways on a phone (`#9199`). The fixes have not been checked on the running stack, which needs new images.
+- [x] T117 (done here, 2026-12-30: ids moved to `#9173`–`#9178`) Fix the umbrella `specs/005-bjj-gym-platform/spec.md` wording "operator = BJJ Éire staff" and move its Story 2 ids off `#9010`–`#9015` (or record that 008 does it)
+- [x] T118 Set this record's status to "Implemented — living spec: `specs/features/platform.md`" once slice 6 ships (status set 2026-12-12); ADR-0021–0026 statuses note which parts applied in 007
+- [ ] T119 Hand `/cover-spec platform` to the `bjjeire-tests` dev container
 
 ## Dependencies
 

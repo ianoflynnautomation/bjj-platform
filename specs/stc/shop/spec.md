@@ -305,7 +305,7 @@ Given orders,
 When the organiser opens the Orders tab of `/admin/shop` (`GET /api/v1/order/admin`),
 Then each order shows its number, date, items and sizes, amount paid, the shopper's name, email and delivery address, and its status, newest first,
 And the list can be filtered by status, and paged,
-And `?format=csv` exports every matching order as `order-<Irish date>.csv`, with a value a spreadsheet would run as a formula escaped,
+And `?format=csv` exports every matching order as `order-<Irish date>.csv`, with a value a spreadsheet would run as a formula escaped, and a front-desk sale's name, email, phone and address columns blank,
 And an order Stripe has paid but no webhook confirmed is marked for the organiser to check.
 
 **Owns**: T2 `OrderAdminIT`; T4 `admin-shop-orders.integration.test.tsx`. **T6**: `bjjeire-tests`.

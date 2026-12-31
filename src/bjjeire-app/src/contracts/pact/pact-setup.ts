@@ -13,8 +13,21 @@ export const PROVIDER_NAME = 'BjjEireApi'
  */
 export const PACT_ACCOUNT_TOKEN = 'competitor-token'
 
-/** Token the mocked account session returns. Null means a guest: no Authorization header. */
-export const pactAuth: { token: string | null } = { token: null }
+/**
+ * Bearer value the provider verification swaps for the owner's real staff token. A staff
+ * token is signed with the organisation's own key and expires in 15 minutes (ADR-0024), so
+ * the pact cannot carry a working one.
+ */
+export const PACT_STAFF_TOKEN = 'staff-token'
+
+/**
+ * Tokens the mocked sessions return. A null account token means a guest: no Authorization
+ * header. A null staff token leaves the SPA's own staff session in charge.
+ */
+export const pactAuth: { token: string | null; staffToken: string | null } = {
+  token: null,
+  staffToken: null,
+}
 
 export function createPact(): PactV4 {
   return new PactV4({
@@ -33,16 +46,19 @@ export function createPact(): PactV4 {
 export async function againstMock<T>(
   mockServer: { url: string },
   run: () => Promise<T>,
-  options?: { signedIn?: boolean }
+  options?: { signedIn?: boolean; staff?: boolean }
 ): Promise<T> {
   const previousUrl = env.API_URL
   const previousToken = pactAuth.token
+  const previousStaffToken = pactAuth.staffToken
   env.API_URL = mockServer.url
   pactAuth.token = options?.signedIn === true ? PACT_ACCOUNT_TOKEN : null
+  pactAuth.staffToken = options?.staff === true ? PACT_STAFF_TOKEN : null
   try {
     return await run()
   } finally {
     env.API_URL = previousUrl
     pactAuth.token = previousToken
+    pactAuth.staffToken = previousStaffToken
   }
 }

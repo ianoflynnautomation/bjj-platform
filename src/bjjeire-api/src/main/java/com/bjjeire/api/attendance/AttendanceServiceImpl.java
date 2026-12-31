@@ -13,6 +13,7 @@ import com.bjjeire.api.attendance.AttendanceDtos.KioskPairCommand;
 import com.bjjeire.api.attendance.AttendanceDtos.KioskPairResult;
 import com.bjjeire.api.attendance.AttendanceDtos.KioskSession;
 import com.bjjeire.api.attendance.AttendanceDtos.KioskToday;
+import com.bjjeire.api.attendance.AttendanceDtos.RefusalDto;
 import com.bjjeire.api.attendance.AttendanceDtos.RollCallCommand;
 import com.bjjeire.api.attendance.AttendanceDtos.SyncCheckInsCommand;
 import com.bjjeire.api.attendance.AttendanceDtos.SyncCheckInsResult;
@@ -196,7 +197,9 @@ public class AttendanceServiceImpl implements AttendanceService {
         }
         featureGuard.require(FeatureFlag.ATTENDANCE, locationId);
         Instant at = requireAt(command.at());
-        boolean matches = RotatingCodes.matches(codeKey.bytes(), member.getId(), command.code(), at);
+        String own = member.getId() + RotatingCodes.SEPARATOR;
+        String code = command.code().startsWith(own) ? command.code().substring(own.length()) : command.code();
+        boolean matches = RotatingCodes.matches(codeKey.bytes(), member.getId(), code, at);
         return attempt(
                 null, locationId, session, new Resolved(member.getId(), Attendance.APP, !matches), command.opId(), at);
     }
@@ -218,7 +221,8 @@ public class AttendanceServiceImpl implements AttendanceService {
         Instant now = clock.instant();
         long window = Math.floorDiv(now.getEpochSecond(), RotatingCodes.WINDOW_SECONDS);
         Instant expiresAt = Instant.ofEpochSecond((window + 1) * RotatingCodes.WINDOW_SECONDS);
-        return new AttendanceDtos.CheckInCode(RotatingCodes.code(codeKey.bytes(), member.getId(), now), expiresAt);
+        return new AttendanceDtos.CheckInCode(
+                RotatingCodes.presentable(codeKey.bytes(), member.getId(), now), expiresAt);
     }
 
     @Override
@@ -264,15 +268,53 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public PagedResponse<AttendanceDto> list(PaginationRequest page, String locationId) {
-        Query query = Query.query(listCriteria(locationId));
+    public List<RefusalDto> refusals() {
+        List<Criteria> parts = new ArrayList<>();
+        parts.add(Criteria.where("at").gte(clock.instant().minus(PAST)));
+        parts.add(Criteria.where("memberId").ne(null));
+        Criteria reach = locationGuard.reachableCriteria("locationId");
+        if (reach != null) {
+            parts.add(reach);
+        }
+        // An override keeps the refusal's time, so the id settles which of the two came last.
+        Query query = Query.query(new Criteria().andOperator(parts))
+                .with(Sort.by(Sort.Direction.DESC, "at").and(Sort.by(Sort.Direction.DESC, "_id")));
+        Set<Entry> seen = new HashSet<>();
+        Map<String, Boolean> open = new HashMap<>();
+        List<AccessEvent> rows = new ArrayList<>();
+        for (AccessEvent event : mongoTemplate.find(query, AccessEvent.class)) {
+            boolean latest = seen.add(new Entry(event.getMemberId(), event.getLocationId(), event.getSessionId()));
+            if (latest
+                    && AccessEvent.REFUSED.equals(event.getOutcome())
+                    && open.computeIfAbsent(event.getLocationId(), this::overridable)) {
+                rows.add(event);
+            }
+        }
+        Map<String, String> names =
+                names(rows.stream().map(AccessEvent::getMemberId).toList());
+        Map<String, ClassSession> sessions =
+                sessionsById(rows.stream().map(AccessEvent::getSessionId).toList());
+        Map<String, String> classNames = classNames(List.copyOf(sessions.values()));
+        return rows.stream()
+                .map(row -> toRefusal(row, names, sessions.get(row.getSessionId()), classNames))
+                .toList();
+    }
+
+    @Override
+    public PagedResponse<AttendanceDto> list(PaginationRequest page, String locationId, String memberId) {
+        Query query = Query.query(listCriteria(locationId, memberId));
         long total = mongoTemplate.count(query, Attendance.class);
         query.with(Sort.by(Sort.Direction.DESC, "at"));
         query.skip((long) (page.page() - 1) * page.pageSize()).limit(page.pageSize());
         List<Attendance> rows = mongoTemplate.find(query, Attendance.class);
         Map<String, String> names =
                 names(rows.stream().map(Attendance::getMemberId).toList());
-        List<AttendanceDto> items = rows.stream().map(row -> toDto(row, names)).toList();
+        Map<String, ClassSession> sessions =
+                sessionsById(rows.stream().map(Attendance::getSessionId).toList());
+        Map<String, String> classNames = classNames(List.copyOf(sessions.values()));
+        List<AttendanceDto> items = rows.stream()
+                .map(row -> toDto(row, names, sessions.get(row.getSessionId()), classNames))
+                .toList();
         return PagedResponses.of(items, page, total);
     }
 
@@ -352,7 +394,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     private Resolved resolveKiosk(String code, Instant at) {
-        int dot = code.indexOf('.');
+        int dot = code.indexOf(RotatingCodes.SEPARATOR);
         String head = dot > 0 ? code.substring(0, dot) : "";
         if (OBJECT_ID.matcher(head).matches()) {
             boolean valid = RotatingCodes.matches(codeKey.bytes(), head, code.substring(dot + 1), at);
@@ -575,6 +617,11 @@ public class AttendanceServiceImpl implements AttendanceService {
         return featureFlags.isEnabled(FeatureFlag.FACILITY_ACCESS, FeatureFlagContext.at(locationId));
     }
 
+    private boolean overridable(String locationId) {
+        return facilityOn(locationId)
+                && featureFlags.isEnabled(FeatureFlag.ATTENDANCE, FeatureFlagContext.at(locationId));
+    }
+
     private AccessSettings policy() {
         AccessSettings stored = mongoTemplate.findById(AccessSettings.ID, AccessSettings.class);
         return stored == null ? AccessSettings.builder().id(AccessSettings.ID).build() : stored;
@@ -588,7 +635,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         return member;
     }
 
-    private Criteria listCriteria(String locationId) {
+    private Criteria listCriteria(String locationId, String memberId) {
         List<Criteria> parts = new ArrayList<>();
         Criteria reach = locationGuard.reachableCriteria("locationId");
         if (reach != null) {
@@ -598,6 +645,9 @@ public class AttendanceServiceImpl implements AttendanceService {
             featureGuard.require(FeatureFlag.ATTENDANCE, locationId);
             locationGuard.requireReach(locationId);
             parts.add(Criteria.where("locationId").is(locationId));
+        }
+        if (memberId != null && !memberId.isBlank()) {
+            parts.add(Criteria.where("memberId").is(memberId));
         }
         if (parts.isEmpty()) {
             return new Criteria();
@@ -649,13 +699,30 @@ public class AttendanceServiceImpl implements AttendanceService {
                 opId);
     }
 
-    private AttendanceDto toDto(Attendance row, Map<String, String> names) {
+    private static RefusalDto toRefusal(
+            AccessEvent row, Map<String, String> names, ClassSession session, Map<String, String> classNames) {
+        return new RefusalDto(
+                row.getId(),
+                row.getMemberId(),
+                names.get(row.getMemberId()),
+                row.getLocationId(),
+                row.getSessionId(),
+                session == null ? null : classNames.get(session.getClassId()),
+                session == null ? null : session.getStartsAt(),
+                row.getAt(),
+                row.getReason());
+    }
+
+    private static AttendanceDto toDto(
+            Attendance row, Map<String, String> names, ClassSession session, Map<String, String> classNames) {
         AttendanceOverride override = row.getOverride();
         return new AttendanceDto(
                 row.getId(),
                 row.getMemberId(),
                 names.get(row.getMemberId()),
                 row.getSessionId(),
+                session == null ? null : classNames.get(session.getClassId()),
+                session == null ? null : session.getStartsAt(),
                 row.getLocationId(),
                 row.getAt(),
                 row.getSessionDate(),
@@ -663,6 +730,20 @@ public class AttendanceServiceImpl implements AttendanceService {
                 row.getOpId(),
                 override == null ? null : override.getBy(),
                 override == null ? null : override.getReason());
+    }
+
+    private Map<String, ClassSession> sessionsById(List<String> ids) {
+        Set<String> wanted = new HashSet<>(ids);
+        wanted.remove(null);
+        Map<String, ClassSession> sessions = new HashMap<>();
+        if (wanted.isEmpty()) {
+            return sessions;
+        }
+        for (ClassSession session :
+                mongoTemplate.find(Query.query(Criteria.where("_id").in(wanted)), ClassSession.class)) {
+            sessions.put(session.getId(), session);
+        }
+        return sessions;
     }
 
     private Map<String, String> classNames(List<ClassSession> rows) {
@@ -721,6 +802,9 @@ public class AttendanceServiceImpl implements AttendanceService {
     private static String newId() {
         return new ObjectId().toHexString();
     }
+
+    /** One member coming in at one place, for one class or none. */
+    private record Entry(String memberId, String locationId, String sessionId) {}
 
     private record Resolved(String memberId, String method, boolean unknownCode) {}
 

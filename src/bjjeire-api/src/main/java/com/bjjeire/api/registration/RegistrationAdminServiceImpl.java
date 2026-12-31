@@ -184,25 +184,22 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
     }
 
     /**
-     * The competitors' contact details, or none at all for a coach or front desk: they see a sign-up's name, division,
-     * academy and team only (spec 007 FR-001b, #9107). The same rows feed the CSV, so the export follows.
+     * The competitors' profile and contact details, or none at all for a coach or front desk: they see a sign-up's
+     * name, division, academy and team only (spec 007 FR-001b, #9107). The same rows feed the CSV, so the export
+     * follows.
      */
     private Map<String, CompetitorContact> contacts(List<CompetitionRegistration> registrations) {
-        if (!StaffAccess.current().map(StaffAccess::seesPersonalDetails).orElse(true)) {
-            return accountService
-                    .findContacts(registrations.stream()
-                            .map(CompetitionRegistration::getAccountId)
-                            .filter(Objects::nonNull)
-                            .collect(Collectors.toSet()))
-                    .entrySet()
-                    .stream()
-                    .collect(Collectors.toMap(
-                            Map.Entry::getKey, entry -> entry.getValue().withoutPersonalDetails()));
+        if (!seesPersonalDetails()) {
+            return Map.of();
         }
         return accountService.findContacts(registrations.stream()
                 .map(CompetitionRegistration::getAccountId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
+    }
+
+    private static boolean seesPersonalDetails() {
+        return StaffAccess.current().map(StaffAccess::seesPersonalDetails).orElse(true);
     }
 
     /** Null for a sign-up with no account (deleted, or never linked); {@code Map.of()} refuses a null key. */
@@ -224,11 +221,22 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
                         .orElse(null);
     }
 
+    /** Null as well for a coach or front desk, as are the amount and the fee: money is not theirs to see (#9107). */
     private static String stripeAccount(Payment payment) {
-        return payment == null ? null : payment.getStripeAccount();
+        return payment == null || !seesPersonalDetails() ? null : payment.getStripeAccount();
     }
 
-    private static int applicationFee(Payment payment) {
+    private static Integer amount(Payment payment) {
+        if (!seesPersonalDetails()) {
+            return null;
+        }
+        return payment == null ? 0 : payment.getAmountCents();
+    }
+
+    private static Integer applicationFee(Payment payment) {
+        if (!seesPersonalDetails()) {
+            return null;
+        }
         return payment == null ? 0 : payment.getApplicationFeeCents();
     }
 
@@ -253,7 +261,7 @@ public class RegistrationAdminServiceImpl implements RegistrationAdminService {
                 registration.getAffiliationKey(),
                 division(competition, registration),
                 registration.getStatus(),
-                payment == null ? 0 : payment.getAmountCents(),
+                amount(payment),
                 payment == null ? null : payment.getStatus(),
                 registration.getRefund() == null
                         ? null

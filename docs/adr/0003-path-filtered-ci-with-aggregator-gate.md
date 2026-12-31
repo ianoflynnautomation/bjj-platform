@@ -36,8 +36,11 @@ Two filters are deliberately narrower than they look:
 - `compose` covers the compose files, the pre-up script, all three Dockerfiles
   and the `Caddyfile` — the things that actually change how the stack boots.
 
-The **`run-smoke` label** forces `compose_smoke` on any pull request, as the
-escape hatch for changes the filters cannot see.
+`compose_smoke` runs when `java_api_image`, `frontend`, `seeder` or `compose`
+matches (widened 2026-12-23; before that, only `compose`), so a change to the
+running app is tested end to end before it merges. The **`run-smoke` label**
+forces it on any pull request, as the escape hatch for changes the filters
+cannot see.
 
 ## Consequences
 

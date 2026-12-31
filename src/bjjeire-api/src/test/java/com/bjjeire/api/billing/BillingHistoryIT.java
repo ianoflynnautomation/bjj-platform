@@ -52,6 +52,10 @@ class BillingHistoryIT extends BillingIntegrationTest {
         assertThat(renewal.path("attempts")).hasSize(2);
         assertThat(renewal.path("attempts").get(0).path("failureCode").asString())
                 .isEqualTo("expired_card");
+        assertThat(renewal.path("attempts").get(0).path("outcome").asString()).isEqualTo(ChargeAttempt.FAILED);
+        assertThat(renewal.path("attempts").get(1).path("outcome").asString())
+                .as("the charge that paid the invoice is no longer processing")
+                .isEqualTo(ChargeAttempt.SUCCEEDED);
         assertThat(history.path("payments")).hasSize(3);
         assertThat(history.path("payments").findValuesAsString("status"))
                 .containsExactlyInAnyOrder(Payment.SUCCEEDED, Payment.FAILED, Payment.SUCCEEDED);
@@ -95,6 +99,13 @@ class BillingHistoryIT extends BillingIntegrationTest {
             assertThat(row.path("reason").asString()).isEqualTo("Missed a week");
         });
         assertThat(after.path("invoices").get(0).path("status").asString()).isEqualTo(Invoice.PARTIALLY_REFUNDED);
+        assertThat(after.path("invoices")
+                        .get(0)
+                        .path("attempts")
+                        .get(0)
+                        .path("outcome")
+                        .asString())
+                .isEqualTo(ChargeAttempt.SUCCEEDED);
 
         ResponseEntity<String> tooMuch = post(
                 BILLING_ADMIN + "/payment/" + paidId + "/refund", "{\"amount\":7000,\"reason\":\"x\"}", OWNER_TOKEN);
