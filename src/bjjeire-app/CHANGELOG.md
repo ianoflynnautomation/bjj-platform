@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.20.2](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.20.1...frontend-v2.20.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* billing connect defects ([#441](https://github.com/ianoflynnautomation/bjj-platform/issues/441)) ([e02856f](https://github.com/ianoflynnautomation/bjj-platform/commit/e02856f9a8fabc8433fc821a3fe62be9ba1ee871))
+
 ## [2.20.1](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.20.0...frontend-v2.20.1) (2026-12-23)
 
 
