@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.20.3](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.20.2...frontend-v2.20.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* open a page at its start when a visitor follows an in-app link ([#448](https://github.com/ianoflynnautomation/bjj-platform/issues/448)) ([4c2a79e](https://github.com/ianoflynnautomation/bjj-platform/commit/4c2a79eadc94b672f64fbbc726bb6b2cfd4ca154)), closes [#447](https://github.com/ianoflynnautomation/bjj-platform/issues/447)
+
 ## [2.20.2](https://github.com/ianoflynnautomation/bjj-platform/compare/frontend-v2.20.1...frontend-v2.20.2) (2026-12-30)
 
 
