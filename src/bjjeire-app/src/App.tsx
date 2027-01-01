@@ -10,6 +10,7 @@ import Navigation from '@/components/layout/navigation'
 import Footer from '@/components/layout/footer'
 import { PageSuspenseFallback } from '@/components/layout/page-suspense-fallback'
 import { legacyRedirects, paths } from '@/config/paths'
+import { useScrollToPageStart } from '@/hooks/useScrollToPageStart'
 import {
   AdminAccessLogPage,
   AdminAttendancePage,
@@ -123,6 +124,7 @@ export function AppRoutes(): ReactElement {
 
 /** The check-in tablet is full screen: no site navigation and no footer. */
 function AppChrome(): ReactElement {
+  useScrollToPageStart()
   const kiosk = useLocation().pathname === paths.kiosk.path
   return (
     <div className="min-h-screen text-fg">
