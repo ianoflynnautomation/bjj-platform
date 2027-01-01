@@ -45,6 +45,8 @@
         <!-- The WebAuthn4J release spring-security-webauthn is built against; the test authenticator must match it. -->
         <webauthn4j.version>0.31.11.RELEASE</webauthn4j.version>
         <web-push.version>5.1.2</web-push.version>
+        <!-- Newer than the 0.7.9 web-push brings: releases before 0.9.6 have high severity advisories. -->
+        <jose4j.version>0.9.7</jose4j.version>
     </properties>
 
     <dependencies>
@@ -106,6 +108,16 @@
             <groupId>nl.martijndwars</groupId>
             <artifactId>web-push</artifactId>
             <version>${web-push.version}</version>
+        </dependency>
+        <!-- PushService.send returns HttpResponse (httpcore) and throws JoseException (jose4j), but web-push 5.1.2 brings both at runtime scope only. -->
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpcore</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.bitbucket.b_c</groupId>
+            <artifactId>jose4j</artifactId>
+            <version>${jose4j.version}</version>
         </dependency>
         <dependency>
             <groupId>io.micrometer</groupId>
