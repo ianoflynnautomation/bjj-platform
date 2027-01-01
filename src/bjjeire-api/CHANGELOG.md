@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.20.3](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.20.2...api-v2.20.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* compile the API against web-push 5.1.2 ([#449](https://github.com/ianoflynnautomation/bjj-platform/issues/449)) ([ddc48f6](https://github.com/ianoflynnautomation/bjj-platform/commit/ddc48f615bb421d9f6834a64b9084da67c25f450))
+
 ## [2.20.2](https://github.com/ianoflynnautomation/bjj-platform/compare/api-v2.20.1...api-v2.20.2) (2026-12-30)
 
 
