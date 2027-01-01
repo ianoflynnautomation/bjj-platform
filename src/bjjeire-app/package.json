@@ -84,7 +84,7 @@
     "msw": "^3.0.10",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "playwright": "^1.65.1",
+    "playwright": "^1.66.1",
     "postcss": "^8.5.35",
     "prettier": "3.10.2",
     "tailwindcss": "^4.3.5",
